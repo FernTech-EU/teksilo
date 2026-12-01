@@ -5366,8 +5366,17 @@ impl WindowManager {
 
     /// Switch the app to [`ThemeMode::Native`] and apply the theme the
     /// desktop, read through `queries`, resolves to.
+    ///
+    /// Always resolves afresh, even when the desktop reads as it did the last
+    /// time: the request comes from the app, and what may have changed is the
+    /// answer of its own [`NativeThemeFactory`] (a palette the user just
+    /// edited), which no reading of the desktop can show.
     fn follow_system_theme(&mut self, queries: OsQueries) {
         self.theme_mode = ThemeMode::Native;
+        self.os_theme = None;
+        for managed in self.windows.values_mut() {
+            managed.os_theme = None;
+        }
         // From now on the desktop's changes are heard as they happen.
         self.sync_os_theme_watch();
         // No winit hint at request time; the current window's reported theme
@@ -7226,6 +7235,31 @@ mod os_theme_tests {
             );
             assert!(wm.theme.is_dark());
         }
+    }
+
+    #[test]
+    fn following_the_system_theme_again_asks_the_app_again() {
+        let answer = std::rc::Rc::new(Cell::new(false));
+        let asked = answer.clone();
+        let mut wm = manager(ThemeMode::Manual, TargetDensity::Compact);
+        wm.native_theme = Some(Box::new(move |_: &NativeThemeRequest<'_>| {
+            Some(if asked.get() {
+                intui::dark()
+            } else {
+                intui::light()
+            })
+        }));
+        wm.follow_system_theme(queries(light_desktop, says_light));
+        assert!(!wm.theme.is_dark());
+
+        // The desktop reads the same; only the app's own answer moved. A
+        // desktop change alone would leave the theme as it is.
+        answer.set(true);
+        assert!(!wm.apply_os_theme_from(None, queries(light_desktop, says_light)));
+        assert!(!wm.theme.is_dark());
+        wm.follow_system_theme(queries(light_desktop, says_light));
+        assert!(wm.theme.is_dark());
+        assert_eq!(wm.theme_mode(), ThemeMode::Native);
     }
 
     #[test]

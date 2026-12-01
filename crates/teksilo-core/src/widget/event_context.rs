@@ -2757,6 +2757,11 @@ impl<'ops> EventContext<'ops> {
     /// `set_theme` pins a fixed theme (manual mode), while this resumes
     /// OS-following. Parameterless by design, so widgets need not reference
     /// the app-layer theme-mode enum.
+    ///
+    /// Calling it while the app already follows the OS resolves the theme
+    /// again, asking the app's native theme factory once more. That is how
+    /// an app whose factory would now answer differently (the user edited
+    /// the palette it builds from) brings the new answer to its open windows.
     pub fn follow_system_theme(&mut self) {
         self.follow_system_request = true;
     }

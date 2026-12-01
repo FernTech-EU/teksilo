@@ -15,6 +15,23 @@ by crate for clarity, not because crates version independently.
 
 ### Fixed
 
+#### App
+
+- **Asking to follow the system theme again resolves it again.**
+  `EventContext::follow_system_theme` did nothing while the desktop read as
+  it had the last time, so an app in Native mode whose
+  `native_theme` factory would now answer differently (its user edited the
+  palette the factory builds from) could not bring the new theme to its open
+  windows. An explicit request now always asks the factory. A change of the
+  desktop itself still sets a theme only where the answer differs.
+
+#### Tokens
+
+- **`Color::from_hex` no longer panics on text that is not ASCII.** A string
+  six or eight bytes long holding a multi-byte character was sliced through
+  the middle of it. It now reads as black, like any other string that is not
+  a colour.
+
 #### Widgets
 
 - **A window that holds a `TextInput` no longer opens with the caret in

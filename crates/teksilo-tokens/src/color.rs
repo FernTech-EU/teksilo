@@ -90,8 +90,17 @@ impl Color {
     }
 
     /// Parse a hex color string like "#2E7D32" or "#2E7D32FF".
+    ///
+    /// Lenient, and total: a string of the wrong length is black, and so is
+    /// one holding anything but ASCII; a pair that is not two hex digits
+    /// reads as zero. Validate user input before calling it when black is
+    /// not an acceptable answer to a typo.
     pub fn from_hex(hex: &str) -> Self {
         let hex = hex.strip_prefix('#').unwrap_or(hex);
+        if !hex.is_ascii() {
+            // Sliced by byte below: a multi-byte character would split.
+            return Self::BLACK;
+        }
         let len = hex.len();
         let parse_byte = |s: &str| -> f32 { u8::from_str_radix(s, 16).unwrap_or(0) as f32 / 255.0 };
         match len {
@@ -366,6 +375,14 @@ mod tests {
         let c = Color::from_hex("#FF000080");
         assert!((c.r() - 1.0).abs() < f32::EPSILON);
         assert!((c.a() - 128.0 / 255.0).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn color_from_hex_is_black_for_non_ascii_of_a_legal_byte_length() {
+        // Six and eight bytes, none of them a char boundary every two.
+        for hex in ["éé1", "#éé1", "ééé", "€€12", "aé345", "日本"] {
+            assert_eq!(Color::from_hex(hex), Color::BLACK, "{hex}");
+        }
     }
 
     #[test]
