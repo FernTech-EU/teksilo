@@ -13,6 +13,18 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+### Fixed
+
+#### Widgets
+
+- **A window that holds a `TextInput` no longer opens with the caret in
+  it.** A plain window opens with nothing focused unless a widget in its
+  tree names a focus through `initial_focus_hint`, and `TextInput` (so
+  `SearchField` and the date and time edits too) named its own field. To
+  start in a field, name it from your own hint with `TextInput::field_id()`.
+  A modal still focuses its first focusable widget, which is the field only
+  when nothing focusable comes before it: pass a focus target otherwise.
+
 ## [0.30.0] - 2026-11-26
 
 ### Removed

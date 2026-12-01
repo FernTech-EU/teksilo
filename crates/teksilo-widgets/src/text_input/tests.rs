@@ -893,26 +893,31 @@ fn the_field_handle_names_the_node_that_takes_focus() {
     );
 }
 
-/// Deferred modal content directs focus into the field without the handle.
+/// A `TextInput` names no initial focus of its own.
 ///
-/// The modal pipeline asks the content tree for an `initial_focus_hint`
-/// before falling back to the first focusable descendant. A composite that
-/// answered nothing was skipped, so a dialog whose content is one text field
-/// opened with focus nowhere in particular.
+/// A plain window focuses only what a widget in its tree names through
+/// `initial_focus_hint`, and the lookup walks every descendant. A stock field
+/// that answered it would put the caret in every window that holds one,
+/// which the window never asked for. A host that wants to start in the field
+/// names it: `field_id()` in its own hint, or a modal's focus target.
 #[test]
-fn the_composite_hints_at_its_own_field() {
+fn a_text_input_does_not_claim_a_windows_initial_focus() {
     let input = TextInput::new(Signal::new(String::new())).label(lit!("Title"));
     let handle = input.field_id();
 
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
-    let outer = tree.add(input);
-    tree.layout(SizeProposal::exact(300.0, 40.0));
+    let root = tree.add(
+        crate::primitives::VStack::new()
+            .child(crate::button::Button::new(lit!("First")))
+            .child(input),
+    );
+    tree.layout(SizeProposal::exact(300.0, 200.0));
 
-    let field = handle.get().expect("build fills the handle");
+    assert!(handle.get().is_some(), "precondition: the field is built");
     assert_eq!(
-        tree.widget_initial_focus_hint(outer),
-        Some(field),
-        "the hint has to be the field, not the container that cannot hold focus"
+        tree.widget_initial_focus_hint(root),
+        None,
+        "a text field in the tree must leave a plain window with nothing focused"
     );
 }
 

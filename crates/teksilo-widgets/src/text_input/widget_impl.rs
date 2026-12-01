@@ -489,17 +489,6 @@ impl Widget for TextInput {
         self.root_child_id.into_iter().collect()
     }
 
-    /// Focus belongs on the inner field, never on this composite: the outer
-    /// node is a `Role::GenericContainer` and is not focusable at all.
-    ///
-    /// Without this, a `TextInput` inside deferred modal content could not be
-    /// focused on open. The modal pipeline asks the content tree for a hint
-    /// before falling back to the first focusable descendant, and a composite
-    /// that answered nothing was skipped over.
-    fn initial_focus_hint(&self) -> Option<WidgetId> {
-        self.field_id_slot.get()
-    }
-
     /// The inner field stands for this composite in the accessibility tree.
     ///
     /// The outer node is a `GenericContainer` the consumer drops, so what an
