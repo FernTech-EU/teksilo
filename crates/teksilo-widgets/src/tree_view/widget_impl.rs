@@ -64,21 +64,6 @@ impl<T: 'static> TreeView<T> {
         ctx.own_handle(handle);
     }
 
-    /// Scroll the row the keyboard is on into view when this tree takes focus.
-    ///
-    /// Only the rows near the viewport are realized, so on a tree taller than
-    /// the window the current row frequently has no widget. Everything that
-    /// speaks for it then has nothing to speak about: no node carries
-    /// `selected`, [`Self::current_row_widget`] resolves to `None` so no active
-    /// descendant is nominated, and a screen reader taking focus here is told
-    /// nothing at all. Worse, the first arrow press steps *past* that row,
-    /// because the cursor was somewhere the user was never shown.
-    ///
-    /// `ensure_index_visible` rather than `scroll_to_index`: a row already on
-    /// screen must not jump under somebody who can see it.
-    ///
-    /// The handles are cloned into the effect rather than reaching through
-    /// `self`, which the closure cannot borrow.
     /// What the keyboard does to show the row it moved the cursor to: scroll
     /// the tree's own viewport the least that shows flat row `index`, then
     /// chase the row into any enclosing scroll area. Shared by the navigation
@@ -111,7 +96,25 @@ impl<T: 'static> TreeView<T> {
         })
     }
 
-    fn reveal_current_row_on_focus(&self, ctx: &mut teksilo_core::build_context::BuildContext) {
+    /// Scroll the row the keyboard is on into view when this tree takes focus.
+    ///
+    /// Only the rows near the viewport are realized, so on a tree taller than
+    /// the window the current row frequently has no widget. Everything that
+    /// speaks for it then has nothing to speak about: no node carries
+    /// `selected`, [`Self::current_row_widget`] resolves to `None` so no active
+    /// descendant is nominated, and a screen reader taking focus here is told
+    /// nothing at all. Worse, the first arrow press steps *past* that row,
+    /// because the cursor was somewhere the user was never shown.
+    ///
+    /// `ensure_index_visible` rather than `scroll_to_index`: a row already on
+    /// screen must not jump under somebody who can see it.
+    ///
+    /// The handles are cloned into the handler rather than reaching through
+    /// `self`, which the closure cannot borrow.
+    fn reveal_current_row_on_focus(
+        &self,
+        ctx: &mut teksilo_core::build_context::BuildContext,
+    ) -> impl FnMut(bool, &mut teksilo_core::widget::EventContext) + 'static {
         let metrics = self.metrics.clone();
         let scroll_y = self.scroll_y.clone();
         let viewport_height = self.viewport_height.clone();
@@ -119,28 +122,59 @@ impl<T: 'static> TreeView<T> {
         let focused_index = self.focused_index.clone();
         let selection = self.row_selection.clone();
 
-        ctx.effect(&self.view_focused, move |focused| {
-            if !*focused {
-                return;
-            }
-            let Some(index) = focused_index.get().or_else(|| {
+        // The root's own `on_focus`, which knows how focus came. Not for a
+        // pointer: a click focuses the root before the pressed row becomes
+        // the cursor, so revealing the old cursor would scroll away from the
+        // row clicked, which is on screen already, and the release would land
+        // on another row. Not for a restore after a rebuild either, which is
+        // no arrival. The check on the focused id keeps out a focus bubbling
+        // here from a descendant with no `on_focus` of its own.
+        let root = ctx.self_id();
+        //
+        // Nor for focus given back as a menu, popover or dialog closes, or as
+        // a field inside a row lets go. That return is a programmatic focus,
+        // as an application's own `request_focus` is, and the tree marks the
+        // two alike; what tells them apart here is that the row has not
+        // changed since focus left the root. The user is put back where they
+        // were, and an application that wants a row shown sets the cursor on
+        // it before focusing.
+        let row_at_blur = self.row_at_blur.clone();
+        move |gained, ctx| {
+            let current = focused_index.get().or_else(|| {
                 selection
                     .as_ref()
                     .and_then(|s| s.selected_indices().first().copied())
-            }) else {
+            });
+            if !gained {
+                row_at_blur.set(Some(current));
+                return;
+            }
+            if ctx.focused() != Some(root) {
+                return;
+            }
+            let given_back = row_at_blur.take() == Some(current);
+            match ctx.focus_origin() {
+                Some(
+                    teksilo_core::focus::FocusOrigin::Pointer(_)
+                    | teksilo_core::focus::FocusOrigin::Restored,
+                ) => return,
+                Some(teksilo_core::focus::FocusOrigin::Programmatic) if given_back => return,
+                _ => {}
+            }
+            let Some(index) = current else {
                 return;
             };
-            let current = scroll_y.get();
+            let scroll = scroll_y.get();
             let target = metrics.borrow_mut().scroll_for_ensure_visible(
                 index,
-                current,
+                scroll,
                 viewport_height.get(),
                 max_scroll_y.get(),
             );
-            if (target - current).abs() > f32::EPSILON {
+            if (target - scroll).abs() > f32::EPSILON {
                 scroll_y.set(target);
             }
-        });
+        }
     }
 }
 
@@ -250,7 +284,7 @@ impl<T: 'static> Widget for TreeView<T> {
         ctx.end_view_focus();
         self.focus_visible = ctx.focus_visible();
         self.follow_the_selection_in_single_mode(ctx);
-        self.reveal_current_row_on_focus(ctx);
+        let reveal_on_focus = self.reveal_current_row_on_focus(ctx);
         self.view_focused.bind_to(
             ctx.self_id(),
             ctx.binding_registry(),
@@ -383,7 +417,10 @@ impl<T: 'static> Widget for TreeView<T> {
         // finger's claimant chain all come from `common::scrollable`. A wheel
         // still takes the path it always did — `handle_scroll_event` branches
         // on the scroll *source*, not the phase.
-        let mut handlers = HandlerSet::new().clips_children(true).focusable(true);
+        let mut handlers = HandlerSet::new()
+            .on_focus(reveal_on_focus)
+            .clips_children(true)
+            .focusable(true);
         {
             let behavior = crate::common::scrollable::ScrollableBehavior::new(
                 crate::common::scrollable::ScrollableAxes::vertical(

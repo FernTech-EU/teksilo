@@ -173,6 +173,7 @@ impl<T: 'static> TreeView<T> {
             drop_feedback: Signal::new(None),
             // Replaced at build with the live tree signals.
             view_focused: Signal::new(false),
+            row_at_blur: Rc::new(Cell::new(None)),
             focus_visible: Signal::new(false),
             on_activate: None,
             activate_on: crate::data_views::ActivateOn::default(),

@@ -317,6 +317,10 @@ pub struct TreeView<T: 'static> {
     /// selected, no row ring shows, so the whole view outlines itself instead —
     /// the user can see where keyboard focus landed before they arrow.
     view_focused: Signal<bool>,
+    /// The current row when focus last left the root, for telling focus given
+    /// back (a menu closing) from focus the application moved here. See
+    /// `reveal_current_row_on_focus`.
+    row_at_blur: Rc<Cell<Option<Option<usize>>>>,
     /// Input-modality `:focus-visible`. Gates the container ring (and row rings)
     /// to keyboard navigation, never a mouse click. Bound `RepaintOnly`.
     focus_visible: Signal<bool>,

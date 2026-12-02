@@ -36,6 +36,15 @@ by crate for clarity, not because crates version independently.
   was then served late. The caret, the toast host and the step button now all
   go through `request_wake_at`.
 
+- **A click into a `TreeView` no longer scrolls it back to the old cursor.**
+  With keyboard focus in another widget and the tree wheeled away from its
+  current row, a click on a row gave the tree focus, and taking focus showed
+  the current row again: the tree jumped back to it, the release landed on
+  another row and nothing was activated. Focus that arrives from a pointer no
+  longer reveals the cursor's row, nor does focus restored after a rebuild, or
+  given back by a closing menu while the row is unchanged. `TableView` and
+  `TreeTableView` already behaved this way. `ListView` still has the fault.
+
 ## [0.30.2] - 2026-12-02
 
 ### Added

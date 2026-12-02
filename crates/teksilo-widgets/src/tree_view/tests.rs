@@ -4724,3 +4724,74 @@ mod nested_rows {
         assert!(!src.is_expanded_at(2), "C0 collapsed");
     }
 }
+
+/// A click on a row takes focus before the clicked row becomes the cursor, so
+/// revealing "the cursor's row" then would scroll away from the row the user
+/// just clicked, on screen already, and the release would land on another row:
+/// nothing is activated. Seen in an outliner with the caret in an editor, the
+/// tree wheeled far from the open item, then a click on a row.
+#[test]
+fn a_click_into_the_tree_does_not_scroll_to_the_old_cursor() {
+    use crate::data_views::ActivateOn;
+    use crate::primitives::{FixedSize, VStack};
+    use teksilo_core::event::{Modifiers, PointerButton, WidgetEvent};
+    use teksilo_core::widget_builder::WidgetBuilder;
+
+    let model = TreeModel::new();
+    for i in 0..200usize {
+        model.insert_root(i, format!("Node {i}"));
+    }
+    let selection = teksilo_data::SelectionModel::new(teksilo_data::SelectionMode::Single);
+    let scroll = Signal::new(0.0_f32);
+    let activated = Rc::new(Cell::new(None));
+    let seen = activated.clone();
+    let mut wtree = WidgetTree::new();
+    let tv = wtree.add(
+        TreeView::new(model, |_i, _e, _s| Box::new(FixedLeaf(120.0, 20.0)))
+            .item_height(20.0)
+            .selection(selection.clone())
+            .scroll_signal(scroll.clone())
+            .activate_on(ActivateOn::SingleClick)
+            .on_activate(move |index, _| seen.set(Some(index))),
+    );
+    let sink = wtree.add(crate::TextWidget::new(lit!("sink")).focusable(true));
+    let _root = wtree.add(
+        VStack::new()
+            .child(FixedSize::new().width(400.0).height(200.0).child(tv))
+            .child(sink),
+    );
+    let viewport = SizeProposal::exact(400.0, 300.0);
+    wtree.layout(viewport);
+    let click = |wtree: &mut WidgetTree, y: f32| {
+        for event in [
+            WidgetEvent::pointer_down(Point::new(60.0, y), PointerButton::Primary, Modifiers::NONE),
+            WidgetEvent::pointer_up(Point::new(60.0, y), PointerButton::Primary, Modifiers::NONE),
+        ] {
+            wtree.dispatch_event(event);
+            wtree.layout(viewport);
+        }
+    };
+
+    // Open row 2, as a click does, then leave the tree for another widget and
+    // wheel down, which moves no focus.
+    click(&mut wtree, 50.0);
+    assert_eq!(activated.get(), Some(2));
+    wtree.focus(sink);
+    scroll.set(3000.0);
+    wtree.layout(viewport);
+    activated.set(None);
+
+    // The third row shown is row 152.
+    click(&mut wtree, 50.0);
+    assert_eq!(
+        scroll.get(),
+        3000.0,
+        "the click scrolled the tree back to the old cursor"
+    );
+    assert_eq!(selection.selected_indices(), vec![152]);
+    assert_eq!(
+        activated.get(),
+        Some(152),
+        "the click has to activate the row under it"
+    );
+}
