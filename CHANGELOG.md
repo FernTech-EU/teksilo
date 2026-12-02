@@ -13,6 +13,8 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+## [0.30.2] - 2026-12-02
+
 ### Added
 
 #### Core
@@ -8199,7 +8201,8 @@ building them exposed.
 Entries before this file was introduced are not backfilled; see `git log`
 for the full history.
 
-[Unreleased]: https://github.com/FernTech-EU/teksilo/compare/v0.30.1...HEAD
+[Unreleased]: https://github.com/FernTech-EU/teksilo/compare/v0.30.2...HEAD
+[0.30.2]: https://github.com/FernTech-EU/teksilo/compare/v0.30.1...v0.30.2
 [0.30.1]: https://github.com/FernTech-EU/teksilo/compare/v0.30.0...v0.30.1
 [0.30.0]: https://github.com/FernTech-EU/teksilo/compare/v0.29.1...v0.30.0
 [0.29.1]: https://github.com/FernTech-EU/teksilo/compare/v0.29.0...v0.29.1
