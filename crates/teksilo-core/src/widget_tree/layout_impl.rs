@@ -849,6 +849,7 @@ impl WidgetTree {
             // A pass with nothing to lay out still processed state changes,
             // and one of them may have disabled the focused control.
             self.move_focus_off_disabled(&mut *ops);
+            self.settle_focus_lend(&mut *ops);
             return;
         }
 
@@ -1228,6 +1229,9 @@ impl WidgetTree {
         // Last, once every rebuild, park and restore of the pass has settled:
         // a focused control that has become disabled hands focus on.
         self.move_focus_off_disabled(&mut *ops);
+        // A context menu that closed by a path that gave focus to nobody ends
+        // the loan its widget made to it.
+        self.settle_focus_lend(&mut *ops);
 
         // A widget that changed size may have re-wrapped its text, and a
         // wrapped label carries one accessibility text run per visual line

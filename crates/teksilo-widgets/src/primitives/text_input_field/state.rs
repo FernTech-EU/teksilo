@@ -150,6 +150,12 @@ pub(crate) struct TextInputState {
 
     // ── Input state ─────────────────────────────────────────────────
     pub has_focus: bool,
+    /// Focus is lent to the field's own context menu
+    /// (`EventContext::focus_lost_to_own_menu`): `has_focus` is false, yet
+    /// the edit goes on. A reveal-while-typing field stays revealed, so the
+    /// menu's Copy, enabled while it was, still copies, and the focus gain
+    /// that ends the loan keeps [`committed_text`](Self::committed_text).
+    pub lent_to_menu: bool,
     /// The observable twin of [`has_focus`](Self::has_focus).
     ///
     /// The bool is what the widget's own drawing and key handling read; this is
@@ -496,6 +502,7 @@ impl TextInputState {
             event_queue,
             _event_subscription: subscription,
             has_focus: false,
+            lent_to_menu: false,
             focus_signal,
             window_active: true,
             selection_tint: [0.0; 4],
@@ -614,7 +621,9 @@ impl TextInputState {
             return true;
         }
         let toggled = self.revealed.as_ref().is_some_and(|s| s.get());
-        toggled || (self.echo_mode == EchoMode::RevealWhileTyping && self.has_focus)
+        toggled
+            || (self.echo_mode == EchoMode::RevealWhileTyping
+                && (self.has_focus || self.lent_to_menu))
     }
 
     /// Whether the displayed glyphs should be masked right now.

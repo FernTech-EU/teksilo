@@ -44,6 +44,8 @@ mod focus_fallback_impl;
 mod focus_fallback_tests;
 mod focus_impl;
 #[cfg(test)]
+mod focus_lend_tests;
+#[cfg(test)]
 mod focus_on_click_tests;
 mod focus_region_impl;
 #[cfg(test)]
@@ -538,6 +540,14 @@ pub struct WidgetTree {
     highlight_tooltip: Option<(crate::overlay::OverlayId, WidgetId)>,
     /// How the currently focused widget gained focus.
     focus_origin: Option<crate::focus::FocusOrigin>,
+    /// The widget that lent focus to a context menu opened for it, and that
+    /// menu: see [`focus_impl::FocusLend`].
+    focus_lend: Option<focus_impl::FocusLend>,
+    /// The widget being sent the `FocusLost` that lends focus to such a menu,
+    /// while that dispatch runs, for
+    /// [`EventContext::focus_lost_to_own_menu`](crate::widget::EventContext::focus_lost_to_own_menu).
+    /// Shared so that a drop guard can clear it, as `in_focus_dispatch` is.
+    lending_to: std::rc::Rc<std::cell::Cell<Option<WidgetId>>>,
     /// Every live pointer press, keyed by the node whose gesture arena took it.
     /// The framework's press visual — see [`crate::press`] for the four things
     /// a widget's own `PointerDown`/`PointerUp` bookkeeping cannot see.
@@ -1209,6 +1219,8 @@ impl WidgetTree {
             sim_input_origin: None,
             sim_input_offset: std::time::Duration::ZERO,
             focus_origin: None,
+            focus_lend: None,
+            lending_to: std::rc::Rc::default(),
             overlay_manager: crate::overlay::OverlayManager::new(),
             draining_dismiss: std::cell::Cell::new(false),
             tooltips: Vec::new(),

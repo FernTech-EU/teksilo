@@ -450,6 +450,11 @@ pub struct EventContext<'ops> {
     /// Set by `show_context_menu_for` only; `None` everywhere else. Read by
     /// [`context_menu_trigger`](EventContext::context_menu_trigger).
     pub(crate) context_menu_trigger: Option<crate::widget_builder::ContextMenuTrigger>,
+    /// Whether the focus loss being delivered moved focus into a context menu
+    /// opened for the widget that had it. Set by the dispatch of that one
+    /// `FocusLost`; `false` everywhere else. Read by
+    /// [`focus_lost_to_own_menu`](EventContext::focus_lost_to_own_menu).
+    pub(crate) focus_lost_to_own_menu: bool,
 }
 
 /// One arbitration act a handler performed on its pointer's sequence.
@@ -615,6 +620,7 @@ impl<'ops> EventContext<'ops> {
             press: None,
             in_focus_dispatch: None,
             context_menu_trigger: None,
+            focus_lost_to_own_menu: false,
             explicit_capture: false,
             recognized_owning_gesture: false,
             drag_activation_override: None,
@@ -752,6 +758,31 @@ impl<'ops> EventContext<'ops> {
     /// from the point does that for a pointer alone.
     pub fn context_menu_trigger(&self) -> Option<crate::widget_builder::ContextMenuTrigger> {
         self.context_menu_trigger
+    }
+
+    /// Whether the focus loss an `on_focus(false, …)` handler is being told
+    /// about moved focus into a context menu opened for this widget, or for a
+    /// part of it (a data view's row): the menu a right-click, the menu key,
+    /// Shift+F10 or an assistive technology opened while the widget had focus.
+    ///
+    /// Focus is only lent to that menu. Escape, or a row that runs, hands it
+    /// back to the widget, which then receives a focus gain; so does Tab when
+    /// the widget is the window's only stop, since Tab from the menu goes where
+    /// Tab from the widget goes. If focus goes to another widget from the menu
+    /// (Tab, a click on another control, a row that focuses something else),
+    /// the framework first gives it back to the widget and then moves it on. A
+    /// widget that was disabled meanwhile, or whose menu closed giving focus to
+    /// nobody, is sent an ordinary loss alone. Either way the widget ends with
+    /// a gain or an ordinary loss, for which this returns `false`. A widget that ends an edit when focus
+    /// leaves it (a text field commits there) skips that work when this is
+    /// `true`, so the edit outlives its own menu, as it does in a native line
+    /// edit.
+    ///
+    /// `false` in any other handler, including one run by work that handler
+    /// queued (an intent it sent), and for a menu opened for an ancestor of the
+    /// focused widget, which is about something else.
+    pub fn focus_lost_to_own_menu(&self) -> bool {
+        self.focus_lost_to_own_menu
     }
 
     /// The pointer that produced the event being handled.

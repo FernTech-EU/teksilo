@@ -391,7 +391,10 @@ Only a real focus loss fires it. A click on a control built with
 `focus_on_click(false)` (a toolbar button, a menu bar title) blurs
 nothing: the field commits for it (its validator runs, and a
 composite such as `SpinBox` parses its text) while keeping focus,
-and this closure waits for focus to leave.
+and this closure waits for focus to leave. Nor does the field's own
+context menu fire it when it takes focus: the menu holds focus only on
+loan
+(`EventContext::focus_lost_to_own_menu`).
 
 <a id="textinputfield-on_commit_fn"></a>
 
@@ -408,6 +411,9 @@ runs before the command of a click on a control that takes no focus
 (`focus_on_click(false)`: a toolbar button, a menu bar title), so that
 command sees the value (AppKit's `commitEditing`). On a real blur it
 runs unless such a click already ran it and nothing was typed since.
+The field's own context menu taking focus is no blur: focus comes back
+when it closes, and a move from the menu to anywhere else passes
+through the field first, which commits then.
 `on_blur_fn` means focus left and waits for a real blur; a composite
 such as `SpinBox` commits its parse through this same hook.
 

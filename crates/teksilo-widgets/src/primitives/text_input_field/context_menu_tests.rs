@@ -28,6 +28,7 @@ fn sixty() -> String {
 
 struct Field {
     tree: WidgetTree,
+    state: super::SharedState,
     text: Signal<String>,
     clipboard: ClipboardHandle,
     reader: Listener,
@@ -38,6 +39,12 @@ impl Field {
     /// attached, and a clipboard for the menu's Paste.
     fn at_start() -> Self {
         let text = Signal::new(sixty());
+        Self::at_start_of(TextInputField::new(text.clone()), text)
+    }
+
+    /// [`at_start`](Self::at_start) for `field`, bound to `text`.
+    fn at_start_of(field: TextInputField, text: Signal<String>) -> Self {
+        let slot = field.state_slot.clone();
         let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
         let clipboard = ClipboardHandle::new(MemoryClipboard::new());
         let mut registry: std::collections::HashMap<std::any::TypeId, Box<dyn std::any::Any>> =
@@ -49,10 +56,7 @@ impl Field {
         tree.set_app_context(std::rc::Rc::new(
             teksilo_core::event_source::TreeAppContext::empty().with_app_state(registry),
         ));
-        let padded = tree.add(
-            crate::primitives::Padding::symmetric(40.0, 20.0)
-                .child(TextInputField::new(text.clone())),
-        );
+        let padded = tree.add(crate::primitives::Padding::symmetric(40.0, 20.0).child(field));
         let other = tree.add(
             crate::primitives::FixedSize::new()
                 .width(40.0)
@@ -70,8 +74,10 @@ impl Field {
         tree.layout(SizeProposal::exact(400.0, 300.0));
         let _ = tree.render();
         let reader = Listener::attach(&mut tree);
+        let state = slot.borrow().clone().expect("the field was built");
         let this = Self {
             tree,
+            state,
             text,
             clipboard,
             reader,
@@ -193,5 +199,53 @@ fn a_tab_arrival_after_the_menu_still_selects_the_field() {
             selection: Some((0, 60))
         }),
         "Shift+Tab back into the field must select it"
+    );
+}
+
+/// The caret at the end of a long text stays in view behind the field's own
+/// menu and when focus comes back: the scroll a focus loss resets is put back
+/// by the next paint, which follows the caret whether or not the field has
+/// focus.
+#[test]
+fn the_menu_keeps_the_text_scrolled_to_the_caret() {
+    let mut f = Field::at_start();
+    f.press(Key::End, Modifiers::NONE);
+    let scrolled = f.state.borrow().scroll_x;
+    assert!(
+        scrolled > 0.0,
+        "precondition: the end of the text is scrolled into view"
+    );
+    f.press(Key::F10, Modifiers::SHIFT);
+    assert!(f.menu_is_open());
+    assert_eq!(
+        f.state.borrow().scroll_x,
+        scrolled,
+        "opening the field's own menu scrolled its text back to the start"
+    );
+    f.press(Key::Escape, Modifiers::NONE);
+    assert_eq!(f.state.borrow().scroll_x, scrolled);
+}
+
+/// A field that shows its text while it is being typed stays shown while its
+/// own menu is open, so the menu's Copy, offered while it was, copies.
+#[test]
+fn copy_from_the_menu_of_a_field_revealed_while_typing_copies() {
+    let text = Signal::new("hunter2".to_string());
+    let mut f = Field::at_start_of(
+        TextInputField::new(text.clone()).secure(super::EchoMode::RevealWhileTyping),
+        text,
+    );
+    f.press(Key::A, Modifiers::COMMAND);
+    f.press(Key::F10, Modifiers::SHIFT);
+    let copy = f
+        .reader
+        .widget(Role::MenuItem, "Copy")
+        .expect("the menu offers Copy");
+    f.tree.click(copy);
+    f.settle();
+    assert_eq!(
+        f.clipboard.get_text().as_deref(),
+        Ok("hunter2"),
+        "the menu's Copy found the field masked"
     );
 }

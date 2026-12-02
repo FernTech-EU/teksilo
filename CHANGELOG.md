@@ -13,6 +13,38 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+### Added
+
+#### Core
+
+- **`EventContext::focus_lost_to_own_menu`.** A widget's `on_focus(false, …)`
+  handler can tell that focus went into a context menu opened for it, or for
+  a part of it, from a right-click, the menu key, Shift+F10 or an assistive
+  technology. That focus is only lent: Escape or a row of the menu gives it
+  back, Tab from the menu goes where Tab from the widget goes, and a move
+  from the menu to another widget (Tab, a click on another control, a request
+  from the app) goes through the widget first. A widget disabled meanwhile, or
+  whose menu closed giving focus to nobody, gets an ordinary loss alone. So
+  the loan always ends with a focus gain or an ordinary loss.
+
+### Fixed
+
+#### Widgets
+
+- **An edit in a text field outlives the field's own context menu.** Opening
+  the menu of a `TextInput` or `TextInputField` (and of the fields inside
+  `SpinBox`, `DateEdit`, `TimeEdit` and the other editors built on it) ran
+  `on_commit_fn` and `on_blur_fn` as a blur, so an application that renames
+  a row in place ended the edit before Cut, Copy or Paste could be chosen.
+  Neither runs when the menu opens now, whether a right-click, the menu key
+  or Shift+F10 opened it. Escape or a row of the menu gives the field back
+  with the edit alive, and leaving the menu for another control, by a click
+  or by Tab, still ends the edit once, as a click elsewhere always has. In a
+  window whose only Tab stop is the field, Tab from its menu gives the field
+  back like Escape. A commit already made for a toolbar click is not made
+  again on the way out, and a reveal-while-typing password field's Copy still
+  copies.
+
 ## [0.30.1] - 2026-12-01
 
 ### Fixed

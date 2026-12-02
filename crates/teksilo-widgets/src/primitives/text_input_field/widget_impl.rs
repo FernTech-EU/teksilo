@@ -618,6 +618,7 @@ impl Widget for TextInputField {
                     return;
                 }
                 let mut st = state.borrow_mut();
+                st.lent_to_menu = false;
                 if st.has_focus {
                     st.has_focus = false;
                     st.focus_signal.set(false);
@@ -794,7 +795,13 @@ impl Widget for TextInputField {
                     InteractionState::Idle
                 });
 
+                let lent = !gained && ctx.focus_lost_to_own_menu();
                 let mut st = state_for_focus.borrow_mut();
+                // The gain that ends a loan to the field's own menu (the menu
+                // handing focus back, or passing it through on its way out)
+                // continues the edit, so it keeps what that edit committed.
+                let loan_ended = gained && st.lent_to_menu;
+                st.lent_to_menu = lent;
                 st.has_focus = gained;
                 st.focus_signal.set(gained);
                 // Re-tint the selection band: `has_focus` is half of what
@@ -812,7 +819,9 @@ impl Widget for TextInputField {
                 let mut blur_callback: Option<Rc<CommandFactory>> = None;
                 let mut commit_callback: Option<Rc<CommandFactory>> = None;
                 if gained {
-                    st.committed_text = None;
+                    if !loan_ended {
+                        st.committed_text = None;
+                    }
                     st.blink.restart();
                     st.caret_visible.set(true);
                     drop(st);
@@ -877,15 +886,22 @@ impl Widget for TextInputField {
                     // while we are unfocused; clearing this forces the next
                     // focus-gain report to re-seed it instead of being deduped.
                     st.last_ime_area = None;
-                    // A commit made for a click while the field kept focus
-                    // covers this blur when nothing was typed since.
-                    let committed = st.committed_text.take();
-                    st.apply_pending_chars();
-                    let text = st.document.to_plain_text().unwrap_or_default();
-                    if committed.as_ref() != Some(&text) {
-                        commit_callback = st.on_commit.clone();
+                    // Focus lent to the field's own context menu is not a
+                    // blur: the menu edits this text, and hands focus back
+                    // when it closes. Focus going elsewhere from the menu
+                    // comes back here first and then leaves for real, so the
+                    // edit is committed then.
+                    if !lent {
+                        // A commit made for a click while the field kept focus
+                        // covers this blur when nothing was typed since.
+                        let committed = st.committed_text.take();
+                        st.apply_pending_chars();
+                        let text = st.document.to_plain_text().unwrap_or_default();
+                        if committed.as_ref() != Some(&text) {
+                            commit_callback = st.on_commit.clone();
+                        }
+                        blur_callback = st.on_blur.clone();
                     }
-                    blur_callback = st.on_blur.clone();
                     drop(st);
                     // The band is exempt from outside-press dismissal, so the
                     // host owns this.

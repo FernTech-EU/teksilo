@@ -36,6 +36,13 @@ impl WidgetTree {
         if self.focused == Some(id) {
             return;
         }
+        // Focus a context menu holds on loan goes back to its widget before it
+        // moves anywhere outside that menu. Before the guard below, because it
+        // is a focus move of its own.
+        self.end_focus_lend(Some(id), &mut *ops);
+        if self.focused == Some(id) {
+            return;
+        }
         // Debug-only WCAG 3.2.1 guard: flag that we're inside focus dispatch so
         // `EventContext::open_window`/`focus_window` can warn if a focus handler
         // synchronously changes context. RAII-cleared so a panicking handler
@@ -61,6 +68,21 @@ impl WidgetTree {
                 _ => false,
             };
 
+            // The loss that lends focus to a context menu opened for `old`
+            // says so to its handlers (`EventContext::focus_lost_to_own_menu`).
+            // Cleared on drop, so a handler that panics leaves no later loss
+            // reading as a loan.
+            let lending = self
+                .focus_lend
+                .is_some_and(|lend| lend.owner == old && self.is_in_lent_menu(id, lend));
+            struct ClearLending(std::rc::Rc<std::cell::Cell<Option<WidgetId>>>);
+            impl Drop for ClearLending {
+                fn drop(&mut self) {
+                    self.0.set(None);
+                }
+            }
+            self.lending_to.set(lending.then_some(old));
+            let _lending_guard = ClearLending(self.lending_to.clone());
             if moving_into_descendant_overlay {
                 self.dispatch_to_widget_direct(old, &WidgetEvent::FocusLost, &mut *ops);
             } else {
@@ -412,6 +434,12 @@ impl WidgetTree {
     /// `FocusLost` handler and to any overlay the move dismisses.
     pub(crate) fn clear_focus_ops(&mut self, ops: &mut dyn crate::window::WindowOps) {
         self.pending_focus_request = None;
+        if self.focused.is_none() {
+            return;
+        }
+        // Focus a context menu holds on loan goes back to its widget first, so
+        // that the widget is the one that loses it.
+        self.end_focus_lend(None, &mut *ops);
         let Some(old) = self.focused else {
             return;
         };
@@ -540,6 +568,122 @@ impl WidgetTree {
         if self.arena.is_active(request.id) {
             self.resolve_focus_request(request.id, request.mode, ops);
         }
+    }
+
+    /// Record that `owner`, which has focus, is about to lend it to the context
+    /// menu `menu` opened for it or for a part of it. Called by the context
+    /// menu path just before it focuses the menu. A loan still running for a
+    /// menu that is open is kept: a context menu opened from inside that menu
+    /// is parented under it (see `show_context_menu_for`), so it is part of
+    /// the same loan.
+    pub(crate) fn lend_focus_to_menu(&mut self, owner: WidgetId, menu: crate::overlay::OverlayId) {
+        if self
+            .focus_lend
+            .is_some_and(|lend| self.overlay_manager.overlay(lend.menu).is_some())
+        {
+            return;
+        }
+        self.focus_lend = Some(FocusLend { owner, menu });
+    }
+
+    /// The overlay a context menu opened for `owner` is to be parented under:
+    /// the innermost overlay of a running loan that `owner` is inside (a row
+    /// of the lent menu, or of a submenu of it), so that the new menu is part
+    /// of that loan. `None` otherwise, as every context menu was before.
+    pub(crate) fn lent_menu_parent_for(
+        &self,
+        owner: WidgetId,
+    ) -> Option<crate::overlay::OverlayId> {
+        let lend = self.focus_lend?;
+        if !self.is_in_lent_menu(owner, lend) {
+            return None;
+        }
+        self.overlay_ancestor_for_widget(owner)
+    }
+
+    /// Whether the dispatch of `event` to `target` is the focus loss that
+    /// lends focus to a context menu opened for `target`.
+    pub(super) fn is_lending_loss(&self, target: WidgetId, event: &WidgetEvent) -> bool {
+        matches!(event, WidgetEvent::FocusLost) && self.lending_to.get() == Some(target)
+    }
+
+    /// Whether `id` is inside the loaned menu, or inside an overlay opened
+    /// from it (a submenu). `false` once the menu has closed.
+    fn is_in_lent_menu(&self, id: WidgetId, lend: FocusLend) -> bool {
+        if self.overlay_manager.overlay(lend.menu).is_none() {
+            return false;
+        }
+        self.overlay_ancestor_for_widget(id).is_some_and(|overlay| {
+            overlay == lend.menu || self.overlay_manager.is_descendant_of(overlay, lend.menu)
+        })
+    }
+
+    /// Where Tab and Shift+Tab step from: the focused widget, or, while focus
+    /// is inside a loaned menu, the widget that lent it, so that Tab from the
+    /// menu goes where Tab from that widget goes.
+    pub(super) fn tab_origin(&self) -> Option<WidgetId> {
+        match self.focus_lend {
+            Some(lend)
+                if self.arena.is_active(lend.owner)
+                    && self
+                        .focused
+                        .is_some_and(|focused| self.is_in_lent_menu(focused, lend)) =>
+            {
+                Some(lend.owner)
+            }
+            _ => self.focused,
+        }
+    }
+
+    /// End a loan of focus to a context menu, if one is running and `target`,
+    /// where focus is about to go (`None`: nowhere), is outside that menu.
+    ///
+    /// Focus coming back to the owner needs nothing more: the owner gains it,
+    /// as from any menu. Focus going anywhere else from inside the menu is
+    /// first handed back to the owner, when it can still take focus, so the
+    /// move that follows takes it from the owner: the owner gains focus and
+    /// then loses it in the ordinary way, and a field ends its edit there, as
+    /// it would had its menu closed before the move.
+    ///
+    /// An owner that cannot take focus back (disabled), or whose menu has
+    /// already closed without handing focus back to it (focus is then on
+    /// nothing, or already elsewhere), is sent an ordinary `FocusLost` instead,
+    /// with no gain before it: the loss it lent ends there. An owner that is
+    /// gone gets nothing.
+    fn end_focus_lend(&mut self, target: Option<WidgetId>, ops: &mut dyn crate::window::WindowOps) {
+        let Some(lend) = self.focus_lend else {
+            return;
+        };
+        if target.is_some_and(|id| self.is_in_lent_menu(id, lend)) {
+            return;
+        }
+        self.focus_lend = None;
+        let owner = lend.owner;
+        if target == Some(owner) || self.focused == Some(owner) || !self.arena.is_active(owner) {
+            return;
+        }
+        let focus_in_menu = self
+            .focused
+            .is_some_and(|focused| self.is_in_lent_menu(focused, lend));
+        if focus_in_menu && self.arena.is_enabled(owner) {
+            self.focus_with_origin_ops(owner, crate::focus::FocusOrigin::Programmatic, &mut *ops);
+        } else {
+            self.dispatch_to_widget(owner, &WidgetEvent::FocusLost, &mut *ops);
+        }
+    }
+
+    /// End a loan whose menu has closed while focus went back to no one, and
+    /// that no focus move has ended yet: the owner gets its ordinary loss now,
+    /// rather than at whatever focus move comes next. Run after a dismissal
+    /// has given focus back, and at the end of a layout pass.
+    pub(crate) fn settle_focus_lend(&mut self, ops: &mut dyn crate::window::WindowOps) {
+        let Some(lend) = self.focus_lend else {
+            return;
+        };
+        if self.overlay_manager.overlay(lend.menu).is_some() {
+            return;
+        }
+        self.end_focus_lend(self.focused, ops);
     }
 
     /// Set focus — the dispatch-path variant that threads `ops` through
@@ -911,10 +1055,39 @@ impl WidgetTree {
     /// `Cycle` scope, so Tab is confined to the modal.
     pub(super) fn cycle_focus(&mut self, reverse: bool, ops: &mut dyn crate::window::WindowOps) {
         let root_scope = self.focus_scope_root();
-
-        if let StepResult::Found(next_id) = navigate_scope(&root_scope, self.focused, reverse, true)
-        {
-            self.focus_with_origin_ops(next_id, crate::focus::FocusOrigin::Keyboard, &mut *ops);
+        // From a loaned context menu, Tab goes where it would from the widget
+        // that lent focus. Landing on that widget again (the only stop) is the
+        // menu handing focus back, as Escape does: no arrival by Tab, so a
+        // field does not select its text.
+        let from = self.tab_origin();
+        let from_menu = from != self.focused;
+        let mut step = navigate_scope(&root_scope, from, reverse, true);
+        // The menu's own rows are stops of the window too: stepping from the
+        // widget passes over them, as Tab out of the menu leaves it.
+        if from_menu {
+            let mut left = 64;
+            while let StepResult::Found(id) = step
+                && left > 0
+                && self
+                    .focus_lend
+                    .is_some_and(|lend| self.is_in_lent_menu(id, lend))
+            {
+                step = navigate_scope(&root_scope, Some(id), reverse, true);
+                left -= 1;
+            }
+        }
+        let next = match step {
+            StepResult::Found(next_id) => Some(next_id),
+            // A single stop stays put, which from the menu is a step back to it.
+            _ => from.filter(|_| from_menu),
+        };
+        if let Some(next_id) = next {
+            let origin = if from_menu && Some(next_id) == from {
+                crate::focus::FocusOrigin::Programmatic
+            } else {
+                crate::focus::FocusOrigin::Keyboard
+            };
+            self.focus_with_origin_ops(next_id, origin, &mut *ops);
         }
         // `Escaped` only reaches here for an empty tree (the root Cycle scope
         // wraps at its ends) — nothing to focus, so leave focus unchanged.
@@ -1320,6 +1493,22 @@ pub(crate) enum FocusRequestMode {
     /// The first focusable descendant only; nothing when there is none
     /// (`EventContext::request_focus_into`, `BuildContext::focus_into`).
     Into,
+}
+
+/// The focus a widget lent to a context menu opened for it (or for a part of it,
+/// such as a data view's row), while the menu holds it.
+///
+/// The widget's focus loss says so
+/// ([`EventContext::focus_lost_to_own_menu`](crate::widget::EventContext::focus_lost_to_own_menu)),
+/// and the loan ends when focus leaves the menu: back to the widget, or, by way
+/// of the widget, anywhere else (`WidgetTree::end_focus_lend`). That is what
+/// lets a field keep its edit through its own Cut, Copy and Paste.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct FocusLend {
+    /// The widget that had focus when the menu opened.
+    owner: WidgetId,
+    /// The menu's overlay.
+    menu: crate::overlay::OverlayId,
 }
 
 /// A focus request whose target was dormant when it was made. See

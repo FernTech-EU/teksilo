@@ -2006,6 +2006,9 @@ impl WidgetTree {
             .collect();
         let dismissed = self.overlay_manager.dismiss_except(&keep);
         self.dormant_dismissed_content(&dismissed, &mut *ops);
+        // A loaned menu closed here hands focus back to no one: its widget
+        // ends the loan with an ordinary loss before the new menu opens.
+        self.settle_focus_lend(&mut *ops);
 
         let content_id = self.add_boxed(menu_widget);
         let prev_focus = self.focused;
@@ -2026,9 +2029,19 @@ impl WidgetTree {
             crate::overlay::DismissBehavior::EscapeOrClickOutside,
         );
         request.destroy_content_on_dismiss = true;
-        self.overlay_manager.show(request);
+        // A menu opened from inside a loaned one (a row of it, by the menu
+        // key) belongs to that loan: parented under the menu it came from, it
+        // closes with it, and focus moving into it keeps the loan running.
+        request.parent_overlay = self.lent_menu_parent_for(owner_id);
+        let menu = self.overlay_manager.show(request);
         if let Some(focus_id) = prev_focus {
             self.record_top_focus_restore(focus_id);
+            // A menu about the focused widget, or a part of it, holds focus on
+            // loan: the widget's loss says so, and an edit it holds outlives
+            // the menu. A menu about an ancestor is about something else.
+            if self.is_descendant_of(owner_id, focus_id) {
+                self.lend_focus_to_menu(focus_id, menu);
+            }
         }
         // Opened without pointing (a key, a screen reader's action): the
         // keyboard drives the menu, so the modality is the keyboard's, and
@@ -2957,6 +2970,7 @@ impl WidgetTree {
                 .with_content_language(self.content_language(id))
                 .with_dispatch_target(target)
                 .with_local_frame(frame);
+            ctx.focus_lost_to_own_menu = self.is_lending_loss(target, event);
             ctx.press_claimed_by_interactive_child =
                 tap_owner.is_some_and(|owner| owner != id && self.is_descendant_of(owner, id));
             // Convert any pointer position into this node's widget-local
@@ -2999,6 +3013,7 @@ impl WidgetTree {
                 .with_content_language(self.content_language(id))
                 .with_dispatch_target(target)
                 .with_local_frame(frame);
+            ctx.focus_lost_to_own_menu = self.is_lending_loss(target, event);
             ctx.press_claimed_by_interactive_child =
                 tap_owner.is_some_and(|owner| owner != id && self.is_descendant_of(owner, id));
             // Convert any pointer position into this node's widget-local
@@ -3103,6 +3118,7 @@ impl WidgetTree {
             .with_content_language(self.content_language(target))
             .with_dispatch_target(target)
             .with_local_frame(frame);
+        ctx.focus_lost_to_own_menu = self.is_lending_loss(target, event);
         let gesture_cx = self.recognizer_context(target);
         let arena_blocked = self.sequence_blocks_arena(target);
         let WidgetTree {

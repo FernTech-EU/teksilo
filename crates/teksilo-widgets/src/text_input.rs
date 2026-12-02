@@ -73,6 +73,8 @@
 mod widget_impl;
 
 #[cfg(test)]
+mod own_menu_tests;
+#[cfg(test)]
 mod tests;
 
 use std::rc::Rc;
@@ -529,7 +531,10 @@ impl TextInput {
     /// (its [validator](Self::validator) has run). Only a real focus loss
     /// invokes it: a click on a control that takes no focus (a toolbar
     /// button) has the field commit while it keeps focus, and this waits for
-    /// focus to leave. Forwarded to `TextInputField`.
+    /// focus to leave. Nor does the field's own context menu taking focus:
+    /// focus comes back to the field when the menu closes, and this runs when
+    /// focus leaves the field, or leaves the menu for anywhere else.
+    /// Forwarded to `TextInputField`.
     pub fn on_blur_fn(mut self, f: impl Fn(&mut EventContext) + 'static) -> Self {
         self.on_blur = Some(Box::new(f));
         self
@@ -541,7 +546,10 @@ impl TextInput {
     /// (`focus_on_click(false)`, a toolbar button) while the field keeps
     /// focus, or on a real blur, whichever comes first; a blur right after
     /// such a commit, with nothing typed since, does not run it again.
-    /// `on_blur_fn` means focus left. Forwarded to `TextInputField`.
+    /// `on_blur_fn` means focus left. Opening the field's own context menu
+    /// (a right-click, the menu key, Shift+F10) commits nothing, so an edit
+    /// the app ends here outlives the menu's Cut, Copy and Paste. Forwarded to
+    /// `TextInputField`.
     pub fn on_commit_fn(mut self, f: impl Fn(&mut EventContext) + 'static) -> Self {
         self.on_commit = Some(Box::new(f));
         self

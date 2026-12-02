@@ -163,6 +163,21 @@ impl WidgetTree {
         mark: DismissMark,
         ops: &mut dyn crate::window::WindowOps,
     ) -> Option<WidgetId> {
+        let focused = self.return_focus_after_dismissal_inner(target, mark, &mut *ops);
+        // A loaned context menu among the dismissed whose focus went back to
+        // no one ends its loan here, not at the next unrelated focus move.
+        self.settle_focus_lend(&mut *ops);
+        focused
+    }
+
+    /// [`return_focus_after_dismissal`](Self::return_focus_after_dismissal)
+    /// without the loan settlement.
+    fn return_focus_after_dismissal_inner(
+        &mut self,
+        target: Option<WidgetId>,
+        mark: DismissMark,
+        ops: &mut dyn crate::window::WindowOps,
+    ) -> Option<WidgetId> {
         if let Some(id) = target
             && self.can_take_restored_focus(id)
         {
