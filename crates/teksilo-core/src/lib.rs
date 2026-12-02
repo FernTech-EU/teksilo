@@ -50,6 +50,7 @@ pub mod telemetry;
 pub mod text_input_document;
 pub mod text_surface;
 pub mod text_touch;
+pub mod wake;
 pub mod widget;
 pub mod widget_builder;
 pub mod widget_builder_branching;

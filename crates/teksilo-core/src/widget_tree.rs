@@ -1501,9 +1501,12 @@ impl WidgetTree {
     }
 
     /// Clone the shared wake-at deadline cell. Widgets stash this in
-    /// their state and call `request_wake_at` from frame-tick effects
-    /// to schedule a one-shot deadline without keeping the event loop
-    /// in `Poll` mode. On the next `layout()` at or past the deadline,
+    /// their state and pass it to [`crate::wake::request_wake_at`] from
+    /// frame-tick effects to schedule a one-shot deadline without keeping
+    /// the event loop in `Poll` mode. Never write a deadline into the cell
+    /// with `set(Some(..))`: the cell is shared by every timer in the
+    /// window, and a later deadline written that way drops an earlier
+    /// one. See [`crate::wake`]. On the next `layout()` at or past the deadline,
     /// the tree auto-arms `frame_tick_requested` so the effect runs on
     /// the wake-up pass. Canonical use: the rich text editor's caret
     /// blink schedules a 500 ms wake instead of pumping every frame.
@@ -1515,12 +1518,7 @@ impl WidgetTree {
     /// deadline — keeps the earlier instant so the most urgent wake
     /// wins.
     pub fn request_wake_at(&self, at: std::time::Instant) {
-        let current = self.pending_wake_at.get();
-        let merged = match current {
-            Some(existing) if existing <= at => existing,
-            _ => at,
-        };
-        self.pending_wake_at.set(Some(merged));
+        crate::wake::request_wake_at(&self.pending_wake_at, at);
     }
 
     /// The per-frame delta-seconds signal. Observers fire **only on frames

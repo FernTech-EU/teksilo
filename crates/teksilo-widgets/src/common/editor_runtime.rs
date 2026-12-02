@@ -433,11 +433,7 @@ impl CaretBlink {
                 let next = last + interval;
                 // Never push an earlier pending wake-up later — another
                 // subsystem may need the loop awake before our next toggle.
-                let merged = match wake.get() {
-                    Some(existing) if existing <= next => existing,
-                    _ => next,
-                };
-                wake.set(Some(merged));
+                teksilo_core::wake::request_wake_at(wake, next);
             }
             return;
         }

@@ -445,12 +445,25 @@ impl<'a> BuildContext<'a> {
     }
 
     /// Clone the shared wake-at deadline cell. Stash it on widget
-    /// state and set `Some(instant)` from a frame-tick effect to
-    /// schedule a one-shot deadline wake-up without keeping the event
-    /// loop in `Poll` mode. See `WidgetTree::wake_at_handle` for
-    /// the underlying mechanism.
+    /// state and pass it to [`crate::wake::request_wake_at`] from a
+    /// frame-tick effect to schedule a one-shot deadline wake-up without
+    /// keeping the event loop in `Poll` mode.
+    ///
+    /// Do not write a deadline into the cell with `set(Some(..))`. Every
+    /// timer in the window shares it, and a later deadline written that
+    /// way drops an earlier one another timer is waiting for. See
+    /// [`crate::wake`].
     pub fn wake_at_handle(&self) -> std::rc::Rc<std::cell::Cell<Option<std::time::Instant>>> {
         self.tree.wake_at_handle()
+    }
+
+    /// Ask for a one-shot wake at `at`, keeping an earlier deadline that
+    /// is already pending. The build-time form of
+    /// [`crate::wake::request_wake_at`]; a frame-tick effect, which has no
+    /// `BuildContext`, keeps [`wake_at_handle`](Self::wake_at_handle) and
+    /// calls that function.
+    pub fn request_wake_at(&self, at: std::time::Instant) {
+        self.tree.request_wake_at(at);
     }
 
     /// Register a scoped effect tied to this build cycle.

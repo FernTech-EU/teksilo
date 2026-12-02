@@ -227,18 +227,16 @@ impl Widget for StepButton {
                         });
                         // Schedule a wake-up for the next tick and
                         // ask for a frame so the event loop pumps
-                        // us back through here.
-                        wake_for_tick.set(Some(new_next));
+                        // us back through here. Merged, like every
+                        // other write to the window's one deadline:
+                        // a plain `set` here pushed back a sooner
+                        // wake some other timer was waiting for.
+                        teksilo_core::wake::request_wake_at(&wake_for_tick, new_next);
                         frame_for_tick.set(true);
                     } else {
                         // Not time yet — make sure we're scheduled
                         // to wake when it is.
-                        let current = wake_for_tick.get();
-                        let merged = match current {
-                            Some(existing) if existing <= next_fire => existing,
-                            _ => next_fire,
-                        };
-                        wake_for_tick.set(Some(merged));
+                        teksilo_core::wake::request_wake_at(&wake_for_tick, next_fire);
                     }
                 }
             });
@@ -295,12 +293,7 @@ impl Widget for StepButton {
                                 next_fire: first_fire,
                                 interval: START_INTERVAL_SECS,
                             });
-                            let current = wake_for_pointer.get();
-                            let merged = match current {
-                                Some(existing) if existing <= first_fire => existing,
-                                _ => first_fire,
-                            };
-                            wake_for_pointer.set(Some(merged));
+                            teksilo_core::wake::request_wake_at(&wake_for_pointer, first_fire);
                             frame_for_pointer.set(true);
                         }
                         EventResponse::Handled

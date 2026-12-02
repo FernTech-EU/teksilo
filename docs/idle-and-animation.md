@@ -236,6 +236,41 @@ of the four gates. `ctx.prefers_reduced_motion()` is a fifth pre-gate
 for decorative motion: honor it, and you get the zero-motion
 accessibility behavior and a free idle win.
 
+### One deadline per window
+
+A timer that is not an animation (a caret blink, a toast leaving, an autosave,
+a debounce) wakes the loop through the window's one deadline, the cell
+`ctx.wake_at_handle()` returns. Every timer in the window shares that cell, so
+it has one rule: a deadline may be moved earlier, never later.
+
+Ask for a wake with `teksilo::core::wake::request_wake_at(&cell, at)`, or
+`ctx.request_wake_at(at)` while building. Never write `cell.set(Some(at))`:
+when `at` is later than what the cell held, the earlier wake is dropped, and
+the timer that asked for it runs late by as long as yours is. The bug only
+shows when two timers are pending at once, which is why it survives testing.
+
+The cell is one-shot. The tree clears it on the layout pass that finds the
+deadline reached and fires the frame tick on that pass. So the shape of a
+timer is a frame-tick effect that looks at the clock, does what is due, and
+asks again for what is not yet:
+
+```rust
+let wake = ctx.wake_at_handle();
+let tick = ctx.frame_tick();
+ctx.effect(&tick, move |_| {
+    let now = std::time::Instant::now();
+    if now >= due.get() {
+        fire();
+    } else {
+        teksilo::core::wake::request_wake_at(&wake, due.get());
+    }
+});
+```
+
+Re-asking on every tick is what makes two timers coexist: when the earlier
+one fires, the later one's effect runs on the same pass and puts its own
+deadline back.
+
 ## Off-thread content: `RepaintTrigger`
 
 `ctx.request_frame()` is the UI-thread way to ask for a redraw. But some

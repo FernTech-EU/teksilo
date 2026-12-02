@@ -13,6 +13,29 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+### Added
+
+#### Core
+
+- **`teksilo_core::wake::request_wake_at` and `BuildContext::request_wake_at`.**
+  The window's one wake deadline (`wake_at_handle()`) is shared by every timer
+  in it, and the rule that keeps them from starving each other, earlier wins,
+  was only written down inside `WidgetTree`. A frame-tick effect holds the
+  bare cell, so widgets and applications each merged by hand, or wrote
+  `set(Some(at))` and dropped a sooner wake another timer was waiting for.
+  The function is that merge, callable with the cell alone;
+  `docs/idle-and-animation.md` has the pattern.
+
+### Fixed
+
+#### Widgets
+
+- **A spin box's repeat no longer pushes back a sooner wake.** Holding a step
+  button wrote its next repeat straight into the window's wake deadline. A
+  caret blink, a toast's timer or an application timer due before that repeat
+  was then served late. The caret, the toast host and the step button now all
+  go through `request_wake_at`.
+
 ## [0.30.2] - 2026-12-02
 
 ### Added

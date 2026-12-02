@@ -236,12 +236,7 @@ fn schedule_toast_wake(
             None => return, // nothing left to wait for
         }
     };
-    let target = now + delay;
-    let merged = match wake_at.get() {
-        Some(existing) if existing <= target => existing,
-        _ => target,
-    };
-    wake_at.set(Some(merged));
+    teksilo_core::wake::request_wake_at(wake_at, now + delay);
 }
 
 impl Widget for ToastHost {
