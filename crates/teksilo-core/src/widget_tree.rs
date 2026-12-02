@@ -883,6 +883,9 @@ pub struct WidgetTree {
     /// `Rc<Cell>` so the shared `&self` paths can toggle it like
     /// `frame_tick_requested`.
     pub(crate) a11y_update_requested: std::rc::Rc<std::cell::Cell<bool>>,
+    /// Messages queued through an [`AnnouncerHandle`](crate::announcer::AnnouncerHandle),
+    /// handed to the announcers at the next accessibility update.
+    pub(crate) deferred_announcements: crate::announcer::DeferredAnnouncements,
     /// Delayed frame wake-up deadline. Widgets that need to schedule
     /// a future frame without pumping at full framerate (caret blink,
     /// etc.) store the target instant here via
@@ -1285,6 +1288,7 @@ impl WidgetTree {
             frame_tick_armed_by_subscribers: false,
             in_focus_dispatch: std::rc::Rc::new(std::cell::Cell::new(false)),
             a11y_update_requested: std::rc::Rc::new(std::cell::Cell::new(false)),
+            deferred_announcements: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
             pending_wake_at: std::rc::Rc::new(std::cell::Cell::new(None)),
             pending_mount_actions: Vec::new(),
             last_frame_time: None,
@@ -1592,6 +1596,16 @@ impl WidgetTree {
         // happened to redraw.
         self.request_accessibility_update();
         self.request_frame();
+    }
+
+    /// A handle that speaks to the screen reader from code that holds no
+    /// context. See [`AnnouncerHandle`](crate::announcer::AnnouncerHandle).
+    pub fn announcer_handle(&self) -> crate::announcer::AnnouncerHandle {
+        crate::announcer::AnnouncerHandle::new(
+            self.deferred_announcements.clone(),
+            self.a11y_update_requested.clone(),
+            self.frame_tick_requested.clone(),
+        )
     }
 
     /// Clone the shared "accessibility re-walk requested" flag, for the same

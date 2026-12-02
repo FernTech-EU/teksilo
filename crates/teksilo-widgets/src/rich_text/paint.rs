@@ -68,6 +68,10 @@ pub struct PaintParams<'a> {
     /// from the caret policy, `has_focus`, the blink state and `window_active`
     /// — an inactive window hides the caret whatever the policy says.
     pub draw_caret: bool,
+    /// Glyphs drawn with the document's, after them and before the caret: an
+    /// inline suggestion (see `inline_suggestion`), which is no part of the
+    /// frame the typesetter rendered. In the frame's coordinates.
+    pub extra_glyphs: &'a [GlyphQuad],
 }
 
 /// Run the four-pass walker.
@@ -83,6 +87,7 @@ pub fn paint_frame(canvas: &mut Canvas, params: PaintParams<'_>) {
         selected_image_out,
         resize_preview,
         draw_caret,
+        extra_glyphs,
     } = params;
 
     let offset_x = origin.x;
@@ -90,6 +95,7 @@ pub fn paint_frame(canvas: &mut Canvas, params: PaintParams<'_>) {
 
     paint_backgrounds(canvas, &frame.decorations, offset_x, offset_y);
     paint_glyphs(canvas, &frame.glyphs, offset_x, offset_y);
+    paint_glyphs(canvas, extra_glyphs, offset_x, offset_y);
     paint_images(
         canvas,
         &frame.images,

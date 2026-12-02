@@ -599,6 +599,13 @@ and macOS posts no notification for one. So a message that must be heard the
 moment it appears needs a live region on every platform, and one without it
 is heard on the next arrival, the same on all three.
 
+A widget that learns what to say where no context reaches (a frame tick, its
+paint pass, a handle method an application calls from a callback) stashes
+`BuildContext::announcer_handle()` at build and calls `announce` on it. The
+message joins the same announcer at the tree's next accessibility update, as
+one from `ctx.announce` does, and the handle asks for that update itself.
+`RichTextEditor` announces an inline suggestion this way as it first draws it.
+
 ---
 
 ## Testing patterns

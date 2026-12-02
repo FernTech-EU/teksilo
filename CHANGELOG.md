@@ -26,6 +26,43 @@ by crate for clarity, not because crates version independently.
   from the app) goes through the widget first. A widget disabled meanwhile, or
   whose menu closed giving focus to nobody, gets an ordinary loss alone. So
   the loan always ends with a focus gain or an ordinary loss.
+- **`AnnouncerHandle`, to speak to a screen reader away from any context.**
+  `BuildContext::announcer_handle()` (and `WidgetTree::announcer_handle()`)
+  hands out a cloneable handle whose `announce` and `announce_with` queue a
+  message for the tree's next accessibility update, where it joins the
+  framework's announcer exactly as one queued through `ctx.announce` does. For
+  a widget that learns what to say in a frame tick, a paint pass or a handle
+  method an application calls.
+
+#### Text
+
+- **`RichTextEngine::place_inline_run` and `inline_run_glyphs`.** Lay out a
+  run of text that is not in the document in a flow of its own, in the format
+  of the text before the caret and at the editor's font scale, and place its
+  glyphs after the caret on the caret's baseline. Refused, with an
+  `InlineRunRefusal` saying why, where text follows the caret on its line,
+  where the run does not fit, in right-to-left text and outside the document's
+  own column.
+
+#### Widgets
+
+- **An inline suggestion in `RichTextEditor`.** `EditorHandle::set_inline_suggestion`
+  shows an `InlineSuggestion` after the caret: text that is not in the
+  document (the rest of a name the writer is typing, say), drawn in the
+  secondary text colour, in italics when asked. Tab accepts it and Escape
+  dismisses it, through `on_inline_suggestion_accepted` and
+  `on_inline_suggestion_dismissed`; the application inserts the text itself,
+  with its own formatting and undo grouping. It is never saved, found,
+  exported, copied, undone or read out as the paragraph's text, and the editor
+  clears it on its own when the caret moves, a selection opens, the text
+  changes, focus leaves, the editor turns read-only or an input method starts
+  composing. Set again after each letter from `on_change`, it never leaves the
+  screen, and its announcement, which the application provides, is spoken once.
+  It is drawn over the line rather than laid out into it, so it is only shown
+  where nothing but whitespace follows the caret on its line and it fits, in
+  left-to-right text outside tables and block quotations; elsewhere
+  `set_inline_suggestion` returns `false` and Tab and Escape do what they
+  always did.
 
 ### Fixed
 

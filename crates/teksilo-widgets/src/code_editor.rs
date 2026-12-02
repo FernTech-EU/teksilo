@@ -372,6 +372,7 @@ impl Widget for CodeEditorBody {
                     selected_image_out: None,
                     resize_preview: None,
                     draw_caret: caret_on,
+                    extra_glyphs: &[],
                 },
             );
         };

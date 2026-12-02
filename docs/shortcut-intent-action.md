@@ -927,6 +927,14 @@ let composer = VStack::new()
     });
 ```
 
+While a `RichTextEditor` shows an inline suggestion
+(`EditorHandle::set_inline_suggestion`), plain Tab accepts it and plain Escape
+dismisses it, in stage 3, before anything else those keys do in the editor
+(indent, the next table cell, a tab character). Stages 1 and 2 are unchanged:
+an application shortcut or an `on_key_preview` on either key still takes it
+first, and Ctrl+Tab, which carries a modifier, still leaves the editor. With
+no suggestion shown, both keys reach the editor as before.
+
 To have Shift+Enter start a new paragraph instead, claim it in the same
 `on_key_preview` and call `EditorHandle::insert_block()`. Shift+Enter is a
 key of the editor, not a shortcut, for the same reason: a shortcut would

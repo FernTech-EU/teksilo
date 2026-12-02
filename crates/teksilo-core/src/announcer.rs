@@ -127,6 +127,69 @@ use std::time::{Duration, Instant};
 
 use accesskit::{Live, NodeId, Role};
 
+/// The messages an [`AnnouncerHandle`] queued, waiting for the tree's next
+/// accessibility update.
+pub(crate) type DeferredAnnouncements = std::rc::Rc<std::cell::RefCell<Vec<(String, Politeness)>>>;
+
+/// Speak to the screen reader from code that holds no context: a frame-tick
+/// effect, a widget's paint pass, a handle method an application calls from a
+/// callback.
+///
+/// [`EventContext::announce`](crate::widget::EventContext::announce) and
+/// [`BuildContext::announce`](crate::BuildContext::announce) are the entry
+/// points wherever a context is at hand. A widget that learns what it has
+/// to say only later, away from any context (an editor showing an inline
+/// suggestion an application set through its handle), stashes this handle
+/// from [`BuildContext::announcer_handle`](crate::BuildContext::announcer_handle)
+/// instead. Its message joins the same announcer, at the tree's next
+/// accessibility update, and is spoken exactly as one queued through a context
+/// would be: from a node the tree has never had, never in an update that moves
+/// focus. Queuing asks for that update and for a frame.
+///
+/// Cloneable and cheap; it holds the tree's queue by `Rc`, so it is not `Send`.
+/// A message queued after its tree was dropped is never spoken.
+#[derive(Clone)]
+pub struct AnnouncerHandle {
+    queue: DeferredAnnouncements,
+    accessibility_requested: std::rc::Rc<std::cell::Cell<bool>>,
+    frame_requested: std::rc::Rc<std::cell::Cell<bool>>,
+}
+
+impl std::fmt::Debug for AnnouncerHandle {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AnnouncerHandle")
+            .field("queued", &self.queue.borrow().len())
+            .finish()
+    }
+}
+
+impl AnnouncerHandle {
+    pub(crate) fn new(
+        queue: DeferredAnnouncements,
+        accessibility_requested: std::rc::Rc<std::cell::Cell<bool>>,
+        frame_requested: std::rc::Rc<std::cell::Cell<bool>>,
+    ) -> Self {
+        Self {
+            queue,
+            accessibility_requested,
+            frame_requested,
+        }
+    }
+
+    /// Speak `message` to the screen reader, politely.
+    pub fn announce(&self, message: impl Into<String>) {
+        self.announce_with(message, Politeness::Polite);
+    }
+
+    /// Speak `message` to the screen reader at the given urgency. See
+    /// [`EventContext::announce_with`](crate::widget::EventContext::announce_with).
+    pub fn announce_with(&self, message: impl Into<String>, politeness: Politeness) {
+        self.queue.borrow_mut().push((message.into(), politeness));
+        self.accessibility_requested.set(true);
+        self.frame_requested.set(true);
+    }
+}
+
 /// How long a message's node stays in the tree after it is spoken.
 ///
 /// A reader asks the node for its role or name when it handles the event, not

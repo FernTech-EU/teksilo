@@ -37,6 +37,9 @@ use crate::shared_typesetter::SharedTypesetter;
 use crate::typesetter_bridge::TypesetterBridge;
 use crate::typography_defaults::{self, BaseFont, EditorTypographyDefaults};
 
+mod inline_run;
+pub use inline_run::{InlineRunPlacement, InlineRunRefusal};
+
 /// Wrap mode chosen at construction; forwarded to the owned
 /// [`DocumentFlow`] via `set_content_width_auto()` or
 /// `set_content_width(INFINITY)`.
@@ -69,6 +72,9 @@ pub struct RichTextEngine {
     /// transient edits. See
     /// [`set_shows_transient_edits`](Self::set_shows_transient_edits).
     shows_transient_edits: bool,
+    /// The run [`place_inline_run`](Self::place_inline_run) placed last, laid
+    /// out in a flow of its own.
+    inline_run: Option<inline_run::InlineRun>,
 }
 
 impl std::fmt::Debug for RichTextEngine {
@@ -96,6 +102,7 @@ impl RichTextEngine {
             typography_defaults: EditorTypographyDefaults::default(),
             text_style: None,
             shows_transient_edits: true,
+            inline_run: None,
         };
         engine.flow.set_content_width_auto();
         engine
@@ -123,6 +130,7 @@ impl RichTextEngine {
             typography_defaults: EditorTypographyDefaults::default(),
             text_style: None,
             shows_transient_edits: true,
+            inline_run: None,
         };
         engine.flow.set_content_width_auto();
         engine

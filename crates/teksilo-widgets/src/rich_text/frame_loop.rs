@@ -216,6 +216,11 @@ pub(crate) fn tick(state: &mut EditorState, delta: f32) -> bool {
     // laid out.
     let had_events = catch_up_layout(state);
 
+    // An inline suggestion the writer typed into keeps the rest of it for one
+    // more frame, for an application that renews it from a frame tick of its
+    // own (see `inline_suggestion`).
+    super::inline_suggestion::tick(state);
+
     // Caret blink: see `common::editor_runtime::CaretBlink`. Driven by
     // wall-clock time (not accumulated delta) so the cadence stays locked to
     // real seconds under irregular frame pacing, and gated on

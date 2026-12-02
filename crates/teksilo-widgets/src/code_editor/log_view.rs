@@ -868,6 +868,7 @@ impl Widget for LogViewBody {
                     selected_image_out: None,
                     resize_preview: None,
                     draw_caret: false,
+                    extra_glyphs: &[],
                 },
             );
         });

@@ -250,6 +250,13 @@ pub(super) fn handle_key(
         finish_composition(state, ctx);
     }
 
+    // Tab accepts and Escape dismisses an inline suggestion on show, ahead of
+    // everything those keys otherwise do here (indent, the next cell, a tab,
+    // a link stop). With none shown they fall through unchanged.
+    if let Some(response) = super::inline_suggestion::handle_key(state, key, *modifiers, ctx) {
+        return response;
+    }
+
     // Enter with the caret on a link follows it, in an editor that takes no
     // new paragraph (a viewer) and follows links: the keyboard's form of a
     // click on the link. Resolved before the state is borrowed for the key,
@@ -1660,6 +1667,9 @@ fn handle_ime_composition(
         super::frame_loop::flush_pending_chars(st);
         st.composition.reconcile(&st.document);
         if !st.composition.is_live(&st.document) {
+            // A composition starting takes an inline suggestion away: the
+            // input method shows its own candidates where it would be drawn.
+            super::inline_suggestion::composition_started(st);
             st.composition.begin(&st.document);
             // The first update of a composition that takes the place of text
             // already in the document. Later updates name the same text, which

@@ -827,6 +827,13 @@ pub(crate) struct EditorState {
     pub on_image_activated: Option<
         std::rc::Rc<dyn Fn(&super::ImageActivation, &mut teksilo_core::widget::EventContext)>,
     >,
+    /// The inline suggestion an application set after the caret, the
+    /// callbacks it takes, and what was last announced of it. See
+    /// [`super::inline_suggestion`].
+    pub inline_suggestion: super::inline_suggestion::SuggestionState,
+    /// Speaks to the screen reader from where no context reaches (the paint
+    /// pass announces an inline suggestion as it appears). Stashed at build.
+    pub announcer: Option<teksilo_core::AnnouncerHandle>,
 }
 
 /// Per-synthetic-NodeId element reference populated during the
@@ -1201,6 +1208,8 @@ impl EditorState {
             on_files_dropped: None,
             on_image_resized: None,
             on_image_activated: None,
+            inline_suggestion: Default::default(),
+            announcer: None,
             select_all_level: 0,
             accessibility_flow_snapshot: RefCell::new(None),
             link_nodes: RefCell::new(std::collections::HashMap::new()),

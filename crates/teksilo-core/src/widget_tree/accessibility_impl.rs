@@ -113,6 +113,17 @@ impl WidgetTree {
         // queued, or one still waiting, asks for another sync and another
         // frame; one whose messages are only lingering asks the event loop to
         // wake when the next is due to leave.
+        // What an `AnnouncerHandle` queued away from any context joins the
+        // announcers here, before they step, as if it had been queued through
+        // one. Its handle asked for this update, so the drain above has
+        // already marked the tree dirty.
+        let deferred = std::mem::take(&mut *self.deferred_announcements.borrow_mut());
+        for (message, politeness) in deferred {
+            match politeness {
+                crate::announcer::Politeness::Polite => self.announcer_polite.push(message),
+                crate::announcer::Politeness::Assertive => self.announcer_assertive.push(message),
+            }
+        }
         self.step_announcers();
 
         if !self.a11y_dirty

@@ -347,6 +347,7 @@ fn magnifier_painter(state: SharedState) -> LensPainter {
                     // of its own; the selection band the frame already carries
                     // is what a handle drag is aiming at.
                     draw_caret: false,
+                    extra_glyphs: &[],
                 },
             );
         });

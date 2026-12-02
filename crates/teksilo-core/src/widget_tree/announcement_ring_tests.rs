@@ -542,3 +542,24 @@ fn recording_switched_off_and_on_between_updates_misses_nothing() {
     text.set("Enregistré".to_string());
     assert_eq!(heard(&mut tree, &mut seen), polite("Enregistré"));
 }
+
+/// A message queued through an `AnnouncerHandle`, away from any context, is
+/// spoken at the next update like one queued through the tree, asks for that
+/// update and a frame itself, and is spoken once.
+#[test]
+fn a_message_queued_through_a_handle_is_heard_at_the_next_update() {
+    let (mut tree, mut seen) = settled(|tree| {
+        tree.add(FillWidget::new());
+    });
+    let handle = tree.announcer_handle();
+    let _ = tree.take_frame_tick_request();
+    handle.announce("Suggestion : Nautilus");
+    assert!(tree.frame_requested(), "queuing asks for a frame");
+    assert_eq!(heard(&mut tree, &mut seen), polite("Suggestion : Nautilus"));
+    assert!(heard(&mut tree, &mut seen).is_empty(), "said once");
+    handle.announce_with("Refusé", crate::announcer::Politeness::Assertive);
+    assert_eq!(
+        heard(&mut tree, &mut seen),
+        vec![("Refusé".to_string(), true)]
+    );
+}

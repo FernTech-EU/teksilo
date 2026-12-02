@@ -65,6 +65,12 @@ should show them. A custom view does the same with
 `TextDocument::snapshot_recorded_flow_masked` and its siblings, and places
 its cursor with `TextCursor::recorded_position` and `recorded_anchor`.
 
+A composition starting in a `RichTextEditor` takes away an inline suggestion
+the application showed after the caret (`EditorHandle::set_inline_suggestion`):
+the input method draws its own candidates there. The suggestion is no
+transient edit and never enters the document; the application sets it again
+once the composition is committed, if it still applies.
+
 ## 2. `ImeCommit`
 
 A widget receives the text as `WidgetEvent::ImeCommit`:

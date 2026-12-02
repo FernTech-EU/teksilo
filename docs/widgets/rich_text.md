@@ -73,6 +73,8 @@ Rich text editor and viewer widget.
 | `Self` | [`on_image_missing(resolve: impl Fn(&str) -> Option<(String, Vec<u8>)> + 'static)`](#richtexteditor-on_image_missing) |
 | `Self` | [`on_files_dropped(handler: impl Fn(&[std::path::PathBuf], &mut teksilo_core::widget::EventContext) + 'static)`](#richtexteditor-on_files_dropped) |
 | `Self` | [`on_image_resized(handler: impl Fn(&ImageResize, &mut teksilo_core::widget::EventContext) + 'static)`](#richtexteditor-on_image_resized) |
+| `Self` | [`on_inline_suggestion_accepted(handler: impl Fn(&InlineSuggestion, &mut teksilo_core::widget::EventContext) + 'static)`](#richtexteditor-on_inline_suggestion_accepted) |
+| `Self` | [`on_inline_suggestion_dismissed(handler: impl Fn(&InlineSuggestion, &mut teksilo_core::widget::EventContext) + 'static)`](#richtexteditor-on_inline_suggestion_dismissed) |
 | `Self` | [`on_image_activated(handler: impl Fn(&ImageActivation, &mut teksilo_core::widget::EventContext) + 'static)`](#richtexteditor-on_image_activated) |
 | | **Methods** |
 |  | [`set_highlight_mask(mask: teksilo_text::text_document::HighlightMask)`](#richtexteditor-set_highlight_mask) |
@@ -317,6 +319,10 @@ Rich text editor and viewer widget.
 | `Signal<u64>` | [`format_version()`](#editorhandle-format_version) |
 | `usize` | [`cursor_position()`](#editorhandle-cursor_position) |
 | `bool` | [`is_composing()`](#editorhandle-is_composing) |
+| `bool` | [`set_inline_suggestion(suggestion: InlineSuggestion)`](#editorhandle-set_inline_suggestion) |
+|  | [`clear_inline_suggestion()`](#editorhandle-clear_inline_suggestion) |
+| `Option<InlineSuggestion>` | [`inline_suggestion()`](#editorhandle-inline_suggestion) |
+| `bool` | [`inline_suggestion_shown()`](#editorhandle-inline_suggestion_shown) |
 | `Signal<usize>` | [`cursor_position_signal()`](#editorhandle-cursor_position_signal) |
 | `Signal<usize>` | [`cursor_anchor_signal()`](#editorhandle-cursor_anchor_signal) |
 | `Signal<bool>` | [`has_selection()`](#editorhandle-has_selection) |
@@ -379,6 +385,50 @@ sends on Enter does, still lets Shift+Enter reach the editor, which now
 breaks the line instead of starting a paragraph. A host that wants a new
 paragraph there claims Shift+Enter as well and calls
 `EditorHandle::insert_block`.
+
+#### Inline suggestion
+
+An application can show text after the caret that is not in the document,
+such as the rest of a name the writer is typing: "Nau" typed, "tilus" drawn
+dim after the caret. `EditorHandle::set_inline_suggestion` shows an
+`InlineSuggestion` in the theme's secondary text colour (the placeholder's),
+in the size and on the baseline of the text before the caret, in italics
+when asked. Tab accepts it and Escape dismisses it, through
+`RichTextEditor::on_inline_suggestion_accepted` and
+`RichTextEditor::on_inline_suggestion_dismissed`; the editor inserts
+nothing itself. With none shown, Tab and Escape do what they always do, and
+the application's shortcuts on either key still come first.
+
+It is never part of the document: not saved, found, exported, copied, undone
+or read out as the paragraph's text. It belongs to one caret position and
+one state of the text, and goes on its own when the caret moves, a
+selection opens, the text changes, focus leaves, the editor is parked or
+turns read-only, or an input method starts composing. An application keeps
+it up while the writer types the name by setting it again after each
+letter, from `RichTextEditor::on_change` (which runs in the frame of the
+typing, before it is drawn) or from a frame tick of its own: a letter that
+is the suggestion's next one keeps the rest of it on screen until the end of
+the editor's next frame.
+
+**Drawn over the line, not laid out into it.** text-typeset gives every
+character it lays out a document position, so a run inserted into the line
+would move the caret, hit testing, selection and accessibility after it. The
+suggestion is therefore laid out on its own and drawn only where nothing has
+to move for it: nothing but whitespace after the caret on its line (the end
+of a paragraph, mostly), room for it before the right edge, left-to-right
+text, and a paragraph of the document's own column rather than a table cell
+or a block quotation. Elsewhere `set_inline_suggestion` returns `false`
+(`EditorHandle::inline_suggestion_shown` says the same later) and nothing
+is drawn. A click or tap on it places the caret where it already is and
+leaves it showing; a click or tap anywhere else moves the caret and clears
+it. Neither accepts it, since a click past the end of a line is how a writer
+puts the caret there.
+
+A screen reader is told the application's own sentence for it
+(`InlineSuggestion::announcement`), politely, when it first appears, and
+not again while it is renewed with the same sentence. The editor reports
+`AutoComplete::Inline` while an accept callback is installed. Accepting
+announces nothing: the inserted text is heard as any edit is.
 
 #### Pan to scroll
 
@@ -2233,6 +2283,37 @@ Fired once, on release. During the drag the widget shows an outline at
 the proposed size, which costs no relayout and keeps one gesture to one
 entry on the host's undo stack.
 
+<a id="richtexteditor-on_inline_suggestion_accepted"></a>
+
+#### `pub fn on_inline_suggestion_accepted( self, handler: impl Fn(&InlineSuggestion, &mut teksilo_core::widget::EventContext) + 'static, ) -> Self`
+
+Install a callback fired when the writer accepts the
+`inline suggestion` on show, with
+Tab.
+
+The editor inserts nothing itself: the callback does, through an
+`EditorHandle` (capture a `WeakEditorHandle`), with the formatting
+and the undo grouping the application wants. The suggestion it receives
+is what was on screen, so after letters the writer typed into it, only
+what is left of it. It runs with the editor free, from the key's
+handler, after the suggestion was cleared. Nothing is announced: the
+text it inserts is heard as any edit is.
+
+While it is installed the editor tells assistive technology that it
+completes inline (`AutoComplete::Inline`). Replaces any prior callback.
+
+<a id="richtexteditor-on_inline_suggestion_dismissed"></a>
+
+#### `pub fn on_inline_suggestion_dismissed( self, handler: impl Fn(&InlineSuggestion, &mut teksilo_core::widget::EventContext) + 'static, ) -> Self`
+
+Install a callback fired when the writer dismisses the
+`inline suggestion` on show, with
+Escape, after the editor cleared it.
+
+For an application that stops proposing a name the writer turned down.
+Not called when a suggestion goes because the caret moved or the text
+changed. Replaces any prior callback.
+
 <a id="richtexteditor-on_image_activated"></a>
 
 #### `pub fn on_image_activated( self, handler: impl Fn(&ImageActivation, &mut teksilo_core::widget::EventContext) + 'static, ) -> Self`
@@ -3383,6 +3464,74 @@ what a host that recomputes highlights on a frame tick must read. Mirrors
 
 `true` while an IME composition is actively in progress. Mirrors
 `RichTextEditor::is_composing`.
+
+<a id="editorhandle-set_inline_suggestion"></a>
+
+#### `pub fn set_inline_suggestion(&self, suggestion: InlineSuggestion) -> bool`
+
+Show `suggestion` after the caret: text that is not in the document,
+drawn in the secondary text colour, which Tab accepts and Escape
+dismisses. Returns whether it is shown.
+
+It is never part of the document: not saved, found, exported, copied,
+undone or read out as the paragraph's text. On Tab the editor calls
+`on_inline_suggestion_accepted`
+and the application inserts the text; on Escape it calls
+`on_inline_suggestion_dismissed`.
+With no suggestion shown both keys do what they always do. The
+application's shortcuts on Tab or Escape still come first, and Ctrl+Tab
+still leaves the editor.
+
+**It belongs to the caret and the text as they are now.** The editor
+clears it on its own when the caret moves, a selection opens, the text
+changes, focus leaves, the editor is parked or turns read-only, or an
+input method starts composing. To keep it while the writer types the
+name, set it again after each letter, from
+`on_change` or
+`on_text_inserted`, which run in the
+frame of the typing and before it is drawn, or from a frame tick of the
+application's: a letter that is the suggestion's next one keeps the
+rest of it on screen until the end of the editor's next frame for that.
+Setting the same suggestion again does not repaint. Set it again rather
+than clearing it first: a suggestion cleared by the application is
+announced again when it comes back.
+
+**Shown only where nothing has to move for it.** It is drawn over the
+line, not laid out into it: only where nothing but whitespace follows
+the caret on its line (the end of a paragraph, mostly), where it fits
+before the right edge of the text, in left-to-right text, and in a
+paragraph of the document's own column (not a table cell, not a block
+quotation). Elsewhere it is kept, not drawn, this returns `false`, and
+Tab and Escape are left alone. Never shown in a read-only editor, an
+editor without focus, or over a selection, where it is not kept either.
+
+Its `announcement` is spoken, politely,
+when it is first drawn, and not again while the application renews it
+with the same announcement.
+
+<a id="editorhandle-clear_inline_suggestion"></a>
+
+#### `pub fn clear_inline_suggestion(&self)`
+
+Take the inline suggestion away, if one is set.
+
+<a id="editorhandle-inline_suggestion"></a>
+
+#### `pub fn inline_suggestion(&self) -> Option<InlineSuggestion>`
+
+The inline suggestion set now, or `None`: after letters the writer
+typed into it, what is left of it. One the caret or the text has moved
+away from is gone, and `None`.
+
+<a id="editorhandle-inline_suggestion_shown"></a>
+
+#### `pub fn inline_suggestion_shown(&self) -> bool`
+
+Whether the inline suggestion is drawn where the caret is now, which is
+also whether Tab and Escape act on it. `false` when there is none, and
+when the caret's place does not allow it (see
+`set_inline_suggestion`). Read against
+the layout of the last frame.
 
 <a id="editorhandle-cursor_position_signal"></a>
 

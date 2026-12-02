@@ -366,6 +366,14 @@ impl<'a> BuildContext<'a> {
         self.tree.announce_with(message, politeness);
     }
 
+    /// A handle that speaks to the screen reader from where no context
+    /// reaches: a frame-tick effect, a paint pass, a handle method. Stash it on
+    /// widget state as [`frame_request_handle`](Self::frame_request_handle) is
+    /// stashed. See [`AnnouncerHandle`](crate::announcer::AnnouncerHandle).
+    pub fn announcer_handle(&self) -> crate::announcer::AnnouncerHandle {
+        self.tree.announcer_handle()
+    }
+
     /// Clone the shared "frame requested" flag. Stash it on widget
     /// state and call `.set(true)` from inside a frame-tick effect
     /// closure to chain-request another frame without needing

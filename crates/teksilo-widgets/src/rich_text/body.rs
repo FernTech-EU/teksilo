@@ -789,6 +789,13 @@ impl Widget for RichTextEditorBody {
         });
         let ime_affinity = st.cursor_affinity;
 
+        // An inline suggestion the application set after the caret, laid out
+        // on its own and drawn with the document's glyphs, in the secondary
+        // text colour a placeholder uses: text that is not written yet.
+        let suggestion_glyphs =
+            super::inline_suggestion::paint(&mut st, ctx.theme.colors.text_secondary.to_array())
+                .unwrap_or_default();
+
         // Clip to bounds so overflowing glyphs don't bleed into siblings.
         canvas.set_clip(bounds);
 
@@ -873,6 +880,7 @@ impl Widget for RichTextEditorBody {
                     selected_image_out: Some(selected_image),
                     resize_preview: resize_preview_rect,
                     draw_caret: caret_on_now,
+                    extra_glyphs: &suggestion_glyphs,
                 },
             );
         };
@@ -964,6 +972,13 @@ impl Widget for RichTextEditorBody {
         // says nothing. An app's `access_description` replaces this.
         if st.tab_consumed() {
             builder.set_description(super::keyboard::tab_escape_hint());
+        }
+        // An editor whose application completes the word being typed after
+        // the caret (an inline suggestion Tab accepts) says so, as a field with
+        // `aria-autocomplete="inline"` does. The suggestion itself is never in
+        // the text below: it is announced on its own as it appears.
+        if !st.policy.is_read_only() && st.inline_suggestion.on_accepted.is_some() {
+            builder.set_auto_complete(teksilo_core::accesskit::AutoComplete::Inline);
         }
 
         // Walk the cached flow snapshot (or rebuild it if the last edit
