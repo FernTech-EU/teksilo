@@ -55,7 +55,8 @@ struct Cli {
     #[command(flatten)]
     preview: PreviewerArgs,
 
-    /// Print every registered catalog entry (group, id, name, source file) and exit.
+    /// Print every registered catalog entry (group, id, name, source file), in
+    /// the navigator's order, and exit.
     #[arg(long, conflicts_with = "export_docs")]
     list: bool,
 
@@ -118,7 +119,11 @@ fn main() {
         std::process::exit(run_doc_export(&cli, out_dir));
     }
     if cli.list {
-        for entry in teksilo_preview::iter_entries() {
+        // The navigator's order, not the registry's (which follows link order).
+        for entry in teksilo_preview::entries_by_group()
+            .into_iter()
+            .flat_map(|(_, entries)| entries)
+        {
             println!(
                 "{}\t{}\t{}\t{}",
                 entry.group(),

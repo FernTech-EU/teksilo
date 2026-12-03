@@ -243,11 +243,16 @@ impl AppState {
         self.canvas_rebuild_tick.set(v.wrapping_add(1));
     }
 
-    /// Select the first registered entry (in registry iteration order)
+    /// Select the first entry the navigator lists (the first group by name,
+    /// then the first display name in it: [`teksilo_preview::entries_by_group`])
     /// and its first variant. Used at startup when no `--widget` was
-    /// supplied on the CLI.
+    /// supplied on the CLI. Not the registry's iteration order, which
+    /// follows link order and so moves whenever the catalog's crates do.
     pub fn select_first_registered(&self) {
-        if let Some(entry) = teksilo_preview::iter_entries().next() {
+        let first = teksilo_preview::entries_by_group()
+            .into_iter()
+            .find_map(|(_, entries)| entries.into_iter().next());
+        if let Some(entry) = first {
             self.selected_widget.set(Some(entry.id()));
             if let Some(first_variant) = entry.variants().first() {
                 self.selected_variant.set(Some(first_variant.name()));
@@ -485,6 +490,77 @@ impl Widget for PreviewerRoot {
 mod tests {
     use super::*;
     use teksilo_platform::os_theme::NativeDesktop;
+    use teksilo_preview::{KnobValues, PreviewVariant, WidgetCatalog, register_widget_catalog};
+
+    /// Two entries in a group whose name sorts before every real group (a
+    /// leading space), registered with the navigator's first entry last.
+    #[derive(Debug)]
+    struct SecondEntry;
+    #[derive(Debug)]
+    struct FirstEntry;
+
+    impl WidgetCatalog for SecondEntry {
+        fn id() -> &'static str {
+            "app_state_test_second"
+        }
+        fn group() -> &'static str {
+            " app state test"
+        }
+        fn display_name() -> &'static str {
+            "Same name"
+        }
+        fn variants() -> Vec<PreviewVariant> {
+            vec![PreviewVariant::defaults("second-variant")]
+        }
+        fn build(_variant: &str, _knobs: &KnobValues) -> Box<dyn teksilo_core::widget::Widget> {
+            Box::new(teksilo_widgets::Spacer::new())
+        }
+    }
+    register_widget_catalog!(SecondEntry);
+
+    impl WidgetCatalog for FirstEntry {
+        fn id() -> &'static str {
+            "app_state_test_first"
+        }
+        fn group() -> &'static str {
+            " app state test"
+        }
+        fn display_name() -> &'static str {
+            "Same name"
+        }
+        fn variants() -> Vec<PreviewVariant> {
+            vec![
+                PreviewVariant::defaults("first-variant"),
+                PreviewVariant::defaults("other-variant"),
+            ]
+        }
+        fn build(_variant: &str, _knobs: &KnobValues) -> Box<dyn teksilo_core::widget::Widget> {
+            Box::new(teksilo_widgets::Spacer::new())
+        }
+    }
+    register_widget_catalog!(FirstEntry);
+
+    /// The startup selection is the navigator's first row, whatever order
+    /// the registry iterates in: the smallest group, then the smallest
+    /// display name, then the smallest id.
+    #[test]
+    fn the_first_registered_selection_is_the_navigators_first_row() {
+        let navigator_first = teksilo_preview::entries_by_group()
+            .into_iter()
+            .flat_map(|(_, entries)| entries)
+            .next()
+            .expect("the test entries are registered");
+        let smallest = teksilo_preview::iter_entries()
+            .min_by_key(|e| (e.group(), e.display_name(), e.id()))
+            .unwrap();
+        assert_eq!(navigator_first.id(), smallest.id());
+        assert_eq!(navigator_first.id(), "app_state_test_first");
+
+        let state = AppState::new();
+        state.select_first_registered();
+        assert_eq!(state.selected_widget.get(), Some("app_state_test_first"));
+        assert_eq!(state.selected_variant.get(), Some("first-variant"));
+    }
     use teksilo_tokens::{Color, ColorSchemePreference, ColorTokens, OsThemeColors, TargetDensity};
 
     /// `CanvasTheme::Native` as it was resolved before the framework's

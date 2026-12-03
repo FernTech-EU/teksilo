@@ -39,6 +39,15 @@ by crate for clarity, not because crates version independently.
 
 ### Fixed
 
+#### Previewer
+
+- **The previewer starts on the first widget its navigator lists.** With no
+  `--widget`, it selected the first entry in the order the registry happened
+  to iterate, which follows link order and so changed with the crates the
+  catalog is linked from. It now selects the first row of the navigator, and
+  `teksilo-widgets-previewer --list` prints the entries in the navigator's
+  order. Two entries with the same group and display name are ordered by id.
+
 #### Windows and dialogs
 
 - **On X11, a dialog opens centred on its owner.** Its position was computed
