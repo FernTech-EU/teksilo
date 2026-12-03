@@ -29,7 +29,7 @@
 //! panning finger must leave the caret and the selection exactly as it found
 //! them. No release-time predicate can rescue a caret already written on
 //! `PointerDown`, so the write itself moves to the release, gated on
-//! [`release_completes_the_press`](crate::data_views::release_completes_the_press)
+//! [`release_completes_the_press`](crate::common::interaction::release_completes_the_press)
 //! — the same rule, and the same predicate, that the five data views adopted for
 //! their row selection and the single-line stack for its caret.
 //!
@@ -886,7 +886,7 @@ fn handle_direct_pointer_event(
             }
             // A contact whose press a scrollable above claimed was panning.
             // Nothing it did is a caret placement.
-            if !crate::data_views::release_completes_the_press(ctx) {
+            if !crate::common::interaction::release_completes_the_press(ctx) {
                 return EventResponse::Ignored;
             }
             // The sample's own window position: what the arm above receives is

@@ -1367,41 +1367,7 @@ pub(crate) fn press_absorber() -> HandlerSet {
     HandlerSet::new().on_tap(|_tap, _ctx| {})
 }
 
-/// Whether the primary release being dispatched still completes the press it
-/// began — the question every **release-time commitment** in a data view's row
-/// body has to ask before committing.
-///
-/// A row body commits two things on release: the deferred collapse of a
-/// multi-selection ([`deferred_select::on_up`]), and — in `TreeView` — the
-/// expansion toggle of a branch row. Both are correct for a click and wrong for
-/// a finger that was scrolling, so both are gated on this.
-///
-/// It answers `false` in the two ways a row loses the press without a cancel it
-/// can see:
-///
-/// * **a peer claimed the contact.** The scrollable above the row won the
-///   arbitration with its `PanClaim` and the press is now a scroll. The row
-///   cannot rely on being told: it is enrolled as a sequence member only when
-///   it carries a drag (`reorderable` / `exportable`), and even then the
-///   loser's `CancelReason::PeerClaimed` is *member*-level — deliberately
-///   leaving the pointer alive so its winner can finish — so the `PointerUp`
-///   still arrives here either way. `WidgetTree::update_press` ends the press
-///   record on that claim, which is the fact this reads.
-/// * **the pointer left the press's tap boundary.** The same predicate that
-///   fails the tap and fires `cancel_taps`, so a release-time commit is
-///   abandoned exactly when the activation is.
-///
-/// It stays `true` through a press-feedback delay — a finger that lands and
-/// lifts before the delay elapses has still clicked — because the delay
-/// withholds the *visual*, not the press.
-///
-/// The older reasoning at these sites, that "an active drag consumes
-/// `PointerUp`", covers only a **drag**: a won pan claim is not an
-/// `active_drag`, so the release is not routed to `handle_drag_drop` and does
-/// reach the row.
-pub(crate) fn release_completes_the_press(ctx: &teksilo_core::widget::EventContext) -> bool {
-    ctx.press_is_inside()
-}
+pub(crate) use crate::common::interaction::release_completes_the_press;
 
 /// Shared selection-on-press/release logic for a data-view row, and the type
 /// its two calls share.
