@@ -138,7 +138,7 @@ fn writing_to_a_child_that_never_reads_never_waits() {
     let rx = read_on_a_thread(spawned.reader);
     read_until(&rx, "ready");
     // A write that blocked would hang this thread, so a watchdog fails the
-    // run instead (this file is a test binary of its own).
+    // run instead (the `pty` test binary holds only the tests that spawn children).
     let (done_tx, done_rx) = mpsc::channel::<()>();
     std::thread::spawn(move || {
         if done_rx.recv_timeout(WAIT).is_err() {
