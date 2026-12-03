@@ -58,9 +58,9 @@ pub struct PaintParams<'a> {
     pub document: &'a TextDocument,
     pub image_cache: &'a mut ImageCache,
     /// Asked for an image's bytes when the document has none under that name —
-    /// see [`crate::rich_text::image_cache::ImageResolver`]. `None` on a host that supplies
+    /// see [`crate::text_paint::image_cache::ImageResolver`]. `None` on a host that supplies
     /// every image itself, which is every host that never pastes one in.
-    pub image_resolver: Option<&'a crate::rich_text::image_cache::ImageResolver>,
+    pub image_resolver: Option<&'a crate::text_paint::image_cache::ImageResolver>,
     /// The current selection as `[start, end)` document character offsets, or
     /// `None` when there is none.
     ///
@@ -193,17 +193,21 @@ const SELECTED_IMAGE_BORDER_WIDTH: f32 = 2.0;
 /// Big enough to hit without care on a touchpad, small enough not to cover a
 /// thumbnail. The pointer's grab area is larger still — see
 /// `RESIZE_HANDLE_SLOP` in `mouse.rs`.
-pub(super) const RESIZE_HANDLE_SIZE: f32 = 9.0;
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub const RESIZE_HANDLE_SIZE: f32 = 9.0;
 
 /// The four corners, as `(x, y)` multipliers of the image's rect.
-pub(super) const RESIZE_CORNERS: [(f32, f32); 4] = [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)];
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub const RESIZE_CORNERS: [(f32, f32); 4] = [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)];
 
 fn paint_images(
     canvas: &mut Canvas,
     images: &[ImageQuad],
     document: &TextDocument,
     image_cache: &mut ImageCache,
-    image_resolver: Option<&crate::rich_text::image_cache::ImageResolver>,
+    image_resolver: Option<&crate::text_paint::image_cache::ImageResolver>,
     selection: Option<(usize, usize)>,
     selection_color: [f32; 4],
     selected_image_out: Option<&std::cell::RefCell<Option<SelectedImageRect>>>,
@@ -411,7 +415,7 @@ mod image_paint_tests {
         doc: &TextDocument,
         cache: &mut ImageCache,
         quads: &[ImageQuad],
-        resolver: &crate::rich_text::image_cache::ImageResolver,
+        resolver: &crate::text_paint::image_cache::ImageResolver,
     ) -> RenderFrame {
         let mut canvas = Canvas::new();
         paint_images(
@@ -598,7 +602,7 @@ mod image_paint_tests {
         let doc = TextDocument::new();
         let asked = std::rc::Rc::new(std::cell::Cell::new(0usize));
         let counter = asked.clone();
-        let resolver: crate::rich_text::image_cache::ImageResolver =
+        let resolver: crate::text_paint::image_cache::ImageResolver =
             std::rc::Rc::new(move |name: &str| {
                 counter.set(counter.get() + 1);
                 (name == "pasted.png").then(|| ("image/png".to_string(), red_png()))
@@ -628,7 +632,7 @@ mod image_paint_tests {
         let doc = TextDocument::new();
         let asked = std::rc::Rc::new(std::cell::Cell::new(0usize));
         let counter = asked.clone();
-        let resolver: crate::rich_text::image_cache::ImageResolver =
+        let resolver: crate::text_paint::image_cache::ImageResolver =
             std::rc::Rc::new(move |_: &str| {
                 counter.set(counter.get() + 1);
                 None
@@ -653,7 +657,7 @@ mod image_paint_tests {
             .unwrap();
         let asked = std::rc::Rc::new(std::cell::Cell::new(0usize));
         let counter = asked.clone();
-        let resolver: crate::rich_text::image_cache::ImageResolver =
+        let resolver: crate::text_paint::image_cache::ImageResolver =
             std::rc::Rc::new(move |_: &str| {
                 counter.set(counter.get() + 1);
                 None

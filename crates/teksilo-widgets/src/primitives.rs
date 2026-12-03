@@ -25,14 +25,10 @@ pub use teksilo_widgets_base::primitives::{
 // scaffolding, see `common`).
 pub(crate) use teksilo_widgets_base::primitives::rotated_label;
 
-/// `TextInputField` — raw editable text surface primitive built on the
-/// `text-typeset` / `text-document` stack. Consumed by `TextInput` (the
-/// styled composite) and `SpinBox` (numeric input) and available to
-/// third-party composites that need inline editable text.
-pub mod text_input_field;
-pub mod validation_strip;
-
-pub use text_input_field::{
-    AtRevealPolicy, EchoMode, InputPurpose, TextFieldHandle, TextInputField,
+// The primitives of `teksilo-widgets-text`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_text::primitives::{
+    AtRevealPolicy, EchoMode, InputPurpose, TextFieldHandle, TextInputField, ValidationStrip,
 };
-pub use validation_strip::ValidationStrip;
+#[doc(inline)]
+pub use teksilo_widgets_text::primitives::{text_input_field, validation_strip};

@@ -19,7 +19,9 @@ use crate::edit_source::EditSource;
 /// Reset by [`flush`](Self::flush), which the surface calls where it inserts
 /// the batch, and only there.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
-pub(crate) struct PendingArrivals {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub struct PendingArrivals {
     /// One entry per source in the batch, in the order each first arrived, so
     /// a batch is reported in the order it was written.
     counts: Vec<(EditSource, usize)>,
@@ -29,7 +31,7 @@ impl PendingArrivals {
     /// `chars` characters just joined the pending batch through `source`.
     ///
     /// Zero notes nothing: there is no such thing as zero characters arriving.
-    pub(crate) fn note(&mut self, source: EditSource, chars: usize) {
+    pub fn note(&mut self, source: EditSource, chars: usize) {
         if chars == 0 {
             return;
         }
@@ -41,7 +43,7 @@ impl PendingArrivals {
 
     /// The batch was inserted: hand `report` each source's count, once, in the
     /// order the sources arrived, and start the next batch empty.
-    pub(crate) fn flush(&mut self, mut report: impl FnMut(EditSource, usize)) {
+    pub fn flush(&mut self, mut report: impl FnMut(EditSource, usize)) {
         for (source, chars) in self.counts.drain(..) {
             report(source, chars);
         }

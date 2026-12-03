@@ -952,7 +952,7 @@ impl EditorState {
     /// Zero reports nothing — there is no such thing as zero characters
     /// arriving, and a consumer would only have to filter it out again.
     pub fn report_inserted_chars(&self, source: crate::edit_source::EditSource, chars: usize) {
-        if chars == 0 || self.input_system.batch.defer_arrival(source, chars) {
+        if chars == 0 || self.input_system.defer_arrival(source, chars) {
             return;
         }
         self.queue_notice(Notice::TextInserted(source, chars));

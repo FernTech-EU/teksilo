@@ -31,7 +31,7 @@ use crate::common::editor_runtime::{CaretBlink, Debounce};
 use crate::common::notices::{Notice, NoticeSource, Notices};
 use crate::common::pending_arrivals::PendingArrivals;
 use crate::edit_source::EditSource;
-use crate::rich_text::image_cache::ImageCache;
+use crate::text_paint::image_cache::ImageCache;
 
 /// Type-erased action closure, identical to the one in `button.rs`.
 pub(crate) type CommandFactory = Box<dyn Fn(&mut EventContext)>;
@@ -583,7 +583,7 @@ impl TextInputState {
     /// Zero reports nothing: there is no such thing as zero characters
     /// arriving.
     pub fn report_inserted_chars(&self, source: EditSource, chars: usize) {
-        if chars == 0 || self.input_system.batch.defer_arrival(source, chars) {
+        if chars == 0 || self.input_system.defer_arrival(source, chars) {
             return;
         }
         self.queue_inserted(source, chars);

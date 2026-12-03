@@ -1262,7 +1262,7 @@ impl Widget for TextInputField {
         {
             let lines = crate::common::input_editor::preedit_underlines(
                 range,
-                &st.input_system.segments.borrow(),
+                &st.input_system.segments(),
                 st.composition.segment(&st.document).as_ref(),
             );
             for line in lines {

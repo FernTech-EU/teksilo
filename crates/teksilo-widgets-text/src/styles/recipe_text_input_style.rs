@@ -51,13 +51,14 @@ pub const TEXT_FIELD_PADDING_VERTICAL: f32 = 4.0;
 /// field claims presses over (`TextInputField::press_band`). Every composite
 /// that wraps its field in `Padding::new(TEXT_FIELD_PADDING_VERTICAL, ..)` passes
 /// this, so a press in the padding is a press on the line.
-pub(crate) const TEXT_FIELD_PRESS_BAND: teksilo_canvas::EdgeInsets =
-    teksilo_canvas::EdgeInsets::new(
-        TEXT_FIELD_PADDING_VERTICAL,
-        0.0,
-        TEXT_FIELD_PADDING_VERTICAL,
-        0.0,
-    );
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub const TEXT_FIELD_PRESS_BAND: teksilo_canvas::EdgeInsets = teksilo_canvas::EdgeInsets::new(
+    TEXT_FIELD_PADDING_VERTICAL,
+    0.0,
+    TEXT_FIELD_PADDING_VERTICAL,
+    0.0,
+);
 pub const TEXT_FIELD_BORDER_WIDTH: f32 = 1.0;
 pub const TEXT_FIELD_CORNER_RADIUS: f32 = 4.0;
 pub const TEXT_FIELD_CARET_WIDTH: f32 = 1.0;
@@ -122,7 +123,9 @@ impl Default for TextInputRecipe {
 /// area — the line would be clipped — so a floor below what the text needs has
 /// no visible effect.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(crate) struct TextFieldHeights {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub struct TextFieldHeights {
     /// The text area's height to hand the inner field, at a text scale of 1.
     /// `None` when a text style is set: the field then sizes it from the
     /// style's line, and follows the theme when the style is a role.
@@ -147,7 +150,7 @@ impl TextFieldHeights {
     ///   style makes a short field and a large style a tall one.
     /// - An explicit minimum: honoured as given, in both the frame and the
     ///   style.
-    pub(crate) fn resolve(min_height: Option<f32>, styled: bool, tokens: &InputTokens) -> Self {
+    pub fn resolve(min_height: Option<f32>, styled: bool, tokens: &InputTokens) -> Self {
         let floor = match (min_height, styled) {
             (Some(height), _) => Some(height),
             (None, true) => Some(tokens.target_size),

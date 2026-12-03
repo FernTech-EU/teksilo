@@ -31,6 +31,15 @@ by crate for clarity, not because crates version independently.
   `teksilo_widgets::tooltip` and `teksilo::widgets::*` are as before. Its
   items marked `#[doc(hidden)]` are shared with the other widget crates and
   are not an API.
+- **`teksilo-widgets-text`, the second crate split out of `teksilo-widgets`.**
+  It holds the text field every text-entry widget is built on
+  (`TextInputField`, with its validation strip, input masks and validators),
+  `EditSource`, the text input and text selection styles, and what the rich
+  text and code editors share with the field. `teksilo-widgets` re-exports it
+  at the same paths (`teksilo_widgets::primitives::TextInputField`,
+  `teksilo_widgets::EditSource`, `teksilo_widgets::styles::RecipeTextInputStyle`),
+  so an application changes nothing. Its `#[doc(hidden)]` items are shared
+  with the other widget crates and are not an API.
 
 ### Changed
 
@@ -51,7 +60,9 @@ by crate for clarity, not because crates version independently.
   (`layout_tree`, `inspect_node`) show it, since it is the Rust type name:
   `teksilo_widgets_base::primitives::text_widget::TextWidget` for a
   `TextWidget`. A probe that matched those names on `teksilo_widgets::`
-  needs the new prefix; the paths an application writes are unchanged.
+  needs the new prefix; the paths an application writes are unchanged. The
+  same holds for `teksilo-widgets-text`: a `TextInputField` is
+  `teksilo_widgets_text::primitives::text_input_field::TextInputField`.
 
 #### Internationalization
 

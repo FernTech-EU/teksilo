@@ -783,7 +783,7 @@ impl Widget for RichTextEditorBody {
         let ime_underlines = ime_preedit_range.clone().map(|range| {
             crate::common::input_editor::preedit_underlines(
                 range,
-                &st.input_system.segments.borrow(),
+                &st.input_system.segments(),
                 st.composition.segment(&st.document).as_ref(),
             )
         });

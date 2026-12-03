@@ -4,8 +4,8 @@
 //! `TextInputField` — editable single-line text surface primitive.
 //!
 //! This is the raw editing primitive that powers the styled
-//! [`TextInput`](crate::text_input::TextInput) composite and any
-//! other widget that needs inline editable text — [`SpinBox`] being
+//! `TextInput` composite and any
+//! other widget that needs inline editable text — `SpinBox` being
 //! the primary second consumer.
 //!
 //! Unlike `TextInput`, `TextInputField` paints no frame, no
@@ -66,8 +66,6 @@
 //!         .on_submit_fn(|ctx| ctx.send_intent(MyIntent::Save)),
 //! );
 //! ```
-//!
-//! [`SpinBox`]: crate::spin_box::SpinBox
 
 mod input_document;
 mod input_editor;
@@ -106,7 +104,7 @@ use crate::common::interaction::InteractionState;
 use crate::edit_source::EditSource;
 use crate::menu_item::MenuItem;
 use crate::menu_list::{MenuList, MenuSeparator};
-use crate::rich_text::paint::{PaintParams, paint_frame};
+use crate::text_paint::paint::{PaintParams, paint_frame};
 
 use self::state::{
     AtPublished, CaretFollow, SharedState, TextInputConfig, TextInputState, TextInserted,
@@ -114,7 +112,12 @@ use self::state::{
 };
 pub(crate) use self::state::{CharFilter, CommandFactory};
 
+// `doc(no_inline)`: listed as re-exports of `mask` and `validator`, also
+// where teksilo-widgets inlines this module, which would otherwise give each
+// a second page here.
+#[doc(no_inline)]
 pub use self::mask::{InputMask, MaskClass, MaskError, MaskPosition};
+#[doc(no_inline)]
 pub use self::validator::{ValidationFeedback, ValidationOutcome, ValidatorFn};
 
 // The caret blink period and the debounce window are shared with every other
@@ -639,7 +642,9 @@ impl TextInputField {
     /// the field's own. It is a hit-only declaration (`Widget::hit_outset`):
     /// no layout or paint moves. The insets must not exceed the padding, since
     /// an outset never leaves the parent that owns it.
-    pub(crate) fn press_band(mut self, band: teksilo_canvas::EdgeInsets) -> Self {
+    // Runtime API (`crate::runtime`): used by teksilo-widgets.
+    #[doc(hidden)]
+    pub fn press_band(mut self, band: teksilo_canvas::EdgeInsets) -> Self {
         self.press_band = band;
         self
     }
@@ -648,7 +653,9 @@ impl TextInputField {
     /// built-in default ("Date", "Time"). Unlike an `access_label`, it gives
     /// way to a `labelled_by` relation, such as a `FormLayout` row label
     /// (see `AccessNodeBuilder::set_default_name`).
-    pub(crate) fn default_name(mut self, name: Option<LocalizedString>) -> Self {
+    // Runtime API (`crate::runtime`): used by teksilo-widgets.
+    #[doc(hidden)]
+    pub fn default_name(mut self, name: Option<LocalizedString>) -> Self {
         self.default_name = name;
         self
     }
@@ -863,14 +870,18 @@ impl TextInputField {
     /// Say that this field opens a popup of the given kind (a suggestion
     /// list). Published on this node because it is the one that holds focus,
     /// which is where a screen reader reads a combobox's popup state.
-    pub(crate) fn has_popup(mut self, popup: teksilo_core::accesskit::HasPopup) -> Self {
+    // Runtime API (`crate::runtime`): used by teksilo-widgets.
+    #[doc(hidden)]
+    pub fn has_popup(mut self, popup: teksilo_core::accesskit::HasPopup) -> Self {
         self.has_popup = Some(popup);
         self
     }
 
     /// Say how the popup completes what is typed (`AutoComplete::List`: it
     /// lists completions).
-    pub(crate) fn auto_complete(mut self, mode: teksilo_core::accesskit::AutoComplete) -> Self {
+    // Runtime API (`crate::runtime`): used by teksilo-widgets.
+    #[doc(hidden)]
+    pub fn auto_complete(mut self, mode: teksilo_core::accesskit::AutoComplete) -> Self {
         self.auto_complete = Some(mode);
         self
     }
@@ -878,7 +889,9 @@ impl TextInputField {
     /// Whether the popup is open, published as an explicit `expanded` value,
     /// `false` included, so closing it leaves no stale `expanded = true`.
     /// Bound at `AccessibilityOnly`.
-    pub(crate) fn expanded(mut self, open: Signal<bool>) -> Self {
+    // Runtime API (`crate::runtime`): used by teksilo-widgets.
+    #[doc(hidden)]
+    pub fn expanded(mut self, open: Signal<bool>) -> Self {
         self.expanded = Some(open);
         self
     }
@@ -893,9 +906,7 @@ impl TextInputField {
 
     /// Bind the reveal toggle. When the signal is `true` the field
     /// shows plaintext regardless of [`EchoMode`]; when `false` it
-    /// masks. Shared with the eye [`IconButton::visibility_toggle`].
-    ///
-    /// [`IconButton::visibility_toggle`]: crate::icon_button::IconButton::visibility_toggle
+    /// masks. Shared with the eye `IconButton::visibility_toggle`.
     pub fn revealed(mut self, revealed: Signal<bool>) -> Self {
         self.revealed = Some(revealed);
         self
@@ -1086,9 +1097,77 @@ impl TextInputField {
 
     /// The suffix the field lays out and paints now, for the tests of the
     /// widgets that drive it.
-    #[cfg(test)]
-    pub(crate) fn suffix_shown(&self) -> String {
+    // Runtime API (`crate::runtime`): used by teksilo-widgets.
+    #[doc(hidden)]
+    pub fn suffix_shown(&self) -> String {
         self.state().borrow().suffix.clone()
+    }
+
+    /// The built field's state, for the tests of the widgets that drive it
+    /// ([`FieldProbe`]). Panics if called before `build()` has run.
+    // Runtime API (`crate::runtime`): used by teksilo-widgets.
+    #[doc(hidden)]
+    pub fn probe(&self) -> FieldProbe {
+        FieldProbe(self.state().clone())
+    }
+}
+
+/// What the tests of a widget built on the field read and set inside it: the
+/// cursor, the text, the caret's place on screen. Not for widget code, which
+/// goes through [`TextFieldHandle`].
+// Runtime API (`crate::runtime`): used by teksilo-widgets' tests.
+#[doc(hidden)]
+pub struct FieldProbe(SharedState);
+
+impl FieldProbe {
+    /// Move the cursor to `anchor..position` (a caret when they are equal)
+    /// without publishing it: the signals keep the old selection until
+    /// [`sync_cursor_signals`](Self::sync_cursor_signals).
+    pub fn set_cursor(&self, anchor: usize, position: usize) {
+        use teksilo_text::text_document::MoveMode;
+        let st = self.0.borrow();
+        st.cursor.set_position(anchor, MoveMode::MoveAnchor);
+        if position != anchor {
+            st.cursor.set_position(position, MoveMode::KeepAnchor);
+        }
+    }
+
+    /// Publish the cursor, as the field does after it moves the caret.
+    pub fn sync_cursor_signals(&self) {
+        state::sync_cursor_signals(&self.0);
+    }
+
+    /// `(anchor, position)` of the cursor.
+    pub fn cursor(&self) -> (usize, usize) {
+        let st = self.0.borrow();
+        (st.cursor.anchor(), st.cursor.position())
+    }
+
+    /// The document's text.
+    pub fn document_text(&self) -> String {
+        self.0.borrow().document.to_plain_text().unwrap_or_default()
+    }
+
+    /// The caret area the field last reported to the platform's input method.
+    pub fn last_ime_area(&self) -> Option<Rect> {
+        self.0.borrow().last_ime_area
+    }
+
+    /// Whether the field lets the platform's writing tools at its text.
+    pub fn writing_tools_allowed(&self) -> bool {
+        self.0.borrow().writing_tools_allowed()
+    }
+
+    /// The caret before character `offset`, in window coordinates.
+    pub fn caret_rect(&self, offset: usize) -> Rect {
+        let st = self.0.borrow();
+        let caret = st.engine.caret_rect(offset, CursorAffinity::Downstream);
+        Rect::new(
+            st.viewport_origin.x + caret[0] - st.scroll_x,
+            st.viewport_origin.y + st.text_offset_y + caret[1],
+            caret[2],
+            caret[3],
+        )
     }
 }
 
@@ -1912,8 +1991,9 @@ impl TextFieldHandle {
     /// The built field's caret flag, and a way to move the start of its
     /// caret's stillness into the past, for the blink tests in `common`.
     /// `None` before the field is built.
-    #[cfg(test)]
-    pub(crate) fn blink_probe(&self) -> Option<(Signal<bool>, Box<dyn Fn(std::time::Duration)>)> {
+    // Runtime API (`crate::runtime`): used by teksilo-widgets.
+    #[doc(hidden)]
+    pub fn blink_probe(&self) -> Option<(Signal<bool>, Box<dyn Fn(std::time::Duration)>)> {
         let state = self.slot.borrow().clone()?;
         let caret = state.borrow().caret_visible.clone();
         let backdate: Box<dyn Fn(std::time::Duration)> =
@@ -1967,7 +2047,9 @@ impl TextFieldHandle {
     /// a caller further up the stack. Such a caller is the field itself,
     /// mid-edit, so there is nothing settled to read; the answer is "not
     /// now" rather than a panic.
-    pub(crate) fn text_as_typed(&self) -> Option<String> {
+    // Runtime API (`crate::runtime`): used by teksilo-widgets.
+    #[doc(hidden)]
+    pub fn text_as_typed(&self) -> Option<String> {
         let slot = self.slot.try_borrow().ok()?;
         let state = slot.as_ref()?;
         let mut st = state.try_borrow_mut().ok()?;

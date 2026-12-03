@@ -70,7 +70,9 @@ impl EditSource {
     /// pressed, and the platform does not always tell them apart. An origin
     /// this was not written for is [`Self::Ime`] too, which is what every
     /// commit was reported as before origins existed.
-    pub(crate) fn from_ime_origin(origin: ImeOrigin) -> Self {
+    // Runtime API (`crate::runtime`): used by teksilo-widgets.
+    #[doc(hidden)]
+    pub fn from_ime_origin(origin: ImeOrigin) -> Self {
         match origin {
             ImeOrigin::Composition | ImeOrigin::Insertion => Self::Ime,
             ImeOrigin::Dictation => Self::Dictation,

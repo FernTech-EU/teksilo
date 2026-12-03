@@ -22,11 +22,18 @@ pub use teksilo_widgets_base::styles::{
     RecipeDialogStyle, RecipeMenuItemStyle, RecipePanelStyle, RecipePopoverStyle,
     RecipeScrollBarStyle, RecipeTooltipStyle, ScrollBarRecipe, TooltipRecipe,
 };
+// The recipes of `teksilo-widgets-text`, likewise.
 #[doc(inline)]
 pub use teksilo_widgets_base::styles::{
     recipe_card_style, recipe_dialog_style, recipe_menu_item_style, recipe_panel_style,
     recipe_popover_style, recipe_scroll_bar_style, recipe_tooltip_style,
 };
+#[doc(no_inline)]
+pub use teksilo_widgets_text::styles::{
+    RecipeTextInputStyle, RecipeTextSelectionStyle, TextInputRecipe, TextSelectionRecipe,
+};
+#[doc(inline)]
+pub use teksilo_widgets_text::styles::{recipe_text_input_style, recipe_text_selection_style};
 
 pub mod recipe_avatar_style;
 pub mod recipe_badge_style;
@@ -57,8 +64,6 @@ pub mod recipe_splitter_style;
 pub mod recipe_standard_item_style;
 pub mod recipe_tab_style;
 pub mod recipe_table_style;
-pub mod recipe_text_input_style;
-pub mod recipe_text_selection_style;
 pub mod recipe_toast_style;
 pub mod recipe_toggle_style;
 
@@ -93,7 +98,5 @@ pub use recipe_splitter_style::{RecipeSplitterStyle, SplitterRecipe};
 pub use recipe_standard_item_style::{RecipeStandardItemStyle, StandardItemRecipe};
 pub use recipe_tab_style::{RecipeTabStyle, TabRecipe};
 pub use recipe_table_style::{RecipeTableStyle, TableRecipe};
-pub use recipe_text_input_style::{RecipeTextInputStyle, TextInputRecipe};
-pub use recipe_text_selection_style::{RecipeTextSelectionStyle, TextSelectionRecipe};
 pub use recipe_toast_style::{RecipeToastStyle, ToastRecipe};
 pub use recipe_toggle_style::{RecipeToggleStyle, ToggleRecipe};

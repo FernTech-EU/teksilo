@@ -4,8 +4,7 @@
 //! The composites built on the text field forward its arrivals and its Writing Tools opt-out.
 
 use crate::edit_source::EditSource;
-use crate::primitives::text_input_field::TextInputField;
-use crate::primitives::text_input_field::state::{SharedState, sync_cursor_signals};
+use crate::primitives::text_input_field::{FieldProbe, TextInputField};
 use std::cell::RefCell;
 use std::rc::Rc;
 use teksilo_canvas::SizeProposal;
@@ -124,25 +123,21 @@ impl Field {
 
     /// Put the caret at `at`, with nothing selected.
     fn caret_at(&mut self, at: usize) {
-        let state = self.state();
-        {
-            let st = state.borrow();
-            st.cursor
-                .set_position(at, teksilo_text::text_document::MoveMode::MoveAnchor);
-        }
-        sync_cursor_signals(&state);
+        let probe = self.probe();
+        probe.set_cursor(at, at);
+        probe.sync_cursor_signals();
     }
 
-    fn state(&self) -> SharedState {
+    fn probe(&self) -> FieldProbe {
         self.tree
             .widget_as_any(self.field)
             .and_then(|w| w.downcast_ref::<TextInputField>())
-            .map(|field| field.state().clone())
+            .map(TextInputField::probe)
             .expect("a built TextInputField")
     }
 
     fn writing_tools_allowed(&self) -> bool {
-        self.state().borrow().writing_tools_allowed()
+        self.probe().writing_tools_allowed()
     }
 }
 

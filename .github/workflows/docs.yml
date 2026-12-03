@@ -74,13 +74,13 @@ jobs:
         # catalog pages deep-link to) plus the peer crates the guides reference:
         # teksilo-data (reactive data models), teksilo-settings (persistence), and
         # teksilo-scene (the scene viewport). teksilo-widgets inlines the modules
-        # of its member crates (teksilo-widgets-base): their items' "source" links,
-        # and teksilo-scene's links to the widgets it builds on, point into the
-        # member's own pages, so the member is built too. --no-deps keeps the
-        # deployed file count well under Cloudflare Pages' 20,000-files-per-
-        # deployment limit. Built BEFORE the catalog so --api-dir can verify each
-        # deep-link.
-        run: cargo doc -p teksilo-widgets -p teksilo-widgets-base -p teksilo-data -p teksilo-settings -p teksilo-scene --no-deps
+        # of its member crates (teksilo-widgets-base, teksilo-widgets-text): their
+        # items' "source" links, and teksilo-scene's links to the widgets it builds
+        # on, point into the member's own pages, so the members are built too.
+        # --no-deps keeps the deployed file count well under Cloudflare Pages'
+        # 20,000-files-per-deployment limit. Built BEFORE the catalog so
+        # --api-dir can verify each deep-link.
+        run: cargo doc -p teksilo-widgets -p teksilo-widgets-base -p teksilo-widgets-text -p teksilo-data -p teksilo-settings -p teksilo-scene --no-deps
 
       - name: Generate the catalog pages (widgets + data + settings + scene)
         run: python3 tools/extract_widget_api.py --catalog-all --api-dir target/doc

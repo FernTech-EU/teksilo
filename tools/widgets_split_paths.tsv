@@ -570,3 +570,9 @@ crates/teksilo-widgets/src/tree_view/widget_impl.rs	crates/teksilo-widgets-colle
 -	crates/teksilo-widgets-testkit/src/lib.rs
 -	crates/teksilo-widgets-testkit/src/locale_parity.rs
 -	crates/teksilo-widgets-testkit/src/press_test_support.rs
+-	crates/teksilo-widgets-text/src/common.rs
+-	crates/teksilo-widgets-text/src/lib.rs
+-	crates/teksilo-widgets-text/src/primitives.rs
+-	crates/teksilo-widgets-text/src/runtime.rs
+-	crates/teksilo-widgets-text/src/styles.rs
+-	crates/teksilo-widgets-text/src/text_paint.rs

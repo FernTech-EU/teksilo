@@ -31,7 +31,7 @@ first is wrong and the second is meaningless. Its state carries a table-aware
 Ctrl+A ladder and a rich clipboard fragment; this one carries an indent policy
 and a caret vector. What the two genuinely share, the caret blink clock, the
 debounce window, the scroll arithmetic, lives in the crate-internal
-[`common::editor_runtime`](../crates/teksilo-widgets/src/common/editor_runtime.rs),
+[`common::editor_runtime`](../crates/teksilo-widgets-text/src/common/editor_runtime.rs),
 used by both, so the overlap is factored, not copied.
 
 ## Language-agnostic by construction
@@ -325,7 +325,7 @@ through a per-run synthetic-node map. The editor walks the whole bounded documen
 ## Rendering & scale
 
 The body paints via the shared
-[`rich_text::paint::paint_frame`](../crates/teksilo-widgets/src/rich_text/paint.rs)
+[`rich_text::paint::paint_frame`](../crates/teksilo-widgets-text/src/text_paint/paint.rs)
 over the [`RichTextEngine`](../crates/teksilo-text/src/rich_text_engine.rs). For a
 bounded document the standard full layout is right; for the unbounded streaming
 case the `LogView` uses the windowed layout path, the text-stack additions that

@@ -118,11 +118,14 @@ mod clipboard;
 mod context_menu;
 mod find_session;
 mod frame_loop;
+// The paint pass and its image cache are `teksilo-widgets-text`'s, shared with
+// the text field; re-imported here under the names this module's files use
+// (migration scaffolding, as in `common`).
+pub(crate) use teksilo_widgets_text::runtime::{image_cache, paint};
 // `pub(crate)` so the code editor can reuse the hit-test wrapper rather than
 // re-deriving pointer-to-offset resolution. Both surfaces ask the same engine
 // the same question; the answer should not have two implementations.
 pub(crate) mod hit_test;
-pub(crate) mod image_cache;
 mod inline_suggestion;
 mod input_document;
 mod input_editor;
@@ -132,7 +135,6 @@ pub(crate) use keyboard::neighbour_line_center_y;
 mod lists;
 mod mouse;
 mod nesting;
-pub(crate) mod paint;
 mod policy;
 mod reading_order;
 mod state;

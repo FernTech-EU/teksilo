@@ -72,7 +72,9 @@ use teksilo_text::text_document::{
 /// (`host_override`, for transient edits a host makes itself through the API).
 /// Otherwise it lays out the recorded document. See the
 /// [module documentation](self#whose-composition-a-view-shows).
-pub(crate) fn shows_transient_edits(
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub fn shows_transient_edits(
     composition: &Composition,
     doc: &TextDocument,
     host_override: bool,
@@ -83,7 +85,9 @@ pub(crate) fn shows_transient_edits(
 /// What a view's layout has to relay out when the flavour it shows flips (see
 /// [`shows_transient_edits`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum FlipRelayout {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub enum FlipRelayout {
     /// The one paragraph the transient edits are in, at this position, the
     /// same in the document as it is and as recorded.
     Block(usize),
@@ -96,7 +100,9 @@ pub(crate) enum FlipRelayout {
 /// same document. A composition that starts in the view flips it with its own
 /// first update, whose events relay its paragraph out anyway: the flip adds that
 /// one paragraph, once, and nothing per update after it.
-pub(crate) fn flip_relayout(doc: &TextDocument) -> Option<FlipRelayout> {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub fn flip_relayout(doc: &TextDocument) -> Option<FlipRelayout> {
     let range = doc.transient_range()?;
     let Some(shown) = doc.block_at_position(range.start).map(|block| block.id()) else {
         return Some(FlipRelayout::Full);
@@ -126,7 +132,9 @@ pub(crate) fn flip_relayout(doc: &TextDocument) -> Option<FlipRelayout> {
 /// as `committed` characters: one after it moves with its end. The input
 /// method's commit can be longer or shorter than what the composition showed
 /// (Microsoft Pinyin's "nihao" for "ni'hao").
-pub(crate) fn position_after_commit(at: usize, range: &Range<usize>, committed: usize) -> usize {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub fn position_after_commit(at: usize, range: &Range<usize>, committed: usize) -> usize {
     if at > range.end {
         at - range.len() + committed
     } else {
@@ -173,7 +181,9 @@ pub(crate) fn preedit_strokes(
 
 /// A text surface's composition. See the [module documentation](self).
 #[derive(Debug, Default)]
-pub(crate) struct Composition {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub struct Composition {
     /// The segment the input method is converting, in characters of the
     /// composition's text. See [`mark`](Self::mark).
     segment: Option<Range<usize>>,
@@ -200,7 +210,7 @@ pub(crate) struct Composition {
 impl Composition {
     /// Whether the composition is live in `doc`: shown, and the document still
     /// holds it.
-    pub(crate) fn is_live(&self, doc: &TextDocument) -> bool {
+    pub fn is_live(&self, doc: &TextDocument) -> bool {
         self.shown.is_some() && self.owns_layer(doc)
     }
 
@@ -211,24 +221,24 @@ impl Composition {
 
     /// Whether the input method ended the composition with its empty update
     /// and its text is still in `doc`, waiting for the commit or the cancel.
-    pub(crate) fn is_ended(&self, doc: &TextDocument) -> bool {
+    pub fn is_ended(&self, doc: &TextDocument) -> bool {
         self.ended && self.owns_layer(doc)
     }
 
     /// Whether `doc` holds this surface's composition, live or ended.
-    pub(crate) fn is_held(&self, doc: &TextDocument) -> bool {
+    pub fn is_held(&self, doc: &TextDocument) -> bool {
         (self.shown.is_some() || self.ended) && self.owns_layer(doc)
     }
 
     /// The text the live composition shows.
-    pub(crate) fn text(&self, doc: &TextDocument) -> Option<&str> {
+    pub fn text(&self, doc: &TextDocument) -> Option<&str> {
         self.shown.as_deref().filter(|_| self.owns_layer(doc))
     }
 
     /// Where the live composition is in `doc`, in its character offsets. `None`
     /// while there is none, and once it is ended: an ended composition is not
     /// one the writer is still making.
-    pub(crate) fn range(&self, doc: &TextDocument) -> Option<Range<usize>> {
+    pub fn range(&self, doc: &TextDocument) -> Option<Range<usize>> {
         if !self.is_live(doc) {
             return None;
         }
@@ -238,7 +248,7 @@ impl Composition {
     /// Forget a composition `doc` no longer holds: a recorded write reverted it,
     /// and transient edits outstanding now, if any, are another layer. Returns
     /// whether there was one to forget.
-    pub(crate) fn reconcile(&mut self, doc: &TextDocument) -> bool {
+    pub fn reconcile(&mut self, doc: &TextDocument) -> bool {
         let claimed = self.shown.is_some() || self.ended;
         // A written composition has no layer until its first write: nothing
         // reverted it, and the text service still holds it.
@@ -255,7 +265,7 @@ impl Composition {
     /// this surface's (another view's of the same document, the application's),
     /// and the document keeps one layer of them, which a commit replaces whole:
     /// they are reverted, before the caller places the new composition.
-    pub(crate) fn begin(&mut self, doc: &TextDocument) {
+    pub fn begin(&mut self, doc: &TextDocument) {
         self.forget();
         doc.revert_transient_edits();
     }
@@ -265,7 +275,7 @@ impl Composition {
     /// composition takes the place of, which goes back if it is cancelled).
     /// The cursor is left after it. Returns whether it is shown; when the
     /// document refuses it, the composition is cancelled.
-    pub(crate) fn show(&mut self, doc: &TextDocument, cursor: &TextCursor, text: &str) -> bool {
+    pub fn show(&mut self, doc: &TextDocument, cursor: &TextCursor, text: &str) -> bool {
         self.show_in(doc, cursor, text, None)
     }
 
@@ -273,7 +283,7 @@ impl Composition {
     /// fields `format` sets over it, when given: the format a writer toggled
     /// on the caret before the composition (Bold with nothing selected),
     /// which the commit then gives the text it records.
-    pub(crate) fn show_in(
+    pub fn show_in(
         &mut self,
         doc: &TextDocument,
         cursor: &TextCursor,
@@ -312,7 +322,7 @@ impl Composition {
     /// extent is the segment being converted, no extent the caret's place;
     /// `None` (the input method hides its cursor) leaves the caret after the
     /// composition and none of it selected.
-    pub(crate) fn mark(&mut self, update: &str, cursor: Option<&Range<usize>>, kept: &[bool]) {
+    pub fn mark(&mut self, update: &str, cursor: Option<&Range<usize>>, kept: &[bool]) {
         self.segment = None;
         self.caret = None;
         let (Some(cursor), Some(shown)) = (cursor, self.shown.as_deref()) else {
@@ -339,7 +349,7 @@ impl Composition {
 
     /// The segment being converted, as a range of `doc`, while the composition
     /// is live.
-    pub(crate) fn segment(&self, doc: &TextDocument) -> Option<Range<usize>> {
+    pub fn segment(&self, doc: &TextDocument) -> Option<Range<usize>> {
         let range = self.range(doc)?;
         let segment = self.segment.as_ref()?;
         let start = (range.start + segment.start).min(range.end);
@@ -350,7 +360,7 @@ impl Composition {
     /// Put `cursor` where the input method says the caret is inside the live
     /// composition, when it says. Otherwise the caret stays after it, where
     /// [`show`](Self::show) left it.
-    pub(crate) fn place_caret(&self, doc: &TextDocument, cursor: &TextCursor) {
+    pub fn place_caret(&self, doc: &TextDocument, cursor: &TextCursor) {
         if let (Some(at), Some(range)) = (self.caret, self.range(doc)) {
             cursor.set_position((range.start + at).min(range.end), MoveMode::MoveAnchor);
         }
@@ -359,7 +369,7 @@ impl Composition {
     /// The input method's empty update: the live composition ends, its text
     /// left in the document until the next event says whether it is committed
     /// or cancelled. Returns whether there was a live one.
-    pub(crate) fn end(&mut self, doc: &TextDocument) -> bool {
+    pub fn end(&mut self, doc: &TextDocument) -> bool {
         if !self.is_live(doc) {
             return false;
         }
@@ -371,7 +381,7 @@ impl Composition {
     /// Cancel the composition: the document back to its recorded content,
     /// recording nothing, the text the composition took the place of back
     /// with its formats. Returns whether there was one in the document.
-    pub(crate) fn cancel(&mut self, doc: &TextDocument) -> bool {
+    pub fn cancel(&mut self, doc: &TextDocument) -> bool {
         let held = self.is_held(doc);
         self.forget();
         held && doc.revert_transient_edits()
@@ -394,7 +404,7 @@ impl Composition {
     /// With `paragraphs`, a paragraph separator (`U+2029`) in `text` ends its
     /// paragraph, as it does in typed text: the separators go in with the
     /// text, then each is made a paragraph break, all in the same step.
-    pub(crate) fn commit(
+    pub fn commit(
         &mut self,
         doc: &TextDocument,
         cursor: &TextCursor,
@@ -476,7 +486,7 @@ impl Composition {
 
     /// Whether a written composition is going on (begun and not ended),
     /// whether or not anything was written yet.
-    pub(crate) fn is_written(&self, doc: &TextDocument) -> bool {
+    pub fn is_written(&self, doc: &TextDocument) -> bool {
         self.written && (self.layer.is_none() || self.owns_layer(doc))
     }
 
@@ -505,7 +515,7 @@ impl Composition {
     }
 
     /// The text of the written composition, as the document holds it now.
-    pub(crate) fn written_text(&self, doc: &TextDocument) -> Option<String> {
+    pub fn written_text(&self, doc: &TextDocument) -> Option<String> {
         if !self.is_written(doc) {
             return None;
         }

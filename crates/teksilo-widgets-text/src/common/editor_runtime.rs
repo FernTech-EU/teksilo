@@ -3,9 +3,9 @@
 
 //! Per-frame runtime mechanics shared by every text-editing surface.
 //!
-//! [`RichTextEditor`](crate::rich_text::RichTextEditor),
+//! `RichTextEditor`,
 //! [`TextInputField`](crate::primitives::TextInputField) and
-//! [`CodeEditor`](crate::code_editor::CodeEditor) are three different widgets
+//! `CodeEditor` are three different widgets
 //! — different documents, different layout strategies, different event
 //! vocabularies — but they share the same *clock*: a caret that blinks
 //! against wall-clock time, a debounce window that coalesces edit bursts, and
@@ -189,9 +189,9 @@ impl CommandFilter {
 
 /// What the Tab key does in a text editor.
 ///
-/// For [`RichTextEditor`](crate::rich_text::RichTextEditor),
-/// [`CodeEditor`](crate::code_editor::CodeEditor) and
-/// [`PlainTextEditor`](crate::code_editor::PlainTextEditor); not for a
+/// For `RichTextEditor`,
+/// `CodeEditor` and
+/// `PlainTextEditor`; not for a
 /// `TableView`, whose cells are reached with the arrow keys.
 ///
 /// A mode of the host, like the typewriter anchor, rather than a dimension of
@@ -216,7 +216,9 @@ pub enum TabKey {
 
 /// The two chords that move focus out of an editor that keeps Tab, as the
 /// platform writes them: (next, previous).
-pub(crate) fn tab_escape_chords() -> (String, String) {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub fn tab_escape_chords() -> (String, String) {
     use teksilo_core::event::{Key, Modifiers};
     use teksilo_core::shortcut::KeyStroke;
     let next = crate::keystroke_format::format_keystroke(KeyStroke::new(Key::Tab, Modifiers::CTRL));
@@ -312,7 +314,9 @@ pub const READ_ONLY_PRESET: PolicyBundle = PolicyBundle {
 /// the caret on; [`restart`](Self::restart) and [`reset`](Self::reset) start
 /// it again.
 #[derive(Debug, Default)]
-pub(crate) struct CaretBlink {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub struct CaretBlink {
     last_toggle: Option<Instant>,
     /// When the caret last moved or the surface last became active, which is
     /// what the timeout counts from. `None` until the next tick seeds it.
@@ -320,7 +324,7 @@ pub(crate) struct CaretBlink {
 }
 
 impl CaretBlink {
-    pub(crate) fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             last_toggle: None,
             still_since: None,
@@ -345,7 +349,7 @@ impl CaretBlink {
     /// symptom this method exists to prevent.
     ///
     /// A blink that had stopped after [`CARET_BLINK_TIMEOUT`] starts again.
-    pub(crate) fn restart(&mut self) {
+    pub fn restart(&mut self) {
         let now = Instant::now();
         self.last_toggle = Some(now);
         self.still_since = Some(now);
@@ -353,7 +357,7 @@ impl CaretBlink {
 
     /// Forget the phase entirely (next `tick` starts a fresh interval, and a
     /// fresh timeout).
-    pub(crate) fn reset(&mut self) {
+    pub fn reset(&mut self) {
         self.last_toggle = None;
         self.still_since = None;
     }
@@ -367,8 +371,7 @@ impl CaretBlink {
     /// still for the timeout, so then the stillness is set to start the
     /// timeout (or `by`, if shorter) before now, once the clock is that old,
     /// which costs a wait only on a machine booted that recently.
-    #[cfg(test)]
-    pub(crate) fn backdate_stillness(&mut self, by: Duration) {
+    pub fn backdate_stillness(&mut self, by: Duration) {
         let Some(since) = self.still_since.as_mut() else {
             return;
         };
@@ -397,7 +400,7 @@ impl CaretBlink {
     /// toggles. Without it a blinking caret would have to keep the frame loop
     /// pumping at the OS's maximum rate (~90 fps was observed) to catch a
     /// transition that happens twice a second.
-    pub(crate) fn tick(
+    pub fn tick(
         &mut self,
         policy: CaretPolicy,
         active: bool,
@@ -468,7 +471,9 @@ impl CaretBlink {
 /// plain input only text + undo/redo), so the caller keeps its own flags and
 /// asks this type one question: has the window elapsed?
 #[derive(Debug)]
-pub(crate) struct Debounce {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub struct Debounce {
     timer: f32,
 }
 
@@ -482,13 +487,13 @@ impl Debounce {
     /// Start already-expired, so the first frame after construction publishes
     /// initial state (`can_undo` / `can_redo`) immediately instead of making
     /// a freshly-built toolbar wait 150 ms to render correctly.
-    pub(crate) fn new() -> Self {
+    pub fn new() -> Self {
         Self { timer: 1.0 }
     }
 
     /// Advance by `delta` seconds. Returns `true` exactly on the frames where
     /// the window has elapsed, resetting itself for the next window.
-    pub(crate) fn tick(&mut self, delta: f32) -> bool {
+    pub fn tick(&mut self, delta: f32) -> bool {
         self.timer += delta;
         if self.timer >= DEBOUNCE_WINDOW_SECS {
             self.timer = 0.0;
@@ -501,7 +506,9 @@ impl Debounce {
 /// The scroll numbers a text surface publishes each frame, derived from the
 /// engine's content metrics and the current viewport.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(crate) struct ScrollMetrics {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub struct ScrollMetrics {
     pub max_x: f32,
     pub max_y: f32,
     pub ratio_x: f32,
@@ -515,7 +522,7 @@ impl ScrollMetrics {
     /// what a scroll bar sizes its thumb from. It is `1.0` (full thumb, i.e.
     /// "everything is visible") when the axis has no content or no viewport —
     /// a zero-height thumb on an empty document would read as a bug.
-    pub(crate) fn compute(
+    pub fn compute(
         content_height: f32,
         max_content_width: f32,
         viewport_width: f32,
@@ -549,7 +556,7 @@ impl ScrollMetrics {
     /// The clamp is why this is one method rather than four setters: deleting
     /// text shrinks `max_y`, and a scroll offset left beyond the new maximum
     /// would leave the view parked past the end of the document.
-    pub(crate) fn publish(
+    pub fn publish(
         &self,
         scroll_x: &Signal<f32>,
         scroll_y: &Signal<f32>,

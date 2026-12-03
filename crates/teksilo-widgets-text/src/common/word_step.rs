@@ -39,7 +39,9 @@ pub(crate) fn next_word_start(text: &str, offset: usize) -> Option<usize> {
 
 /// Run `op` on `cursor`, a word step forward (`WordRight`) stopping where
 /// this platform's editors stop. `document` is the one `cursor` edits.
-pub(crate) fn move_cursor(
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub fn move_cursor(
     document: &TextDocument,
     cursor: &TextCursor,
     op: MoveOperation,

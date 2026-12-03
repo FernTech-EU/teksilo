@@ -3,8 +3,7 @@
 
 //! The composites built on the text field submit the characters typed in the frame they came in.
 
-use crate::primitives::text_input_field::TextInputField;
-use crate::primitives::text_input_field::state::{SharedState, sync_cursor_signals};
+use crate::primitives::text_input_field::{FieldProbe, TextInputField};
 use std::cell::RefCell;
 use std::rc::Rc;
 use teksilo_canvas::SizeProposal;
@@ -15,7 +14,6 @@ use teksilo_core::widget::Widget;
 use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_platform::clipboard::{ClipboardHandle, MemoryClipboard};
-use teksilo_text::text_document::MoveMode;
 
 /// What the callbacks under test saw, in the order they ran.
 #[derive(Clone, Default)]
@@ -87,11 +85,11 @@ impl Harness {
         self.tree.press_key(key, modifiers);
     }
 
-    fn state(&self) -> SharedState {
+    fn probe(&self) -> FieldProbe {
         self.tree
             .widget_as_any(self.field)
             .and_then(|w| w.downcast_ref::<TextInputField>())
-            .map(|field| field.state().clone())
+            .map(TextInputField::probe)
             .expect("a built TextInputField")
     }
 
@@ -100,29 +98,19 @@ impl Harness {
     fn text_after_frame(&mut self) -> String {
         self.frame();
         self.frame();
-        self.state()
-            .borrow()
-            .document
-            .to_plain_text()
-            .unwrap_or_default()
+        self.probe().document_text()
     }
 
     /// `(anchor, position)` of the caret.
     fn caret(&self) -> (usize, usize) {
-        let state = self.state();
-        let st = state.borrow();
-        (st.cursor.anchor(), st.cursor.position())
+        self.probe().cursor()
     }
 
     /// Select `anchor..position` (a caret when they are equal).
     fn select(&mut self, anchor: usize, position: usize) {
-        let state = self.state();
-        {
-            let st = state.borrow();
-            st.cursor.set_position(anchor, MoveMode::MoveAnchor);
-            st.cursor.set_position(position, MoveMode::KeepAnchor);
-        }
-        sync_cursor_signals(&state);
+        let probe = self.probe();
+        probe.set_cursor(anchor, position);
+        probe.sync_cursor_signals();
     }
 
     /// The last Tab stop of the tree: the node beside the field.

@@ -4,8 +4,7 @@
 //! The composites built on the text field answer the platform's text input system through it.
 
 use crate::edit_source::EditSource;
-use crate::primitives::text_input_field::state::{SharedState, sync_cursor_signals};
-use crate::primitives::text_input_field::{TextFieldHandle, TextInputField};
+use crate::primitives::text_input_field::{FieldProbe, TextFieldHandle, TextInputField};
 use std::cell::RefCell;
 use std::rc::Rc;
 use teksilo_canvas::{Rect, SizeProposal};
@@ -15,7 +14,6 @@ use teksilo_core::text_input_document::TextInputDocument;
 use teksilo_core::widget::Widget;
 use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
-use teksilo_text::text_document::MoveMode;
 
 const WIDTH: f32 = 300.0;
 const HEIGHT: f32 = 40.0;
@@ -70,11 +68,11 @@ impl Field {
         let _ = self.tree.render();
     }
 
-    fn state(&self) -> SharedState {
+    fn probe(&self) -> FieldProbe {
         self.tree
             .widget_as_any(self.field)
             .and_then(|w| w.downcast_ref::<TextInputField>())
-            .map(|field| field.state().clone())
+            .map(TextInputField::probe)
             .expect("a built TextInputField")
     }
 
@@ -96,13 +94,9 @@ impl Field {
     }
 
     fn select(&mut self, anchor: usize, caret: usize) {
-        let state = self.state();
-        {
-            let st = state.borrow();
-            st.cursor.set_position(anchor, MoveMode::MoveAnchor);
-            st.cursor.set_position(caret, MoveMode::KeepAnchor);
-        }
-        sync_cursor_signals(&state);
+        let probe = self.probe();
+        probe.set_cursor(anchor, caret);
+        probe.sync_cursor_signals();
     }
 
     /// The caret area the field reports to the platform's IME after `key`
@@ -111,9 +105,8 @@ impl Field {
     fn reported_caret_after(&mut self, key: Key) -> Rect {
         self.tree.press_key(key, Modifiers::NONE);
         self.settle();
-        self.state()
-            .borrow()
-            .last_ime_area
+        self.probe()
+            .last_ime_area()
             .expect("a focused field reports its caret area")
     }
 }

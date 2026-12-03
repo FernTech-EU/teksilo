@@ -31,11 +31,13 @@ use crate::edit_source::EditSource;
 
 /// What a batch queued, handed back as it ends.
 #[derive(Debug, Default, PartialEq, Eq)]
-pub(crate) struct Deferred {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub struct Deferred {
     /// The insertions to report, in order.
-    pub(crate) arrivals: Vec<(EditSource, usize)>,
+    pub arrivals: Vec<(EditSource, usize)>,
     /// The caret or the selection moved.
-    pub(crate) cursor_moved: bool,
+    pub cursor_moved: bool,
 }
 
 /// A surface's batch state. Interior mutability: it is reached through a

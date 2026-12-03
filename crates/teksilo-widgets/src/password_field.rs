@@ -71,6 +71,9 @@ use crate::tooltip::{self, RichTooltipSource};
 // Re-export the masking enums so callers can write
 // `PasswordField::new(p).echo_mode(EchoMode::RevealWhileTyping)` from a
 // single import path.
+// `doc(no_inline)`: they are teksilo-widgets-text's, listed here as
+// re-exports as before (see the flat names in `lib.rs`).
+#[doc(no_inline)]
 pub use crate::primitives::text_input_field::{AtRevealPolicy, EchoMode};
 use teksilo_i18n::LocalizedString;
 

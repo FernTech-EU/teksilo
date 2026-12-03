@@ -62,7 +62,7 @@ A masked password field says nothing on Linux: no echo while typing, no content 
   - `act "Shift+Tab to Username and Tab back to Password": +1031.0 ms object:state-changed:focused 1 [password text] 'Password' / +1063.6 ms ORCA SAYS: 'Password password text.'`
   - `act "Backspace in Password": FAIL no object:text-changed:delete event from [password text] '*'; Orca said nothing`
   - `control act "type 'bob' into Username": +52.2 ms object:text-changed:insert [entry] '' text='o' / +88.4 ms object:text-changed:insert [entry] '' text='b' (a plain entry does report keystrokes)`
-  - `crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:1073-1085: when protected, set_role(PasswordInput) and set_value(echo_char x count); no text runs are emitted`
+  - `crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:1073-1085: when protected, set_role(PasswordInput) and set_value(echo_char x count); no text runs are emitted`
   - `accesskit_atspi_common-0.20.0 node.rs:486-488: supports_text() is supports_text_ranges(), which needs a text run (accesskit_consumer text.rs:1402-1406); adapter.rs:122: text-changed is emitted only when both old and new nodes support ranges`
   - ``Orca scripts/default.py:2702: `if role == Atspi.Role.PASSWORD_TEXT and not event.isLockingKey(): return False` (no key echo in password text); script_utilities.py:3801-3802: an inserted-text event in password text is echoed when enableKeyEcho is on; formatting.py:405-406: PASSWORD_TEXT focused = 'labelOrName + readOnly + textRole + currentLineText + allTextSelection'``
   - `password-typing-20260925-142809-410320, act "type 'q7zx9wkp' into Password": FAIL a object:text-changed:insert event from [password text] / FAIL Orca says something (Orca said nothing); pass no event carries 'q7zx9wkp'`
@@ -204,7 +204,7 @@ A validation message raised by leaving a field is cut by Orca every time
   - `Orca: 14:05:24.308697 - SPEECH OUTPUT: 'Use at least 8 characters' / 14:05:24.339173 - NULL SPEECH: stop / 14:05:24.339284 - SPEECH OUTPUT: 'Toggle password visibility toggle button not pressed.'`
   - `Orca: 14:05:42.526167 - SPEECH OUTPUT: 'Passwords don't match' / 14:05:42.572705 - NULL SPEECH: stop / 14:05:42.572821 - SPEECH OUTPUT: 'Toggle password visibility toggle button not pressed.'`
   - `on return: 14:05:28.214528 - SPEECH OUTPUT: 'Use at least 8 characters.' (description, works); 14:05:46.441366 - SPEECH OUTPUT: 'Passwords don't match.'`
-  - `crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:114-128: on_blur runs run_validator_and_apply; crates/teksilo-widgets/src/primitives/validation_strip.rs:148-154: Role::Status, set_name(message), Live::Assertive`
+  - `crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:114-128: on_blur runs run_validator_and_apply; crates/teksilo-widgets-text/src/primitives/validation_strip.rs:148-154: Role::Status, set_name(message), Live::Assertive`
   - `Orca default.py ~698-705 stops speech to present a new focus; accesskit_consumer tree.rs:640-673 hands node changes before the focus event`
   - `password-validation-20260925-142105-287207, act "Tab away from the short password": +12.3 ms object:property-change:accessible-name [status bar] 'Use at least 8 characters' / +12.5 ms object:announcement / +13.8 ms object:state-changed:focused 1 [toggle button] / +38.8 ms ORCA SAYS (CUT): 'Use at least 8 characters' / +86.7 ms ORCA SAYS: 'Toggle password visibility toggle button not pressed.'`
   - `orca-debug.out of that run: 14:21:18.240750 - SPEECH OUTPUT: 'Use at least 8 characters' ... 14:21:18.288419 - DEFAULT: Interrupting presentation / 14:21:18.288486 - NULL SPEECH: stop`
@@ -237,7 +237,7 @@ An empty, untouched password field is flagged invalid as soon as focus leaves it
   - `password-blur-empty-20260925-135848-4105235: +18.3 ms object:announcement [status bar] 'Use at least 8 characters' text='Use at least 8 characters' / +18.4 ms object:state-changed:focused 1 [toggle button] 'Toggle password visibility'`
   - `act "Shift+Tab back to Password": +70.5 ms ORCA SAYS: 'Password password text.' / +70.5 ms ORCA SAYS: 'Use at least 8 characters.'`
   - `tabwalk-password-field-20260925-141235-179040, Tab 2 (empty Password to its toggle): +14.7 ms object:announcement [status bar] 'Use at least 8 characters'`
-  - `crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:114-128 (validator wrapped into on_blur unconditionally); crates/teksilo-widgets/src/password_field.rs:505-510 (the toggle sits in the composite row, outside the TextInputField's focus)`
+  - `crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:114-128 (validator wrapped into on_blur unconditionally); crates/teksilo-widgets/src/password_field.rs:505-510 (the toggle sits in the composite row, outside the TextInputField's focus)`
   - `password-blur-empty-20260925-142727-405771, act "Tab on from the empty, untouched Password": object:announcement 'Use at least 8 characters' 0.2 ms before focus on [toggle button]; Orca's 'Use at least 8 characters' was cut by a stop 32 ms in; next act: ORCA SAYS: 'Password password text.' / 'Use at least 8 characters.'`
   - `tabwalk-password-field-20260925-142628-460915, Tab 2: +13.3 ms object:announcement [status bar] 'Use at least 8 characters' / +13.9 ms object:state-changed:focused 1 [toggle button]`
 - **Reproduced:** Deterministic; 5 of 5 runs where the empty Password lost focus (blur-empty, tabwalk, caps-lock x3).
@@ -264,7 +264,7 @@ The invalid state Teksilo sets on the field reaches no platform (no invalid-entr
 - **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/node.rs:301-386 (state(): no Invalid mapping); Teksilo's side at crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:1279-1289
 - **Evidence (`261a218f`):**
   - `password-validation-20260925-140511-23050: FAIL  [password text] 'Password' has state invalid-entry / [password text] 'Password' interfaces=['Accessible', 'Component'] states=['editable', 'enabled', 'focusable', 'focused', 'selectable-text', 'sensitive', 'showing', 'single-line', 'visible'] text=None description='Use at least 8 characters'`
-  - `crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:1186-1190: builder.inner_mut().set_invalid(Invalid::True)`
+  - `crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:1186-1190: builder.inner_mut().set_invalid(Invalid::True)`
   - `accesskit_atspi_common-0.20.0 node.rs:300-386 (state()): no invalid mapping; grep -i invalid in accesskit_windows-0.35.0/src/node.rs and accesskit_macos-0.27.0/src finds no use of Node::invalid`
   - `password-validation-20260925-142631-405771, act "Shift+Tab back to Password": ORCA SAYS: 'Password password text.' / 'Use at least 8 characters.'; FAIL [password text] 'Password' has state invalid-entry`
   - `/usr/lib/python3/dist-packages/orca/formatting.py:405-406: PASSWORD_TEXT 'focused': 'labelOrName + readOnly + textRole + currentLineText + allTextSelection', 'unfocused': same + MNEMONIC (no invalid); formatting.py:258: ENTRY 'unfocused' includes '+ required + pause + invalid'`
@@ -364,7 +364,7 @@ The first character typed or pasted into an empty text field is never reported: 
   - `password-typing-20260925-140038-4154311: fresh libatspi client: {'found': True, 'role': 'entry', 'name': '', 'interfaces': ['Accessible', 'Component'], ... 'text_error': "Error: atspi_error: Unknown interface 'org.a11y.atspi.Text' (1)"}`
   - `act "type 'bob' into Username": +19.2 ms object:text-caret-moved [entry] '' / +52.2 ms object:text-changed:insert [entry] '' text='o' / +88.4 ms object:text-changed:insert [entry] '' text='b'; FAIL [entry] reports 'bob' inserted / inserted text from [entry]: 'ob'`
   - `password-copy-20260925-140123-4154311, act "Ctrl+V into Username after copying the revealed field": only +30.1 ms object:text-caret-moved [entry] ''; fresh probe revealed: {... 'interfaces': ['Accessible', 'Component', 'EditableText', 'Text'], ... 'text': 'hunter2'}`
-  - ``crates/teksilo-widgets/src/primitives/text_input_field.rs:739-745: retained = layout_single_line(&text) even for ''; crates/teksilo-core/src/accessibility/text_runs.rs:268-269: `let covered = ...; if covered < text.len()` (no fallback line for empty text); text_runs.rs:610-630: the empty-line run is emitted only for a line that exists``
+  - ``crates/teksilo-widgets-text/src/primitives/text_input_field.rs:739-745: retained = layout_single_line(&text) even for ''; crates/teksilo-core/src/accessibility/text_runs.rs:268-269: `let covered = ...; if covered < text.len()` (no fallback line for empty text); text_runs.rs:610-630: the empty-line run is emitted only for a line that exists``
   - `accesskit_consumer-0.39.0 text.rs:1402-1406: supports_text_ranges needs a run; accesskit_atspi_common-0.20.0 adapter.rs:122: no text change unless both old and new support ranges`
   - `verify-password-empty-edits-20260925-142514-410320, act "type 'a' into the empty Username": only +12.2 ms object:text-caret-moved [entry] ''; FAIL [entry] reports 'a' inserted`
   - `same run, act "BackSpace (Username 'ab' to 'a')": +10.9 ms object:text-changed:delete [entry] '' text='b' (pass)`
@@ -512,7 +512,7 @@ Confirm password keeps reading 'Passwords don't match' after Password is changed
   - `verify-password-stale-confirm-20260925-142628-410320, act "Tab twice to Confirm": +698.2 ms object:state-changed:focused 1 [password text] 'Confirm password' / +733.8 ms ORCA SAYS: 'Confirm password password text.' / +733.8 ms ORCA SAYS: "Passwords don't match."; FAIL [password text] 'Confirm password' has no description containing "don't match" (description="Passwords don't match")`
   - `same run, act "Tab twice to Sign in": +11.3 ms object:property-change:accessible-description [password text] 'Confirm password' text='' (cleared only on Confirm's own blur), then ORCA SAYS: 'Sign in push button.'`
   - `verify-password-stale-confirm-20260925-142719-410320: the same, ORCA SAYS: "Passwords don't match." on arrival`
-  - `examples/password_field/src/main.rs:105-118 (the Confirm validator reads self.password); crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:115-140 (the validator is wrapped only into on_blur and on_submit); PasswordField's public API (extract_widget_api PasswordField) has no revalidate or dependency hook`
+  - `examples/password_field/src/main.rs:105-118 (the Confirm validator reads self.password); crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:115-140 (the validator is wrapped only into on_blur and on_submit); PasswordField's public API (extract_widget_api PasswordField) has no revalidate or dependency hook`
 - **Reproduced:** 2 of 2 runs (142628, 142719). Deterministic.
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Let a validator declare the signals it reads (validate\_on(signal)), or expose a revalidate() / external feedback signal so the example can re-run Confirm's validator when Password changes. Until then the example could clear Confirm's feedback when Password changes.
@@ -568,7 +568,7 @@ Every field carries an empty, unnamed status-bar node (its idle ValidationStrip)
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/validation\_strip.rs:148-164
 - **Evidence (`261a218f`):**
   - `tabwalk-password-field-20260925-142628-460915 launch tree: 'entry '' ...' followed by 'status bar '' desc=None', and likewise after each of Password, Confirm password, Masked, Reveal while typing, No echo, Hold to reveal, Always protected`
-  - `crates/teksilo-widgets/src/primitives/validation_strip.rs:148-164: Role::Status is set unconditionally; the name is set only for Invalid/Corrected ('Empty Status node — present in the AT tree')`
+  - `crates/teksilo-widgets-text/src/primitives/validation_strip.rs:148-164: Role::Status is set unconditionally; the name is set only for Invalid/Corrected ('Empty Status node — present in the AT tree')`
   - `/usr/lib/python3/dist-packages/orca/where_am_i_presenter.py:370-381 present_status_bar -> AXUtilities.get_status_bar(frame); ax_utilities.py:189-198 returns the first STATUS_BAR descendant`
 - **Reproduced:** Structural: every launch tree in the verifier's runs.
 - **Verification:** found by the verifier, which the sweep missed.
@@ -621,7 +621,7 @@ RevealWhileTyping shows the password in clear on screen, and nothing tells a scr
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:1123-1135 (AT protection tracks only the explicit reveal toggle, not the RevealWhileTyping focus reveal)
 - **Evidence (`261a218f`):**
   - `password-echo-modes-20260925-142936-489494, act "focus Reveal while typing": ORCA SAYS: 'Reveal while typing password text.'; pass no event or node carries 'hunter2'`
-  - `crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:1058-1071 (AT protection tracks only the explicit reveal toggle, not the RevealWhileTyping focus reveal)`
+  - `crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:1058-1071 (AT protection tracks only the explicit reveal toggle, not the RevealWhileTyping focus reveal)`
 - **Reproduced:** 1 of 1 verifier run, and the sweep's 2. Structural.
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** A design question: while RevealWhileTyping is showing clear text, add a localized description such as 'Shown on screen while typing'.

@@ -39,7 +39,9 @@ use teksilo_text::text_document::{
 ///
 /// Asked of a scratch cursor, which the document answers from the length of
 /// its text without reading it, so it costs the same on any document.
-pub(crate) fn document_end(document: &TextDocument) -> usize {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub fn document_end(document: &TextDocument) -> usize {
     let probe = document.cursor();
     probe.move_position(MoveOperation::End, MoveMode::MoveAnchor, 1);
     probe.position()
@@ -49,7 +51,9 @@ pub(crate) fn document_end(document: &TextDocument) -> usize {
 ///
 /// Holds a subscription to the document's change events for as long as it
 /// lives, so it belongs beside the document in the widget's state.
-pub(crate) struct DocumentUtf16 {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub struct DocumentUtf16 {
     /// Bumped by the subscription on every event that may change the text.
     changes: Arc<AtomicU64>,
     _subscription: Subscription,
@@ -59,7 +63,7 @@ pub(crate) struct DocumentUtf16 {
 
 impl DocumentUtf16 {
     /// Start watching `document`. Builds nothing until asked.
-    pub(crate) fn watching(document: &TextDocument) -> Self {
+    pub fn watching(document: &TextDocument) -> Self {
         let changes = Arc::new(AtomicU64::new(0));
         let subscription = {
             let changes = changes.clone();
@@ -104,11 +108,7 @@ impl DocumentUtf16 {
     /// document's events are held (an input batch,
     /// [`InputBatch`](super::input_batch::InputBatch)): the subscription that
     /// would say the text changed has not heard yet.
-    pub(crate) fn current_index(
-        &self,
-        document: &TextDocument,
-        events_held: bool,
-    ) -> Rc<Utf16Index> {
+    pub fn current_index(&self, document: &TextDocument, events_held: bool) -> Rc<Utf16Index> {
         if events_held {
             return Rc::new(Utf16Index::new(
                 &document.to_addressable_text().unwrap_or_default(),

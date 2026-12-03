@@ -782,7 +782,7 @@ impl super::TextInputField {
     fn magnifier_painter(
         &self,
     ) -> Rc<dyn Fn(&mut teksilo_canvas::Canvas, &teksilo_core::widget::PaintContext<'_>)> {
-        use crate::rich_text::paint::{PaintParams, paint_frame};
+        use crate::text_paint::paint::{PaintParams, paint_frame};
         let state = self.state().clone();
         Rc::new(move |canvas, _ctx| {
             let mut st = state.borrow_mut();

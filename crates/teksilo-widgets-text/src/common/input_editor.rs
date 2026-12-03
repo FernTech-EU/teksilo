@@ -34,17 +34,25 @@ use teksilo_core::text_input_document::{
 use teksilo_text::text_document::{MoveMode, TextCursor, TextDocument};
 
 use super::composition::{Composition, PreeditStroke, preedit_strokes};
-use super::input_batch::InputBatch;
-use super::input_journal::DocumentJournal;
+use super::input_batch::{Deferred, Ended, InputBatch};
+use super::input_journal::{DocumentJournal, InputSystemMarker};
+use crate::edit_source::EditSource;
 
 /// What a surface keeps for the platform's input system, beside its
 /// document.
+///
+/// Its parts are reached through its methods only: the journal must see
+/// every write the input system makes, and the document's events a batch
+/// holds must be released as the input system's ([`EndedBatch::release`]),
+/// which a surface holding the parts could get wrong.
 #[derive(Debug)]
-pub(crate) struct InputSystemState {
-    pub(crate) journal: DocumentJournal,
-    pub(crate) batch: InputBatch,
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub struct InputSystemState {
+    journal: DocumentJournal,
+    batch: InputBatch,
     /// The styled stretches of the written composition, for drawing it.
-    pub(crate) segments: RefCell<Vec<CompositionSegment>>,
+    segments: RefCell<Vec<CompositionSegment>>,
     /// The text a written composition began over (a reconversion), while it
     /// lasts: an end that leaves that text as it was records nothing.
     reconverted: RefCell<Option<String>>,
@@ -79,7 +87,7 @@ struct Typed {
 
 impl InputSystemState {
     /// Start keeping `document`'s journal.
-    pub(crate) fn watching(document: &TextDocument) -> Self {
+    pub fn watching(document: &TextDocument) -> Self {
         Self {
             journal: DocumentJournal::watching(document),
             batch: InputBatch::default(),
@@ -94,7 +102,7 @@ impl InputSystemState {
     /// Run `insert`, the surface's typing inserting at the cursor (one
     /// `TextCursor::insert_text` of one line, recorded, which says whether it
     /// went in), and note what it inserted for [`replace`].
-    pub(crate) fn typing(
+    pub fn typing(
         &self,
         document: &TextDocument,
         cursor: &TextCursor,
@@ -122,7 +130,7 @@ impl InputSystemState {
     /// The revisions, given the selection (anchor, caret) and where the caret
     /// and the visible text are drawn now: the selection and layout revisions
     /// grow when what they count differs from what was last answered.
-    pub(crate) fn revisions(
+    pub fn revisions(
         &self,
         anchor: usize,
         caret: usize,
@@ -146,6 +154,85 @@ impl InputSystemState {
             layout,
         }
     }
+
+    /// [`TextInputDocument::text_changed_since`]: what changed in the
+    /// document since the journal's `revision`, `None` when the journal no
+    /// longer reaches back that far.
+    ///
+    /// [`TextInputDocument::text_changed_since`]: teksilo_core::text_input_document::TextInputDocument::text_changed_since
+    pub fn changed_since(
+        &self,
+        revision: u64,
+    ) -> Option<teksilo_core::text_input_document::TextChanged> {
+        self.journal.changed_since(revision)
+    }
+
+    /// The styled stretches of the composition the input system writes, for
+    /// drawing it ([`composition_underlines`], [`preedit_underlines`]).
+    pub fn segments(&self) -> std::cell::Ref<'_, [CompositionSegment]> {
+        std::cell::Ref::map(self.segments.borrow(), Vec::as_slice)
+    }
+
+    /// [`TextInputEditor::begin_input_batch`]: open a batch over `document`,
+    /// or one more inside an open one. Its document events are held from
+    /// the outermost begin.
+    ///
+    /// [`TextInputEditor::begin_input_batch`]: teksilo_core::text_input_document::TextInputEditor::begin_input_batch
+    pub fn begin_batch(&self, document: &TextDocument) {
+        self.batch.begin(document);
+    }
+
+    /// Whether a batch is open.
+    pub fn batch_is_open(&self) -> bool {
+        self.batch.is_open()
+    }
+
+    /// Queue an insertion's report while a batch is open; `false` (report it
+    /// now) when none is.
+    pub fn defer_arrival(&self, source: EditSource, chars: usize) -> bool {
+        self.batch.defer_arrival(source, chars)
+    }
+
+    /// Note that the caret moved; `false` (write its signals now) when no
+    /// batch is open.
+    pub fn defer_cursor_moved(&self) -> bool {
+        self.batch.defer_cursor_moved()
+    }
+
+    /// [`TextInputEditor::end_input_batch`]: close a batch. When it was the
+    /// outermost, what it held, to [`release`](EndedBatch::release) with no
+    /// borrow of the surface's state held.
+    ///
+    /// [`TextInputEditor::end_input_batch`]: teksilo_core::text_input_document::TextInputEditor::end_input_batch
+    pub fn end_batch(&self) -> Option<EndedBatch> {
+        let ended = self.batch.end()?;
+        Some(EndedBatch {
+            ended,
+            marker: self.journal.marker(),
+        })
+    }
+}
+
+/// What the outermost input batch held, handed back as it ends
+/// ([`InputSystemState::end_batch`]).
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub struct EndedBatch {
+    ended: Ended,
+    marker: InputSystemMarker,
+}
+
+impl EndedBatch {
+    /// Deliver the document's events the batch held, as the input system's
+    /// writes (dropping the hold runs the document's subscribers, so call it
+    /// with no borrow of the surface's state held), and hand back what the
+    /// batch queued for the surface to report: the insertions, and whether
+    /// the caret moved.
+    pub fn release(self) -> Deferred {
+        let Ended { deferred, hold } = self.ended;
+        self.marker.while_writing(|| drop(hold));
+        deferred
+    }
 }
 
 /// Two rectangles as bits, for telling a move.
@@ -164,21 +251,25 @@ fn rect_bits(a: Option<Rect>, b: Option<Rect>) -> [u32; 8] {
 
 /// One underline a composition is drawn with.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct Underline {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub struct Underline {
     /// The characters it is under.
-    pub(crate) range: Range<usize>,
+    pub range: Range<usize>,
     /// The clause being converted (a target): drawn thicker.
-    pub(crate) thick: bool,
+    pub thick: bool,
     /// One of several clauses: drawn a little short at both ends, so that
     /// the clauses read apart, as Windows draws them.
-    pub(crate) inset: bool,
+    pub inset: bool,
 }
 
 /// The underlines the composition at `range` is drawn with: one per segment
 /// the text service styled ([`InputSystemState::segments`]), clipped to the
 /// composition, in order, a target thicker; the stretches no segment covers,
 /// and the whole composition when there is none, as typed input.
-pub(crate) fn composition_underlines(
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub fn composition_underlines(
     range: Range<usize>,
     segments: &[CompositionSegment],
 ) -> Vec<Underline> {
@@ -223,7 +314,9 @@ pub(crate) fn composition_underlines(
 /// ([`composition_underlines`]), otherwise the segment the input method's
 /// preedit names, `selected`, thick and the rest thin, none of them inset
 /// ([`preedit_strokes`]).
-pub(crate) fn preedit_underlines(
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub fn preedit_underlines(
     range: Range<usize>,
     segments: &[CompositionSegment],
     selected: Option<&Range<usize>>,
@@ -248,13 +341,37 @@ pub(crate) fn normalize_breaks(text: &str) -> String {
 }
 
 /// What a surface lends a write.
-pub(crate) struct Writing<'a> {
-    pub(crate) document: &'a TextDocument,
-    pub(crate) cursor: &'a TextCursor,
-    pub(crate) composition: &'a mut Composition,
-    pub(crate) input: &'a InputSystemState,
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub struct Writing<'a> {
+    document: &'a TextDocument,
+    cursor: &'a TextCursor,
+    composition: &'a mut Composition,
+    input: &'a InputSystemState,
     /// The document's last offset.
-    pub(crate) end: usize,
+    end: usize,
+}
+
+impl<'a> Writing<'a> {
+    /// The surface's document and cursor, its composition and its input
+    /// system state, lent to [`replace`], [`mark`] or [`end`]; `end` is the
+    /// last offset a caret can take in the document, as the surface counts
+    /// it.
+    pub fn new(
+        document: &'a TextDocument,
+        cursor: &'a TextCursor,
+        composition: &'a mut Composition,
+        input: &'a InputSystemState,
+        end: usize,
+    ) -> Self {
+        Self {
+            document,
+            cursor,
+            composition,
+            input,
+            end,
+        }
+    }
 }
 
 /// [`TextInputEditor::replace_text`]. `rules` is the surface's filter for
@@ -264,7 +381,9 @@ pub(crate) struct Writing<'a> {
 /// arrived.
 ///
 /// [`TextInputEditor::replace_text`]: teksilo_core::text_input_document::TextInputEditor::replace_text
-pub(crate) fn replace(
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub fn replace(
     writing: Writing<'_>,
     range: Range<usize>,
     text: &str,
@@ -454,7 +573,9 @@ fn breaks_a_typing_run(c: char) -> bool {
 /// becomes the composition's, put back if it is cancelled).
 ///
 /// [`TextInputEditor::mark_composition`]: teksilo_core::text_input_document::TextInputEditor::mark_composition
-pub(crate) fn mark(
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub fn mark(
     writing: Writing<'_>,
     range: Range<usize>,
     segments: &[CompositionSegment],
@@ -494,7 +615,9 @@ pub(crate) fn mark(
 /// arrived; `None` when no composition was going on.
 ///
 /// [`TextInputEditor::end_composition`]: teksilo_core::text_input_document::TextInputEditor::end_composition
-pub(crate) fn end(
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub fn end(
     writing: Writing<'_>,
     rules: impl FnOnce(&str) -> String,
     paragraphs: bool,

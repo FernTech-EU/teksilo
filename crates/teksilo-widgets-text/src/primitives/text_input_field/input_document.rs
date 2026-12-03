@@ -162,7 +162,7 @@ impl TextInputDocument for TextFieldHandle {
     fn utf16_index(&self) -> Option<Rc<Utf16Index>> {
         self.with_typing_inserted(|st| {
             st.utf16
-                .current_index(&st.document, st.input_system.batch.is_open())
+                .current_index(&st.document, st.input_system.batch_is_open())
         })
     }
 
@@ -195,7 +195,7 @@ impl TextInputDocument for TextFieldHandle {
     }
 
     fn text_changed_since(&self, revision: u64) -> Option<TextChanged> {
-        self.with_state(|st| st.input_system.journal.changed_since(revision))
+        self.with_state(|st| st.input_system.changed_since(revision))
             .flatten()
     }
 }

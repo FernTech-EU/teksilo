@@ -425,7 +425,7 @@ Every TextInput carries an empty, unnamed status node
 - **Evidence (`261a218f`):**
   - `report (winintl-mw-open-close-20260925-140600-37697): '+250.6 ms object:children-changed:add [frame] '' -> [status bar] ''' and '+113.3 ms object:children-changed:add [frame] '' -> [status bar] '''`
   - `tree after F1: "[entry] '' {editable,focusable,focused,selectable-text,single-line} text='editable — select me, then switch windows'" / "[status bar] ''"`
-  - `source: crates/teksilo-widgets/src/primitives/validation_strip.rs:148-165 (Role::Status always emitted; empty with Live::Off when Pristine/Valid)`
+  - `source: crates/teksilo-widgets-text/src/primitives/validation_strip.rs:148-165 (Role::Status always emitted; empty with Live::Off when Pristine/Valid)`
 - **Reproduced:** every run
 - **Verification:** confirmed. Reproduced: Every multi-window run
 - **Fix idea:** Hide the strip from AT while it has no message (access\_hidden), keeping the live-region node alive in a way that still announces when a message appears.

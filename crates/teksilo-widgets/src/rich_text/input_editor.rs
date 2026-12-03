@@ -79,7 +79,7 @@ impl EditorHandle {
         let deferred = self
             .state
             .try_borrow()
-            .is_ok_and(|st| st.input_system.batch.defer_cursor_moved());
+            .is_ok_and(|st| st.input_system.defer_cursor_moved());
         if !deferred {
             sync_cursor_signals(&self.state);
         }
@@ -96,13 +96,7 @@ fn writing(st: &mut EditorState) -> Writing<'_> {
         input_system,
         ..
     } = st;
-    Writing {
-        document,
-        cursor,
-        composition,
-        input: input_system,
-        end,
-    }
+    Writing::new(document, cursor, composition, input_system, end)
 }
 
 impl TextInputEditor for EditorHandle {
@@ -182,21 +176,22 @@ impl TextInputEditor for EditorHandle {
 
     fn begin_input_batch(&self) {
         if let Ok(st) = self.state.try_borrow() {
-            st.input_system.batch.begin(&st.document);
+            st.input_system.begin_batch(&st.document);
         }
     }
 
     fn end_input_batch(&self) {
-        let Some((ended, marker)) = self.state.try_borrow().ok().and_then(|st| {
-            let ended = st.input_system.batch.end()?;
-            Some((ended, st.input_system.journal.marker()))
-        }) else {
+        let Some(ended) = self
+            .state
+            .try_borrow()
+            .ok()
+            .and_then(|st| st.input_system.end_batch())
+        else {
             return;
         };
         // The document's events, held since the batch began, go out first,
         // as the input system's, with no borrow of the state held.
-        let deferred = ended.deferred;
-        marker.while_writing(|| drop(ended.hold));
+        let deferred = ended.release();
         if let Ok(st) = self.state.try_borrow() {
             for (source, chars) in deferred.arrivals {
                 st.report_inserted_chars(source, chars);

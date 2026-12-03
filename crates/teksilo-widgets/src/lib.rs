@@ -25,6 +25,8 @@ pub use teksilo_widgets_base::{
 // The base's internal modules the widgets of this crate use, re-imported under
 // their old names (migration scaffolding, see `common`).
 pub(crate) use teksilo_widgets_base::{menu_context, modal, popover_caret, severity_badge};
+// `edit_source` of `teksilo-widgets-text`, likewise.
+pub(crate) use teksilo_widgets_text::edit_source;
 
 #[cfg(test)]
 pub(crate) mod a11y_container_naming;
@@ -68,7 +70,6 @@ pub use teksilo_widgets_base::common::range_nav::option_blocks_key;
 pub(crate) mod drag_preview;
 pub mod drop_target;
 pub mod drop_zone;
-mod edit_source;
 pub mod file_picker_field;
 pub mod font_picker;
 pub mod grid_view;
@@ -147,7 +148,8 @@ pub fn link_preview_catalog() {
     }
 }
 
-// `doc(no_inline)` on the flat names of items defined in teksilo-widgets-base:
+// `doc(no_inline)` on the flat names of items defined in teksilo-widgets-base
+// and teksilo-widgets-text:
 // rustdoc would otherwise give each a page of its own here, since it inlines
 // an item of another crate, where before the split they were listed as
 // re-exports of their module's page, which `doc(inline)` above keeps here.
@@ -201,7 +203,6 @@ pub use docking::{
 };
 pub use drop_target::{DropRegionSpec, DropTarget};
 pub use drop_zone::DropZone;
-pub use edit_source::EditSource;
 pub use file_picker_field::{FilePickerField, FilePickerKind};
 #[doc(no_inline)]
 pub use focus_scope::FocusScope;
@@ -211,6 +212,7 @@ pub use teksilo_core::styles::{
     DropTargetVariant, RadioTileStyle, RadioTileStyleConfig, RadioTileVariant,
     SharedDropTargetStyle, SharedRadioTileStyle, TabIndicatorPosition,
 };
+pub use teksilo_widgets_text::EditSource;
 // Density helpers live in teksilo-core (so teksilo-terminal / teksilo-webview /
 // teksilo-scene reach them without a widgets dep); re-exported here because
 // widget authors are their main caller. See `docs/density-and-targets.md`.
@@ -254,7 +256,9 @@ pub use notification::{
 pub use overlay_trigger::OverlayTrigger;
 #[doc(no_inline)]
 pub use panel::Panel;
-pub use password_field::{AtRevealPolicy, EchoMode, PasswordField, RevealMode};
+#[doc(no_inline)]
+pub use password_field::{AtRevealPolicy, EchoMode};
+pub use password_field::{PasswordField, RevealMode};
 #[doc(no_inline)]
 pub use popover_surface::PopoverSurface;
 pub use popover_widget::{
@@ -267,6 +271,7 @@ pub use primitives::live_image::{
 };
 #[doc(no_inline)]
 pub use primitives::live_image::{LiveImage, LiveImageHandle, LiveImageSizing};
+#[doc(no_inline)]
 pub use primitives::text_input_field::{InputPurpose, ValidationFeedback, ValidationOutcome};
 #[doc(no_inline)]
 pub use primitives::{
@@ -274,6 +279,7 @@ pub use primitives::{
     HStack, IconThemeService, IconWidget, ImageWidget, MasonryLayout, MaxSize, MinSize, Padding,
     RectWidget, Shrinkable, Spacer, Switcher, TextWidget, TrackSize, VStack, Wrap, ZStack,
 };
+#[doc(no_inline)]
 pub use primitives::{TextFieldHandle, TextInputField};
 #[cfg(feature = "telemetry")]
 pub use privacy_settings::PrivacySettings;
@@ -368,177 +374,48 @@ pub fn framework_locales() -> &'static [(&'static str, &'static [&'static str])]
     FRAMEWORK_LOCALES
 }
 
-/// Every locale's sources: those of each `teksilo-widgets-*` crate, then this
-/// crate's own. A crate that lacks one of these locales fails the build.
+/// The sources of one locale: those of each `teksilo-widgets-*` crate that has
+/// translatable strings, then this crate's own. A member crate that lacks the
+/// locale fails the build. teksilo-widgets-text names no message of its own
+/// (its context menu takes its labels from the base), so it has none.
+macro_rules! locale_sources {
+    ($tag:literal) => {
+        (
+            $tag,
+            &[
+                member_source(teksilo_widgets_base::LOCALES, $tag),
+                include_str!(concat!("../locales/", $tag, ".ftl")),
+            ],
+        )
+    };
+}
+
+/// Every locale's sources.
 const FRAMEWORK_LOCALES: &[(&str, &[&str])] = &[
-    (
-        "en-US",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "en-US"),
-            include_str!("../locales/en-US.ftl"),
-        ],
-    ), // source language
-    (
-        "ar-SA",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "ar-SA"),
-            include_str!("../locales/ar-SA.ftl"),
-        ],
-    ), // Arabic (RTL)
-    (
-        "cs-CZ",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "cs-CZ"),
-            include_str!("../locales/cs-CZ.ftl"),
-        ],
-    ), // Czech
-    (
-        "da-DK",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "da-DK"),
-            include_str!("../locales/da-DK.ftl"),
-        ],
-    ), // Danish
-    (
-        "de-DE",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "de-DE"),
-            include_str!("../locales/de-DE.ftl"),
-        ],
-    ), // German
-    (
-        "el-GR",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "el-GR"),
-            include_str!("../locales/el-GR.ftl"),
-        ],
-    ), // Greek
-    (
-        "eo",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "eo"),
-            include_str!("../locales/eo.ftl"),
-        ],
-    ), // Esperanto
-    (
-        "es-ES",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "es-ES"),
-            include_str!("../locales/es-ES.ftl"),
-        ],
-    ), // Spanish
-    (
-        "fi-FI",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "fi-FI"),
-            include_str!("../locales/fi-FI.ftl"),
-        ],
-    ), // Finnish
-    (
-        "fr-FR",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "fr-FR"),
-            include_str!("../locales/fr-FR.ftl"),
-        ],
-    ), // French
-    (
-        "he-IL",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "he-IL"),
-            include_str!("../locales/he-IL.ftl"),
-        ],
-    ), // Hebrew (RTL)
-    (
-        "hu-HU",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "hu-HU"),
-            include_str!("../locales/hu-HU.ftl"),
-        ],
-    ), // Hungarian
-    (
-        "it-IT",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "it-IT"),
-            include_str!("../locales/it-IT.ftl"),
-        ],
-    ), // Italian
-    (
-        "ja-JP",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "ja-JP"),
-            include_str!("../locales/ja-JP.ftl"),
-        ],
-    ), // Japanese
-    (
-        "ko-KR",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "ko-KR"),
-            include_str!("../locales/ko-KR.ftl"),
-        ],
-    ), // Korean
-    (
-        "nb-NO",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "nb-NO"),
-            include_str!("../locales/nb-NO.ftl"),
-        ],
-    ), // Norwegian Bokmål
-    (
-        "nl-NL",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "nl-NL"),
-            include_str!("../locales/nl-NL.ftl"),
-        ],
-    ), // Dutch
-    (
-        "pl-PL",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "pl-PL"),
-            include_str!("../locales/pl-PL.ftl"),
-        ],
-    ), // Polish
-    (
-        "pt-PT",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "pt-PT"),
-            include_str!("../locales/pt-PT.ftl"),
-        ],
-    ), // Portuguese (European)
-    (
-        "ro-RO",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "ro-RO"),
-            include_str!("../locales/ro-RO.ftl"),
-        ],
-    ), // Romanian
-    (
-        "ru-RU",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "ru-RU"),
-            include_str!("../locales/ru-RU.ftl"),
-        ],
-    ), // Russian
-    (
-        "sv-SE",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "sv-SE"),
-            include_str!("../locales/sv-SE.ftl"),
-        ],
-    ), // Swedish
-    (
-        "tr-TR",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "tr-TR"),
-            include_str!("../locales/tr-TR.ftl"),
-        ],
-    ), // Turkish
-    (
-        "uk-UA",
-        &[
-            member_source(teksilo_widgets_base::LOCALES, "uk-UA"),
-            include_str!("../locales/uk-UA.ftl"),
-        ],
-    ), // Ukrainian
+    locale_sources!("en-US"), // source language
+    locale_sources!("ar-SA"), // Arabic (RTL)
+    locale_sources!("cs-CZ"), // Czech
+    locale_sources!("da-DK"), // Danish
+    locale_sources!("de-DE"), // German
+    locale_sources!("el-GR"), // Greek
+    locale_sources!("eo"),    // Esperanto
+    locale_sources!("es-ES"), // Spanish
+    locale_sources!("fi-FI"), // Finnish
+    locale_sources!("fr-FR"), // French
+    locale_sources!("he-IL"), // Hebrew (RTL)
+    locale_sources!("hu-HU"), // Hungarian
+    locale_sources!("it-IT"), // Italian
+    locale_sources!("ja-JP"), // Japanese
+    locale_sources!("ko-KR"), // Korean
+    locale_sources!("nb-NO"), // Norwegian Bokmål
+    locale_sources!("nl-NL"), // Dutch
+    locale_sources!("pl-PL"), // Polish
+    locale_sources!("pt-PT"), // Portuguese (European)
+    locale_sources!("ro-RO"), // Romanian
+    locale_sources!("ru-RU"), // Russian
+    locale_sources!("sv-SE"), // Swedish
+    locale_sources!("tr-TR"), // Turkish
+    locale_sources!("uk-UA"), // Ukrainian
 ];
 
 /// The source a member crate's `LOCALES` holds for `tag`, at compile time.

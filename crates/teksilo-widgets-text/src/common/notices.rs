@@ -41,7 +41,9 @@ pub(crate) const CHAIN_LIMIT: usize = 256;
 
 /// One report waiting for its callback.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Notice {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub enum Notice {
     /// For `on_text_inserted`: the route the text came down and how many
     /// characters it was.
     TextInserted(EditSource, usize),
@@ -54,14 +56,16 @@ pub(crate) enum Notice {
 /// Interior mutability because reports are queued through a shared borrow of
 /// the surface's state (an insertion site holds `&State`).
 #[derive(Debug, Default)]
-pub(crate) struct Notices {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub struct Notices {
     queue: RefCell<VecDeque<Notice>>,
     delivering: Cell<bool>,
 }
 
 impl Notices {
     /// Queue `notice` and ask for a frame through `frame_request`.
-    pub(crate) fn push(&self, notice: Notice, frame_request: Option<&Rc<Cell<bool>>>) {
+    pub fn push(&self, notice: Notice, frame_request: Option<&Rc<Cell<bool>>>) {
         self.queue.borrow_mut().push_back(notice);
         if let Some(request) = frame_request {
             request.set(true);
@@ -78,7 +82,9 @@ impl Notices {
 }
 
 /// A surface state that queues [`Notice`]s.
-pub(crate) trait NoticeSource {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub trait NoticeSource {
     /// The widget's name, for the panic that stops a runaway chain.
     const WIDGET: &'static str;
     fn notices(&self) -> &Notices;
@@ -107,7 +113,9 @@ impl<S: NoticeSource> Drop for Delivering<'_, S> {
 /// borrowed (the caller is still inside the surface; the next delivery takes
 /// the reports) or when a delivery is already running further up the stack (it
 /// takes them once the current callback returns).
-pub(crate) fn deliver<S: NoticeSource>(state: &RefCell<S>) {
+// Runtime API (`crate::runtime`): used by teksilo-widgets.
+#[doc(hidden)]
+pub fn deliver<S: NoticeSource>(state: &RefCell<S>) {
     {
         let Ok(st) = state.try_borrow() else {
             return;

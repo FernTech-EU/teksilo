@@ -300,7 +300,7 @@ The `interaction` signal is the *only* upstream root the role signals observe. W
 Three cases keep an explicit `theme_signal`:
 
 1. **Color transformations** (`token.with_alpha(0.2)` etc.), no role represents "accent at 12 % alpha"; use `theme_signal.map(|t| t.colors.accent.with_alpha(0.12))` to get a `Signal<Color>`.
-2. **Effects on external state**, the rich-text engine's per-frame palette, for instance. See [`primitives/text_input_field.rs`](../crates/teksilo-widgets/src/primitives/text_input_field.rs) for the `ctx.effect(&theme_signal, move |theme| { ... })` pattern.
+2. **Effects on external state**, the rich-text engine's per-frame palette, for instance. See [`primitives/text_input_field.rs`](../crates/teksilo-widgets-text/src/primitives/text_input_field.rs) for the `ctx.effect(&theme_signal, move |theme| { ... })` pattern.
 3. **Layout snapshots**, `let shape = ctx.theme_signal().get().shape` at the top of `build()` captures corner radii; `let layout = ctx.theme_signal().get().layout` captures spacing values. These rarely differ across themes; the snapshot is fine.
 
 ---

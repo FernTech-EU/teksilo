@@ -167,7 +167,7 @@ doc_snippet!("crates/teksilo-widgets/src/spinner.rs", {
 });
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/primitives/validation_strip.rs",
+    "crates/teksilo-widgets-text/src/primitives/validation_strip.rs",
     {
         Box::new(
             VStack::new()

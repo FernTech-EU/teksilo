@@ -99,8 +99,8 @@ Direct draw surfaces with no internal composition.
 - [ImageWidget](../crates/teksilo-widgets-base/src/primitives/image_widget.rs), bitmap with `ImageFit` (fill / contain / cover / none / scale-down).
 - [LiveImage](../crates/teksilo-widgets-base/src/primitives/live_image.rs), a picture another thread rewrites many times a second (a VM screen, a video frame, a camera preview), fed through a `LiveImageSource`: a commit repaints nothing, and the window uploads what changed; windows on one GPU upload a commit once. A producer that hands over whole frames writes through a `LiveImageDiffWriter`, which commits only what changed. `LiveImageSizing`, `ImageFit`, orientation, `scaling` (`Trilinear` builds a mip chain for thumbnails), device-pixel snapping, a placeholder while not live, `pause_when_inactive`, `dim_when_disabled`, and a `LiveImageHandle` that maps widget points to source pixels.
 - [ImageMask](../crates/teksilo-widgets-base/src/primitives/image_mask.rs), CPU-side anti-aliased alpha mask (`ImageMaskShape`); used by Avatar and other shaped-image patterns.
-- [ValidationStrip](../crates/teksilo-widgets/src/primitives/validation_strip.rs), inline error/warning/success strip under a field.
-- [TextInputField](../crates/teksilo-widgets/src/primitives/text_input_field.rs), primitive single-line editable text used inside the higher-level field widgets.
+- [ValidationStrip](../crates/teksilo-widgets-text/src/primitives/validation_strip.rs), inline error/warning/success strip under a field.
+- [TextInputField](../crates/teksilo-widgets-text/src/primitives/text_input_field.rs), primitive single-line editable text used inside the higher-level field widgets.
 - [TwistArrow](../crates/teksilo-widgets-base/src/primitives/twist_arrow.rs), small chevron that indicates and toggles a tree node's expansion (used by `TreeView` / `TreeTableView`).
 
 ---

@@ -167,7 +167,7 @@ Caret and selection moves inside date/time fields are never reported to the plat
 - **Evidence (`261a218f`):**
   - `datetime-caret-20260925-131030-2422452 and datetime-caret-20260925-131710-2786962, every navigation act: 'FAIL a object:text-caret-moved event from [entry] '*'' - 'no object:text-caret-moved event from [entry] '*''; Home and Shift+Left also 'no object:text-selection-changed event from [entry] '*''`
   - `same runs, Type 7 over the selection: '+33.4 ms object:text-changed:delete [entry] '' text='6'', '+33.7 ms object:text-changed:insert [entry] '' text='7'' and 'pass the tree holds [label] 'Edit: 2027-05-02''`
-  - `Cause: TextInputField binds only text_signal (and feedback) at AccessibilityOnly (crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:452-481, 209-230); a caret key updates cursor_position/cursor_anchor via sync_cursor_signals (text_input_field/state.rs:575-614, called from keyboard.rs:294-298) but nothing binds those signals to an accessibility re-walk; the selection is written only when the node is walked (widget_impl.rs:1146-1159).`
+  - `Cause: TextInputField binds only text_signal (and feedback) at AccessibilityOnly (crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:452-481, 209-230); a caret key updates cursor_position/cursor_anchor via sync_cursor_signals (text_input_field/state.rs:575-614, called from keyboard.rs:294-298) but nothing binds those signals to an accessibility re-walk; the selection is written only when the node is walked (widget_impl.rs:1146-1159).`
   - `datetime-caret-20260925-133453-3494766: Home, Right, Right, End and Shift+Left all 'FAIL a object:text-caret-moved event from [entry]' / 'no object:text-selection-changed event'`
   - `datetime-timeedit-20260925-132806-3088695, 'Home then Up (hour)': 'object:text-caret-moved [entry]' appears only at +670.2 ms, after 'object:text-changed:insert [entry] '' text='5''`
   - `Precedent: crates/teksilo-widgets/src/rich_text/body.rs:196-215 binds cursor_position and cursor_anchor at RepaintOnly and at AccessibilityOnly`
@@ -560,7 +560,7 @@ Every date/time editor carries an empty unnamed status bar, and Open calendar re
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/validation\_strip.rs:147-163; crates/teksilo-widgets/src/date\_edit.rs:799-808; crates/teksilo-widgets/src/date\_time\_edit.rs:669-675; crates/teksilo-widgets/src/date\_range\_edit.rs:511-517; crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:721-730
 - **Evidence (`261a218f`):**
   - `tree-launch.txt: "[status bar] ''" (5 times), "[push button] 'Open calendar' desc='Open calendar' {focusable}"`
-  - `Cause: the ValidationStrip keeps Role::Status with no name while pristine (crates/teksilo-widgets/src/primitives/validation_strip.rs:149-163); the trigger's tooltip text is copied to both name and description.`
+  - `Cause: the ValidationStrip keeps Role::Status with no name while pristine (crates/teksilo-widgets-text/src/primitives/validation_strip.rs:149-163); the trigger's tooltip text is copied to both name and description.`
   - `tree-datetime-pickers-20260925-132940-3172543 tree-launch.txt: "[status bar] ''" under each of the five editors`
 - **Reproduced:** tree run; deterministic
 - **Verification:** confirmed. Reproduced: deterministic (tree 132940)
