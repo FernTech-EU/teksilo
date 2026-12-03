@@ -67,7 +67,10 @@ use teksilo_i18n::LocalizedString;
 use teksilo_tokens::{InputTokens, RevealPolicy, TargetRole, TextRole};
 
 use crate::primitives::{Expand, RectWidget, ZStack};
-use crate::{HStack, IconButton, IconButtonSize, IconWidget, TextWidget};
+use crate::{
+    icon_button::{IconButton, IconButtonSize},
+    primitives::{HStack, IconWidget, TextWidget},
+};
 use teksilo_core::styles::density::{dp, spacing};
 
 /// AccessKit custom-action id for **Close**.
@@ -667,12 +670,14 @@ impl Widget for TabHeader {
         let pad_h = style.padding_horizontal(&ctx.theme().input);
         let inner_id = if self.pinned {
             let centered = crate::primitives::Center::new().child(row);
-            let padded = crate::Padding::symmetric(header_padding_v(&ctx.theme().input), 0.0)
-                .child(centered);
+            let padded =
+                crate::primitives::Padding::symmetric(header_padding_v(&ctx.theme().input), 0.0)
+                    .child(centered);
             ctx.add(padded)
         } else {
             let padded =
-                crate::Padding::symmetric(header_padding_v(&ctx.theme().input), pad_h).child(row);
+                crate::primitives::Padding::symmetric(header_padding_v(&ctx.theme().input), pad_h)
+                    .child(row);
             ctx.add(padded)
         };
 
@@ -1048,7 +1053,7 @@ impl Widget for TabHeader {
                 if let teksilo_core::gesture::DragPhase::Started { .. } = phase {
                     let payload = (make_payload)();
                     let preview_inner: Box<dyn teksilo_core::widget::Widget> = Box::new(
-                        crate::Padding::symmetric(HEADER_PADDING_V, INNER_GAP * 2.0)
+                        crate::primitives::Padding::symmetric(HEADER_PADDING_V, INNER_GAP * 2.0)
                             .child(TextWidget::new(label_for_preview.clone()).single_line()),
                     );
                     // Hardcoded preview footprint — the live tab is

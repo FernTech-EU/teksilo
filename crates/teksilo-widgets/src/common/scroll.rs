@@ -3,9 +3,9 @@
 
 //! Shared scroll-chaining helpers for the scrollable widgets.
 //!
-//! All scrollable widgets ([`ScrollArea`](crate::ScrollArea),
-//! [`ListView`](crate::ListView), [`TreeView`](crate::TreeView),
-//! [`TableView`](crate::TableView)) share one boundary-chaining rule: a wheel
+//! All scrollable widgets ([`ScrollArea`](crate::scroll_area::ScrollArea),
+//! [`ListView`](crate::list_view::ListView), [`TreeView`](crate::tree_view::TreeView),
+//! [`TableView`](crate::table_view::TableView)) share one boundary-chaining rule: a wheel
 //! delta the widget cannot absorb on any axis (already clamped at the
 //! boundary) is declined (`EventResponse::Ignored`) so the event bubbles to
 //! the next ancestor scrollable — the web's `overscroll-behavior` model.

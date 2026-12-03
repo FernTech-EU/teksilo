@@ -123,7 +123,7 @@ pub(crate) struct EditorState {
     /// drain batch and says only *that* something changed, which is the right
     /// shape for a dirty flag and the wrong one for counting. A batch can carry
     /// a typed run and a paste, and after the fact nothing can separate them.
-    pub on_text_inserted: Option<Rc<dyn Fn(crate::EditSource, usize)>>,
+    pub on_text_inserted: Option<Rc<dyn Fn(crate::edit_source::EditSource, usize)>>,
     // NOTE: `report_inserted` below is the only correct way to fire it. Calling
     // the callback directly from an insertion site would fire it for an empty
     // string, which is not text arriving, and with this state borrowed.
@@ -917,7 +917,7 @@ impl NoticeSource for EditorState {
         self.frame_request.as_ref()
     }
 
-    fn on_text_inserted(&self) -> Option<Rc<dyn Fn(crate::EditSource, usize)>> {
+    fn on_text_inserted(&self) -> Option<Rc<dyn Fn(crate::edit_source::EditSource, usize)>> {
         self.on_text_inserted.clone()
     }
 
@@ -936,7 +936,7 @@ impl EditorState {
     ///
     /// Empty insertions report nothing — there is no such thing as zero
     /// characters arriving, and a consumer would have to filter them out again.
-    pub fn report_inserted(&self, source: crate::EditSource, text: &str) {
+    pub fn report_inserted(&self, source: crate::edit_source::EditSource, text: &str) {
         self.report_inserted_chars(source, text.chars().count());
     }
 
@@ -951,7 +951,7 @@ impl EditorState {
     ///
     /// Zero reports nothing — there is no such thing as zero characters
     /// arriving, and a consumer would only have to filter it out again.
-    pub fn report_inserted_chars(&self, source: crate::EditSource, chars: usize) {
+    pub fn report_inserted_chars(&self, source: crate::edit_source::EditSource, chars: usize) {
         if chars == 0 || self.input_system.batch.defer_arrival(source, chars) {
             return;
         }
@@ -1753,7 +1753,7 @@ impl EditorState {
                 // channel some text arrived through, alongside the
                 // `ContentsChanged` that already told this state everything it
                 // needs. This widget reports arrivals through its own
-                // [`EditSource`](crate::EditSource) callback, which
+                // [`EditSource`](crate::edit_source::EditSource) callback, which
                 // knows the channel at the point of the keystroke rather than
                 // inferring it from a document event.
                 DocumentEvent::TextInserted { .. }

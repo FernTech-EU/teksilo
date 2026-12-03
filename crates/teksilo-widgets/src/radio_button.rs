@@ -20,7 +20,7 @@
 //!
 //! ## Touch and pen
 //!
-//! Same shape as [`Checkbox`](crate::Checkbox): the pressed state is the
+//! Same shape as [`Checkbox`](crate::checkbox::Checkbox): the pressed state is the
 //! framework's (`docs/touch-and-pen.md` §7.1), selection lands on the release,
 //! and the 24 dp `MinSize` around the 19 dp dot already clears the conformance
 //! floor at Compact.

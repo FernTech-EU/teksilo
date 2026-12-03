@@ -786,7 +786,7 @@ doc_snippet!(
     {
         Box::new(
             crate::DropTarget::new()
-                .variant(crate::DropTargetVariant::Prominent)
+                .variant(teksilo_core::styles::DropTargetVariant::Prominent)
                 .child(
                     crate::Card::new().content(
                         Padding::uniform(14.0).child(

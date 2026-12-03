@@ -912,7 +912,7 @@ fn make_standard_tree_view() -> (WidgetTree, WidgetId, teksilo_data::SelectionMo
     let tv_id = wtree.add(
         TreeView::new_with_context(tree, |item: &&'static str, entry, selected, ctx| {
             Box::new(
-                crate::StandardTreeItem::new(lit!((*item).to_string()))
+                crate::standard_item::StandardTreeItem::new(lit!((*item).to_string()))
                     .from_entry(entry)
                     .selected(selected)
                     .on_chevron_toggle_rc(ctx.toggle_callback()),
@@ -998,7 +998,7 @@ fn make_reorderable_standard_tree_view() -> (WidgetTree, WidgetId) {
     let tv_id = wtree.add(
         TreeView::new_with_context(tree, |item: &&'static str, entry, selected, ctx| {
             Box::new(
-                crate::StandardTreeItem::new(lit!((*item).to_string()))
+                crate::standard_item::StandardTreeItem::new(lit!((*item).to_string()))
                     .from_entry(entry)
                     .selected(selected)
                     .on_chevron_toggle_rc(ctx.toggle_callback()),
@@ -1310,7 +1310,7 @@ fn click_on_branch_with_nested_delegate_expands() {
     // TreeItemWrapper. Regression for the case where the wrapper's
     // on_pointer_event has to route through the preview/bubble path
     // to fire toggle_expand.
-    use crate::RectWidget;
+    use crate::primitives::RectWidget;
     use crate::primitives::{HStack, Padding, Spacer, TextWidget, ZStack};
 
     let tree = sample_tree();
@@ -1365,7 +1365,7 @@ fn drag_with_nested_delegate_still_works() {
     // for the real-app scenario where the pointer hit-target is a
     // deep leaf (TextWidget) and the wrapper holding the gesture
     // arena + on_drag is an ancestor.
-    use crate::RectWidget;
+    use crate::primitives::RectWidget;
     use crate::primitives::{HStack, Padding, Spacer, TextWidget, ZStack};
 
     let tree = sample_tree();
@@ -1825,8 +1825,8 @@ fn alt_arrow_cannot_move_past_boundaries() {
 /// anti-trivial guard), and the clamped second scroll then moves the
 /// outer under `Chain` but not under `Contain`.
 fn nested_tree_fixture(inner: OverscrollBehavior) -> (WidgetTree, Signal<f32>) {
-    use crate::ScrollArea;
     use crate::primitives::{FixedSize, VStack};
+    use crate::scroll_area::ScrollArea;
     let model = TreeModel::new();
     for i in 0..40 {
         model.insert_root(i, i as i32);
@@ -1904,8 +1904,8 @@ fn keyboard_selection_chases_outer_scroll_area() {
     // ScrollArea's fold. Arrow-key navigation keeps focus on the container
     // (rows aren't focusable), so the focus-driven follow can't reveal the
     // selected row — ctx.ensure_visible must.
-    use crate::ScrollArea;
     use crate::primitives::{FixedSize, VStack};
+    use crate::scroll_area::ScrollArea;
     use teksilo_core::event::{Key, Modifiers};
 
     let model = TreeModel::new();
@@ -3149,7 +3149,7 @@ fn a_single_index_selection_follows_its_row_when_a_branch_above_collapses() {
     let tv = wtree.add(
         TreeView::new_with_context(tree, |item: &&'static str, entry, selected, ctx| {
             Box::new(
-                crate::StandardTreeItem::new(lit!((*item).to_string()))
+                crate::standard_item::StandardTreeItem::new(lit!((*item).to_string()))
                     .from_entry(entry)
                     .selected(selected)
                     .on_chevron_toggle_rc(ctx.toggle_callback()),
@@ -3315,7 +3315,7 @@ fn collapsing_a_branch_above_keeps_the_cursor_on_the_same_logical_row() {
     let tv = wtree.add(
         TreeView::new_with_context(tree, |item: &&'static str, entry, selected, ctx| {
             Box::new(
-                crate::StandardTreeItem::new(lit!((*item).to_string()))
+                crate::standard_item::StandardTreeItem::new(lit!((*item).to_string()))
                     .from_entry(entry)
                     .selected(selected)
                     .on_chevron_toggle_rc(ctx.toggle_callback()),
@@ -3962,7 +3962,7 @@ fn rtl_swaps_the_expand_and_collapse_arrows() {
 
 #[test]
 fn a_tree_is_one_tab_stop_and_space_checks_the_focused_row() {
-    use crate::StandardTreeItem;
+    use crate::standard_item::StandardTreeItem;
     use teksilo_core::event::{Key, Modifiers};
     use teksilo_data::{CheckState, SelectionMode, SelectionModel, TreeCheckedModel};
 
@@ -4754,7 +4754,7 @@ fn a_click_into_the_tree_does_not_scroll_to_the_old_cursor() {
             .activate_on(ActivateOn::SingleClick)
             .on_activate(move |index, _| seen.set(Some(index))),
     );
-    let sink = wtree.add(crate::TextWidget::new(lit!("sink")).focusable(true));
+    let sink = wtree.add(crate::primitives::TextWidget::new(lit!("sink")).focusable(true));
     let _root = wtree.add(
         VStack::new()
             .child(FixedSize::new().width(400.0).height(200.0).child(tv))

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 FernTech
 
-//! [`RowKeyboard::Actions`](crate::RowKeyboard::Actions): a `ListView` whose
+//! [`RowKeyboard::Actions`](crate::data_views::RowKeyboard::Actions): a `ListView` whose
 //! rows are small forms the keyboard can step into.
 //!
 //! Which field holds focus is read by typing a marker and looking for it in
@@ -12,7 +12,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use super::*;
-use crate::RowKeyboard;
+use crate::data_views::RowKeyboard;
 use teksilo_core::WidgetTree;
 use teksilo_core::event::{EventResponse, Key, Modifiers, WidgetEvent};
 use teksilo_core::widget_builder::WidgetBuilder;
@@ -90,8 +90,8 @@ fn form_list(options: Options) -> Fixture {
         let enabled = *item >= disabled_below;
         Box::new(
             crate::primitives::HStack::new()
-                .child(crate::TextInput::new(f.name[*item].clone()).enabled(enabled))
-                .child(crate::TextInput::new(f.note[*item].clone()).enabled(enabled)),
+                .child(crate::text_input::TextInput::new(f.name[*item].clone()).enabled(enabled))
+                .child(crate::text_input::TextInput::new(f.note[*item].clone()).enabled(enabled)),
         )
     })
     .item_height(40.0)
@@ -106,7 +106,7 @@ fn form_list(options: Options) -> Fixture {
 
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
     let lv = tree.add(list);
-    let after = tree.add(crate::Button::new(teksilo_i18n::lit!("After")));
+    let after = tree.add(crate::button::Button::new(teksilo_i18n::lit!("After")));
     let count = escapes_past.clone();
     let _root = tree.add(
         crate::primitives::VStack::new()
@@ -654,7 +654,7 @@ fn escape_in_a_combo_box_popup_closes_it_and_stays_in_the_row() {
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
     let lv = tree.add(
         ListView::new(model, move |_i, item, _selected| {
-            Box::new(crate::ComboBox::new(
+            Box::new(crate::combo_box::ComboBox::new(
                 ["Red", "Green", "Blue"],
                 p2[*item].clone(),
             ))
@@ -701,7 +701,7 @@ fn escape_in_a_combo_box_popup_closes_it_and_stays_in_the_row() {
 
 struct TwoSections;
 
-impl crate::GridSectionProvider for TwoSections {
+impl crate::grid_view::GridSectionProvider for TwoSections {
     fn section_count(&self) -> usize {
         2
     }
@@ -720,11 +720,11 @@ fn section_header_controls_stay_tab_stops_in_action_mode() {
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
     let lv = tree.add(
         ListView::new(model, move |_i, item, _selected| {
-            Box::new(crate::TextInput::new(name[*item].clone()))
+            Box::new(crate::text_input::TextInput::new(name[*item].clone()))
         })
         .item_height(32.0)
         .section_header_delegate(|_section, _title| {
-            Box::new(crate::Button::new(teksilo_i18n::lit!("Play all")))
+            Box::new(crate::button::Button::new(teksilo_i18n::lit!("Play all")))
         })
         .sections(TwoSections)
         .row_keyboard(RowKeyboard::Actions),
@@ -909,14 +909,17 @@ fn toolbar_rows() -> (
     Rc<RefCell<Vec<(usize, WidgetId)>>>,
     SizeProposal,
 ) {
-    use crate::{IconWidget, Toolbar, ToolbarAction};
+    use crate::{
+        primitives::IconWidget,
+        toolbar::{Toolbar, ToolbarAction},
+    };
     let model = ListModel::from_vec((0..3usize).collect());
     let names: Vec<Signal<String>> = (0..3).map(|_| Signal::new(String::new())).collect();
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
     let list = ListView::new(model, move |_i, item, _selected| {
         Box::new(
             crate::primitives::HStack::new()
-                .child(crate::TextInput::new(names[*item].clone()))
+                .child(crate::text_input::TextInput::new(names[*item].clone()))
                 .child(
                     Toolbar::new()
                         .action(ToolbarAction::new(teksilo_i18n::lit!("One"), || {
@@ -932,7 +935,7 @@ fn toolbar_rows() -> (
     .row_keyboard(RowKeyboard::Actions);
     let rows = list.realized_row_ids();
     let lv = tree.add(list);
-    let after = tree.add(crate::Button::new(teksilo_i18n::lit!("After")));
+    let after = tree.add(crate::button::Button::new(teksilo_i18n::lit!("After")));
     let _root = tree.add(
         crate::primitives::VStack::new()
             .child(crate::primitives::FixedSize::new().height(200.0).child(lv))

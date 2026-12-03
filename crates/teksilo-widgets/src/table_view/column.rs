@@ -11,7 +11,7 @@
 //! The part of a column the header needs — id, title, widths, the gestures it
 //! allows, pinning — is a [`ColumnSpec`], which carries no row type. A
 //! `Column<T>` holds one beside its cell delegate; a
-//! [`TableHeader`](crate::TableHeader) takes them on their own.
+//! [`TableHeader`](crate::table_view::TableHeader) takes them on their own.
 
 use std::rc::Rc;
 
@@ -101,8 +101,8 @@ pub enum ColumnResizePolicy {
 /// requests that a closed enum of `F2 / F2OrType / F2OrTypeOrDoubleClick /
 /// DoubleClick / None` could not express at all.
 ///
-/// Set table-wide with [`TableView::edit_triggers`](crate::TableView::edit_triggers)
-/// / [`TreeTableView::edit_triggers`](crate::TreeTableView::edit_triggers), and
+/// Set table-wide with [`TableView::edit_triggers`](crate::table_view::TableView::edit_triggers)
+/// / [`TreeTableView::edit_triggers`](crate::tree_table_view::TreeTableView::edit_triggers), and
 /// per column with [`Column::edit_triggers`] — the column wins where it sets
 /// one. Only cells of an [`editable`](Column::editable) column ever open an
 /// editor, whatever the triggers say; the two are the same split Qt makes
@@ -250,7 +250,7 @@ pub struct ColumnContext {
 /// gestures it allows — every part of a [`Column`] except how its cells are
 /// built.
 ///
-/// [`TableHeader`](crate::TableHeader) takes a list of these, which is what
+/// [`TableHeader`](crate::table_view::TableHeader) takes a list of these, which is what
 /// lets an application put the table header over rows it lays out itself.
 /// A [`Column<T>`] carries one too and forwards its builders to it, so the
 /// two declare a column with the same calls and the same defaults.
@@ -355,7 +355,7 @@ impl ColumnSpec {
 }
 
 /// Read access to a column's [`ColumnSpec`], whether the column is a bare
-/// spec (a [`TableHeader`](crate::TableHeader)'s) or a full [`Column<T>`] —
+/// spec (a [`TableHeader`](crate::table_view::TableHeader)'s) or a full [`Column<T>`] —
 /// so the width solver and the display order are written once for both.
 pub(crate) trait HasColumnSpec {
     fn column_spec(&self) -> &ColumnSpec;

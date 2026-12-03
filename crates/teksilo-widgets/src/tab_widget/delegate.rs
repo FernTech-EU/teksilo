@@ -22,7 +22,7 @@ use teksilo_canvas::Point;
 use teksilo_core::widget::{EventContext, Widget};
 use teksilo_i18n::LocalizedString;
 
-use crate::IconWidget;
+use crate::primitives::IconWidget;
 use crate::tooltip::{RichTooltipSource, TooltipContent};
 
 /// A reusable widget factory the framework calls every time a context

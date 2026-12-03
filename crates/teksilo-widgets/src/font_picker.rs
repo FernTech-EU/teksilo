@@ -1072,7 +1072,7 @@ mod tests {
             .on_select(move |f: &str, _ctx| write_back.set(f.to_string()));
         let form =
             crate::primitives::FormLayout::new().line(TextWidget::new(lit!("Typeface")), picker);
-        tree.add(crate::ScrollArea::new().child(form));
+        tree.add(crate::scroll_area::ScrollArea::new().child(form));
         tree.layout(size());
         (tree, selection, persisted)
     }

@@ -1376,8 +1376,8 @@ mod tests {
         let expanded = Signal::new(true);
         let text = Signal::new(String::new());
         let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
-        let button = tree.add(crate::Button::new(lit!("Source line")));
-        let field = tree.add(crate::TextInput::new(text));
+        let button = tree.add(crate::button::Button::new(lit!("Source line")));
+        let field = tree.add(crate::text_input::TextInput::new(text));
         let content = tree.add(VStack::new().child(button).child(field));
         let acc = tree.add(Accordion::new(lit!("Epigraph"), expanded.clone()).content(content));
         let layout = |tree: &mut WidgetTree| tree.layout(SizeProposal::exact(300.0, 400.0));

@@ -3,7 +3,7 @@
 
 //! Tests for [`MenuBar`].
 use super::*;
-use crate::MenuItem;
+use crate::menu_item::MenuItem;
 use crate::menu_list::MenuList;
 use teksilo_core::accesskit::Role;
 use teksilo_core::widget_id::WidgetId;

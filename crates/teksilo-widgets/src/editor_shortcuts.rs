@@ -4,7 +4,7 @@
 //! The editors' own rebindable commands: bold and the rest of
 //! [`RichTextEditor`](crate::rich_text::RichTextEditor)'s formatting
 //! ([`FormatShortcut`]), comment and duplicate in
-//! [`CodeEditor`](crate::CodeEditor) ([`CodeShortcut`]).
+//! [`CodeEditor`](crate::code_editor::CodeEditor) ([`CodeShortcut`]).
 //!
 //! They work as the standard edit commands do
 //! ([`StandardEdit`](teksilo_core::shortcut::StandardEdit)): a global shortcut

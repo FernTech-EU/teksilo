@@ -18,7 +18,7 @@ use teksilo_text::text_document::TextDocument;
 
 use super::state::SharedState;
 use super::{RichTextEditor, ScrollPolicy};
-use crate::ScrollArea;
+use crate::scroll_area::ScrollArea;
 
 const W: f32 = 900.0;
 const H: f32 = 700.0;

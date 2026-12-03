@@ -171,7 +171,7 @@ impl Expand {
     /// pushed outside the bounds.
     ///
     /// This bites hardest with children whose natural size is large and
-    /// content-driven. A vertical [`TabBar`](crate::TabBar)
+    /// content-driven. A vertical [`TabBar`](crate::tab_widget::TabBar)
     /// answers an unbounded height query with its *stacked* height — every tab,
     /// one below another. So:
     ///

@@ -319,7 +319,7 @@ impl NoticeSource for CodeEditorState {
         self.frame_request.as_ref()
     }
 
-    fn on_text_inserted(&self) -> Option<Rc<dyn Fn(crate::EditSource, usize)>> {
+    fn on_text_inserted(&self) -> Option<Rc<dyn Fn(crate::edit_source::EditSource, usize)>> {
         None
     }
 

@@ -101,10 +101,10 @@ use teksilo_core::widget_builder::{HandlerSet, WidgetBuilder};
 use teksilo_core::widget_id::WidgetId;
 use teksilo_i18n::LocalizedString;
 
-use crate::Panel;
 use crate::icon_button::IconButton;
 use crate::menu_item::MenuItem;
 use crate::menu_list::MenuList;
+use crate::panel::Panel;
 use crate::popover_widget::PopoverIconButton;
 use crate::primitives::icon_widget::IconWidget;
 use crate::primitives::{Divider, HStack, Spacer, VStack};

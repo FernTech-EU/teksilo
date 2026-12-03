@@ -29,7 +29,7 @@ use teksilo_core::signal::Prop;
 use teksilo_core::widget::{LayoutContext, PendingChild, Widget, WidgetPlacement};
 use teksilo_core::widget_id::WidgetId;
 
-use crate::Panel;
+use crate::panel::Panel;
 use crate::primitives::HStack;
 use teksilo_core::styles::density::spacing;
 use teksilo_tokens::{InputTokens, SurfaceRole};

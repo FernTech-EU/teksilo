@@ -680,7 +680,7 @@ impl Sectioned<'_> {
     /// boundary is one index and two places on screen, above the header and
     /// under it, and the provider, not the view, decides which section the
     /// rows join. The line assumes its counts survive the move, as they do for
-    /// [`grouping_sections`](crate::grouping_sections) and for any provider
+    /// [`grouping_sections`](crate::grid_view::grouping_sections) and for any provider
     /// that does not read the items. The rows then land from position `b`
     /// minus the dragged rows above `b`, which the source takes out first:
     /// rows dragged down from above the boundary close the section before the

@@ -364,9 +364,9 @@ fn an_assistive_focus_on_a_row_below_the_viewport_scrolls_it_into_view() {
 /// list fits the page or is taller than it.
 #[test]
 fn an_assistive_focus_on_a_row_of_a_list_in_a_page_shows_it_there() {
-    use crate::ScrollArea;
     use crate::common::item_focus::test_support::assistive_focus;
     use crate::primitives::{FixedSize, VStack};
+    use crate::scroll_area::ScrollArea;
 
     let size = SizeProposal::exact(400.0, 250.0);
     for list_height in [200.0_f32, 500.0] {

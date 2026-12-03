@@ -4,8 +4,8 @@
 //! The cached viewport height every virtualizing widget keeps, and the one
 //! rule about where its value may come from.
 //!
-//! A virtualizing widget ([`ListView`](crate::ListView),
-//! [`TreeView`](crate::TreeView), the table/grid body panes) decides *in
+//! A virtualizing widget ([`ListView`](crate::list_view::ListView),
+//! [`TreeView`](crate::tree_view::TreeView), the table/grid body panes) decides *in
 //! `build`* how many rows to realize, long before `place_children` hands it a
 //! rect. It therefore caches the height it was last given, and `build` sizes
 //! its realization window from that cache.

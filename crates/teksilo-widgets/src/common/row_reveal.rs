@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: 2026 FernTech
 
 //! The deferred "scroll this row into view" request behind the row views'
-//! handles ([`ListViewHandle`](crate::ListViewHandle),
-//! [`TreeViewHandle`](crate::TreeViewHandle),
-//! [`TableViewHandle`](crate::TableViewHandle),
-//! [`TreeTableViewHandle`](crate::TreeTableViewHandle)).
+//! handles ([`ListViewHandle`](crate::list_view::ListViewHandle),
+//! [`TreeViewHandle`](crate::tree_view::TreeViewHandle),
+//! [`TableViewHandle`](crate::table_view::TableViewHandle),
+//! [`TreeTableViewHandle`](crate::tree_table_view::TreeTableViewHandle)).
 //!
 //! ## Why the offset is not computed when the request is made
 //!

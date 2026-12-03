@@ -524,7 +524,7 @@ impl<T: PopoverTrigger> PopoverWidget<T> {
 
     /// Opt OUT of the themed surface: the content is added raw, with no
     /// background / border / padding. Use when the content already
-    /// supplies its own chrome — a [`MenuList`](crate::MenuList) (which
+    /// supplies its own chrome — a [`MenuList`](crate::menu_list::MenuList) (which
     /// routes through the Menu `PopoverStyle` itself) or a hand-rolled
     /// surface `Panel`. Without this, such content would be
     /// double-chromed.

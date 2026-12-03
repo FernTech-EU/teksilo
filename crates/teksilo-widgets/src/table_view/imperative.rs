@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 FernTech
 
-//! Imperative-API helpers shared by [`TableView`](crate::TableView) and
-//! [`TreeTableView`](crate::TreeTableView).
+//! Imperative-API helpers shared by [`TableView`](crate::table_view::TableView) and
+//! [`TreeTableView`](crate::tree_table_view::TreeTableView).
 //!
 //! Both widgets expose the same "drive the table from code" surface — scroll to
 //! a row, override a column width, pin a column, open a cell editor. The public

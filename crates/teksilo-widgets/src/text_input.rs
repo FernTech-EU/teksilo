@@ -92,8 +92,8 @@ use teksilo_core::widget_builder::WidgetBuilder;
 use teksilo_core::widget_id::WidgetId;
 use teksilo_tokens::{Alignment, HAlignment, TextRole, TextStyleRole};
 
-use crate::EditSource;
 use crate::button::InteractionState;
+use crate::edit_source::EditSource;
 use crate::primitives::text_input_field::{TextInputField, ValidationFeedback};
 use crate::primitives::validation_strip::ValidationStrip;
 use crate::primitives::{Expand, HStack, MinSize, Padding, Shrinkable, TextWidget, VStack, ZStack};
@@ -438,7 +438,7 @@ impl TextInput {
         self
     }
 
-    /// The direction the typed text reads in: [`Auto`](crate::TextBaseDirection::Auto)
+    /// The direction the typed text reads in: [`Auto`](crate::text_base_direction::TextBaseDirection::Auto)
     /// (the default) follows the text, then the declared
     /// [`content_language`](teksilo_core::widget_builder::WidgetBuilder::content_language),
     /// then the window. Forwarded to [`TextInputField::base_direction`],

@@ -217,7 +217,7 @@ fn a_menu_opened_from_the_menu_bar_is_named_after_its_trigger() {
     // the Role::Menu node had no name and no labelled_by.
     let mut tree = tree_with_window();
     tree.add(
-        crate::MenuBar::new()
+        crate::menu_bar::MenuBar::new()
             .menu(lit!("&File"), || {
                 Box::new(
                     MenuList::new()
@@ -263,7 +263,7 @@ fn a_menu_opened_from_the_menu_bar_is_named_after_its_trigger() {
 fn a_menu_in_a_popover_is_named_after_its_button() {
     let mut tree = light_tree();
     tree.add(
-        crate::PopoverButton::new(crate::Button::new(lit!("Add")))
+        crate::popover_widget::PopoverButton::new(crate::button::Button::new(lit!("Add")))
             .content(MenuList::new().item(MenuItem::new(lit!("Rectangle")))),
     );
     lay_out(&mut tree);
@@ -339,7 +339,7 @@ fn a_submenu_opened_from_the_keyboard_outlives_a_resting_pointer() {
 /// focus on the File trigger and a reader listening.
 fn focused_menu_bar() -> (WidgetTree, WidgetId, Listener) {
     let mut tree = tree_with_window();
-    tree.add(crate::MenuBar::new().menu(lit!("&File"), || {
+    tree.add(crate::menu_bar::MenuBar::new().menu(lit!("&File"), || {
         Box::new(
             MenuList::new()
                 .item(MenuItem::new(lit!("New")).on_activate_fn(|_| {}))
@@ -419,13 +419,15 @@ fn a_submenu_starts_on_its_first_row_and_the_parent_keeps_its_row() {
 fn a_context_menu_opened_from_the_keyboard_starts_on_its_first_row() {
     use teksilo_core::widget_builder::WidgetBuilder;
     let mut tree = light_tree();
-    let field = tree.add(crate::Button::new(lit!("Field")).context_menu(|_at, _ctx| {
-        Some(Box::new(
-            MenuList::new()
-                .item(MenuItem::new(lit!("Cut")))
-                .item(MenuItem::new(lit!("Copy"))),
-        ))
-    }));
+    let field = tree.add(
+        crate::button::Button::new(lit!("Field")).context_menu(|_at, _ctx| {
+            Some(Box::new(
+                MenuList::new()
+                    .item(MenuItem::new(lit!("Cut")))
+                    .item(MenuItem::new(lit!("Copy"))),
+            ))
+        }),
+    );
     lay_out(&mut tree);
     tree.focus(field);
     lay_out(&mut tree);
@@ -457,13 +459,15 @@ fn escape_then_reopen_before_any_layout_starts_on_the_first_row() {
 fn a_menu_shown_by_a_screen_reader_after_a_click_starts_on_its_first_row() {
     use teksilo_core::widget_builder::WidgetBuilder;
     let mut tree = light_tree();
-    let field = tree.add(crate::Button::new(lit!("Field")).context_menu(|_at, _ctx| {
-        Some(Box::new(
-            MenuList::new()
-                .item(MenuItem::new(lit!("Cut")))
-                .item(MenuItem::new(lit!("Copy"))),
-        ))
-    }));
+    let field = tree.add(
+        crate::button::Button::new(lit!("Field")).context_menu(|_at, _ctx| {
+            Some(Box::new(
+                MenuList::new()
+                    .item(MenuItem::new(lit!("Cut")))
+                    .item(MenuItem::new(lit!("Copy"))),
+            ))
+        }),
+    );
     lay_out(&mut tree);
     tree.click(field);
     lay_out(&mut tree);

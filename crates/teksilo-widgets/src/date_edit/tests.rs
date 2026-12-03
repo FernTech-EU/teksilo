@@ -1091,10 +1091,10 @@ fn in_a_modal_dialog_tab_stays_in_the_popup_and_cancel_closes_only_it() {
     use crate::primitives::VStack;
     use teksilo_core::overlay::{DismissBehavior, OverlayPlacement, OverlayRequest};
     let (_mgr, mut tree) = speaking("en-US");
-    let opener = tree.add(crate::Button::new(lit!("Edit")));
+    let opener = tree.add(crate::button::Button::new(lit!("Edit")));
     let value = Signal::new(Some(Date::constant(2026, 5, 2)));
     let id = tree.add(DateEdit::new(value.clone()));
-    let after = tree.add(crate::Button::new(lit!("Save")));
+    let after = tree.add(crate::button::Button::new(lit!("Save")));
     let modal = tree.add(VStack::new().child(id).child(after));
     laid_out(&mut tree);
     tree.show_overlay(OverlayRequest::new(

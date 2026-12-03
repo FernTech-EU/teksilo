@@ -11,13 +11,13 @@
 //! module is that body written once, plus the two things none of them had: a
 //! finger's pan, and the rubber band that pan needs at the edge.
 //!
-//! [`ScrollArea`](crate::ScrollArea) is the reference adopter and the one to
-//! copy. The data views ([`ListView`](crate::ListView),
-//! [`TreeView`](crate::TreeView), [`GridView`](crate::GridView),
-//! [`TableView`](crate::TableView),
-//! [`TreeTableView`](crate::TreeTableView)) and the three text surfaces
-//! ([`RichTextEditor`](crate::rich_text::RichTextEditor), [`CodeEditor`](crate::CodeEditor)
-//! and [`LogView`](crate::LogView)) install it too. A widget that handles a
+//! [`ScrollArea`](crate::scroll_area::ScrollArea) is the reference adopter and the one to
+//! copy. The data views ([`ListView`](crate::list_view::ListView),
+//! [`TreeView`](crate::tree_view::TreeView), [`GridView`](crate::grid_view::GridView),
+//! [`TableView`](crate::table_view::TableView),
+//! [`TreeTableView`](crate::tree_table_view::TreeTableView)) and the three text surfaces
+//! ([`RichTextEditor`](crate::rich_text::RichTextEditor), [`CodeEditor`](crate::code_editor::CodeEditor)
+//! and [`LogView`](crate::code_editor::LogView)) install it too. A widget that handles a
 //! wheel without owning a scroll offset — `SpinBox` steps a number, `TabBar`
 //! remaps a notch sideways — is not a scrollable and does not appear here.
 //!

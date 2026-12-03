@@ -25,7 +25,7 @@ use teksilo_data::{ListModel, SelectionMode, SelectionModel};
 use teksilo_i18n::lit;
 
 use super::{CellContext, Column, ColumnWidth, SortDirection, TableSelectionMode, TableView};
-use crate::OverscrollBehavior;
+use crate::common::scroll::OverscrollBehavior;
 use crate::primitives::TextWidget;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -4047,7 +4047,7 @@ fn header_resize_works_when_table_is_nested_in_panel() {
     // Mirrors the real data-grid layout: VStack → Panel → TableView.
     // The original regression test put the table at root and missed
     // any coordinate-system bug introduced by nesting.
-    use crate::{Panel, VStack};
+    use crate::{panel::Panel, primitives::VStack};
     use teksilo_canvas::Point;
     use teksilo_core::event::{Modifiers, PointerButton, WidgetEvent};
 
@@ -4150,7 +4150,7 @@ fn header_resizing_works_in_full_data_grid_layout() {
     // + multiple flex columns + filterable name column + scrollable
     // body. Asserts that grabbing the trailing edge of "name" actually
     // commits a width override.
-    use crate::{Panel, VStack};
+    use crate::{panel::Panel, primitives::VStack};
     use teksilo_canvas::Point;
     use teksilo_core::event::{Modifiers, PointerButton, WidgetEvent};
 
@@ -4416,9 +4416,9 @@ fn an_assistive_focus_on_a_cell_right_of_the_viewport_scrolls_the_columns() {
 /// or is taller than it.
 #[test]
 fn an_assistive_focus_on_a_cell_of_a_table_in_a_page_shows_it_there() {
-    use crate::ScrollArea;
     use crate::common::item_focus::test_support::assistive_focus;
     use crate::primitives::{FixedSize, VStack};
+    use crate::scroll_area::ScrollArea;
     use teksilo_core::accessibility::widget_id_to_node_id;
 
     let size = SizeProposal::exact(400.0, 250.0);
@@ -4919,8 +4919,8 @@ fn header_cells_route_through_table_style_make_header_cell() {
 /// outer ScrollArea, so chaining from the inner table to the outer area is
 /// observable.
 fn nested_table_fixture(inner: OverscrollBehavior) -> (WidgetTree, Signal<f32>, Signal<f32>) {
-    use crate::ScrollArea;
     use crate::primitives::{FixedSize, VStack};
+    use crate::scroll_area::ScrollArea;
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
     let tv = TableView::new(rows(40))
         .add_column(id_col())
@@ -4997,8 +4997,8 @@ fn keyboard_selection_chases_outer_scroll_area() {
     // outer ScrollArea's fold. Keyboard row nav keeps focus on the container
     // (rows/cells aren't focusable), so the focus-driven follow can't reveal the
     // focused row — ctx.ensure_visible must.
-    use crate::ScrollArea;
     use crate::primitives::{FixedSize, VStack};
+    use crate::scroll_area::ScrollArea;
     use teksilo_canvas::Point;
     use teksilo_core::event::{Key, Modifiers};
 
@@ -6707,7 +6707,7 @@ fn checkbox_table() -> (
             .add_column(id_col())
             .add_column(
                 Column::<Row>::new("done", lit!("Done"), move |_row, _: &CellContext| {
-                    Box::new(crate::Checkbox::new(ck.clone()))
+                    Box::new(crate::checkbox::Checkbox::new(ck.clone()))
                 })
                 .width(ColumnWidth::Fixed(60.0)),
             )
@@ -6752,7 +6752,7 @@ fn space_checks_the_focused_cell_and_leaves_the_selection_alone() {
             .add_column(id_col())
             .add_column(
                 Column::<Row>::new("done", lit!("Done"), move |_row, _: &CellContext| {
-                    Box::new(crate::Checkbox::new(ck.clone()))
+                    Box::new(crate::checkbox::Checkbox::new(ck.clone()))
                 })
                 .width(ColumnWidth::Fixed(60.0)),
             )
@@ -6804,7 +6804,7 @@ fn ctrl_space_on_a_checkbox_cell_toggles_the_selection_not_the_box() {
             .add_column(id_col())
             .add_column(
                 Column::<Row>::new("done", lit!("Done"), move |_row, _: &CellContext| {
-                    Box::new(crate::Checkbox::new(ck.clone()))
+                    Box::new(crate::checkbox::Checkbox::new(ck.clone()))
                 })
                 .width(ColumnWidth::Fixed(60.0)),
             )

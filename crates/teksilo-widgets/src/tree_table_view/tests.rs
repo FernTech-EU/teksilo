@@ -466,7 +466,7 @@ fn a_tree_table_is_one_tab_stop_and_space_checks_the_focused_cell() {
             .add_column(Column::<&str>::new(
                 "done",
                 lit!("Done"),
-                move |_r, _: &CellContext| Box::new(crate::Checkbox::new(ck.clone())),
+                move |_r, _: &CellContext| Box::new(crate::checkbox::Checkbox::new(ck.clone())),
             ))
             .row_height(20.0),
     );
@@ -3619,8 +3619,8 @@ fn rtl_tree_band_shifts_for_left_scrollbar() {
 /// filler inside an outer ScrollArea, so chaining from the inner
 /// tree-table to the outer area is observable.
 fn nested_tree_table_fixture(inner: OverscrollBehavior) -> (WidgetTree, Signal<f32>, Signal<f32>) {
-    use crate::ScrollArea;
     use crate::primitives::{FixedSize, TextWidget, VStack};
+    use crate::scroll_area::ScrollArea;
     let model = TreeModel::new();
     for i in 0..40 {
         model.insert_root(i, "row");
@@ -5483,8 +5483,8 @@ fn only_a_branch_rows_chevron_is_a_pointer_target() {
 
 mod adopted_state {
     use super::*;
-    use crate::TableView;
     use crate::primitives::{FixedSize, VStack};
+    use crate::table_view::TableView;
     use teksilo_canvas::Point;
     use teksilo_core::accesskit::SortDirection as AtSort;
     use teksilo_core::event::{Modifiers, PointerButton, WidgetEvent};

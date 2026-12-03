@@ -114,11 +114,11 @@ pub(crate) struct TreeViewBodyPane<T: 'static> {
     /// `Role::TreeItem` node.
     pub(crate) row_roots: Vec<WidgetId>,
     /// The realized `(flat index -> row wrapper id)` map, shared with the
-    /// owning [`TreeView`](crate::TreeView) so that its `&self` methods — the
+    /// owning [`TreeView`](crate::tree_view::TreeView) so that its `&self` methods — the
     /// a11y walk, the context-menu key target — can resolve a row index to a
     /// widget without reaching into this pane. Mirrors `ListView`'s `row_map`.
     pub(crate) row_map: Rc<RefCell<Vec<(usize, WidgetId)>>>,
-    /// The pending [`TreeViewHandle`](crate::TreeViewHandle) reveal, applied
+    /// The pending [`TreeViewHandle`](crate::tree_view::TreeViewHandle) reveal, applied
     /// in `place_children` after the measure pass — this pane is where the
     /// row offsets settle, and the scroll anchoring with them.
     pub(crate) reveal: crate::common::row_reveal::SharedRowReveal,

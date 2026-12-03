@@ -962,8 +962,8 @@ fn a_link_stop_that_wraps_is_scrolled_into_view_whole() {
 /// there whole, not only the caret's line at its end.
 #[test]
 fn a_link_stop_that_wraps_is_scrolled_into_the_page_whole() {
-    use crate::ScrollArea;
     use crate::primitives::{FixedSize, VStack};
+    use crate::scroll_area::ScrollArea;
 
     let mut markdown = String::new();
     for i in 0..20 {
@@ -1047,8 +1047,8 @@ struct Page {
 
 impl Page {
     fn new(editor: RichTextEditor, editor_height: Option<f32>, above: f32, height: f32) -> Self {
-        use crate::ScrollArea;
         use crate::primitives::{FixedSize, TextWidget, VStack};
+        use crate::scroll_area::ScrollArea;
         use teksilo_i18n::lit;
         let handle = editor.handle();
         let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());

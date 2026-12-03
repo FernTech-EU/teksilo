@@ -6149,14 +6149,14 @@ mod affinity_tests {
     /// editor can't bootstrap its content layout without a paint pass). Returns
     /// `(tree, editor_scroll_y, outer_scroll_y)`.
     fn nested_rich_text_fixture(
-        inner: crate::OverscrollBehavior,
+        inner: crate::common::scroll::OverscrollBehavior,
     ) -> (
         WidgetTree,
         teksilo_core::signal::Signal<f32>,
         teksilo_core::signal::Signal<f32>,
     ) {
-        use crate::ScrollArea;
         use crate::primitives::{FixedSize, TextWidget, VStack};
+        use crate::scroll_area::ScrollArea;
 
         let doc = TextDocument::new();
         // 20 short lines → content far taller than the 48px editor viewport.
@@ -6204,7 +6204,7 @@ mod affinity_tests {
     fn nested_rich_text_chains_to_outer_at_boundary() {
         use teksilo_core::event::{Modifiers, ScrollDelta, WidgetEvent};
         let (mut tree, editor_y, outer_y) =
-            nested_rich_text_fixture(crate::OverscrollBehavior::Chain);
+            nested_rich_text_fixture(crate::common::scroll::OverscrollBehavior::Chain);
 
         assert!(
             editor_y.get().abs() < 0.01 && outer_y.get().abs() < 0.01,
@@ -6255,14 +6255,14 @@ mod affinity_tests {
     /// that has to start inside it. Same shape, room to move: a 160 dp editor
     /// over a 600 dp filler in a 400 dp window.
     fn tall_nested_rich_text_fixture(
-        inner: crate::OverscrollBehavior,
+        inner: crate::common::scroll::OverscrollBehavior,
     ) -> (
         WidgetTree,
         teksilo_core::signal::Signal<f32>,
         teksilo_core::signal::Signal<f32>,
     ) {
-        use crate::ScrollArea;
         use crate::primitives::{FixedSize, TextWidget, VStack};
+        use crate::scroll_area::ScrollArea;
 
         let doc = TextDocument::new();
         let text: String = (0..60)
@@ -6310,7 +6310,7 @@ mod affinity_tests {
         use teksilo_core::event::{Modifiers, ScrollDelta, WidgetEvent};
 
         let (mut tree, editor_y, _outer_y) =
-            tall_nested_rich_text_fixture(crate::OverscrollBehavior::Contain);
+            tall_nested_rich_text_fixture(crate::common::scroll::OverscrollBehavior::Contain);
 
         tree.pointer_move(Point::new(50.0, 20.0));
         let _ = tree.frame_requested();
@@ -6362,7 +6362,7 @@ mod affinity_tests {
         use teksilo_core::pointer::PointerPhase;
 
         let (mut tree, editor_y, outer_y) =
-            tall_nested_rich_text_fixture(crate::OverscrollBehavior::Chain);
+            tall_nested_rich_text_fixture(crate::common::scroll::OverscrollBehavior::Chain);
         let slop = teksilo_core::gesture::default_profile(teksilo_tokens::PointerKind::Touch)
             .pan_slop
             .expect("a touch profile pans");
@@ -6403,7 +6403,7 @@ mod affinity_tests {
     fn nested_rich_text_contain_blocks_chaining() {
         use teksilo_core::event::{Modifiers, ScrollDelta, WidgetEvent};
         let (mut tree, _editor_y, outer_y) =
-            nested_rich_text_fixture(crate::OverscrollBehavior::Contain);
+            nested_rich_text_fixture(crate::common::scroll::OverscrollBehavior::Contain);
 
         // Scroll the editor to its bottom, then again — Contain must swallow
         // the boundary wheel so the outer never moves.
@@ -6423,8 +6423,8 @@ mod affinity_tests {
 
     #[test]
     fn caret_move_chases_outer_scroll_area() {
-        use crate::ScrollArea;
         use crate::primitives::{FixedSize, TextWidget, VStack};
+        use crate::scroll_area::ScrollArea;
         use teksilo_core::event::{Key, Modifiers, WidgetEvent};
 
         // A 150px editor (30-line document → scrolls internally) at the top of
@@ -6498,8 +6498,8 @@ mod affinity_tests {
         // With follow_caret_in_page(false) a caret move must NOT scroll the
         // enclosing page — the opt-out for a layout that wants the surrounding
         // page to never move on a caret change.
-        use crate::ScrollArea;
         use crate::primitives::{FixedSize, VStack};
+        use crate::scroll_area::ScrollArea;
         use teksilo_core::event::{Key, Modifiers, WidgetEvent};
 
         let doc = TextDocument::new();
@@ -6619,8 +6619,8 @@ mod affinity_tests {
         // outer ScrollArea with SMOOTH scrolling (the default — the other repros
         // force it off). Wheel the page away from the caret and confirm the
         // smooth animation lands there and STAYS (no snap back to the caret).
-        use crate::ScrollArea;
         use crate::primitives::{FixedSize, VStack};
+        use crate::scroll_area::ScrollArea;
         use teksilo_core::event::{Modifiers, ScrollDelta, WidgetEvent};
 
         let doc = TextDocument::new();
@@ -6705,8 +6705,8 @@ mod affinity_tests {
         teksilo_core::signal::Signal<f32>,
         SizeProposal,
     ) {
-        use crate::ScrollArea;
         use crate::primitives::{FixedSize, VStack};
+        use crate::scroll_area::ScrollArea;
 
         let doc = TextDocument::new();
         let text: String = (0..40)
@@ -6893,8 +6893,8 @@ mod affinity_tests {
         // Focusing it must reveal the CARET (near the top), not the whole
         // ~2000px box — which the old `scroll_focused_into_view` did, scrolling
         // the page to the editor's bottom.
-        use crate::ScrollArea;
         use crate::primitives::{FixedSize, TextWidget, VStack};
+        use crate::scroll_area::ScrollArea;
 
         let doc = TextDocument::new();
         let text: String = (0..80)
@@ -7602,8 +7602,8 @@ fn a_drag_selection_is_never_interrupted_by_the_pin() {
 /// when `capped`, straight inside the area otherwise.
 fn page_offset_after_arrow_downs(capped: bool, presses: usize) -> f32 {
     use super::ScrollPolicy;
-    use crate::ScrollArea;
     use crate::primitives::MaxSize;
+    use crate::scroll_area::ScrollArea;
 
     let viewport = SizeProposal::exact(400.0, 400.0);
     let doc = TextDocument::new();
@@ -9405,7 +9405,7 @@ fn editor_on_change_stays_silent_for_a_load_that_carries_formatting() {
     );
 }
 
-use crate::EditSource;
+use crate::edit_source::EditSource;
 
 // ── Where text came from ────────────────────────────────────────────────────
 //
@@ -11233,8 +11233,8 @@ fn reveal_widget_scrolls_a_row_that_has_never_been_painted() {
     //
     // `reveal_widget` is the way out: the arena knows where the row is laid out
     // whether or not its text has been shaped.
-    use crate::ScrollArea;
     use crate::primitives::{FixedSize, TextWidget, VStack};
+    use crate::scroll_area::ScrollArea;
 
     let doc = TextDocument::new();
     doc.set_plain_text("Alpha Beta Gamma Delta Epsilon")

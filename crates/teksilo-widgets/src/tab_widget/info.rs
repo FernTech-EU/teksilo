@@ -22,7 +22,7 @@ use teksilo_core::widget::{EventContext, Widget};
 use teksilo_i18n::LocalizedString;
 
 use super::delegate::ContextMenuFactory;
-use crate::IconWidget;
+use crate::primitives::IconWidget;
 use crate::tooltip::RichTooltipSource;
 
 /// Reusable factory for an [`IconWidget`]. Boxed in `Rc` so

@@ -31,7 +31,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::rc::Rc;
 
-use crate::EditSource;
+use crate::edit_source::EditSource;
 
 /// More reports than any edit and its legitimate follow-ups produce in one
 /// delivery (an emoticon replacement is two), and few enough that a runaway

@@ -21,10 +21,10 @@ use teksilo_text::text_document::MoveMode;
 use super::TextFieldHandle;
 use super::keyboard::single_line_admits;
 use super::state::{TextInputState, sync_cursor_signals};
-use crate::EditSource;
 use crate::common::document_offsets::document_end;
 use crate::common::input_editor::{self, Writing};
 use crate::common::notices;
+use crate::edit_source::EditSource;
 
 /// The channel an input-system commit is reported under.
 fn source_of(origin: ImeOrigin) -> EditSource {

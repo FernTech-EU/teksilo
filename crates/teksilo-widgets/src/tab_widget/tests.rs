@@ -111,7 +111,7 @@ fn label(s: &str) -> LocalizedString {
 
 #[test]
 fn icon_only_tab_centers_its_icon() {
-    use crate::IconWidget;
+    use crate::primitives::IconWidget;
     use crate::tab_widget::TabDisplayMode;
 
     fn first_tab(tree: &WidgetTree, id: WidgetId) -> Option<WidgetId> {
@@ -182,7 +182,7 @@ fn icon_only_tab_centers_its_icon() {
 
 #[test]
 fn tab_display_flips_icon_text_live() {
-    use crate::IconWidget;
+    use crate::primitives::IconWidget;
     use crate::tab_widget::TabDisplayMode;
 
     fn tab_named(tree: &WidgetTree, id: WidgetId, name: &str) -> Option<WidgetId> {
@@ -2693,9 +2693,13 @@ fn cross_bar_transfer_moves_tab_and_preserves_state() {
 
     let a_id = tree.add(bar_a);
     let b_id = tree.add(bar_b);
-    let expand_a = tree.add(crate::Expand::new().flex(1.0).child(a_id));
-    let expand_b = tree.add(crate::Expand::new().flex(1.0).child(b_id));
-    tree.add(crate::HStack::new().child(expand_a).child(expand_b));
+    let expand_a = tree.add(crate::primitives::Expand::new().flex(1.0).child(a_id));
+    let expand_b = tree.add(crate::primitives::Expand::new().flex(1.0).child(b_id));
+    tree.add(
+        crate::primitives::HStack::new()
+            .child(expand_a)
+            .child(expand_b),
+    );
     tree.layout(SizeProposal::exact(900.0, 80.0));
 
     // Drag A's first tab onto B's header strip.
@@ -2762,9 +2766,13 @@ fn cross_bar_rejected_when_target_not_opted_in() {
 
     let a_id = tree.add(bar_a);
     let b_id = tree.add(bar_b);
-    let expand_a = tree.add(crate::Expand::new().flex(1.0).child(a_id));
-    let expand_b = tree.add(crate::Expand::new().flex(1.0).child(b_id));
-    tree.add(crate::HStack::new().child(expand_a).child(expand_b));
+    let expand_a = tree.add(crate::primitives::Expand::new().flex(1.0).child(a_id));
+    let expand_b = tree.add(crate::primitives::Expand::new().flex(1.0).child(b_id));
+    tree.add(
+        crate::primitives::HStack::new()
+            .child(expand_a)
+            .child(expand_b),
+    );
     tree.layout(SizeProposal::exact(900.0, 80.0));
 
     let from = header_center(&tree, a_id, 0);
@@ -2810,8 +2818,8 @@ fn intra_bar_reorder_does_not_fire_transfer_out() {
     });
 
     let bar_id = tree.add(bar);
-    let expand = tree.add(crate::Expand::new().flex(1.0).child(bar_id));
-    tree.add(crate::HStack::new().child(expand));
+    let expand = tree.add(crate::primitives::Expand::new().flex(1.0).child(bar_id));
+    tree.add(crate::primitives::HStack::new().child(expand));
     tree.layout(SizeProposal::exact(600.0, 80.0));
 
     // Drag tab 0 onto tab 2's slot — an intra-bar reorder.
@@ -2895,9 +2903,13 @@ fn on_external_drop_accepts_non_tab_payload() {
     let source_id = tree.add(FileDragSource {
         name: "notes.txt".to_string(),
     });
-    let expand_bar = tree.add(crate::Expand::new().flex(1.0).child(bar_id));
-    let expand_src = tree.add(crate::Expand::new().flex(1.0).child(source_id));
-    tree.add(crate::HStack::new().child(expand_src).child(expand_bar));
+    let expand_bar = tree.add(crate::primitives::Expand::new().flex(1.0).child(bar_id));
+    let expand_src = tree.add(crate::primitives::Expand::new().flex(1.0).child(source_id));
+    tree.add(
+        crate::primitives::HStack::new()
+            .child(expand_src)
+            .child(expand_bar),
+    );
     tree.layout(SizeProposal::exact(900.0, 80.0));
 
     let from = tree.bounds(source_id).center();
@@ -2934,9 +2946,13 @@ fn non_tab_payload_rejected_without_handler() {
     let source_id = tree.add(FileDragSource {
         name: "x.txt".to_string(),
     });
-    let expand_bar = tree.add(crate::Expand::new().flex(1.0).child(bar_id));
-    let expand_src = tree.add(crate::Expand::new().flex(1.0).child(source_id));
-    tree.add(crate::HStack::new().child(expand_src).child(expand_bar));
+    let expand_bar = tree.add(crate::primitives::Expand::new().flex(1.0).child(bar_id));
+    let expand_src = tree.add(crate::primitives::Expand::new().flex(1.0).child(source_id));
+    tree.add(
+        crate::primitives::HStack::new()
+            .child(expand_src)
+            .child(expand_bar),
+    );
     tree.layout(SizeProposal::exact(900.0, 80.0));
 
     // Should not panic, and the model is untouched (no tab created).
@@ -3616,9 +3632,13 @@ fn a_drag_move_that_leaves_the_drop_indicator_where_it_was_notifies_nothing() {
     let source_id = tree.add(FileDragSource {
         name: "notes.txt".to_string(),
     });
-    let expand_bar = tree.add(crate::Expand::new().flex(1.0).child(bar_id));
-    let expand_src = tree.add(crate::Expand::new().flex(1.0).child(source_id));
-    tree.add(crate::HStack::new().child(expand_src).child(expand_bar));
+    let expand_bar = tree.add(crate::primitives::Expand::new().flex(1.0).child(bar_id));
+    let expand_src = tree.add(crate::primitives::Expand::new().flex(1.0).child(source_id));
+    tree.add(
+        crate::primitives::HStack::new()
+            .child(expand_src)
+            .child(expand_bar),
+    );
     tree.layout(SizeProposal::exact(900.0, 80.0));
 
     let from = tree.bounds(source_id).center();

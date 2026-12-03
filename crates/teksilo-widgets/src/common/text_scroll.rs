@@ -3,9 +3,9 @@
 
 //! The scroll behaviour the three text surfaces share.
 //!
-//! [`RichTextEditor`](crate::rich_text::RichTextEditor), [`CodeEditor`](crate::CodeEditor)
-//! and [`LogView`](crate::LogView) are not built on
-//! [`ScrollArea`](crate::ScrollArea) — wrap width depends on bar visibility and
+//! [`RichTextEditor`](crate::rich_text::RichTextEditor), [`CodeEditor`](crate::code_editor::CodeEditor)
+//! and [`LogView`](crate::code_editor::LogView) are not built on
+//! [`ScrollArea`](crate::scroll_area::ScrollArea) — wrap width depends on bar visibility and
 //! bar visibility depends on content height, which is circular inside one — so
 //! each drives its own overlay bars over four offset signals of its own. Those
 //! four are shaped the same way in all three, and differ from every other
@@ -37,7 +37,7 @@ use crate::common::scrollable::{ScrollableAxes, ScrollableBehavior};
 /// notch is worth in a text surface.
 ///
 /// The three editors' own constant, not the one
-/// [`ScrollArea`](crate::ScrollArea) uses — a wheel notch has always moved a
+/// [`ScrollArea`](crate::scroll_area::ScrollArea) uses — a wheel notch has always moved a
 /// text surface a little less than a list.
 const TEXT_LINE_HEIGHT: f32 = 16.0;
 

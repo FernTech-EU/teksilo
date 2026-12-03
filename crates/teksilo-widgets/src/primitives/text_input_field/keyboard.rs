@@ -14,10 +14,10 @@ use teksilo_platform::clipboard::ClipboardHandle;
 use teksilo_text::CursorAffinity;
 use teksilo_text::text_document::{MoveMode, MoveOperation, SelectionType};
 
-use crate::EditSource;
 use crate::common::composition::position_after_commit;
 use crate::common::text_nav::{CaretStep, caret_step, deletes_word};
 use crate::common::word_step;
+use crate::edit_source::EditSource;
 
 use super::state::{SharedState, TextInputState, sync_cursor_signals};
 

@@ -101,8 +101,8 @@ use teksilo_text::text_document::SelectionType;
 use teksilo_text::{CursorAffinity, CursorDisplay, RichTextEngine, SharedTypesetter};
 use teksilo_tokens::{HAlignment, InputTokens, TextStyle, TypographyTokens};
 
-use crate::EditSource;
 use crate::common::interaction::InteractionState;
+use crate::edit_source::EditSource;
 use crate::menu_item::MenuItem;
 use crate::menu_list::{MenuList, MenuSeparator};
 use crate::rich_text::paint::{PaintParams, paint_frame};
@@ -702,10 +702,10 @@ impl TextInputField {
 
     /// The direction the text reads in, which decides where it starts, where
     /// an empty field puts its caret and which way a screen reader is told it
-    /// runs. Accepts a [`TextBaseDirection`](crate::TextBaseDirection) or a
+    /// runs. Accepts a [`TextBaseDirection`](crate::text_base_direction::TextBaseDirection) or a
     /// signal of one.
     ///
-    /// [`Auto`](crate::TextBaseDirection::Auto), the default, follows the
+    /// [`Auto`](crate::text_base_direction::TextBaseDirection::Auto), the default, follows the
     /// text: its first strongly directional character, else the language
     /// declared with
     /// [`content_language`](teksilo_core::widget_builder::WidgetBuilder::content_language)
@@ -894,7 +894,7 @@ impl TextInputField {
     /// shows plaintext regardless of [`EchoMode`]; when `false` it
     /// masks. Shared with the eye [`IconButton::visibility_toggle`].
     ///
-    /// [`IconButton::visibility_toggle`]: crate::IconButton::visibility_toggle
+    /// [`IconButton::visibility_toggle`]: crate::icon_button::IconButton::visibility_toggle
     pub fn revealed(mut self, revealed: Signal<bool>) -> Self {
         self.revealed = Some(revealed);
         self

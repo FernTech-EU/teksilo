@@ -15,7 +15,7 @@ use teksilo_text::{CursorAffinity, TextDirection as EngineDirection};
 
 use super::RichTextEditor;
 use super::state::SharedState;
-use crate::TextBaseDirection;
+use crate::text_base_direction::TextBaseDirection;
 
 const WIDTH: f32 = 400.0;
 

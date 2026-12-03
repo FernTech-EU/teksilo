@@ -9,7 +9,7 @@
 //! ([`RepeaterLayout::Wrap`]). It is **not virtualized**: every item has a live
 //! widget at all times. That is a deliberate trade — it is what lets the
 //! children keep real, stateful widgets (text editors, forms) mounted, which a
-//! virtualizing [`ListView`](crate::ListView) cannot do because it recycles
+//! virtualizing [`ListView`](crate::list_view::ListView) cannot do because it recycles
 //! off-screen rows.
 //!
 //! # [`Repeater::new`] — reconciling (the default)

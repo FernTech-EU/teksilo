@@ -369,11 +369,11 @@ impl<T: 'static> TreeView<T> {
     }
 
     /// Make rows **droppable outside this view** — on a
-    /// [`DropTarget`](crate::DropTarget), another data view, or the OS.
+    /// [`DropTarget`](crate::drop_target::DropTarget), another data view, or the OS.
     ///
     /// A dragged row (or the whole selection, when the pressed row is part of a
     /// multi-selection) carries clones of its items in a public
-    /// [`RowDragData<T>`](crate::RowDragData), so a foreign receiver can pull
+    /// [`RowDragData<T>`](crate::data_views::RowDragData), so a foreign receiver can pull
     /// them out with `payload.get_typed::<RowDragData<T>>()` /
     /// `DropTarget::on_drop_typed::<RowDragData<T>>()` — no serialization. This
     /// also makes rows a drag source even without [`reorderable`](Self::reorderable).
@@ -392,7 +392,7 @@ impl<T: 'static> TreeView<T> {
     }
 
     /// Additionally advertise the dragged rows as MIME data so they can be
-    /// dropped on a [`DropZone`](crate::DropZone) or exported to another
+    /// dropped on a [`DropZone`](crate::drop_zone::DropZone) or exported to another
     /// application / window via the OS. `f` maps the dragged items to
     /// `(mime_type, bytes)` pairs (e.g. `text/plain`, `text/uri-list`, an
     /// app-specific `application/x-…`). Implies [`exportable`](Self::exportable)
@@ -476,8 +476,8 @@ impl<T: 'static> TreeView<T> {
     }
 
     /// Choose single- vs double-click activation (default
-    /// [`ActivateOn::DoubleClick`](crate::ActivateOn) — the cross-platform
-    /// convention; pass [`SingleClick`](crate::ActivateOn::SingleClick) for the
+    /// [`ActivateOn::DoubleClick`](crate::data_views::ActivateOn) — the cross-platform
+    /// convention; pass [`SingleClick`](crate::data_views::ActivateOn::SingleClick) for the
     /// KDE/web/Scrivener feel). Enter activates in either mode.
     pub fn activate_on(mut self, mode: crate::data_views::ActivateOn) -> Self {
         self.activate_on = mode;

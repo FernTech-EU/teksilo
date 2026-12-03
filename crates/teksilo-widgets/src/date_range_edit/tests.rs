@@ -523,7 +523,7 @@ fn in_a_modal_dialog_tab_stays_in_the_range_popup() {
     use teksilo_core::event::{Key, Modifiers};
     use teksilo_core::overlay::{DismissBehavior, OverlayPlacement, OverlayRequest};
     let (_mgr, mut tree) = speaking("en-US");
-    let opener = tree.add(crate::Button::new(teksilo_i18n::lit!("Edit")));
+    let opener = tree.add(crate::button::Button::new(teksilo_i18n::lit!("Edit")));
     let id = tree.add(DateRangeEdit::new(Signal::new(None)));
     let modal = tree.add(VStack::new().child(id));
     tree.layout(SizeProposal {

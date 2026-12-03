@@ -177,7 +177,7 @@ pub(crate) struct BodyPane<T: 'static> {
     /// `accessibility()` reads it to resolve `active_descendant` for the
     /// keyboard-focused cell.
     pub(crate) cell_map: Rc<RefCell<Vec<((usize, usize), WidgetId)>>>,
-    /// The pending [`TableViewHandle`](crate::TableViewHandle) reveal,
+    /// The pending [`TableViewHandle`](crate::table_view::TableViewHandle) reveal,
     /// applied in `place_children` after the measure pass — this pane is
     /// where the row offsets settle, and the scroll anchoring with them.
     pub(crate) reveal: SharedRowReveal,

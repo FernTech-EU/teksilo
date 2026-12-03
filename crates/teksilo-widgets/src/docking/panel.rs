@@ -30,7 +30,6 @@ use teksilo_core::{DragPayload, DropFeedback};
 use teksilo_i18n::{LocalizedString, localized, tr_widget};
 use teksilo_tokens::{SurfaceRole, TextRole, TextStyleRole};
 
-use crate::DropRegion;
 use crate::accordion::{Accordion, AccordionOrientation};
 use crate::drop_target::DropTarget;
 use crate::icon_button::{IconButton, IconButtonSize};
@@ -42,6 +41,7 @@ use crate::primitives::{
 use crate::splitter::Splitter;
 use crate::toolbar::{Toolbar, ToolbarItem, ToolbarOrientation};
 use teksilo_core::overlay::OverlayPlacement;
+use teksilo_core::styles::DropRegion;
 
 use super::context_menu::{
     DockMenuKind, activity_context_menu, background_menu, dock_has_options, dock_options_menu,

@@ -787,7 +787,7 @@ mod tests {
     /// the slots.
     #[test]
     fn rebuilding_keeps_the_leading_and_trailing_slots() {
-        use crate::TextWidget;
+        use crate::primitives::TextWidget;
         use crate::primitives::VStack;
         use teksilo_i18n::lit;
 
@@ -1403,7 +1403,9 @@ mod tests {
         let host = Rc::new(TestHost::default());
         let host_for_bar = host.clone();
         let (mut tree, _bar) = build_realistic_tree(host_for_bar, |b| {
-            b.center(crate::TextWidget::new(teksilo_i18n::lit!("My App")))
+            b.center(crate::primitives::TextWidget::new(teksilo_i18n::lit!(
+                "My App"
+            )))
         });
         paint_once(&mut tree);
 
@@ -1563,7 +1565,7 @@ mod tests {
     fn open_modal(tree: &mut WidgetTree, anchor: WidgetId) {
         use teksilo_core::overlay::{DismissBehavior, OverlayPlacement, OverlayRequest};
 
-        let scrim = tree.add(crate::ModalScrim::new());
+        let scrim = tree.add(crate::modal::ModalScrim::new());
         let scrim = tree.show_overlay(OverlayRequest::new(
             scrim,
             anchor,

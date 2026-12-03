@@ -18,7 +18,7 @@
 //! height-for-width). See docs/table-view.md "Row heights".
 //!
 //! The header strip is a [`TableHeader`] over the columns'
-//! [`ColumnSpec`]s, which this view and [`TreeTableView`](crate::TreeTableView)
+//! [`ColumnSpec`]s, which this view and [`TreeTableView`](crate::tree_table_view::TreeTableView)
 //! both compose and which works on its own over rows an application lays out
 //! itself.
 //!
@@ -975,7 +975,7 @@ impl<T: 'static> TableView<T> {
 
     /// Enable drag-to-reorder of **rows** (pointer drag + keyboard
     /// Alt+ArrowUp/Down). Distinct from
-    /// [`Column::reorderable`](crate::Column::reorderable), which reorders
+    /// [`Column::reorderable`](crate::table_view::Column::reorderable), which reorders
     /// *columns* and defaults to `true`; this defaults to `false`.
     ///
     /// The move is routed through the backing source's `accept_drop`: a
@@ -992,11 +992,11 @@ impl<T: 'static> TableView<T> {
     }
 
     /// Make rows **droppable outside this view** — on a
-    /// [`DropTarget`](crate::DropTarget), another data view, or the OS.
+    /// [`DropTarget`](crate::drop_target::DropTarget), another data view, or the OS.
     ///
     /// A dragged row (or the whole selection, when the pressed row is part of a
     /// multi-selection) carries clones of its items in a public
-    /// [`RowDragData<T>`](crate::RowDragData), so a foreign receiver can pull
+    /// [`RowDragData<T>`](crate::data_views::RowDragData), so a foreign receiver can pull
     /// them out with `payload.get_typed::<RowDragData<T>>()` /
     /// `DropTarget::on_drop_typed::<RowDragData<T>>()` — no serialization. This
     /// also makes rows a drag source even without [`reorderable`](Self::reorderable).
@@ -1015,7 +1015,7 @@ impl<T: 'static> TableView<T> {
     }
 
     /// Additionally advertise the dragged rows as MIME data so they can be
-    /// dropped on a [`DropZone`](crate::DropZone) or exported to another
+    /// dropped on a [`DropZone`](crate::drop_zone::DropZone) or exported to another
     /// application / window via the OS. `f` maps the dragged items to
     /// `(mime_type, bytes)` pairs (e.g. `text/plain`, `text/uri-list`, an
     /// app-specific `application/x-…`). Implies [`exportable`](Self::exportable)
@@ -1084,7 +1084,7 @@ impl<T: 'static> TableView<T> {
     }
 
     /// Choose single- vs double-click activation for `on_row_activate` (default
-    /// [`ActivateOn::DoubleClick`](crate::ActivateOn)). Enter/Space activates in
+    /// [`ActivateOn::DoubleClick`](crate::data_views::ActivateOn)). Enter/Space activates in
     /// either mode.
     pub fn activate_on(mut self, mode: crate::data_views::ActivateOn) -> Self {
         self.activate_on = mode;

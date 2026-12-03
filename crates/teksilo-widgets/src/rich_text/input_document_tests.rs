@@ -20,7 +20,7 @@ use teksilo_core::widget_tree::WidgetTree;
 use teksilo_text::text_document::{MoveMode, TextDocument};
 
 use super::{EditorHandle, RichTextEditor};
-use crate::EditSource;
+use crate::edit_source::EditSource;
 
 const HEIGHT: f32 = 300.0;
 

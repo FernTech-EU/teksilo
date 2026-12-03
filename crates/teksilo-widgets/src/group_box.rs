@@ -17,7 +17,7 @@
 //!
 //! - **GroupBox** — logical cluster with a title; optional enable/disable
 //!   toggle for the whole cluster. Use for settings sections.
-//! - [`GroupHeader`](crate::GroupHeader) — lighter-weight "soft divider +
+//! - [`GroupHeader`](crate::group_header::GroupHeader) — lighter-weight "soft divider +
 //!   caption" without a content slot; use to label regions that are not
 //!   collapsed or disabled as a unit.
 //!
@@ -43,7 +43,7 @@ use teksilo_core::signal::Signal;
 use teksilo_core::widget::{LayoutContext, Widget, WidgetPlacement};
 use teksilo_core::widget_id::WidgetId;
 
-use crate::Checkbox;
+use crate::checkbox::Checkbox;
 use crate::primitives::{HStack, Padding, RectWidget, TextWidget, VStack, ZStack};
 use teksilo_core::styles::density::spacing;
 use teksilo_i18n::LocalizedString;
@@ -77,7 +77,7 @@ pub fn group_box_checkbox_gap(tokens: &InputTokens) -> f32 {
 /// A titled cluster of controls with optional enable/disable toggle.
 ///
 /// See the [module documentation](self) for the checkable-mode details and
-/// the [`GroupHeader`](crate::GroupHeader) sibling.
+/// the [`GroupHeader`](crate::group_header::GroupHeader) sibling.
 pub struct GroupBox {
     title: LocalizedString,
     checked: Option<Signal<bool>>,

@@ -486,8 +486,8 @@ fn keyboard_selection_chases_outer_scroll_area() {
     // lower half is below a 100px outer ScrollArea's fold. Tiles are virtualized
     // and not focusable (the grid holds focus with active_descendant), so the
     // focus-driven follow can't reveal the focused tile — ctx.ensure_visible must.
-    use crate::ScrollArea;
     use crate::primitives::{FixedSize, VStack};
+    use crate::scroll_area::ScrollArea;
     use teksilo_core::event::{Key, Modifiers, WidgetEvent};
 
     let model = ListModel::from_vec((0..20).collect());
@@ -2330,8 +2330,10 @@ fn a_grid_is_one_tab_stop_however_many_tiles_are_realized() {
     let model = ListModel::from_vec((0..200).collect::<Vec<usize>>());
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
     let id = tree.add(
-        GridView::new(model, move |_tc| Box::new(crate::Checkbox::new(ck.clone())))
-            .tile_size(100.0, 50.0),
+        GridView::new(model, move |_tc| {
+            Box::new(crate::checkbox::Checkbox::new(ck.clone()))
+        })
+        .tile_size(100.0, 50.0),
     );
     tree.layout(SizeProposal::exact(400.0, 300.0));
     let stops = tree.tab_stops_within(id);
@@ -2353,9 +2355,11 @@ fn space_checks_the_focused_tile_and_leaves_the_selection_alone() {
     let sel = selection.clone();
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
     let id = tree.add(
-        GridView::new(model, move |_tc| Box::new(crate::Checkbox::new(ck.clone())))
-            .tile_size(100.0, 50.0)
-            .selection(sel),
+        GridView::new(model, move |_tc| {
+            Box::new(crate::checkbox::Checkbox::new(ck.clone()))
+        })
+        .tile_size(100.0, 50.0)
+        .selection(sel),
     );
     let p = SizeProposal::exact(400.0, 300.0);
     tree.layout(p);
@@ -3059,7 +3063,9 @@ fn down_from_the_open_tile_enters_its_band_and_up_returns() {
     use teksilo_core::event::{Key, Modifiers};
     let (mut tree, id, _model, expanded) = band_grid(12, 400.0, 300.0, |g| {
         g.detail_row(|_tc| {
-            Some(Box::new(crate::Button::new(teksilo_i18n::lit!("Play"))) as Box<dyn Widget>)
+            Some(
+                Box::new(crate::button::Button::new(teksilo_i18n::lit!("Play"))) as Box<dyn Widget>,
+            )
         })
     });
     tree.focus(id);
@@ -3389,7 +3395,7 @@ fn the_grid(tree: &WidgetTree, id: WidgetId) -> &GridView<usize> {
 
 /// A band holding one button, which can take focus.
 fn band_with_a_button(_tc: &TileContext<'_, usize>) -> Option<Box<dyn Widget>> {
-    Some(Box::new(crate::Button::new(teksilo_i18n::lit!("Play"))) as Box<dyn Widget>)
+    Some(Box::new(crate::button::Button::new(teksilo_i18n::lit!("Play"))) as Box<dyn Widget>)
 }
 
 /// The accessibility node of `widget`.

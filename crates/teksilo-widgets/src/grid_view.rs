@@ -581,7 +581,7 @@ impl<T: 'static> GridView<T> {
     /// sliding its loaded window: it stays on the same items. Clicks,
     /// Ctrl/⌘-clicks, Shift-clicks, the keyboard and the rubber band all write
     /// keys. An item the source no longer shows (removed, or filtered out
-    /// here) leaves the selection, as in [`ListView`](crate::ListView).
+    /// here) leaves the selection, as in [`ListView`](crate::list_view::ListView).
     ///
     /// [`on_selection_changed`](Self::on_selection_changed) still reports
     /// indices: the positions the selected keys have when the selection
@@ -718,7 +718,7 @@ impl<T: 'static> GridView<T> {
     /// the internal `scroll_y` / `focused_index` / selection are field signals on
     /// the same widget instance, so they survive the rebuild (no scroll jump).
     /// This is the card-size-slider path; mirrors
-    /// [`TabWidget::sizing`](crate::TabWidget::sizing).
+    /// [`TabWidget::sizing`](crate::tab_widget::TabWidget::sizing).
     pub fn sizing(mut self, sizing: impl Into<Prop<GridSizing>>) -> Self {
         let sig = sizing.into().as_signal();
         self.sizing = sig.get();
@@ -1261,11 +1261,11 @@ impl<T: 'static> GridView<T> {
     }
 
     /// Make tiles **droppable outside this view** — on a
-    /// [`DropTarget`](crate::DropTarget), another data view, or the OS.
+    /// [`DropTarget`](crate::drop_target::DropTarget), another data view, or the OS.
     ///
     /// A dragged tile (or the whole selection, when the pressed tile is part of
     /// a multi-selection) carries clones of its items in a public
-    /// [`RowDragData<T>`](crate::RowDragData), so a foreign receiver can pull
+    /// [`RowDragData<T>`](crate::data_views::RowDragData), so a foreign receiver can pull
     /// them out with `payload.get_typed::<RowDragData<T>>()` /
     /// `DropTarget::on_drop_typed::<RowDragData<T>>()` — no serialization. This
     /// also makes tiles a drag source even without [`reorderable`](Self::reorderable).
@@ -1284,7 +1284,7 @@ impl<T: 'static> GridView<T> {
     }
 
     /// Additionally advertise the dragged tiles as MIME data so they can be
-    /// dropped on a [`DropZone`](crate::DropZone) or exported to another
+    /// dropped on a [`DropZone`](crate::drop_zone::DropZone) or exported to another
     /// application / window via the OS. `f` maps the dragged items to
     /// `(mime_type, bytes)` pairs (e.g. `text/plain`, `text/uri-list`, an
     /// app-specific `application/x-…`). Implies [`exportable`](Self::exportable)
@@ -1381,7 +1381,7 @@ impl<T: 'static> GridView<T> {
     }
 
     /// Choose single- vs double-click tile activation (default
-    /// [`ActivateOn::DoubleClick`](crate::ActivateOn)). Enter activates in either
+    /// [`ActivateOn::DoubleClick`](crate::data_views::ActivateOn)). Enter activates in either
     /// mode.
     pub fn activate_on(mut self, mode: crate::data_views::ActivateOn) -> Self {
         self.activate_on = mode;

@@ -21,7 +21,7 @@
 //!
 //! Use cases: animated chevrons (the disclosure-state pattern, today
 //! faked by visibility-toggling two static chevron icons), spinning
-//! loaders not covered by [`Spinner`](crate::Spinner), "shake your
+//! loaders not covered by [`Spinner`](crate::spinner::Spinner), "shake your
 //! head no" rotation feedback, dial controls.
 //!
 //! ## Reduced motion

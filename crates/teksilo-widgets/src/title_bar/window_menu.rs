@@ -17,7 +17,7 @@
 //! `close` signals the title bar's own buttons use, so it needs no platform
 //! surface at all and behaves identically everywhere it is used.
 //!
-//! [`TitleBar`](crate::TitleBar) installs this automatically whenever
+//! [`TitleBar`](crate::title_bar::TitleBar) installs this automatically whenever
 //! [`PlatformTitleBarHost::has_window_menu`] reports `false`; nothing in an
 //! application has to opt in.
 //!
@@ -29,7 +29,7 @@ use teksilo_core::WindowPlacement;
 use teksilo_core::widget::{EventContext, Widget};
 use teksilo_i18n::tr;
 
-use crate::{MenuItem, MenuList};
+use crate::{menu_item::MenuItem, menu_list::MenuList};
 
 /// Build the fallback window menu.
 ///
@@ -42,7 +42,7 @@ use crate::{MenuItem, MenuList};
 /// minimise button (a modal dialog, which follows the window it blocks), no
 /// Maximize for one with no maximise button.
 ///
-/// `close_action` mirrors [`TitleBar::close_action`](crate::TitleBar::close_action):
+/// `close_action` mirrors [`TitleBar::close_action`](crate::title_bar::TitleBar::close_action):
 /// when the application overrode the close button, the menu's Close entry must
 /// do the same thing, or the two would disagree about what closing means (a
 /// confirmation prompt, for instance).

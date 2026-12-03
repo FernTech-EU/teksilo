@@ -26,7 +26,7 @@ use teksilo_text::text_document::MoveMode;
 
 use super::TextInputField;
 use super::validator::ValidationOutcome;
-use crate::EditSource;
+use crate::edit_source::EditSource;
 use crate::primitives::{FixedSize, VStack};
 
 /// What the callbacks under test saw, in the order they ran.
@@ -551,7 +551,7 @@ fn a_password_field_submits_the_characters_typed_in_its_frame() {
     let password = Signal::new(String::new());
     let read = password.clone();
     let mut h = Harness::mount(
-        crate::PasswordField::new(password)
+        crate::password_field::PasswordField::new(password)
             .on_submit_fn(move |_| seen.push(format!("submit {}", read.get()))),
     );
     h.type_now("hunter2");
@@ -566,7 +566,7 @@ fn a_search_field_submits_the_characters_typed_in_its_frame() {
     let query = Signal::new(String::new());
     let read = query.clone();
     let mut h = Harness::mount(
-        crate::SearchField::new(query)
+        crate::search_field::SearchField::new(query)
             .on_submit_fn(move |_| seen.push(format!("submit {}", read.get()))),
     );
     h.type_now("rust");

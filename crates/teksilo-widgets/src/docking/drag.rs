@@ -3,7 +3,7 @@
 
 //! Drag-and-drop plumbing for [`DockingLayout`](super::DockingLayout): the two
 //! typed payloads and the helpers that extract them. The five split/stack drop
-//! zones over a pane are the reusable [`DropTarget`](crate::DropTarget) (see
+//! zones over a pane are the reusable [`DropTarget`](crate::drop_target::DropTarget) (see
 //! `DockPanePane` in [`panel`](super::panel)); the actual mutations are routed by
 //! the panel / tab layer through [`DockingModel`].
 

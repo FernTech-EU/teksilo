@@ -15,7 +15,7 @@ use teksilo_core::widget_tree::WidgetTree;
 use teksilo_text::text_document::TextDocument;
 
 use super::{EditorHandle, RichTextEditor};
-use crate::EditSource;
+use crate::edit_source::EditSource;
 
 fn tick(tree: &mut WidgetTree) {
     for _ in 0..3 {

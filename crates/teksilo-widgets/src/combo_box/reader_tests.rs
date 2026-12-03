@@ -404,11 +404,13 @@ fn only_a_commit_changes_the_value() {
 fn the_language_switcher_changes_the_language_only_on_enter() {
     use crate::common::locale_switch_test::speaking;
     let (_mgr, mut tree) = speaking("en-US");
-    tree.add(crate::LanguageSwitcher::new().locales(vec![
-        "en-US".parse().unwrap(),
-        "fr-FR".parse().unwrap(),
-        "ja-JP".parse().unwrap(),
-    ]));
+    tree.add(
+        crate::language_switcher::LanguageSwitcher::new().locales(vec![
+            "en-US".parse().unwrap(),
+            "fr-FR".parse().unwrap(),
+            "ja-JP".parse().unwrap(),
+        ]),
+    );
     laid_out(&mut tree);
     let combo = tree
         .find_by_role(Role::ComboBox)

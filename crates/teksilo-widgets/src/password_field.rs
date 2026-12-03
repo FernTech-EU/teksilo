@@ -59,7 +59,7 @@ use teksilo_core::widget_builder::WidgetBuilder;
 use teksilo_core::widget_id::WidgetId;
 use teksilo_tokens::{Alignment, TextRole, TextStyleRole};
 
-use crate::EditSource;
+use crate::edit_source::EditSource;
 use crate::icon_button::{BuiltInIcons, IconButton};
 use crate::primitives::text_input_field::{TextInputField, ValidationFeedback, ValidationOutcome};
 use crate::primitives::validation_strip::ValidationStrip;

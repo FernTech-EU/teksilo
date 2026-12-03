@@ -27,9 +27,9 @@ use super::input_document::document_end;
 use super::policy::EditCommandKind;
 use super::state::EditorState;
 use super::{EditorHandle, clipboard, sync_cursor_signals};
-use crate::EditSource;
 use crate::common::input_editor::{self, Writing};
 use crate::common::notices;
+use crate::edit_source::EditSource;
 
 /// The channel an input-system commit is reported under.
 pub(crate) fn source_of(origin: ImeOrigin) -> EditSource {

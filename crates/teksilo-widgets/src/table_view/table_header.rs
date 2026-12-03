@@ -259,7 +259,7 @@ impl TableHeader {
     }
 
     /// Let the last column in display order take the width the others leave
-    /// — see [`TableView::stretch_last_column`](crate::TableView::stretch_last_column).
+    /// — see [`TableView::stretch_last_column`](crate::table_view::TableView::stretch_last_column).
     /// Default off.
     pub fn stretch_last_column(mut self, on: bool) -> Self {
         self.stretch_last_column = on;

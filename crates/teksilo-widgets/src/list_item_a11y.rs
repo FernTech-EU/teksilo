@@ -88,7 +88,7 @@ pub(crate) struct ListItemWrapper {
     /// `ListView::presentational`).
     presentational: bool,
     /// Set when the owning view is in
-    /// [`RowKeyboard::Actions`](crate::RowKeyboard::Actions).
+    /// [`RowKeyboard::Actions`](crate::data_views::RowKeyboard::Actions).
     actions: Option<RowActionsSetup>,
 
     // Build state.
@@ -118,7 +118,7 @@ impl ListItemWrapper {
     }
 
     /// Make the row a place the keyboard can step into, for a view in
-    /// [`RowKeyboard::Actions`](crate::RowKeyboard::Actions).
+    /// [`RowKeyboard::Actions`](crate::data_views::RowKeyboard::Actions).
     pub fn actions(mut self, setup: RowActionsSetup) -> Self {
         self.actions = Some(setup);
         self
@@ -126,7 +126,7 @@ impl ListItemWrapper {
 }
 
 /// What a row wrapper needs to know about a view in
-/// [`RowKeyboard::Actions`](crate::RowKeyboard::Actions).
+/// [`RowKeyboard::Actions`](crate::data_views::RowKeyboard::Actions).
 pub(crate) struct RowActionsSetup {
     /// The key that enters the row, named in the row's description: `F2`, or
     /// `Enter` when the view has no activation handler.

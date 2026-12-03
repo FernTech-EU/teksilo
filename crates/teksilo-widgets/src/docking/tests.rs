@@ -3856,7 +3856,9 @@ fn button_dock(title: &'static str, label: &'static str) -> (DockWidgetId, DockW
     let id = DockWidgetId::fresh();
     (
         id,
-        DockWidget::new(id, lit!(title), move |_| crate::Button::new(lit!(label))),
+        DockWidget::new(id, lit!(title), move |_| {
+            crate::button::Button::new(lit!(label))
+        }),
     )
 }
 
@@ -3879,7 +3881,7 @@ fn five_regions(
     let (bottom, bottom_w) = button_dock("BottomDock", "Bottom button");
     let mut t = tree();
     let dock = DockingLayout::new(model.clone())
-        .center(crate::Button::new(lit!("Centre button")))
+        .center(crate::button::Button::new(lit!("Centre button")))
         .dock(top_w)
         .dock(lead_w)
         .dock(trail_w)
@@ -3887,9 +3889,9 @@ fn five_regions(
     let dock_id = t.add(dock);
     let root = t.add(
         VStack::new()
-            .child(crate::Button::new(lit!("Title")))
+            .child(crate::button::Button::new(lit!("Title")))
             .child(FixedSize::new().width(1000.0).height(700.0).child(dock_id))
-            .child(crate::Button::new(lit!("Status"))),
+            .child(crate::button::Button::new(lit!("Status"))),
     );
     model.set_side_rail(DockSide::Leading, 40.0);
     model.open_dock(top, DockOpenLocation::side(DockSide::Top));
@@ -4016,7 +4018,8 @@ fn right_to_left_reads_the_same_logical_order_from_the_right() {
 fn a_tab_index_inside_a_dock_orders_only_within_its_region() {
     use teksilo_core::widget_builder::WidgetBuilder;
     let (mut t, _model, _root, _dock) = five_regions(Some(Box::new(|_| {
-        Box::new(crate::Button::new(lit!("Trailing button")).tab_index(1)) as Box<dyn Widget>
+        Box::new(crate::button::Button::new(lit!("Trailing button")).tab_index(1))
+            as Box<dyn Widget>
     })));
     let title = t.find_by_label("Title").expect("the title button");
     let walk = tab_walk(&mut t, title, false);
@@ -4359,8 +4362,8 @@ fn a_remembered_control_that_is_now_disabled_is_skipped() {
         let enabled = enabled.clone();
         move |_| {
             crate::primitives::VStack::new()
-                .child(crate::Button::new(lit!("First")))
-                .child(crate::Button::new(lit!("Second")).enabled(enabled.clone()))
+                .child(crate::button::Button::new(lit!("First")))
+                .child(crate::button::Button::new(lit!("Second")).enabled(enabled.clone()))
         }
     });
     let mut t = tree();
@@ -4392,7 +4395,7 @@ fn a_focusable_content_root_is_remembered_too() {
     // control inside it.
     let dw = DockWidget::new(id, lit!("Explorer"), |_| {
         crate::primitives::VStack::new()
-            .child(crate::Button::new(lit!("Inner")))
+            .child(crate::button::Button::new(lit!("Inner")))
             .focusable(true)
             .access_label(lit!("Root"))
     });
@@ -4568,7 +4571,7 @@ fn focus_dock_is_refused_while_a_modal_is_open() {
     model.open_dock(a, DockOpenLocation::side(DockSide::Leading));
     model.set_side_visible(DockSide::Leading, false);
     settle(&mut t);
-    let ok = t.add(crate::Button::new(lit!("Dialog OK")));
+    let ok = t.add(crate::button::Button::new(lit!("Dialog OK")));
     let modal = t.add(crate::primitives::VStack::new().child(ok));
     t.show_overlay(OverlayRequest::new(
         modal,
@@ -4597,7 +4600,8 @@ fn focus_dock_from_a_button_handler_works() {
     t.add(
         DockingLayout::new(model.clone())
             .center(
-                crate::Button::new(lit!("Show explorer")).on_activate_fn(move |_| m.focus_dock(a)),
+                crate::button::Button::new(lit!("Show explorer"))
+                    .on_activate_fn(move |_| m.focus_dock(a)),
             )
             .dock(dwa),
     );

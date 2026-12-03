@@ -1077,7 +1077,7 @@ fn a_toolbar_command_sees_the_number_typed_in_a_spin_box() {
     };
     let mut tree = themed_tree();
     let toolbar = tree.add(toolbar);
-    let spin = tree.add(crate::SpinBox::new(value.clone(), 0, 100).label(lit!("Count")));
+    let spin = tree.add(crate::spin_box::SpinBox::new(value.clone(), 0, 100).label(lit!("Count")));
     tree.add(crate::primitives::VStack::new().child(toolbar).child(spin));
     tree.layout(SizeProposal::exact(400.0, 300.0));
     let field = tree

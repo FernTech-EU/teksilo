@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 FernTech
 
 //! The state of a [`ListView`](super::ListView) in
-//! [`RowKeyboard::Actions`](crate::RowKeyboard::Actions): which row the user
+//! [`RowKeyboard::Actions`](crate::data_views::RowKeyboard::Actions): which row the user
 //! has stepped into, and what keeps focus there across the rebuilds a list
 //! lives in.
 //!

@@ -61,7 +61,7 @@ pub enum ActivateOn {
 /// step into the cursor's row and work its controls, for a list whose rows
 /// are small forms.
 ///
-/// Pass to [`ListView::row_keyboard`](crate::ListView::row_keyboard).
+/// Pass to [`ListView::row_keyboard`](crate::list_view::ListView::row_keyboard).
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum RowKeyboard {
@@ -71,7 +71,7 @@ pub enum RowKeyboard {
     Toggle,
     /// Action mode. `F2` moves focus into the cursor row's first control, and
     /// so does `Enter` when the view has no
-    /// [`on_activate`](crate::ListView::on_activate) (with one, `Enter` keeps
+    /// [`on_activate`](crate::list_view::ListView::on_activate) (with one, `Enter` keeps
     /// activating the row). A click into a control enters too. `Tab` and
     /// `Shift+Tab` cycle among that row's controls, and `Escape` returns focus
     /// to the list with the cursor on that row. Each row with a control says

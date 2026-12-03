@@ -34,7 +34,7 @@
 //! ## Layout & accessibility
 //!
 //! `FocusScope` imposes no layout — it reports its child's natural size and
-//! places the child at its own bounds (like [`Fade`](crate::Fade)). It is a
+//! places the child at its own bounds (like [`Fade`](crate::animations::Fade)). It is a
 //! structural boundary, not an AT element: the wrapped child owns its own
 //! accessibility semantics. The scope node is never itself a Tab stop
 //! (`BuildContext::set_traversal_scope` forces it non-focusable).

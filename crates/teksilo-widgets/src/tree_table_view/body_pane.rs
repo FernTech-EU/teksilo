@@ -175,7 +175,7 @@ pub(crate) struct TreeBodyPane<T: 'static> {
     /// with the `TreeTableView` root (see `table_view::body_pane::BodyPane::cell_map`).
     /// Overwritten wholesale at the end of every `build()`.
     pub(crate) cell_map: Rc<RefCell<Vec<((usize, usize), WidgetId)>>>,
-    /// The pending [`TreeTableViewHandle`](crate::TreeTableViewHandle)
+    /// The pending [`TreeTableViewHandle`](crate::tree_table_view::TreeTableViewHandle)
     /// reveal, applied in `place_children` after the measure pass — this
     /// pane is where the row offsets settle, and the scroll anchoring with
     /// them.

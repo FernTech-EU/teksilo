@@ -76,8 +76,12 @@ use crate::tab_widget::delegate::{
 use crate::tab_widget::header::{HeaderShared, TabHeader, TabHeaderConfig};
 use crate::tab_widget::id::TabId;
 use crate::{
-    Button, ButtonVariant, Expand, HStack, IconButton, IconButtonSize, IconWidget, ListView, Panel,
-    PopoverIconButton,
+    button::{Button, ButtonVariant},
+    icon_button::{IconButton, IconButtonSize},
+    list_view::ListView,
+    panel::Panel,
+    popover_widget::PopoverIconButton,
+    primitives::{Expand, HStack, IconWidget},
 };
 use teksilo_core::accesskit::HasPopup;
 use teksilo_tokens::{BorderRole, InputTokens, SurfaceRole, TargetRole, TextRole};
@@ -1689,7 +1693,7 @@ impl<T: 'static> Widget for TabBar<T> {
                     ctx.add(pinned)
                 }
                 TabBarOrientation::Vertical => {
-                    let mut pinned = crate::VStack::new().spacing(self.spacing);
+                    let mut pinned = crate::primitives::VStack::new().spacing(self.spacing);
                     for (i, id) in pinned_header_ids.iter().enumerate() {
                         if i > 0
                             && let Some(div) = make_divider(ctx)
@@ -1802,7 +1806,7 @@ impl<T: 'static> Widget for TabBar<T> {
                 ctx.add(row)
             }
             TabBarOrientation::Vertical => {
-                let mut col = crate::VStack::new().spacing(DEFAULT_BAR_SLOT_SPACING);
+                let mut col = crate::primitives::VStack::new().spacing(DEFAULT_BAR_SLOT_SPACING);
                 for id in &outer_children {
                     col = col.child(*id);
                 }

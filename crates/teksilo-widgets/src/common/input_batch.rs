@@ -27,7 +27,7 @@ use std::cell::{Cell, RefCell};
 
 use teksilo_text::text_document::{EventHold, TextDocument};
 
-use crate::EditSource;
+use crate::edit_source::EditSource;
 
 /// What a batch queued, handed back as it ends.
 #[derive(Debug, Default, PartialEq, Eq)]

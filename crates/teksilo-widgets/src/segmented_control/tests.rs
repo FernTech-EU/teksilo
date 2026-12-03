@@ -1001,9 +1001,9 @@ fn the_selected_segment_reads_as_focusable_and_takes_an_assistive_focus() {
 /// on it does: focus does not move, so the focus follow cannot.
 #[test]
 fn an_assistive_focus_on_the_selected_segment_chases_outer_scroll_area() {
-    use crate::ScrollArea;
     use crate::common::item_focus::test_support::assistive_focus;
     use crate::primitives::{FixedSize, VStack};
+    use crate::scroll_area::ScrollArea;
     use teksilo_core::accessibility::widget_id_to_node_id;
 
     let selected = Signal::new(Some(C));

@@ -44,7 +44,7 @@
 //! [`HitRegions::resize_borders`] every frame, and the backend applies it to
 //! coarse messages only, never shrinking the band a mouse gets.
 //!
-//! That channel has one publisher per window — [`TitleBar`](crate::TitleBar)
+//! That channel has one publisher per window — [`TitleBar`](crate::title_bar::TitleBar)
 //! aggregates the drag region and the control buttons into one snapshot from
 //! its own `after_paint`. The frame does not compete with it: the snapshot it
 //! publishes carries a non-zero `resize_borders` and nothing else, which is the

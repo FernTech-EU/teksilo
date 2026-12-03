@@ -4,8 +4,8 @@
 //! What the arrow, page and edge keys mean on a control that holds one
 //! bounded number.
 //!
-//! Seven widgets drive one bounded number from the keyboard — [`Slider`](crate::Slider),
-//! [`SpinBox`](crate::SpinBox), [`ScrollBar`](crate::ScrollBar), the colour
+//! Seven widgets drive one bounded number from the keyboard — [`Slider`](crate::slider::Slider),
+//! [`SpinBox`](crate::spin_box::SpinBox), [`ScrollBar`](crate::scroll_bar::ScrollBar), the colour
 //! picker's hue and alpha strips, a `Splitter` handle and a dock resize handle,
 //! publishing `Role::Slider`, `SpinButton` or `Splitter` where they face AT at
 //! all (a `ScrollBar` is deliberately `set_hidden`) — and each hand-rolled the

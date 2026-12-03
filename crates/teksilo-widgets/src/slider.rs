@@ -345,7 +345,7 @@ impl Slider {
     /// range a page is 10 % of it, which is what `QAbstractSlider::pageStep`,
     /// `GtkScale`'s page increment and `<input type=range>` in both WebKit and
     /// Blink all give, and the same `10 x` rule
-    /// [`SpinBox::page_step`](crate::SpinBox::page_step) uses.
+    /// [`SpinBox::page_step`](crate::spin_box::SpinBox::page_step) uses.
     pub fn page_step(mut self, page_step: f32) -> Self {
         self.page_step = Some(page_step);
         self

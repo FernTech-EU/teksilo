@@ -28,9 +28,9 @@ use teksilo_text::text_document::{MoveMode, TextDocument};
 
 use super::state::SharedState;
 use super::{EditorHandle, RichTextEditor};
-use crate::EditSource;
 use crate::button::press_test_support::{finger, touch};
 use crate::common::ime_ops_test::ImeOps;
+use crate::edit_source::EditSource;
 use crate::primitives::TextInputField;
 
 fn viewport() -> SizeProposal {

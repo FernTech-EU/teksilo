@@ -53,15 +53,48 @@ use crate::primitives::{
 #[allow(unused_imports)]
 use crate::primitives::{MaxSize, RectWidget};
 use crate::{
-    Accordion, Avatar, AvatarPresence, AvatarShape, AvatarSize, Badge, Breadcrumb, BreadcrumbItem,
-    Button, ButtonVariant, Card, Checkbox, ComboBox, FontPicker, GridSizing, GridView, GroupBox,
-    GroupHeader, IconButton, IconButtonSize, LanguageSwitcher, Link, ListView, MenuItem, MenuList,
-    Orientation, PaneDescriptor, Panel, ProgressBar, RadioButton, RadioGroup, RadioTile,
-    RadioTileGroup, ScrollArea, SegmentDisplay, SegmentOverflow, SegmentedControl, Slider,
-    Snackbar, SplitButton, Splitter, SplitterModel, StandardListItem, StandardTreeItem, StatusBar,
-    TabWidget, TextInput, TextScaleControl, ThemeSwitcher, TileLayout, Toggle, ToolBox, Toolbar,
-    TreeView,
+    accordion::Accordion,
+    avatar::{Avatar, AvatarPresence, AvatarShape, AvatarSize},
+    badge::Badge,
+    breadcrumb::{Breadcrumb, BreadcrumbItem},
+    button::{Button, ButtonVariant},
+    card::Card,
+    checkbox::Checkbox,
+    combo_box::ComboBox,
+    font_picker::FontPicker,
+    grid_view::{GridSizing, GridView},
+    group_box::GroupBox,
+    group_header::GroupHeader,
+    icon_button::{IconButton, IconButtonSize},
+    language_switcher::LanguageSwitcher,
+    link::Link,
+    list_view::ListView,
+    menu_item::MenuItem,
+    menu_list::MenuList,
+    panel::Panel,
+    progress_bar::ProgressBar,
+    radio_button::RadioButton,
+    radio_group::RadioGroup,
+    radio_tile::RadioTile,
+    radio_tile_group::{RadioTileGroup, TileLayout},
+    scroll_area::ScrollArea,
+    segmented_control::{SegmentDisplay, SegmentOverflow, SegmentedControl},
+    slider::Slider,
+    snackbar::Snackbar,
+    split_button::SplitButton,
+    splitter::{PaneDescriptor, Splitter, SplitterModel},
+    standard_item::{StandardListItem, StandardTreeItem},
+    status_bar::StatusBar,
+    tab_widget::TabWidget,
+    text_input::TextInput,
+    text_scale_control::TextScaleControl,
+    theme_switcher::ThemeSwitcher,
+    toggle::Toggle,
+    tool_box::ToolBox,
+    toolbar::Toolbar,
+    tree_view::TreeView,
 };
+use teksilo_tokens::Orientation;
 
 // ---------------------------------------------------------------------------
 // Button
@@ -1092,10 +1125,10 @@ impl WidgetCatalog for Avatar {
             _ => None,
         };
         let presence_corner = match knobs.choice("presence_corner").get() {
-            1 => crate::AvatarCorner::BottomLeading,
-            2 => crate::AvatarCorner::TopTrailing,
-            3 => crate::AvatarCorner::TopLeading,
-            _ => crate::AvatarCorner::BottomTrailing,
+            1 => crate::avatar::AvatarCorner::BottomLeading,
+            2 => crate::avatar::AvatarCorner::TopTrailing,
+            3 => crate::avatar::AvatarCorner::TopLeading,
+            _ => crate::avatar::AvatarCorner::BottomTrailing,
         };
         let border = knobs.bool_("border").get();
         let clickable = knobs.bool_("clickable").get();
@@ -1602,18 +1635,18 @@ fn live_test_card() -> (u32, u32, Vec<u8>) {
     (w, h, px)
 }
 
-/// A [`LiveImage`](crate::LiveImage) on a source holding one commit of [`live_test_card`],
+/// A [`LiveImage`](crate::primitives::live_image::LiveImage) on a source holding one commit of [`live_test_card`],
 /// or none: the catalog's stand-in for a producer. It owns the writer, which
 /// a source needs to keep its pixels: once its last writer drops, it frees
 /// them and shows nothing.
 #[derive(Debug)]
 struct OneCommitPicture {
-    source: crate::LiveImageSource,
-    _writer: crate::LiveImageWriter,
-    fit: crate::ImageFit,
-    sizing: crate::LiveImageSizing,
-    scaling: crate::ScalingFilter,
-    orientation: crate::ImageOrientation,
+    source: crate::primitives::live_image::LiveImageSource,
+    _writer: crate::primitives::live_image::LiveImageWriter,
+    fit: crate::primitives::ImageFit,
+    sizing: crate::primitives::live_image::LiveImageSizing,
+    scaling: crate::primitives::live_image::ScalingFilter,
+    orientation: crate::primitives::live_image::ImageOrientation,
     background: bool,
     child: Option<teksilo_core::widget_id::WidgetId>,
 }
@@ -1623,14 +1656,17 @@ impl Widget for OneCommitPicture {
         &mut self,
         ctx: &mut teksilo_core::build_context::BuildContext,
     ) -> Vec<teksilo_core::widget_id::WidgetId> {
-        let mut image = crate::LiveImage::new(self.source.clone())
+        let mut image = crate::primitives::live_image::LiveImage::new(self.source.clone())
             .fit(self.fit)
             .sizing(self.sizing)
             .scaling(self.scaling)
             .orientation(self.orientation)
             .placeholder(lit!("Waiting for frames"))
             .alt(lit!("Test card"));
-        if matches!(self.sizing, crate::LiveImageSizing::Aspect) {
+        if matches!(
+            self.sizing,
+            crate::primitives::live_image::LiveImageSizing::Aspect
+        ) {
             image = image.width(240.0);
         }
         if self.background {
@@ -1669,7 +1705,7 @@ impl Widget for OneCommitPicture {
     }
 }
 
-impl WidgetCatalog for crate::LiveImage {
+impl WidgetCatalog for crate::primitives::live_image::LiveImage {
     fn id() -> &'static str {
         "live_image"
     }
@@ -1724,9 +1760,11 @@ impl WidgetCatalog for crate::LiveImage {
         ]
     }
     fn build(_variant: &str, knobs: &KnobValues) -> Box<dyn Widget> {
-        let source = crate::LiveImageSource::builder(crate::LivePixelFormat::Rgba8)
-            .label("catalog-test-card")
-            .build();
+        let source = crate::primitives::live_image::LiveImageSource::builder(
+            crate::primitives::live_image::LivePixelFormat::Rgba8,
+        )
+        .label("catalog-test-card")
+        .build();
         let writer = source.writer();
         if knobs.bool_("committed").get() {
             let (w, h, px) = live_test_card();
@@ -1737,28 +1775,28 @@ impl WidgetCatalog for crate::LiveImage {
             source,
             _writer: writer,
             fit: match knobs.choice("fit").get() {
-                1 => crate::ImageFit::Cover,
-                2 => crate::ImageFit::Fill,
-                3 => crate::ImageFit::ScaleDown,
-                4 => crate::ImageFit::None,
-                _ => crate::ImageFit::Contain,
+                1 => crate::primitives::ImageFit::Cover,
+                2 => crate::primitives::ImageFit::Fill,
+                3 => crate::primitives::ImageFit::ScaleDown,
+                4 => crate::primitives::ImageFit::None,
+                _ => crate::primitives::ImageFit::Contain,
             },
             sizing: match knobs.choice("sizing").get() {
-                1 => crate::LiveImageSizing::Fill,
-                2 => crate::LiveImageSizing::Natural,
-                _ => crate::LiveImageSizing::Aspect,
+                1 => crate::primitives::live_image::LiveImageSizing::Fill,
+                2 => crate::primitives::live_image::LiveImageSizing::Natural,
+                _ => crate::primitives::live_image::LiveImageSizing::Aspect,
             },
             scaling: match knobs.choice("scaling").get() {
-                1 => crate::ScalingFilter::Nearest,
-                2 => crate::ScalingFilter::Trilinear,
-                _ => crate::ScalingFilter::Linear,
+                1 => crate::primitives::live_image::ScalingFilter::Nearest,
+                2 => crate::primitives::live_image::ScalingFilter::Trilinear,
+                _ => crate::primitives::live_image::ScalingFilter::Linear,
             },
             orientation: match knobs.choice("orientation").get() {
-                1 => crate::ImageOrientation::Rotate90,
-                2 => crate::ImageOrientation::Rotate180,
-                3 => crate::ImageOrientation::Rotate270,
-                4 => crate::ImageOrientation::FlipHorizontal,
-                _ => crate::ImageOrientation::Normal,
+                1 => crate::primitives::live_image::ImageOrientation::Rotate90,
+                2 => crate::primitives::live_image::ImageOrientation::Rotate180,
+                3 => crate::primitives::live_image::ImageOrientation::Rotate270,
+                4 => crate::primitives::live_image::ImageOrientation::FlipHorizontal,
+                _ => crate::primitives::live_image::ImageOrientation::Normal,
             },
             background: knobs.bool_("background").get(),
             child: None,
@@ -1767,7 +1805,7 @@ impl WidgetCatalog for crate::LiveImage {
 }
 register_widget_catalog_at!(
     "crates/teksilo-widgets/src/primitives/live_image.rs",
-    crate::LiveImage
+    crate::primitives::live_image::LiveImage
 );
 
 // =========================================================================
@@ -3061,7 +3099,7 @@ register_widget_catalog_at!("crates/teksilo-widgets/src/tool_box.rs", ToolBox);
 // Repeater
 // ---------------------------------------------------------------------------
 
-impl WidgetCatalog for crate::Repeater<String> {
+impl WidgetCatalog for crate::repeater::Repeater<String> {
     fn id() -> &'static str {
         "repeater"
     }
@@ -3080,7 +3118,7 @@ impl WidgetCatalog for crate::Repeater<String> {
                 "Delta".to_string(),
             ]);
             Box::new(
-                crate::Repeater::new(model, |item| {
+                crate::repeater::Repeater::new(model, |item| {
                     Box::new(
                         Padding::symmetric(4.0, 8.0).child(
                             TextWidget::new(lit!(item.clone()))
@@ -3100,7 +3138,7 @@ impl WidgetCatalog for crate::Repeater<String> {
 }
 register_widget_catalog_at!(
     "crates/teksilo-widgets/src/repeater.rs",
-    crate::Repeater<String>
+    crate::repeater::Repeater<String>
 );
 
 // =========================================================================
@@ -3133,7 +3171,11 @@ fn scenario_for<W: WidgetCatalog>(name: &str) -> Box<dyn Widget> {
 
 mod color_family {
     use super::*;
-    use crate::{ColorEdit, ColorPicker, ColorPickerLayout, HexColorInput};
+    use crate::{
+        color_edit::ColorEdit,
+        color_picker::{ColorPicker, ColorPickerLayout},
+        hex_color_input::HexColorInput,
+    };
     use teksilo_tokens::Color;
 
     impl WidgetCatalog for HexColorInput {
@@ -3276,7 +3318,10 @@ mod color_family {
 
 mod secure_input_family {
     use super::*;
-    use crate::{EchoMode, PasswordField, RevealMode};
+    use crate::{
+        password_field::{PasswordField, RevealMode},
+        primitives::text_input_field::EchoMode,
+    };
 
     impl WidgetCatalog for PasswordField {
         fn id() -> &'static str {

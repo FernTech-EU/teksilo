@@ -422,12 +422,12 @@ fn a_panel_shown_again_is_alive_to_a_screen_reader() {
             .static_tab_with_id(
                 settings,
                 TabInfo::new().title(lit!("Settings")),
-                crate::Button::new(lit!("Toggle orientation")),
+                crate::button::Button::new(lit!("Toggle orientation")),
             )
             .static_tab_with_id(
                 doc,
                 TabInfo::new().title(lit!("Doc 1")),
-                crate::Button::new(lit!("Make an edit")),
+                crate::button::Button::new(lit!("Make an edit")),
             )
             .show_scroll_arrows(false)
             .show_overflow_dropdown(false),

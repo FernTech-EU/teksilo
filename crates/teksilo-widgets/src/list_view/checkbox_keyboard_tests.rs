@@ -19,7 +19,7 @@ fn checked_list() -> (WidgetTree, SelectionModel, CheckedModel, SizeProposal) {
     let lv = tree.add(
         ListView::new(model, move |i, item, selected| {
             Box::new(
-                crate::StandardListItem::new(lit!(format!("Row {item}")))
+                crate::standard_item::StandardListItem::new(lit!(format!("Row {item}")))
                     .selected(selected)
                     .checkbox(ck.signal_for(i)),
             )
@@ -190,7 +190,7 @@ fn standard_list_item_forwards_on_checkbox_toggle() {
         ListView::new(model, move |i, item, selected| {
             let sink = sink.clone();
             Box::new(
-                crate::StandardListItem::new(lit!(format!("Row {item}")))
+                crate::standard_item::StandardListItem::new(lit!(format!("Row {item}")))
                     .selected(selected)
                     .checkbox(ck.signal_for(i))
                     .on_checkbox_toggle(move |now, _ctx| sink.borrow_mut().push(now)),

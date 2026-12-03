@@ -76,7 +76,7 @@ pub struct DragRegion {
     host: Rc<dyn PlatformTitleBarHost>,
     pending_child: Option<PendingChild>,
     child_id: Option<WidgetId>,
-    /// Forwarded from [`TitleBar::close_action`](crate::TitleBar::close_action)
+    /// Forwarded from [`TitleBar::close_action`](crate::title_bar::TitleBar::close_action)
     /// so the fallback menu's Close entry does exactly what the close *button*
     /// does. Unused when the platform has its own window menu.
     close_action: Option<Rc<dyn Fn(&mut teksilo_core::widget::EventContext)>>,
@@ -439,7 +439,7 @@ mod tests {
 
     #[test]
     fn resize_cursors_survive_window_moves_without_a_button_release() {
-        use crate::HStack;
+        use crate::primitives::HStack;
         use crate::title_bar::ResizeStrip;
         use teksilo_core::widget::CursorIcon;
 

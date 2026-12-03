@@ -12,7 +12,7 @@
 //!
 //! Shared by `RichTextEditor` and `TextInputField`, which batch the same way.
 
-use crate::EditSource;
+use crate::edit_source::EditSource;
 
 /// Per-source count of the characters waiting in a surface's pending batch.
 ///

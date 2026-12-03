@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 FernTech
 
-//! Type-erased data source adapter for [`TreeView`](crate::TreeView).
+//! Type-erased data source adapter for [`TreeView`](crate::tree_view::TreeView).
 //!
 //! Wraps any [`TreeDataSource`] behind a uniform set of `Rc<dyn Fn(..)>` closures
 //! keyed on the **visible flat index**, so `TreeView<T>` requires no extra type
@@ -38,9 +38,9 @@ pub struct TreeRowMeta {
     pub is_expanded: bool,
 }
 
-/// Per-row context handed to a [`TreeView::from_source`](crate::TreeView::from_source)
+/// Per-row context handed to a [`TreeView::from_source`](crate::tree_view::TreeView::from_source)
 /// delegate — the key-erased counterpart of the built-in
-/// [`TreeRowContext`](crate::TreeRowContext). Carries the row's flat metadata
+/// [`TreeRowContext`](crate::tree_view::TreeRowContext). Carries the row's flat metadata
 /// plus a one-call chevron toggle that flips the row's expansion through the
 /// source (by index → key → `set_expanded`).
 pub struct TreeRow {

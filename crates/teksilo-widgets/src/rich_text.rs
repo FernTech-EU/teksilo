@@ -232,9 +232,9 @@ use teksilo_text::{
 
 use self::paint::{PaintParams, paint_frame};
 use self::state::{EditorState, SharedState};
-use crate::EditSource;
 use crate::common::notices;
 use crate::common::scroll::OverscrollBehavior;
+use crate::edit_source::EditSource;
 use crate::scroll_bar::{ScrollBar, ScrollBarOrientation, ScrollBarVariant};
 use crate::styles::RecipeRichTextEditorStyle;
 
@@ -655,9 +655,9 @@ impl RichTextEditor {
     }
 
     /// The direction of every paragraph that stores none of its own: a
-    /// [`TextBaseDirection`](crate::TextBaseDirection) or a signal of one.
+    /// [`TextBaseDirection`](crate::text_base_direction::TextBaseDirection) or a signal of one.
     ///
-    /// [`Auto`](crate::TextBaseDirection::Auto), the default, lets each
+    /// [`Auto`](crate::text_base_direction::TextBaseDirection::Auto), the default, lets each
     /// paragraph's text decide (its first strongly directional character);
     /// a paragraph with none (an empty one) takes the direction of the
     /// language declared with
@@ -697,7 +697,7 @@ impl RichTextEditor {
     /// this editor's own bounds.
     ///
     /// Enable this **only** for an editor deliberately laid out at its full
-    /// document height inside an outer [`ScrollArea`](crate::ScrollArea)
+    /// document height inside an outer [`ScrollArea`](crate::scroll_area::ScrollArea)
     /// (`v_scroll_policy(ScrollPolicy::AlwaysOff)`, no `max_lines`) — "dubious
     /// mode". Such an editor's own viewport spans the whole document, so the
     /// viewport-derived render cull keeps nothing; this makes it cull to the
@@ -885,7 +885,7 @@ impl RichTextEditor {
     ///
     /// On, the reported width is the widest line of the text laid out at the
     /// proposed width, never more than that width, as a
-    /// [`TextWidget`](crate::TextWidget) reports its own: in an `HStack`
+    /// [`TextWidget`](crate::primitives::TextWidget) reports its own: in an `HStack`
     /// beside a `Spacer`, a viewer of "Hi" is two letters wide. Offered no
     /// width (a stack measuring its child), it is the natural width of the
     /// longest paragraph on one line. Half a pixel of slack is added, as a
@@ -950,7 +950,7 @@ impl RichTextEditor {
     /// of [`editor`](Self::editor) and [`read_only`](Self::read_only) alike.
     /// An editor that is part of the interface (a chat composer, a message
     /// bubble, a help pane) passes [`TextStyleRole::Body`](teksilo_tokens::TextStyleRole::Body)
-    /// here, and its text then matches a [`TextWidget`](crate::TextWidget)
+    /// here, and its text then matches a [`TextWidget`](crate::primitives::TextWidget)
     /// of that role: same face, same size, same line height.
     ///
     /// Accepts a [`TextStyleRole`](teksilo_tokens::TextStyleRole), resolved

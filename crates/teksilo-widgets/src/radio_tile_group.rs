@@ -993,7 +993,7 @@ mod tests {
         // framework's focus-driven follow never reveals the selected tile — the
         // group's `ctx.ensure_widget_visible(tile)` must scroll the enclosing
         // area to keep the moving selection on screen.
-        use crate::ScrollArea;
+        use crate::scroll_area::ScrollArea;
 
         let selected = Signal::new(0_usize);
         let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
@@ -1040,7 +1040,7 @@ mod tests {
         // Same as above, but driven by an assistive-technology Increment action
         // instead of a physical arrow key. The AT path moves selection without
         // moving focus, so it must reveal the tile itself.
-        use crate::ScrollArea;
+        use crate::scroll_area::ScrollArea;
         use teksilo_core::accessibility::widget_id_to_node_id;
         use teksilo_core::accesskit::Action;
 
@@ -1087,8 +1087,8 @@ mod tests {
         // `Focus` on it, with the group already focused, must reveal it in an
         // enclosing scroll area as an arrow landing on it does. The focus
         // follow cannot: focus does not move.
-        use crate::ScrollArea;
         use crate::common::item_focus::test_support::assistive_focus;
+        use crate::scroll_area::ScrollArea;
         use teksilo_core::accessibility::widget_id_to_node_id;
 
         let selected = Signal::new(0_usize);

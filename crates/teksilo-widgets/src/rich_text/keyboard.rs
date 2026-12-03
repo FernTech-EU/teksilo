@@ -26,11 +26,11 @@ use teksilo_text::text_document::{
 };
 use teksilo_text::{CursorAffinity, TextDirection};
 
-use crate::EditSource;
 use crate::common::composition::position_after_commit;
 use crate::common::text_nav::{self, CaretStep, LineStep};
 use crate::common::word_step;
 use crate::common::wrapped_caret::{affinity_after_step, is_soft_wrap};
+use crate::edit_source::EditSource;
 
 use super::clipboard;
 use super::nesting;

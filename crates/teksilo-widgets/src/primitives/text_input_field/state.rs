@@ -25,12 +25,12 @@ use teksilo_text::{EmbeddedInterRegistrar, RichTextEngine, WrapMode};
 use teksilo_tokens::{HAlignment, TextStyle};
 
 use super::{AtRevealPolicy, EchoMode};
-use crate::EditSource;
 use crate::common::composition::Composition;
 use crate::common::document_offsets::DocumentUtf16;
 use crate::common::editor_runtime::{CaretBlink, Debounce};
 use crate::common::notices::{Notice, NoticeSource, Notices};
 use crate::common::pending_arrivals::PendingArrivals;
+use crate::edit_source::EditSource;
 use crate::rich_text::image_cache::ImageCache;
 
 /// Type-erased action closure, identical to the one in `button.rs`.

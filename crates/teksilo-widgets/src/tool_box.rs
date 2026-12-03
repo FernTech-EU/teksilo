@@ -5,8 +5,8 @@
 //! at a time.
 //!
 //! Semantic cousin of Qt's `QToolBox` and the collapsible groups in
-//! IntelliJ's Settings dialog. Differs from [`Accordion`](crate::Accordion)
-//! (single-item independent disclosure) and [`TabWidget`](crate::TabWidget)
+//! IntelliJ's Settings dialog. Differs from [`Accordion`](crate::accordion::Accordion)
+//! (single-item independent disclosure) and [`TabWidget`](crate::tab_widget::TabWidget)
 //! (horizontal tab bar with dormant panes) by combining vertical layout,
 //! always-visible headers, and exclusive expansion in one widget.
 //!
@@ -20,7 +20,7 @@
 //! - content swaps are **instant** — Int UI's house rule is to avoid
 //!   decorative animation for inline transitions; see
 //!   [`MotionTokens`](teksilo_tokens::MotionTokens). Matches the existing
-//!   [`TabWidget`](crate::TabWidget) precedent where pane swaps have no
+//!   [`TabWidget`](crate::tab_widget::TabWidget) precedent where pane swaps have no
 //!   transition.
 //!
 //! ```ignore
@@ -288,7 +288,7 @@ const COLLAPSED_SENTINEL: usize = usize::MAX;
 /// at a time — the Int UI / `QToolBox` pattern.
 ///
 /// The active section is driven by a caller-owned `Signal<usize>`; mirrors
-/// [`TabWidget::new`](crate::TabWidget::new) so persistence, synchronised
+/// [`TabWidget::new`](crate::tab_widget::TabWidget::new) so persistence, synchronised
 /// windows, and programmatic activation work identically.
 pub struct ToolBox {
     selected: Signal<usize>,
@@ -1578,7 +1578,7 @@ mod tests {
 
     #[test]
     fn leading_slot_widget_is_placed_inside_the_header() {
-        use crate::Button;
+        use crate::button::Button;
 
         let selected = Signal::new(0_usize);
         let mut t = tree();
@@ -1619,7 +1619,7 @@ mod tests {
 
     #[test]
     fn trailing_slot_widget_is_placed_inside_the_header() {
-        use crate::Button;
+        use crate::button::Button;
 
         let selected = Signal::new(0_usize);
         let mut t = tree();
@@ -1844,7 +1844,7 @@ mod tests {
     /// beside theirs: a trailing button selected (or collapsed) its section.
     #[test]
     fn a_draggable_headers_slot_controls_do_not_select_its_section() {
-        use crate::{Button, Checkbox};
+        use crate::{button::Button, checkbox::Checkbox};
         use std::cell::Cell as StdCell;
 
         let clicks = Rc::new(StdCell::new(0));

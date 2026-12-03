@@ -2039,7 +2039,7 @@ mod tests {
                 );
                 if i == 0 {
                     // A non-navigable section caption between item 0 and item 1.
-                    menu = menu.header(crate::GroupHeader::new(lit!("Recent")));
+                    menu = menu.header(crate::group_header::GroupHeader::new(lit!("Recent")));
                 }
             }
             tree.add(menu)

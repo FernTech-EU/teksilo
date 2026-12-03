@@ -19,7 +19,7 @@ use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
 
 use super::TextInputField;
-use crate::EditSource;
+use crate::edit_source::EditSource;
 
 struct Field {
     tree: WidgetTree,

@@ -166,7 +166,7 @@ pub(crate) struct ListBodyPane<T: 'static> {
     /// row offsets settle, and the scroll anchoring with them.
     pub(crate) reveal: crate::common::row_reveal::SharedRowReveal,
     /// Action-mode state, when the view is in
-    /// [`RowKeyboard::Actions`](crate::RowKeyboard::Actions).
+    /// [`RowKeyboard::Actions`](crate::data_views::RowKeyboard::Actions).
     pub(crate) row_actions: Option<Rc<super::row_actions::RowActions>>,
     /// The root's own focus signal (`true` while focus is on the view or
     /// inside it), which action mode reads and, after a build-time focus move,

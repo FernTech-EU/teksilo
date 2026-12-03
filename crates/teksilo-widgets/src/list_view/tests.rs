@@ -648,7 +648,7 @@ fn checkbox_press_does_not_select_row() {
     let lv_id = tree.add(
         ListView::new(model, move |i, _item, _selected| {
             Box::new(
-                crate::StandardListItem::new(lit!(format!("row {i}")))
+                crate::standard_item::StandardListItem::new(lit!(format!("row {i}")))
                     .checkbox(checks_for_rows[i].clone()),
             ) as Box<dyn Widget>
         })
@@ -2542,8 +2542,8 @@ fn edge_auto_scroll_advances_scroll_y_during_drag() {
 /// stacked above a filler inside an outer ScrollArea, so chaining from the
 /// inner list to the outer area is observable.
 fn nested_list_fixture(inner: OverscrollBehavior) -> (WidgetTree, Signal<f32>, Signal<f32>) {
-    use crate::ScrollArea;
     use crate::primitives::{FixedSize, VStack};
+    use crate::scroll_area::ScrollArea;
     let mut tree = WidgetTree::new();
     let model = ListModel::from_vec((0..40_usize).collect());
     let lv = ListView::new(model, move |_i, _item, _sel| {
@@ -2628,8 +2628,8 @@ fn keyboard_selection_chases_outer_scroll_area() {
     // is not a focus change (the list keeps focus, `active_descendant`
     // style), so the framework's focus-driven follow never reveals the
     // selected row — `ctx.ensure_visible` must.
-    use crate::ScrollArea;
     use crate::primitives::{FixedSize, VStack};
+    use crate::scroll_area::ScrollArea;
     use teksilo_core::event::{Key, Modifiers};
     use teksilo_data::{SelectionMode, SelectionModel};
 
@@ -3256,7 +3256,7 @@ fn advertises_focus_so_assistive_tech_can_focus_the_list() {
 /// Fixed section sizes, titled `S0`, `S1`, …
 struct FixedSections(Vec<usize>);
 
-impl crate::GridSectionProvider for FixedSections {
+impl crate::grid_view::GridSectionProvider for FixedSections {
     fn section_count(&self) -> usize {
         self.0.len()
     }
@@ -3286,7 +3286,7 @@ impl Tens {
     }
 }
 
-impl crate::GridSectionProvider for Tens {
+impl crate::grid_view::GridSectionProvider for Tens {
     fn section_count(&self) -> usize {
         self.runs().len()
     }
@@ -3305,7 +3305,7 @@ impl crate::GridSectionProvider for Tens {
 /// draws nothing (a header's accessible name is its title either way).
 fn sectioned_list(
     values: Vec<usize>,
-    sections: impl crate::GridSectionProvider,
+    sections: impl crate::grid_view::GridSectionProvider,
     configure: impl FnOnce(ListView<usize>) -> ListView<usize>,
 ) -> (WidgetTree, WidgetId, ListModel<usize>) {
     let model = ListModel::from_vec(values);
@@ -4369,7 +4369,7 @@ fn measuring_rows_above_the_viewport_does_not_move_what_is_on_screen() {
 fn a_provider_with_no_sections_leaves_the_list_plain() {
     // A provider that must never be asked for a section: there are none.
     struct NoSections;
-    impl crate::GridSectionProvider for NoSections {
+    impl crate::grid_view::GridSectionProvider for NoSections {
         fn section_count(&self) -> usize {
             0
         }
@@ -4400,8 +4400,8 @@ fn the_outer_scroll_area_follows_a_row_below_the_headers() {
     // 50..60, items 60..100), and the list sits in a 50 dp outer ScrollArea.
     // Item 3 is drawn at 80..100, two headers below where the metrics alone
     // would put it (60..80): the outer scroll must reach 100, not 80.
-    use crate::ScrollArea;
     use crate::primitives::{FixedSize, VStack};
+    use crate::scroll_area::ScrollArea;
     use teksilo_core::event::{Key, Modifiers};
 
     let mut tree = WidgetTree::new();

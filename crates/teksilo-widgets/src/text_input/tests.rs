@@ -803,7 +803,10 @@ fn a_read_only_or_protected_field_withdraws_the_actions_it_cannot_service() {
 
     let password_actions = |echo: crate::primitives::EchoMode| {
         let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
-        tree.add(crate::PasswordField::new(Signal::new("hunter2".to_string())).echo_mode(echo));
+        tree.add(
+            crate::password_field::PasswordField::new(Signal::new("hunter2".to_string()))
+                .echo_mode(echo),
+        );
         tree.layout(SizeProposal::exact(300.0, 40.0));
         let field = tree
             .find_by_role(teksilo_core::accesskit::Role::PasswordInput)
@@ -1349,8 +1352,10 @@ fn text_fields(
 #[test]
 fn every_framed_field_claims_the_padding_around_its_line() {
     use crate::{
-        DateEdit, DateRangeEdit, DateTimeEdit, FilePickerField, HexColorInput, PasswordField,
-        SearchField, SpinBox, TimeEdit,
+        date_edit::DateEdit, date_range_edit::DateRangeEdit, date_time_edit::DateTimeEdit,
+        file_picker_field::FilePickerField, hex_color_input::HexColorInput,
+        password_field::PasswordField, search_field::SearchField, spin_box::SpinBox,
+        time_edit::TimeEdit,
     };
     use teksilo_canvas::Point;
 

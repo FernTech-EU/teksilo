@@ -87,7 +87,7 @@ use teksilo_core::widget_builder::{HandlerSet, WidgetBuilder};
 use teksilo_core::widget_id::WidgetId;
 use teksilo_tokens::{CornerRadius, HAlignment, SurfaceRole, TextRole, TextStyleRole};
 
-use crate::EditSource;
+use crate::edit_source::EditSource;
 use crate::icon_button::BuiltInIcons;
 use crate::primitives::{
     Center, FixedSize, MinSize, Padding, RectWidget, TextWidget, VStack, ZStack,
@@ -270,7 +270,7 @@ impl SearchField {
         self
     }
 
-    /// The direction the query reads in: [`Auto`](crate::TextBaseDirection::Auto)
+    /// The direction the query reads in: [`Auto`](crate::text_base_direction::TextBaseDirection::Auto)
     /// (the default) follows the text, then the declared
     /// [`content_language`](teksilo_core::widget_builder::WidgetBuilder::content_language),
     /// then the window. Forwarded to

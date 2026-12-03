@@ -359,7 +359,7 @@ fn leading_is_the_right_edge_of_a_right_to_left_field() {
     let field = Field::new(
         TextInputField::new(Signal::new("abcd".into()))
             .text_alignment(HAlignment::Leading)
-            .base_direction(crate::TextBaseDirection::RightToLeft),
+            .base_direction(crate::text_base_direction::TextBaseDirection::RightToLeft),
     );
     let run = field.run_width();
     // In a right-to-left paragraph the Latin run's start is its left end,
@@ -649,7 +649,7 @@ fn an_empty_field_takes_its_languages_direction_then_the_windows() {
 fn an_explicit_direction_overrules_the_text() {
     let field = Field::new(
         TextInputField::new(Signal::new(ARABIC.into()))
-            .base_direction(crate::TextBaseDirection::LeftToRight),
+            .base_direction(crate::text_base_direction::TextBaseDirection::LeftToRight),
     );
     assert_eq!(field.resolved(), LayoutDirection::LeftToRight);
     let min = field.caret_xs().into_iter().fold(f32::INFINITY, f32::min);
@@ -660,11 +660,11 @@ fn an_explicit_direction_overrules_the_text() {
 /// to the field's value.
 #[test]
 fn a_bound_direction_moves_the_text_when_it_changes() {
-    let direction = Signal::new(crate::TextBaseDirection::LeftToRight);
+    let direction = Signal::new(crate::text_base_direction::TextBaseDirection::LeftToRight);
     let text = Signal::new("abcd".to_string());
     let mut field = Field::new(TextInputField::new(text.clone()).base_direction(direction.clone()));
     assert!((field.x_of(0) - origin().x).abs() < 0.01);
-    direction.set(crate::TextBaseDirection::RightToLeft);
+    direction.set(crate::text_base_direction::TextBaseDirection::RightToLeft);
     field.render();
     assert_eq!(field.resolved(), LayoutDirection::RightToLeft);
     assert!(

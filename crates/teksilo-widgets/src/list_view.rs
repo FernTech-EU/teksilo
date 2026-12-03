@@ -21,8 +21,8 @@
 //!
 //! [`sections`](ListView::sections) groups the items under full-width header
 //! rows (a song list grouped by artist, a log grouped by day) from the same
-//! provider [`GridView`](crate::GridView) takes, and
-//! [`grouping_sections`](crate::grouping_sections) builds one from runs of
+//! provider [`GridView`](crate::grid_view::GridView) takes, and
+//! [`grouping_sections`](crate::grid_view::grouping_sections) builds one from runs of
 //! equal keys. The headers belong to the scrolled content: they are
 //! virtualized with the rows, counted in the scroll extent, and laid out in all
 //! three height modes, while being exactly
@@ -681,8 +681,8 @@ impl<T: 'static> ListView<T> {
     }
 
     /// Group the items into sections, with a full-width header row above each
-    /// one. Takes the same provider as [`GridView::sections`](crate::GridView::sections):
-    /// [`grouping_sections`](crate::grouping_sections) partitions runs of
+    /// one. Takes the same provider as [`GridView::sections`](crate::grid_view::GridView::sections):
+    /// [`grouping_sections`](crate::grid_view::grouping_sections) partitions runs of
     /// equal keys, or implement [`SectionProvider`] yourself.
     ///
     /// Headers are rows of the scrolled content: they are virtualized with the
@@ -767,7 +767,7 @@ impl<T: 'static> ListView<T> {
     /// Build each section's header row from `(section_index, title)`, the
     /// title being the provider's. Without it a header is the title as plain
     /// text. The same signature as
-    /// [`GridView::section_header_delegate`](crate::GridView::section_header_delegate).
+    /// [`GridView::section_header_delegate`](crate::grid_view::GridView::section_header_delegate).
     ///
     /// Whatever it builds, the row is published to assistive technology as a
     /// heading named by the title, so a text label in it that repeats the
@@ -1073,11 +1073,11 @@ impl<T: 'static> ListView<T> {
     }
 
     /// Make rows **droppable outside this view** — on a
-    /// [`DropTarget`](crate::DropTarget), another data view, or the OS.
+    /// [`DropTarget`](crate::drop_target::DropTarget), another data view, or the OS.
     ///
     /// A dragged row (or the whole selection, when the pressed row is part of a
     /// multi-selection) carries clones of its items in a public
-    /// [`RowDragData<T>`](crate::RowDragData), so a foreign receiver can pull
+    /// [`RowDragData<T>`](crate::data_views::RowDragData), so a foreign receiver can pull
     /// them out with `payload.get_typed::<RowDragData<T>>()` /
     /// `DropTarget::on_drop_typed::<RowDragData<T>>()` — no serialization. This
     /// also makes rows a drag source even without [`reorderable`](Self::reorderable).
@@ -1108,7 +1108,7 @@ impl<T: 'static> ListView<T> {
     }
 
     /// Additionally advertise the dragged rows as MIME data so they can be
-    /// dropped on a [`DropZone`](crate::DropZone) or exported to another
+    /// dropped on a [`DropZone`](crate::drop_zone::DropZone) or exported to another
     /// application / window via the OS. `f` maps the dragged items to
     /// `(mime_type, bytes)` pairs (e.g. `text/plain`, `text/uri-list`, an
     /// app-specific `application/x-…`). Implies [`exportable`](Self::exportable)
@@ -1180,8 +1180,8 @@ impl<T: 'static> ListView<T> {
     /// the live [`EventContext`](teksilo_core::widget::EventContext) on a click
     /// (per [`activate_on`](Self::activate_on)) or **Enter** on the focused row.
     /// The context lets the handler open a modal, toast, or dispatch an intent —
-    /// matching [`TableView::on_row_activate`](crate::TableView::on_row_activate)
-    /// / [`GridView::on_tile_activate`](crate::GridView::on_tile_activate).
+    /// matching [`TableView::on_row_activate`](crate::table_view::TableView::on_row_activate)
+    /// / [`GridView::on_tile_activate`](crate::grid_view::GridView::on_tile_activate).
     /// Distinct from *selection*: arrow-key navigation and **Space** move /
     /// toggle the selection but do **not** activate.
     pub fn on_activate(
@@ -1193,7 +1193,7 @@ impl<T: 'static> ListView<T> {
     }
 
     /// Choose single- vs double-click activation (default
-    /// [`ActivateOn::DoubleClick`](crate::ActivateOn)). Enter activates in
+    /// [`ActivateOn::DoubleClick`](crate::data_views::ActivateOn)). Enter activates in
     /// either mode.
     pub fn activate_on(mut self, mode: crate::data_views::ActivateOn) -> Self {
         self.activate_on = mode;

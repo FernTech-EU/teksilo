@@ -3,7 +3,7 @@
 
 //! `TreeTableView<T>` — hierarchical multi-column data table with expand/collapse.
 //!
-//! Sibling of [`TableView`](crate::TableView) for tree-shaped data. Each row carries
+//! Sibling of [`TableView`](crate::table_view::TableView) for tree-shaped data. Each row carries
 //! a depth level; one designated column (the *tree column*, defaulting to the first)
 //! shows a twist (chevron) and an indent gutter that toggles the row's children.
 //! Backed by a [`SortFilterTreeModel<T>`] so sort, filter, and expand state compose
@@ -26,7 +26,7 @@
 //! the view projects.
 //!
 //! A cell delegate receives `(&T, &CellContext)` and **`CellContext` carries no
-//! node identity** — only [`row_index`](crate::CellContext::row_index). So
+//! node identity** — only [`row_index`](crate::table_view::CellContext::row_index). So
 //! capture the projection and resolve the row's `NodeId` through it:
 //!
 //! ```ignore
@@ -539,7 +539,7 @@ impl<T: 'static> TreeTableView<T> {
     /// its own `Key`, so it needs no `TreeModel` mirror.
     ///
     /// This is the tree-table sibling of
-    /// [`TreeView::from_source`](crate::TreeView::from_source). Because the
+    /// [`TreeView::from_source`](crate::tree_view::TreeView::from_source). Because the
     /// source owns identity, its expand state (and a keyed selection) survive a
     /// full re-source — which a `TreeModel` mirror cannot guarantee, since
     /// `NodeId`s are reassigned on rebuild.
@@ -550,7 +550,7 @@ impl<T: 'static> TreeTableView<T> {
     ///
     /// Row drag-reorder **is** wired on this path: a drop routes through the source's
     /// own `drag` / `can_accept` / `accept_drop`, exactly as
-    /// [`TreeView`](crate::TreeView) does — so the
+    /// [`TreeView`](crate::tree_view::TreeView) does — so the
     /// source owns both the cycle guard and the commit. Note that
     /// [`TreeDataSlice::drag`](teksilo_data::TreeDataSlice) defaults to `NoDrag`: an
     /// external source must opt its rows in before anything can be dragged.
@@ -761,7 +761,7 @@ impl<T: 'static> TreeTableView<T> {
 
     /// Enable drag-to-reorder of **rows** (pointer drag + keyboard
     /// Alt+ArrowUp/Down). Distinct from
-    /// [`Column::reorderable`](crate::Column::reorderable), which reorders
+    /// [`Column::reorderable`](crate::table_view::Column::reorderable), which reorders
     /// *columns* and defaults to `true`; this defaults to `false`.
     ///
     /// A drop reparents/reorders the dragged node in the underlying
@@ -778,11 +778,11 @@ impl<T: 'static> TreeTableView<T> {
     }
 
     /// Make rows **droppable outside this view** — on a
-    /// [`DropTarget`](crate::DropTarget), another data view, or the OS.
+    /// [`DropTarget`](crate::drop_target::DropTarget), another data view, or the OS.
     ///
     /// A dragged row (or the whole selection, when the pressed row is part of a
     /// multi-selection) carries clones of its items in a public
-    /// [`RowDragData<T>`](crate::RowDragData), so a foreign receiver can pull
+    /// [`RowDragData<T>`](crate::data_views::RowDragData), so a foreign receiver can pull
     /// them out with `payload.get_typed::<RowDragData<T>>()` /
     /// `DropTarget::on_drop_typed::<RowDragData<T>>()` — no serialization. This
     /// also makes rows a drag source even without [`reorderable`](Self::reorderable).
@@ -804,7 +804,7 @@ impl<T: 'static> TreeTableView<T> {
     }
 
     /// Additionally advertise the dragged rows as MIME data so they can be
-    /// dropped on a [`DropZone`](crate::DropZone) or exported to another
+    /// dropped on a [`DropZone`](crate::drop_zone::DropZone) or exported to another
     /// application / window via the OS. `f` maps the dragged items to
     /// `(mime_type, bytes)` pairs (e.g. `text/plain`, `text/uri-list`, an
     /// app-specific `application/x-…`). Implies [`exportable`](Self::exportable)
@@ -886,7 +886,7 @@ impl<T: 'static> TreeTableView<T> {
     /// `TableView`; this hook is what a **projection**-backed view has instead,
     /// since a `SortFilterTreeModel` carries no such closures.
     /// This fires for **any** payload NOT recognized as this view's own row
-    /// drag — a different view's [`RowDragData<T>`](crate::RowDragData), or a
+    /// drag — a different view's [`RowDragData<T>`](crate::data_views::RowDragData), or a
     /// completely different payload type — dropped on a node: `(payload,
     /// target node, drop position, ctx) -> accepted`. Tried after
     /// [`on_rows_received`](Self::on_rows_received), so the typed sugar wins
@@ -901,7 +901,7 @@ impl<T: 'static> TreeTableView<T> {
     }
 
     /// Choose single- vs double-click activation for `on_row_activate` (default
-    /// [`ActivateOn::DoubleClick`](crate::ActivateOn)). Enter/Space activates in
+    /// [`ActivateOn::DoubleClick`](crate::data_views::ActivateOn)). Enter/Space activates in
     /// either mode.
     pub fn activate_on(mut self, mode: crate::data_views::ActivateOn) -> Self {
         self.activate_on = mode;
@@ -1303,7 +1303,7 @@ impl<T: 'static> TreeTableView<T> {
     /// header drives it.
     ///
     /// The view writes nothing into it until the user sorts; see
-    /// [`TableView`](crate::TableView)'s module docs, "Column state an
+    /// [`TableView`](crate::table_view::TableView)'s module docs, "Column state an
     /// application owns".
     pub fn bind_sort(mut self, sort: Signal<Option<(String, SortDirection)>>) -> Self {
         self.sort_signal = sort;
@@ -1764,7 +1764,7 @@ impl<T: 'static> TreeTableView<T> {
     /// a persisted layout).
     ///
     /// Equality-guarded for the same reason as
-    /// [`TableView::set_column_widths`](crate::TableView::set_column_widths):
+    /// [`TableView::set_column_widths`](crate::table_view::TableView::set_column_widths):
     /// the documented settings round-trip would otherwise recurse without
     /// bound on the first tick of a live resize drag.
     pub fn set_column_widths(&self, widths: HashMap<String, f32>) {
