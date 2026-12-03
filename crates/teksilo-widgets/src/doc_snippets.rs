@@ -421,7 +421,7 @@ doc_snippet!(
 );
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/tree_view.rs",
+    "crates/teksilo-widgets-collections/src/tree_view.rs",
     size = (300.0, 190.0),
     {
         let model = TreeModel::<String>::new();
@@ -449,7 +449,7 @@ doc_snippet!(
 );
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/standard_item.rs",
+    "crates/teksilo-widgets-collections/src/standard_item.rs",
     size = (360.0, 60.0),
     {
         Box::new(
@@ -684,7 +684,7 @@ fn sample_rows() -> ListModel<Row> {
 }
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/table_view.rs",
+    "crates/teksilo-widgets-collections/src/table_view.rs",
     size = (520.0, 220.0),
     {
         use crate::table_view::{Column, ColumnWidth, TableView};
@@ -714,7 +714,7 @@ doc_snippet!(
 );
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/tree_table_view.rs",
+    "crates/teksilo-widgets-collections/src/tree_table_view.rs",
     size = (520.0, 220.0),
     {
         use crate::table_view::{Column, ColumnWidth};

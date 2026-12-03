@@ -129,10 +129,6 @@ theme-switcher-light = 밝게
 theme-switcher-dark = 어둡게
 theme-switcher-system = 시스템
 
-# FontPicker 위젯. crates/teksilo-widgets/src/font_picker.rs 참조.
-font-picker-label = 글꼴
-font-picker-placeholder = 글꼴 선택…
-
 # 설정 저장 실패 알림. 전체 맥락은 en-US.ftl 참조
 # (teksilo::install_toast를 통해 ToastRegistry::show_settings_write_failed에서
 # 발생).
@@ -168,18 +164,6 @@ command-palette-result-count =
         [0] 일치하는 명령 없음
        *[other] 명령 { $count }개
     }
-
-# 타일 그리드. 전체 맥락은 en-US.ftl 및
-# crates/teksilo-widgets/src/grid_view/selection_count.rs 참조.
-grid-view-selection-count =
-    { $count ->
-        [0] 선택된 항목 없음
-       *[other] 항목 { $count }개 선택됨
-    }
-
-grid-view-detail-name = 항목 { $position } 세부 정보
-
-list-view-row-actions-hint = { $enter } 키를 눌러 행을 편집합니다. { $exit } 키를 누르면 목록으로 돌아갑니다.
 
 shortcut-settings-uncategorized = 일반
 shortcut-settings-search-placeholder = 명령 또는 키 검색
@@ -310,20 +294,3 @@ chart-pie-summary =
     }
 chart-legend-name = 차트 범례
 
-data-view-move-submenu = 이동
-data-view-move-up = 위로 이동
-data-view-move-down = 아래로 이동
-data-view-move-to-top = 맨 위로 이동
-data-view-move-to-bottom = 맨 아래로 이동
-data-view-move-left = 왼쪽으로 이동
-data-view-move-right = 오른쪽으로 이동
-data-view-move-to-start = 처음으로 이동
-data-view-move-to-end = 끝으로 이동
-data-view-move-into-previous = 이전 항목 안으로 이동
-data-view-move-out-one-level = 한 단계 위로 이동
-a11y-data-view-moved-to-position = { $name }을(를) { $count }개 중 { $position }번째로 이동함
-a11y-data-view-moved-to-position-unnamed = { $count }개 중 { $position }번째로 이동함
-a11y-data-view-moved-to-level = { $name }을(를) { $level }단계로 이동함
-a11y-data-view-moved-to-level-unnamed = { $level }단계로 이동함
-
-table-header-filter-trigger = { $column } 필터

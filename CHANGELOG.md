@@ -79,6 +79,16 @@ by crate for clarity, not because crates version independently.
   `teksilo_widgets::styles::RecipeCalendarStyle`), so an application changes
   nothing. Its `#[doc(hidden)]` items are shared with the other widget crates
   and are not an API.
+- **`teksilo-widgets-collections`, the seventh crate split out of
+  `teksilo-widgets`.** It holds the data views: `ListView`, `TreeView`,
+  `TableView`, `TreeTableView`, `GridView` and `Repeater`, the standard rows
+  `StandardListItem` and `StandardTreeItem`, `ComboBox` and `FontPicker`, the
+  row moves of `common::ordered_move`, and their styles. `teksilo-widgets`
+  re-exports it at the same paths (`teksilo_widgets::table_view::TableView`,
+  `teksilo_widgets::ListView`, `teksilo_widgets::RowDragData`,
+  `teksilo_widgets::styles::RecipeTableStyle`), so an application changes
+  nothing. Its `#[doc(hidden)]` items are shared with the other widget crates
+  and are not an API.
 
 ### Changed
 
@@ -120,7 +130,10 @@ by crate for clarity, not because crates version independently.
   `teksilo_widgets_fields::spin_box::SpinBox`, and for
   `teksilo-widgets-pickers`: a `DateEdit` is
   `teksilo_widgets_pickers::date_edit::DateEdit`, a `ColorPicker`
-  `teksilo_widgets_pickers::color_picker::ColorPicker`.
+  `teksilo_widgets_pickers::color_picker::ColorPicker`, and for
+  `teksilo-widgets-collections`: a `ListView` is
+  `teksilo_widgets_collections::list_view::ListView`, a `TableView`
+  `teksilo_widgets_collections::table_view::TableView`.
 
 #### Internationalization
 

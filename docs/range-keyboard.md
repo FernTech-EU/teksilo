@@ -24,7 +24,7 @@ The chord table lives in one module,
 [`common/range_nav.rs`](../crates/teksilo-widgets-base/src/common/range_nav.rs), as a
 pure function over `(key, modifiers, kind, axis, direction)`. Each widget keeps
 only its own arithmetic. It is the bounded-scalar sibling of
-[`common/list_nav.rs`](../crates/teksilo-widgets/src/common/list_nav.rs) and
+[`common/list_nav.rs`](../crates/teksilo-widgets-collections/src/common/list_nav.rs) and
 [data-view-keyboard.md](data-view-keyboard.md), deliberately the same shape.
 
 ## The three topologies
@@ -72,7 +72,7 @@ give `Shift` their own meaning (the date and time editors use it as a ×10
 multiplier) read it themselves.
 
 This is the same rule, for the same reason, as
-[`list_nav::tree_chord`](../crates/teksilo-widgets/src/common/list_nav.rs) and
+[`list_nav::tree_chord`](../crates/teksilo-widgets-collections/src/common/list_nav.rs) and
 `MenuList`'s type-ahead guard, and it is now literally the same function,
 `range_nav::is_accelerator_chord`. It had been spelled out at five call sites,
 and they had already diverged.
@@ -122,7 +122,7 @@ the vertical bar beside it.
 
 ## Why this carries no platform branch
 
-Like [`list_nav`](../crates/teksilo-widgets/src/common/list_nav.rs) and unlike
+Like [`list_nav`](../crates/teksilo-widgets-collections/src/common/list_nav.rs) and unlike
 [`text_nav`](../crates/teksilo-widgets-base/src/common/text_nav.rs), there is nothing
 to branch on. Qt's `QAbstractSlider::keyPressEvent`, GTK4's `GtkScale`, the
 Win32 trackbar and `<input type=range>` in both WebKit and Blink bind these keys

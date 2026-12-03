@@ -29,7 +29,7 @@
 //! it pins the canvas:
 //!
 //! ```ignore
-//! doc_snippet!("crates/teksilo-widgets/src/table_view.rs", size = (640.0, 240.0), {
+//! doc_snippet!("crates/teksilo-widgets-collections/src/table_view.rs", size = (640.0, 240.0), {
 //!     Box::new(build_sample_table())
 //! });
 //! ```

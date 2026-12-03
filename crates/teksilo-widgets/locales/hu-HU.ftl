@@ -131,10 +131,6 @@ theme-switcher-light = Világos
 theme-switcher-dark = Sötét
 theme-switcher-system = Rendszer
 
-# FontPicker widget. Lásd crates/teksilo-widgets/src/font_picker.rs.
-font-picker-label = Betűtípus
-font-picker-placeholder = Válasszon betűtípust…
-
 # A beállítások mentésének meghiúsulását jelző értesítés. Lásd en-US.ftl a
 # teljes kontextusért (a ToastRegistry::show_settings_write_failed váltja
 # ki a teksilo::install_toast közvetítésével).
@@ -169,19 +165,6 @@ command-palette-result-count =
         [one] 1 parancs
        *[other] { $count } parancs
     }
-
-# Csempés rács. Lásd en-US.ftl a teljes kontextusért és
-# crates/teksilo-widgets/src/grid_view/selection_count.rs.
-grid-view-selection-count =
-    { $count ->
-        [0] Nincs kiválasztott elem
-        [one] 1 elem kiválasztva
-       *[other] { $count } elem kiválasztva
-    }
-
-grid-view-detail-name = { $position }. elem részletei
-
-list-view-row-actions-hint = A sor szerkesztéséhez nyomja meg a { $enter } billentyűt. A { $exit } visszavisz a listához.
 
 shortcut-settings-uncategorized = Általános
 shortcut-settings-search-placeholder = Parancsok vagy billentyűk keresése
@@ -317,20 +300,3 @@ chart-pie-summary =
     }
 chart-legend-name = Diagram jelmagyarázata
 
-data-view-move-submenu = Áthelyezés
-data-view-move-up = Mozgatás felfelé
-data-view-move-down = Mozgatás lefelé
-data-view-move-to-top = Mozgatás a tetejére
-data-view-move-to-bottom = Mozgatás az aljára
-data-view-move-left = Mozgatás balra
-data-view-move-right = Mozgatás jobbra
-data-view-move-to-start = Mozgatás az elejére
-data-view-move-to-end = Mozgatás a végére
-data-view-move-into-previous = Áthelyezés az előzőbe
-data-view-move-out-one-level = Áthelyezés egy szinttel feljebb
-a11y-data-view-moved-to-position = { $name } áthelyezve: { $position }. / { $count }
-a11y-data-view-moved-to-position-unnamed = Áthelyezve: { $position }. / { $count }
-a11y-data-view-moved-to-level = { $name } áthelyezve a(z) { $level }. szintre
-a11y-data-view-moved-to-level-unnamed = Áthelyezve a(z) { $level }. szintre
-
-table-header-filter-trigger = { $column } szűrése

@@ -130,10 +130,6 @@ theme-switcher-light = Jasny
 theme-switcher-dark = Ciemny
 theme-switcher-system = Systemowy
 
-# Widget FontPicker. Zobacz crates/teksilo-widgets/src/font_picker.rs.
-font-picker-label = Czcionka
-font-picker-placeholder = Wybierz czcionkę…
-
 # Powiadomienie o niepowodzeniu zapisu ustawień. Zobacz en-US.ftl po pełny
 # kontekst (wywoływane przez ToastRegistry::show_settings_write_failed
 # poprzez teksilo::install_toast).
@@ -169,21 +165,6 @@ command-palette-result-count =
         [many] { $count } poleceń
        *[other] { $count } polecenia
     }
-
-# Siatka kafelków. Zobacz en-US.ftl po pełny kontekst
-# i crates/teksilo-widgets/src/grid_view/selection_count.rs.
-grid-view-selection-count =
-    { $count ->
-        [0] Nie wybrano żadnego elementu
-        [one] Wybrano 1 element
-        [few] Wybrano { $count } elementy
-        [many] Wybrano { $count } elementów
-       *[other] Wybrano { $count } elementu
-    }
-
-grid-view-detail-name = Szczegóły elementu { $position }
-
-list-view-row-actions-hint = Naciśnij { $enter }, aby edytować wiersz. { $exit } wraca do listy.
 
 shortcut-settings-uncategorized = Ogólne
 shortcut-settings-search-placeholder = Szukaj poleceń lub klawiszy
@@ -329,20 +310,3 @@ chart-pie-summary =
     }
 chart-legend-name = Legenda wykresu
 
-data-view-move-submenu = Przenieś
-data-view-move-up = Przenieś w górę
-data-view-move-down = Przenieś w dół
-data-view-move-to-top = Przenieś na górę
-data-view-move-to-bottom = Przenieś na dół
-data-view-move-left = Przenieś w lewo
-data-view-move-right = Przenieś w prawo
-data-view-move-to-start = Przenieś na początek
-data-view-move-to-end = Przenieś na koniec
-data-view-move-into-previous = Przenieś do poprzedniego
-data-view-move-out-one-level = Przenieś poziom wyżej
-a11y-data-view-moved-to-position = { $name } przeniesiono na pozycję { $position } z { $count }
-a11y-data-view-moved-to-position-unnamed = Przeniesiono na pozycję { $position } z { $count }
-a11y-data-view-moved-to-level = { $name } przeniesiono na poziom { $level }
-a11y-data-view-moved-to-level-unnamed = Przeniesiono na poziom { $level }
-
-table-header-filter-trigger = Filtruj { $column }

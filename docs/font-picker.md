@@ -21,7 +21,7 @@ VStack::new()
     );
 ```
 
-Source: [crates/teksilo-widgets/src/font_picker.rs](../crates/teksilo-widgets/src/font_picker.rs).
+Source: [crates/teksilo-widgets-collections/src/font_picker.rs](../crates/teksilo-widgets-collections/src/font_picker.rs).
 Demo: `cargo run -p font-picker`. Also on the widget catalog's **Rich text** tab
 (`cargo run -p widget-catalog`).
 
@@ -140,7 +140,7 @@ The `.families(...)` / `.families_with_meta(...)` overrides make the picker
 fully testable headlessly (no font backend): the latter injects synthetic
 monospaced + writing-system metadata so the spacing and writing-system filter
 predicates are exercised deterministically. See the tests in
-[font_picker.rs](../crates/teksilo-widgets/src/font_picker.rs).
+[font_picker.rs](../crates/teksilo-widgets-collections/src/font_picker.rs).
 
 ## Scope
 

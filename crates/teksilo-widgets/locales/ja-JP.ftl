@@ -131,10 +131,6 @@ theme-switcher-light = ライト
 theme-switcher-dark = ダーク
 theme-switcher-system = システム
 
-# FontPicker ウィジェット。crates/teksilo-widgets/src/font_picker.rs を参照。
-font-picker-label = フォント
-font-picker-placeholder = フォントを選択…
-
 # 設定の書き込み失敗トースト。完全な文脈は en-US.ftl を参照
 # （ToastRegistry::show_settings_write_failed が teksilo::install_toast
 # 経由で発行）。実際のデータ損失を伝えるため、深刻度は Error で自動消去なし。
@@ -172,18 +168,6 @@ command-palette-result-count =
         [0] 一致するコマンドがありません
        *[other] { $count }件のコマンド
     }
-
-# タイルグリッド。完全な文脈は en-US.ftl と
-# crates/teksilo-widgets/src/grid_view/selection_count.rs を参照。
-grid-view-selection-count =
-    { $count ->
-        [0] 選択中の項目はありません
-       *[other] { $count }件の項目を選択中
-    }
-
-grid-view-detail-name = 項目 { $position } の詳細
-
-list-view-row-actions-hint = { $enter } キーで行を編集します。{ $exit } キーでリストに戻ります。
 
 shortcut-settings-uncategorized = 一般
 shortcut-settings-search-placeholder = コマンドまたはキーを検索
@@ -314,20 +298,3 @@ chart-pie-summary =
     }
 chart-legend-name = グラフの凡例
 
-data-view-move-submenu = 移動
-data-view-move-up = 上へ移動
-data-view-move-down = 下へ移動
-data-view-move-to-top = 先頭へ移動
-data-view-move-to-bottom = 末尾へ移動
-data-view-move-left = 左へ移動
-data-view-move-right = 右へ移動
-data-view-move-to-start = 最初へ移動
-data-view-move-to-end = 最後へ移動
-data-view-move-into-previous = 前の項目の中へ移動
-data-view-move-out-one-level = 1 つ上の階層へ移動
-a11y-data-view-moved-to-position = { $name } を { $count } 件中 { $position } 番目に移動しました
-a11y-data-view-moved-to-position-unnamed = { $count } 件中 { $position } 番目に移動しました
-a11y-data-view-moved-to-level = { $name } をレベル { $level } に移動しました
-a11y-data-view-moved-to-level-unnamed = レベル { $level } に移動しました
-
-table-header-filter-trigger = { $column } をフィルター

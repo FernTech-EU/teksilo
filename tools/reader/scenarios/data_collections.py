@@ -6,7 +6,7 @@ auto-measured feed and a TreeView, as a screen reader meets them.
 
 What each piece should give a reader, and where it is made:
 
-* `ListView` (`crates/teksilo-widgets/src/list_view/widget_impl.rs`,
+* `ListView` (`crates/teksilo-widgets-collections/src/list_view/widget_impl.rs`,
   `accessibility`): a `Role::ListBox` holding focus, the cursor's row named as
   its active descendant, so every arrow press is a focus change a reader
   speaks; `size_of_set` = the model length on the container. Between the list

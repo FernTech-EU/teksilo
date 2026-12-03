@@ -116,7 +116,7 @@ census, entry by entry, is in
 [touch-and-pen.md §7.3](touch-and-pen.md).
 
 **Checked by** each widget's own release test; the shape to copy is
-`deferred_select` in `crates/teksilo-widgets/src/data_views.rs`, whose
+`deferred_select` in `crates/teksilo-widgets-collections/src/data_views.rs`, whose
 `on_down` / `on_up` pair is shared by all five data views.
 
 ## 3. `PointerCancel` is terminal

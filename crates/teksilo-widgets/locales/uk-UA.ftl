@@ -131,10 +131,6 @@ theme-switcher-light = Світла
 theme-switcher-dark = Темна
 theme-switcher-system = Системна
 
-# Віджет FontPicker. Див. crates/teksilo-widgets/src/font_picker.rs.
-font-picker-label = Шрифт
-font-picker-placeholder = Виберіть шрифт…
-
 # Сповіщення про невдале збереження параметрів. Див. en-US.ftl для повного
 # контексту (запускається ToastRegistry::show_settings_write_failed через
 # teksilo::install_toast).
@@ -170,21 +166,6 @@ command-palette-result-count =
         [many] { $count } команд
        *[other] { $count } команди
     }
-
-# Сітка плиток. Див. en-US.ftl для повного контексту
-# та crates/teksilo-widgets/src/grid_view/selection_count.rs.
-grid-view-selection-count =
-    { $count ->
-        [0] Жодного елемента не вибрано
-        [one] Вибрано { $count } елемент
-        [few] Вибрано { $count } елементи
-        [many] Вибрано { $count } елементів
-       *[other] Вибрано { $count } елемента
-    }
-
-grid-view-detail-name = Відомості про елемент { $position }
-
-list-view-row-actions-hint = Натисніть { $enter }, щоб змінити рядок. { $exit } повертає до списку.
 
 shortcut-settings-uncategorized = Загальні
 shortcut-settings-search-placeholder = Пошук команд або клавіш
@@ -330,20 +311,3 @@ chart-pie-summary =
     }
 chart-legend-name = Легенда діаграми
 
-data-view-move-submenu = Перемістити
-data-view-move-up = Перемістити вгору
-data-view-move-down = Перемістити вниз
-data-view-move-to-top = Перемістити на початок списку
-data-view-move-to-bottom = Перемістити в кінець списку
-data-view-move-left = Перемістити ліворуч
-data-view-move-right = Перемістити праворуч
-data-view-move-to-start = Перемістити на початок
-data-view-move-to-end = Перемістити в кінець
-data-view-move-into-previous = Перемістити всередину попереднього
-data-view-move-out-one-level = Перемістити на рівень вище
-a11y-data-view-moved-to-position = { $name } переміщено на позицію { $position } з { $count }
-a11y-data-view-moved-to-position-unnamed = Переміщено на позицію { $position } з { $count }
-a11y-data-view-moved-to-level = { $name } переміщено на рівень { $level }
-a11y-data-view-moved-to-level-unnamed = Переміщено на рівень { $level }
-
-table-header-filter-trigger = Фільтр: { $column }

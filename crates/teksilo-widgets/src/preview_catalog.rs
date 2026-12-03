@@ -40,7 +40,6 @@
 // The base's entries are in `teksilo-widgets-base`; the groups below reach its
 // shared helpers under their old name, `super::base`.
 use teksilo_widgets_base::preview_catalog as base;
-mod collections;
 mod containers;
 mod dialogs;
 
@@ -48,7 +47,6 @@ mod dialogs;
 /// `teksilo_widgets_base::preview_catalog::__preview_anchor`. One anchor per
 /// group file, because each module can be its own object file.
 pub(crate) fn __preview_anchor() {
-    collections::__preview_anchor();
     containers::__preview_anchor();
     dialogs::__preview_anchor();
 }

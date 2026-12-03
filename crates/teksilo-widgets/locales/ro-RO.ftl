@@ -132,10 +132,6 @@ theme-switcher-light = Luminoasă
 theme-switcher-dark = Întunecată
 theme-switcher-system = Sistem
 
-# Widgetul FontPicker. Vezi crates/teksilo-widgets/src/font_picker.rs.
-font-picker-label = Font
-font-picker-placeholder = Alegeți un font…
-
 # Notificare de eșec la scrierea setărilor. Vezi en-US.ftl pentru contextul
 # complet (declanșată de ToastRegistry::show_settings_write_failed prin
 # teksilo::install_toast). Semnalează o pierdere reală de date, deci este
@@ -178,20 +174,6 @@ command-palette-result-count =
         [few] { $count } comenzi
        *[other] { $count } de comenzi
     }
-
-# Grilă de dale. Vezi en-US.ftl pentru contextul complet și
-# crates/teksilo-widgets/src/grid_view/selection_count.rs.
-grid-view-selection-count =
-    { $count ->
-        [0] Niciun element selectat
-        [one] Un element selectat
-        [few] { $count } elemente selectate
-       *[other] { $count } de elemente selectate
-    }
-
-grid-view-detail-name = Detaliile elementului { $position }
-
-list-view-row-actions-hint = Apăsați { $enter } pentru a edita rândul. { $exit } revine la listă.
 
 shortcut-settings-uncategorized = Generale
 shortcut-settings-search-placeholder = Caută comenzi sau taste
@@ -332,20 +314,3 @@ chart-pie-summary =
     }
 chart-legend-name = Legenda diagramei
 
-data-view-move-submenu = Mută
-data-view-move-up = Mută în sus
-data-view-move-down = Mută în jos
-data-view-move-to-top = Mută sus de tot
-data-view-move-to-bottom = Mută jos de tot
-data-view-move-left = Mută la stânga
-data-view-move-right = Mută la dreapta
-data-view-move-to-start = Mută la început
-data-view-move-to-end = Mută la sfârșit
-data-view-move-into-previous = Mută în cel anterior
-data-view-move-out-one-level = Mută un nivel mai sus
-a11y-data-view-moved-to-position = { $name } mutat pe poziția { $position } din { $count }
-a11y-data-view-moved-to-position-unnamed = Mutat pe poziția { $position } din { $count }
-a11y-data-view-moved-to-level = { $name } mutat la nivelul { $level }
-a11y-data-view-moved-to-level-unnamed = Mutat la nivelul { $level }
-
-table-header-filter-trigger = Filtrează { $column }

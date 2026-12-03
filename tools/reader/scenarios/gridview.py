@@ -4,7 +4,7 @@
 """grid-view: a sectioned, multi-selection, reorderable GridView of 60 photo
 tiles (four albums of fifteen, five columns at the example's 900 px width).
 
-What a reader should get from it (`crates/teksilo-widgets/src/grid_view.rs`,
+What a reader should get from it (`crates/teksilo-widgets-collections/src/grid_view.rs`,
 `grid_view/keyboard.rs`, `grid_view/a11y.rs`, `grid_view/body_pane.rs`):
 
 * one Tab stop, the grid (`Role::Grid`, named "Photo library"), with the

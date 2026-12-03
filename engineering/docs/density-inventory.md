@@ -339,8 +339,8 @@ change marks the tree at `BindingLevel::Rebuild`. It is not a fixed 24 dp.
 | `crates/teksilo-widgets-controls/src/split_button.rs` | 617 | `MinSize::new(SPLIT_BUTTON_MIN_WIDTH, SPLIT_BUTTON_HEIGHT)` | 72 × 24 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets-fields/src/spin_box.rs` | 1224 | `MinSize::new(min_width, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets-controls/src/styles/recipe_button_style.rs` | 141 | `MinSize::new(recipe.min_size.width, recipe.min_size.height)` | 72 × 24 | Target | scales with `target_size` — the one recipe-driven site |
-| `crates/teksilo-widgets/src/styles/recipe_combo_box_style.rs` | 96 | `MinSize::new(0.0, height)` from `COMBO_BOX_HEIGHT` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
-| `crates/teksilo-widgets/src/styles/recipe_combo_box_style.rs` | 172 | `MinSize::new(0.0, height)` from `COMBO_BOX_HEIGHT` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_combo_box_style.rs` | 96 | `MinSize::new(0.0, height)` from `COMBO_BOX_HEIGHT` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_combo_box_style.rs` | 172 | `MinSize::new(0.0, height)` from `COMBO_BOX_HEIGHT` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets-controls/src/styles/recipe_split_button_style.rs` | 85 | `MinSize::new(total_min_width, SPLIT_BUTTON_HEIGHT)` | 24 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets-text/src/styles/recipe_text_input_style.rs` | 117 | `MinSize::new(0.0, height)` from `TEXT_FIELD_HEIGHT` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets-text/src/styles/recipe_text_input_style.rs` | 175 | `MinSize::new(0.0, height)` from `TEXT_FIELD_HEIGHT` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
@@ -353,7 +353,7 @@ Excluded and why: `crates/teksilo-widgets-controls/src/button.rs:1287`, `:1288`,
 `crates/teksilo-widgets-controls/src/popover_widget.rs:907`,
 `crates/teksilo-widgets-base/src/primitives/min_size.rs:226`, `:238`,
 `crates/teksilo-widgets-base/src/scroll_bar.rs:868` (inline `#[cfg(test)]` modules);
-`crates/teksilo-widgets/src/combo_box/tests.rs:1167`, `:1201`,
+`crates/teksilo-widgets-collections/src/combo_box/tests.rs:1167`, `:1201`,
 `crates/teksilo-widgets-base/src/layout_integration_tests.rs:138` (test files);
 `crates/teksilo-widgets-base/src/primitives/min_size.rs:22`,
 `crates/teksilo-widgets-base/src/scroll_area.rs:25` (doc comments). One further production
@@ -506,10 +506,10 @@ Five recipes carry no dimension constant of their own:
 | `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 68 | `PREVIEW_CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
 | `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 71 | `SPINNER_FIELD_WIDTH` | `56.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
 | `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 72 | `HEX_FIELD_WIDTH` | `96.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_combo_box_style.rs` | 42 | `COMBO_BOX_HEIGHT` | `28.0` | Target | scales with `target_size` — `ComboBoxRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_combo_box_style.rs` | 43 | `COMBO_BOX_PADDING_HORIZONTAL` | `9.0` | Spacing | scales with `spacing_factor` — `ComboBoxRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_combo_box_style.rs` | 44 | `COMBO_BOX_ARROW_COLUMN_WIDTH` | `23.0` | Decoration | fixed — an in-node column inside the combo box's own target, not a target itself |
-| `crates/teksilo-widgets/src/styles/recipe_combo_box_style.rs` | 45 | `COMBO_BOX_CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-collections/src/styles/recipe_combo_box_style.rs` | 42 | `COMBO_BOX_HEIGHT` | `28.0` | Target | scales with `target_size` — `ComboBoxRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_combo_box_style.rs` | 43 | `COMBO_BOX_PADDING_HORIZONTAL` | `9.0` | Spacing | scales with `spacing_factor` — `ComboBoxRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_combo_box_style.rs` | 44 | `COMBO_BOX_ARROW_COLUMN_WIDTH` | `23.0` | Decoration | fixed — an in-node column inside the combo box's own target, not a target itself |
+| `crates/teksilo-widgets-collections/src/styles/recipe_combo_box_style.rs` | 45 | `COMBO_BOX_CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
 | `crates/teksilo-widgets-pickers/src/styles/recipe_date_edit_style.rs` | 23 | `CALENDAR_BUTTON_WIDTH` | `24.0` | Target | scales with `target_size` — `DateEditRecipe::for_tokens` |
 | `crates/teksilo-widgets-pickers/src/styles/recipe_date_edit_style.rs` | 25 | `CALENDAR_ICON_SIZE` | `14.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
 | `crates/teksilo-widgets-pickers/src/styles/recipe_date_edit_style.rs` | 28 | `SEGMENT_GAP` | `1.0` | Spacing | scales with `spacing_factor` — `DateEditRecipe::for_tokens` |
@@ -594,22 +594,22 @@ Five recipes carry no dimension constant of their own:
 | `crates/teksilo-widgets/src/styles/recipe_snackbar_style.rs` | 28 | `SNACKBAR_CORNER_RADIUS` | `8.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
 | `crates/teksilo-widgets/src/styles/recipe_splitter_style.rs` | 28 | `SPLITTER_DIVIDER_LINE_THICKNESS` | `1.0` | Decoration | fixed — hairline rule |
 | `crates/teksilo-widgets/src/styles/recipe_splitter_style.rs` | 33 | `HOVER_DWELL_DELAY_FRAC` | `0.75` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 28 | `STANDARD_ITEM_ICON_SIZE` | `16.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 29 | `STANDARD_ITEM_SUBTITLE_ICON_SIZE` | `12.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 30 | `STANDARD_ITEM_SLOT_GAP` | `8.0` | Spacing | scales with `spacing_factor` — `StandardItemRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 31 | `STANDARD_ITEM_SUBTITLE_SLOT_GAP` | `6.0` | Spacing | scales with `spacing_factor` — `StandardItemRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 32 | `STANDARD_ITEM_LABEL_SUBTITLE_GAP` | `2.0` | Spacing | scales with `spacing_factor` — `StandardItemRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 33 | `STANDARD_ITEM_PADDING_HORIZONTAL` | `8.0` | Spacing | scales with `spacing_factor` — `StandardItemRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 34 | `STANDARD_ITEM_PADDING_VERTICAL` | `4.0` | Spacing | scales with `spacing_factor` — `StandardItemRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 35 | `STANDARD_ITEM_MIN_HEIGHT_SINGLE_LINE` | `28.0` | Target | scales with `target_size` — `StandardItemRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 36 | `STANDARD_ITEM_MIN_HEIGHT_TWO_LINE` | `44.0` | Target | scales with `target_size` — `StandardItemRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 41 | `STANDARD_ITEM_LABEL_COLUMN_MIN_WIDTH` | `48.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 43 | `STANDARD_ITEM_CHEVRON_COLUMN_WIDTH` | `16.0` | Target | visual fixed at 16 dp (below the floor); `hit_outset` is declared and **delivers nothing here** — `StandardTreeItem::build` wraps the chevron in a `FixedSize` of exactly this width, and an outset is only offered points every ancestor already contains (**corrected by P40** — see [Corrections P40](#corrections-p40-made-to-this-document)) |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 43 | `STANDARD_ITEM_TREE_INDENT_STEP` | `16.0` | Spacing | scales with `spacing_factor` — `StandardItemRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 44 | `STANDARD_ITEM_ITEM_CORNER_RADIUS` | `8.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 45 | `STANDARD_ITEM_BG_HORIZONTAL_INSET` | `4.0` | Spacing | scales with `spacing_factor` — `StandardItemRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 47 | `STANDARD_ITEM_FOCUS_RING_WIDTH` | `1.5` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs` | 54 | `STANDARD_ITEM_SELECTION_EDGE_WIDTH` | `1.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 28 | `STANDARD_ITEM_ICON_SIZE` | `16.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 29 | `STANDARD_ITEM_SUBTITLE_ICON_SIZE` | `12.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 30 | `STANDARD_ITEM_SLOT_GAP` | `8.0` | Spacing | scales with `spacing_factor` — `StandardItemRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 31 | `STANDARD_ITEM_SUBTITLE_SLOT_GAP` | `6.0` | Spacing | scales with `spacing_factor` — `StandardItemRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 32 | `STANDARD_ITEM_LABEL_SUBTITLE_GAP` | `2.0` | Spacing | scales with `spacing_factor` — `StandardItemRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 33 | `STANDARD_ITEM_PADDING_HORIZONTAL` | `8.0` | Spacing | scales with `spacing_factor` — `StandardItemRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 34 | `STANDARD_ITEM_PADDING_VERTICAL` | `4.0` | Spacing | scales with `spacing_factor` — `StandardItemRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 35 | `STANDARD_ITEM_MIN_HEIGHT_SINGLE_LINE` | `28.0` | Target | scales with `target_size` — `StandardItemRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 36 | `STANDARD_ITEM_MIN_HEIGHT_TWO_LINE` | `44.0` | Target | scales with `target_size` — `StandardItemRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 41 | `STANDARD_ITEM_LABEL_COLUMN_MIN_WIDTH` | `48.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 43 | `STANDARD_ITEM_CHEVRON_COLUMN_WIDTH` | `16.0` | Target | visual fixed at 16 dp (below the floor); `hit_outset` is declared and **delivers nothing here** — `StandardTreeItem::build` wraps the chevron in a `FixedSize` of exactly this width, and an outset is only offered points every ancestor already contains (**corrected by P40** — see [Corrections P40](#corrections-p40-made-to-this-document)) |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 43 | `STANDARD_ITEM_TREE_INDENT_STEP` | `16.0` | Spacing | scales with `spacing_factor` — `StandardItemRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 44 | `STANDARD_ITEM_ITEM_CORNER_RADIUS` | `8.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 45 | `STANDARD_ITEM_BG_HORIZONTAL_INSET` | `4.0` | Spacing | scales with `spacing_factor` — `StandardItemRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 47 | `STANDARD_ITEM_FOCUS_RING_WIDTH` | `1.5` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 54 | `STANDARD_ITEM_SELECTION_EDGE_WIDTH` | `1.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets/src/styles/recipe_tab_style.rs` | 45 | `TAB_EDITOR_HEIGHT` | `50.0` | Target | scales with `target_size` — `TabRecipe::for_tokens` |
 | `crates/teksilo-widgets/src/styles/recipe_tab_style.rs` | 46 | `TAB_TOOL_WINDOW_HEIGHT` | `28.0` | Target | **deleted**, with `TabRecipe::tool_window_height`: nothing read either, and no tab strip has a tool-window height to give them |
 | `crates/teksilo-widgets/src/styles/recipe_tab_style.rs` | 47 | `TAB_PADDING_HORIZONTAL` | `12.0` | Spacing | scales with `spacing_factor` — `TabRecipe::for_tokens` |
@@ -617,22 +617,22 @@ Five recipes carry no dimension constant of their own:
 | `crates/teksilo-widgets/src/styles/recipe_tab_style.rs` | 49 | `TAB_UNDERLINE_HOVER` | `2.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets/src/styles/recipe_tab_style.rs` | 51 | `TAB_CLOSE_BUTTON_SIZE` | `16.0` | Target | visual fixed at 16 dp, but it has **no reader in this workspace** and so carries no target: the tab's close affordance is a real `IconButton` at `IconButtonSize::Compact`, 24 dp at Compact and on the ladder above it (**corrected by P40** — see [Corrections P40](#corrections-p40-made-to-this-document)) |
 | `crates/teksilo-widgets/src/styles/recipe_tab_style.rs` | 52 | `DROP_INDICATOR_WIDTH` | `2.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 35 | `ROW_HEIGHT` | `28.0` | Target | scales with `target_size` — `TableRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 37 | `HEADER_HEIGHT` | `32.0` | Target | scales with `target_size` — `TableRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 39 | `CELL_PADDING_HORIZONTAL` | `8.0` | Spacing | scales with `spacing_factor` — `TableRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 41 | `CELL_PADDING_VERTICAL` | `4.0` | Spacing | scales with `spacing_factor` — `TableRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 49 | `RESIZE_HANDLE_WIDTH` | `4.0` | Grab | visual fixed at 4 dp; grab via `hit_outset` (24 dp, 44 at Touch) |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 53 | `COLUMN_RESIZE_STEP` | `8.0` | Grab | fixed — keyboard step, not a hit dimension |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 55 | `GRID_LINE_THICKNESS` | `1.0` | Decoration | fixed — hairline rule |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 57 | `CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 59 | `SORT_INDICATOR_SIZE` | `10.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 61 | `FILTER_INDICATOR_SIZE` | `12.0` | Decoration | fixed — indicator glyph; the header cell carries the target |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 63 | `HEADER_INTER_CELL_SPACING` | `0.0` | Spacing | scales with `spacing_factor` — `TableRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 65 | `FOCUS_RING_INSET` | `1.0` | Spacing | scales with `spacing_factor` — `TableRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 67 | `MIN_COLUMN_WIDTH_DEFAULT` | `32.0` | Target | scales with `target_size` — `TableRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 69 | `TREE_INDENT_PER_LEVEL` | `16.0` | Spacing | scales with `spacing_factor` — `TableRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 72 | `TREE_TWIST_SIZE` | `12.0` | Target | visual fixed at 12 dp (below the floor); coarse hit via `hit_outset`, which is credited but earns **one side only** — the chevron sits at its cell's leading edge, measuring 18 × 24 at Compact and 22 × 28 at Comfortable, clearing the floor at Touch (**corrected by P40** — see [Corrections P40](#corrections-p40-made-to-this-document)) |
-| `crates/teksilo-widgets/src/styles/recipe_table_style.rs` | 73 | `TREE_TWIST_LABEL_GAP` | `4.0` | Spacing | scales with `spacing_factor` — `TableRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 35 | `ROW_HEIGHT` | `28.0` | Target | scales with `target_size` — `TableRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 37 | `HEADER_HEIGHT` | `32.0` | Target | scales with `target_size` — `TableRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 39 | `CELL_PADDING_HORIZONTAL` | `8.0` | Spacing | scales with `spacing_factor` — `TableRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 41 | `CELL_PADDING_VERTICAL` | `4.0` | Spacing | scales with `spacing_factor` — `TableRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 49 | `RESIZE_HANDLE_WIDTH` | `4.0` | Grab | visual fixed at 4 dp; grab via `hit_outset` (24 dp, 44 at Touch) |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 53 | `COLUMN_RESIZE_STEP` | `8.0` | Grab | fixed — keyboard step, not a hit dimension |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 55 | `GRID_LINE_THICKNESS` | `1.0` | Decoration | fixed — hairline rule |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 57 | `CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 59 | `SORT_INDICATOR_SIZE` | `10.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 61 | `FILTER_INDICATOR_SIZE` | `12.0` | Decoration | fixed — indicator glyph; the header cell carries the target |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 63 | `HEADER_INTER_CELL_SPACING` | `0.0` | Spacing | scales with `spacing_factor` — `TableRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 65 | `FOCUS_RING_INSET` | `1.0` | Spacing | scales with `spacing_factor` — `TableRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 67 | `MIN_COLUMN_WIDTH_DEFAULT` | `32.0` | Target | scales with `target_size` — `TableRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 69 | `TREE_INDENT_PER_LEVEL` | `16.0` | Spacing | scales with `spacing_factor` — `TableRecipe::for_tokens` |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 72 | `TREE_TWIST_SIZE` | `12.0` | Target | visual fixed at 12 dp (below the floor); coarse hit via `hit_outset`, which is credited but earns **one side only** — the chevron sits at its cell's leading edge, measuring 18 × 24 at Compact and 22 × 28 at Comfortable, clearing the floor at Touch (**corrected by P40** — see [Corrections P40](#corrections-p40-made-to-this-document)) |
+| `crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs` | 73 | `TREE_TWIST_LABEL_GAP` | `4.0` | Spacing | scales with `spacing_factor` — `TableRecipe::for_tokens` |
 | `crates/teksilo-widgets-text/src/styles/recipe_text_input_style.rs` | 46 | `TEXT_FIELD_HEIGHT` | `28.0` | Target | scales with `target_size` — `TextInputRecipe::for_tokens` |
 | `crates/teksilo-widgets-text/src/styles/recipe_text_input_style.rs` | 47 | `TEXT_FIELD_PADDING_HORIZONTAL` | `4.0` | Spacing | scales with `spacing_factor` — `TextInputRecipe::for_tokens` |
 | `crates/teksilo-widgets-text/src/styles/recipe_text_input_style.rs` | 48 | `TEXT_FIELD_PADDING_VERTICAL` | `4.0` | Spacing | scales with `spacing_factor` — `TextInputRecipe::for_tokens` |
@@ -770,7 +770,7 @@ from its *items* — `DockRailItemSize` resolves through `IconButtonRecipe`, whi
 | `crates/teksilo-widgets-editors/src/code_editor/mouse.rs` | 175 | `MARGIN` | `20.0` | Decoration | fixed — the editor's own auto-scroll band, tighter than `common::drag_autoscroll`'s 32 dp because a caret drag inside text should start scrolling later; a finger selects text through P26's handles, not this ramp |
 | `crates/teksilo-widgets-editors/src/code_editor/mouse.rs` | 176 | `MAX_PER_SEC` | `60.0 * 60.0` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets-editors/src/code_editor/widget.rs` | 45 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
-| `crates/teksilo-widgets/src/combo_box.rs` | 1098 | `MIN_WIDTH` | `120.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-collections/src/combo_box.rs` | 1098 | `MIN_WIDTH` | `120.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets/src/command_palette.rs` | 100 | `SELECTION_MARKER_WIDTH` | `3.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets/src/command_palette.rs` | 97 | `ROW_HEIGHT` | `44.0` | Target | scales with `target_size` — `row_height(&InputTokens)` |
 | `crates/teksilo-widgets-base/src/common/column_geometry.rs` | 106 | `EPSILON` | `1e-4` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
@@ -788,13 +788,13 @@ from its *items* — `DockRailItemSize` resolves through `IconButtonRecipe`, whi
 | `crates/teksilo-widgets/src/docking.rs` | 67 | `DOCK_GUTTER` | `6.0` | Grab | visual fixed at 6 dp; grab via `hit_outset` (24 dp, 44 at Touch) — and at Touch that ring reaches **past the centre line of the dock tab strip beside it**, which the audit reports as an unreachable target (**corrected by P40** — see [Corrections P40](#corrections-p40-made-to-this-document)) |
 | `crates/teksilo-widgets-controls/src/drop_target/overlay.rs` | 40 | `REGION_FILL_ALPHA` | `0.22` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets-controls/src/drop_target.rs` | 134 | `DEFAULT_ZONE_SIZE_FACTOR` | `0.2` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
-| `crates/teksilo-widgets/src/grid_view.rs` | 131 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
-| `crates/teksilo-widgets/src/grid_view/selection.rs` | 65 | `MARQUEE_EDGE_ZONE` | `32.0` | Grab | now an alias of `common::drag_autoscroll::EDGE_BAND_PRECISE`; the ramp is that module's `step`, and `marquee_auto_scroll_step_for(.., PointerKind)` widens the band for a finger |
-| `crates/teksilo-widgets/src/grid_view/selection.rs` | 67 | `MARQUEE_MAX_VELOCITY` | `12.0` | Grab | fixed — now an alias of `common::drag_autoscroll::MAX_VELOCITY`; a rate, not a hit dimension |
-| `crates/teksilo-widgets/src/list_view.rs` | 108 | `DEFAULT_ITEM_HEIGHT` | `32.0` | Target | scales with `target_size` — `default_item_height(&InputTokens)` |
-| `crates/teksilo-widgets/src/list_view.rs` | 110 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
-| `crates/teksilo-widgets/src/list_view/widget_impl.rs` | 709 | `EDGE` | `32.0` | Grab | **deleted** — the five hand-rolled copies of this ramp are folded into `common::drag_autoscroll`, whose `band_for(PointerKind)` is 32 dp for a precise pointer (unchanged) and 64 dp for a finger |
-| `crates/teksilo-widgets/src/list_view/widget_impl.rs` | 710 | `MAX_VELOCITY` | `12.0` | Grab | **deleted** — folded into `common::drag_autoscroll::MAX_VELOCITY`; a rate, not a dimension, so it is the same under every pointer and every density |
+| `crates/teksilo-widgets-collections/src/grid_view.rs` | 131 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
+| `crates/teksilo-widgets-collections/src/grid_view/selection.rs` | 65 | `MARQUEE_EDGE_ZONE` | `32.0` | Grab | now an alias of `common::drag_autoscroll::EDGE_BAND_PRECISE`; the ramp is that module's `step`, and `marquee_auto_scroll_step_for(.., PointerKind)` widens the band for a finger |
+| `crates/teksilo-widgets-collections/src/grid_view/selection.rs` | 67 | `MARQUEE_MAX_VELOCITY` | `12.0` | Grab | fixed — now an alias of `common::drag_autoscroll::MAX_VELOCITY`; a rate, not a hit dimension |
+| `crates/teksilo-widgets-collections/src/list_view.rs` | 108 | `DEFAULT_ITEM_HEIGHT` | `32.0` | Target | scales with `target_size` — `default_item_height(&InputTokens)` |
+| `crates/teksilo-widgets-collections/src/list_view.rs` | 110 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
+| `crates/teksilo-widgets-collections/src/list_view/widget_impl.rs` | 709 | `EDGE` | `32.0` | Grab | **deleted** — the five hand-rolled copies of this ramp are folded into `common::drag_autoscroll`, whose `band_for(PointerKind)` is 32 dp for a precise pointer (unchanged) and 64 dp for a finger |
+| `crates/teksilo-widgets-collections/src/list_view/widget_impl.rs` | 710 | `MAX_VELOCITY` | `12.0` | Grab | **deleted** — folded into `common::drag_autoscroll::MAX_VELOCITY`; a rate, not a dimension, so it is the same under every pointer and every density |
 | `crates/teksilo-widgets-base/src/menu_item.rs` | 123 | `MENU_INDICATOR_GLYPH_SIZE` | `12.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
 | `crates/teksilo-widgets/src/message_box.rs` | 429 | `SEVERITY_ICON_SIZE` | `48.0` | Target | scales with `target_size` — `severity_icon_size(&InputTokens)` |
 | `crates/teksilo-widgets/src/message_box.rs` | 438 | `DETAILS_MAX_HEIGHT` | `220.0` | Decoration | fixed — container clamp, not a target |
@@ -831,14 +831,14 @@ from its *items* — `DockRailItemSize` resolves through `IconButtonRecipe`, whi
 | `crates/teksilo-widgets-controls/src/spinner.rs` | 45 | `DEFAULT_STROKE_FRACTION` | `0.12` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets/src/splitter/distribute.rs` | 22 | `EPS` | `0.01` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets/src/splitter.rs` | 65 | `COLLAPSED_VISIBLE_EPSILON` | `0.01` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
-| `crates/teksilo-widgets/src/standard_item.rs` | 1548 | `ROW_W` | `680.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/standard_item.rs` | 1572 | `ROW_W` | `680.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/standard_item.rs` | 1597 | `ROW_W` | `400.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-collections/src/standard_item.rs` | 1548 | `ROW_W` | `680.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-collections/src/standard_item.rs` | 1572 | `ROW_W` | `680.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-collections/src/standard_item.rs` | 1597 | `ROW_W` | `400.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets/src/stepper/indicator.rs` | 35 | `MARKER_LABEL_GAP` | `10.0` | Spacing | scales with `spacing_factor` — `marker_label_gap(&InputTokens)` |
-| `crates/teksilo-widgets/src/table_view/header.rs` | 66 | `DRAG_REORDER_THRESHOLD` | `5.0` | Grab | moves into `GestureProfile.drag_slop` (kind-derived), not a density scale |
-| `crates/teksilo-widgets/src/table_view.rs` | 101 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
-| `crates/teksilo-widgets/src/table_view/widget_impl.rs` | 683 | `EDGE` | `32.0` | Grab | **deleted** — the five hand-rolled copies of this ramp are folded into `common::drag_autoscroll`, whose `band_for(PointerKind)` is 32 dp for a precise pointer (unchanged) and 64 dp for a finger |
-| `crates/teksilo-widgets/src/table_view/widget_impl.rs` | 684 | `MAX_VELOCITY` | `12.0` | Grab | **deleted** — folded into `common::drag_autoscroll::MAX_VELOCITY`; a rate, not a dimension, so it is the same under every pointer and every density |
+| `crates/teksilo-widgets-collections/src/table_view/header.rs` | 66 | `DRAG_REORDER_THRESHOLD` | `5.0` | Grab | moves into `GestureProfile.drag_slop` (kind-derived), not a density scale |
+| `crates/teksilo-widgets-collections/src/table_view.rs` | 101 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
+| `crates/teksilo-widgets-collections/src/table_view/widget_impl.rs` | 683 | `EDGE` | `32.0` | Grab | **deleted** — the five hand-rolled copies of this ramp are folded into `common::drag_autoscroll`, whose `band_for(PointerKind)` is 32 dp for a precise pointer (unchanged) and 64 dp for a finger |
+| `crates/teksilo-widgets-collections/src/table_view/widget_impl.rs` | 684 | `MAX_VELOCITY` | `12.0` | Grab | **deleted** — folded into `common::drag_autoscroll::MAX_VELOCITY`; a rate, not a dimension, so it is the same under every pointer and every density |
 | `crates/teksilo-widgets/src/tab_widget/bar.rs` | 103 | `SCROLL_ARROW_STEP` | `120.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets/src/tab_widget/bar.rs` | 108 | `WHEEL_LINE_PIXELS` | `64.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets/src/tab_widget/bar.rs` | 111 | `DRAG_EDGE_ZONE` | `32.0` | Grab | now an alias of `common::drag_autoscroll::EDGE_BAND_PRECISE`; the strip's `on_drag_tick` reads `band_for(ctx.pointer_kind())` |
@@ -858,14 +858,14 @@ from its *items* — `DockRailItemSize` resolves through `IconButtonRecipe`, whi
 | `crates/teksilo-widgets/src/toolbar.rs` | 96 | `ICON_SIZE` | `16.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
 | `crates/teksilo-widgets-base/src/tooltip/composite.rs` | 209 | `FOOTER_GAP` | `6.0` | Spacing | scales with `spacing_factor` — `footer_gap(&InputTokens)` |
 | `crates/teksilo-widgets-base/src/tooltip/dwell_indicator.rs` | 31 | `DWELL_INDICATOR_SIZE` | `14.0` | Decoration | fixed — indicator glyph, not an interactive target |
-| `crates/teksilo-widgets/src/tree_table_view.rs` | 110 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
-| `crates/teksilo-widgets/src/tree_table_view/widget_impl.rs` | 671 | `EDGE` | `32.0` | Grab | **deleted** — the five hand-rolled copies of this ramp are folded into `common::drag_autoscroll`, whose `band_for(PointerKind)` is 32 dp for a precise pointer (unchanged) and 64 dp for a finger |
-| `crates/teksilo-widgets/src/tree_table_view/widget_impl.rs` | 672 | `MAX_VELOCITY` | `12.0` | Grab | **deleted** — folded into `common::drag_autoscroll::MAX_VELOCITY`; a rate, not a dimension, so it is the same under every pointer and every density |
-| `crates/teksilo-widgets/src/tree_view/body_pane.rs` | 557 | `PREVIEW_WIDTH` | `240.0` | Decoration | fixed — the drag preview's footprint, painted under the pointer; no hit consequence |
-| `crates/teksilo-widgets/src/tree_view.rs` | 85 | `DEFAULT_ITEM_HEIGHT` | `28.0` | Target | scales with `target_size` — `default_item_height(&InputTokens)` |
-| `crates/teksilo-widgets/src/tree_view.rs` | 86 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
-| `crates/teksilo-widgets/src/tree_view/widget_impl.rs` | 949 | `EDGE` | `32.0` | Grab | **deleted** — the five hand-rolled copies of this ramp are folded into `common::drag_autoscroll`, whose `band_for(PointerKind)` is 32 dp for a precise pointer (unchanged) and 64 dp for a finger |
-| `crates/teksilo-widgets/src/tree_view/widget_impl.rs` | 950 | `MAX_VELOCITY` | `12.0` | Grab | **deleted** — folded into `common::drag_autoscroll::MAX_VELOCITY`; a rate, not a dimension, so it is the same under every pointer and every density |
+| `crates/teksilo-widgets-collections/src/tree_table_view.rs` | 110 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
+| `crates/teksilo-widgets-collections/src/tree_table_view/widget_impl.rs` | 671 | `EDGE` | `32.0` | Grab | **deleted** — the five hand-rolled copies of this ramp are folded into `common::drag_autoscroll`, whose `band_for(PointerKind)` is 32 dp for a precise pointer (unchanged) and 64 dp for a finger |
+| `crates/teksilo-widgets-collections/src/tree_table_view/widget_impl.rs` | 672 | `MAX_VELOCITY` | `12.0` | Grab | **deleted** — folded into `common::drag_autoscroll::MAX_VELOCITY`; a rate, not a dimension, so it is the same under every pointer and every density |
+| `crates/teksilo-widgets-collections/src/tree_view/body_pane.rs` | 557 | `PREVIEW_WIDTH` | `240.0` | Decoration | fixed — the drag preview's footprint, painted under the pointer; no hit consequence |
+| `crates/teksilo-widgets-collections/src/tree_view.rs` | 85 | `DEFAULT_ITEM_HEIGHT` | `28.0` | Target | scales with `target_size` — `default_item_height(&InputTokens)` |
+| `crates/teksilo-widgets-collections/src/tree_view.rs` | 86 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
+| `crates/teksilo-widgets-collections/src/tree_view/widget_impl.rs` | 949 | `EDGE` | `32.0` | Grab | **deleted** — the five hand-rolled copies of this ramp are folded into `common::drag_autoscroll`, whose `band_for(PointerKind)` is 32 dp for a precise pointer (unchanged) and 64 dp for a finger |
+| `crates/teksilo-widgets-collections/src/tree_view/widget_impl.rs` | 950 | `MAX_VELOCITY` | `12.0` | Grab | **deleted** — folded into `common::drag_autoscroll::MAX_VELOCITY`; a rate, not a dimension, so it is the same under every pointer and every density |
 
 ## §4 — theme presets and the previewer UI
 

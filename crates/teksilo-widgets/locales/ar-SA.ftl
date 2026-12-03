@@ -131,10 +131,6 @@ theme-switcher-light = فاتحة
 theme-switcher-dark = داكنة
 theme-switcher-system = النظام
 
-# الودجة FontPicker. انظر crates/teksilo-widgets/src/font_picker.rs.
-font-picker-label = الخط
-font-picker-placeholder = اختر خطًا…
-
 # إشعار فشل كتابة الإعدادات. انظر en-US.ftl للسياق الكامل (يُطلقه
 # ToastRegistry::show_settings_write_failed عبر teksilo::install_toast).
 settings-write-failed-toast-title = تعذّر حفظ الإعدادات
@@ -176,23 +172,6 @@ command-palette-result-count =
         [many] { $count } أمرًا
        *[other] { $count } أمر
     }
-
-# شبكة المربعات. راجع en-US.ftl للسياق الكامل و
-# crates/teksilo-widgets/src/grid_view/selection_count.rs.
-grid-view-selection-count =
-    { $count ->
-        [0] لم يُحدَّد أي عنصر
-        [zero] لم يُحدَّد أي عنصر
-        [one] عنصر واحد محدَّد
-        [two] عنصران محدَّدان
-        [few] { $count } عناصر محدَّدة
-        [many] { $count } عنصرًا محدَّدًا
-       *[other] { $count } عنصر محدَّد
-    }
-
-grid-view-detail-name = تفاصيل العنصر { $position }
-
-list-view-row-actions-hint = اضغط { $enter } لتحرير الصف. يعيدك { $exit } إلى القائمة.
 
 shortcut-settings-uncategorized = عام
 shortcut-settings-search-placeholder = البحث عن الأوامر أو المفاتيح
@@ -348,20 +327,3 @@ chart-pie-summary =
     }
 chart-legend-name = وسيلة إيضاح المخطط
 
-data-view-move-submenu = نقل
-data-view-move-up = نقل لأعلى
-data-view-move-down = نقل لأسفل
-data-view-move-to-top = نقل إلى الأعلى
-data-view-move-to-bottom = نقل إلى الأسفل
-data-view-move-left = نقل لليسار
-data-view-move-right = نقل لليمين
-data-view-move-to-start = نقل إلى البداية
-data-view-move-to-end = نقل إلى النهاية
-data-view-move-into-previous = نقل إلى داخل السابق
-data-view-move-out-one-level = نقل مستوى واحد للخارج
-a11y-data-view-moved-to-position = نُقل { $name } إلى الموضع { $position } من { $count }
-a11y-data-view-moved-to-position-unnamed = نُقل إلى الموضع { $position } من { $count }
-a11y-data-view-moved-to-level = نُقل { $name } إلى المستوى { $level }
-a11y-data-view-moved-to-level-unnamed = نُقل إلى المستوى { $level }
-
-table-header-filter-trigger = تصفية { $column }

@@ -133,10 +133,6 @@ theme-switcher-light = Ανοιχτό
 theme-switcher-dark = Σκούρο
 theme-switcher-system = Σύστημα
 
-# Widget FontPicker. Βλ. crates/teksilo-widgets/src/font_picker.rs.
-font-picker-label = Γραμματοσειρά
-font-picker-placeholder = Επιλέξτε γραμματοσειρά…
-
 # Ειδοποίηση αποτυχίας εγγραφής των ρυθμίσεων. Βλ. en-US.ftl για το πλήρες
 # πλαίσιο (ενεργοποιείται από το ToastRegistry::show_settings_write_failed
 # μέσω του teksilo::install_toast).
@@ -171,19 +167,6 @@ command-palette-result-count =
         [one] 1 εντολή
        *[other] { $count } εντολές
     }
-
-# Πλέγμα πλακιδίων. Δείτε το en-US.ftl για το πλήρες πλαίσιο και
-# crates/teksilo-widgets/src/grid_view/selection_count.rs.
-grid-view-selection-count =
-    { $count ->
-        [0] Κανένα επιλεγμένο στοιχείο
-        [one] 1 επιλεγμένο στοιχείο
-       *[other] { $count } επιλεγμένα στοιχεία
-    }
-
-grid-view-detail-name = Λεπτομέρειες στοιχείου { $position }
-
-list-view-row-actions-hint = Πατήστε { $enter } για επεξεργασία της γραμμής. Το { $exit } επιστρέφει στη λίστα.
 
 shortcut-settings-uncategorized = Γενικά
 shortcut-settings-search-placeholder = Αναζήτηση εντολών ή πλήκτρων
@@ -319,20 +302,3 @@ chart-pie-summary =
     }
 chart-legend-name = Υπόμνημα γραφήματος
 
-data-view-move-submenu = Μετακίνηση
-data-view-move-up = Μετακίνηση πάνω
-data-view-move-down = Μετακίνηση κάτω
-data-view-move-to-top = Μετακίνηση στην κορυφή
-data-view-move-to-bottom = Μετακίνηση στο τέλος της λίστας
-data-view-move-left = Μετακίνηση αριστερά
-data-view-move-right = Μετακίνηση δεξιά
-data-view-move-to-start = Μετακίνηση στην αρχή
-data-view-move-to-end = Μετακίνηση στο τέλος
-data-view-move-into-previous = Μετακίνηση μέσα στο προηγούμενο
-data-view-move-out-one-level = Μετακίνηση ένα επίπεδο πάνω
-a11y-data-view-moved-to-position = { $name }: μετακινήθηκε στη θέση { $position } από { $count }
-a11y-data-view-moved-to-position-unnamed = Μετακινήθηκε στη θέση { $position } από { $count }
-a11y-data-view-moved-to-level = { $name }: μετακινήθηκε στο επίπεδο { $level }
-a11y-data-view-moved-to-level-unnamed = Μετακινήθηκε στο επίπεδο { $level }
-
-table-header-filter-trigger = Φιλτράρισμα { $column }

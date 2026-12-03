@@ -141,7 +141,7 @@ Combo boxes (Theme, Language) never tell Orca their current value, are never exp
   - `launch tree: combo box 'Language' child_count 0, interfaces ['Accessible', 'Action', 'Component', 'Selection']`
   - `'Enter picks it': '+8.6 ms object:children-changed:remove [combo box] 'Language' -> [unknown] ''' / 'FAIL  Orca says something' / 'Orca said nothing'`
   - `winintl-intl-tabwalk-ar-20260925-141917-286986 Tab 8: "ORCA SAYS: 'السمة combo box.'"`
-  - `source: crates/teksilo-widgets/src/combo_box.rs:1248-1274; accesskit_atspi_common-0.20.0/src/node.rs:38-44 (name), 486-492 (supports_text = text ranges only, supports_value = numeric current_value), no Expanded mapping in the state set (node.rs ~300-360)`
+  - `source: crates/teksilo-widgets-collections/src/combo_box.rs:1248-1274; accesskit_atspi_common-0.20.0/src/node.rs:38-44 (name), 486-492 (supports_text = text ranges only, supports_value = numeric current_value), no Expanded mapping in the state set (node.rs ~300-360)`
   - `winintl-intl-switcher-20260925-144622-819381: '+98.7 ms ORCA SAYS: 'Language combo box.'' / 'FAIL Orca says 'English'' / 'FAIL a object:state-changed:expanded event from [*] '*''`
   - `winintl-intl-switcher-20260925-144053-751209 'Enter picks it': object:children-changed:remove [combo box] 'Language' -> [unknown] '' then 5 defunct events, 'FAIL Orca says something'`
 - **Reproduced:** 2 of 2 switcher runs (140335, 143125), plus every Tab onto a combo box in the other runs. Deterministic.
@@ -172,7 +172,7 @@ Arrowing through the LanguageSwitcher's open list switches the whole application
 - **Evidence (`261a218f`):**
   - `report (winintl-intl-switcher-20260925-143125-582786) 'Down to the next language': '+61.7 ms object:property-change:accessible-name [label] 'Bonjour, Alice !' text='Bonjour, Alice !'' / '+346.8 ms ORCA SAYS: 'français (fr-FR)'' / 'FAIL  no object:property-change:accessible-name event from [label] 'Bonjour''`
   - `same act, first run (140335): '+44.3 ms object:property-change:accessible-name [tool bar] "Barre d'outils"' and 8 × 'Orca ignored an event whose source was defunct'`
-  - `source: crates/teksilo-widgets/src/combo_box.rs:360-370 (on_select fires on 'arrows / type-ahead / Home / End'); crates/teksilo-widgets/src/language_switcher.rs:220 .on_select(|c: &LocaleChoice, ctx| ctx.set_locale(c.tag.clone()))`
+  - `source: crates/teksilo-widgets-collections/src/combo_box.rs:360-370 (on_select fires on 'arrows / type-ahead / Home / End'); crates/teksilo-widgets/src/language_switcher.rs:220 .on_select(|c: &LocaleChoice, ctx| ctx.set_locale(c.tag.clone()))`
   - `verify-winintl-intl-switcher-escape-20260925-144811-970825 'Down to français': '+87.9 ms object:property-change:accessible-name [label] 'Bonjour, Alice !''; 'Escape closes the list': 'FAIL the tree holds nodes named ['Hello, Alice!']' / 'missing 'Hello, Alice!''`
   - `verify-winintl-intl-switcher-closed-20260925-144841-970825 'Down on the closed combo box': '+90.9 ms object:property-change:accessible-name [label] 'Bonjour, Alice !'' / '+775.7 ms ORCA SAYS: 'List with 3 items'' / 'français (fr-FR)'; 'Escape': 'pass the tree holds nodes named ['Bonjour, Alice !']'`
 - **Reproduced:** 2 of 2 runs
@@ -569,7 +569,7 @@ Every ComboBox (ThemeSwitcher, LanguageSwitcher) is silent from its second openi
   - `same run 'Alt+Down opens the list (2)': '+29.1 ms object:children-changed:add [combo box] 'Theme' -> [unknown] ''' / '+29.4 ms object:selection-changed [list box] ''' / no ORCA SAYS / '14:53:15.051691 EVENT MANAGER: Ignoring defunct object: [list box]'`
   - `same run 'Down to the next row (2)': 'object:state-changed:selected 1 [list item] 'System'' / no ORCA SAYS / '14:53:19.426419 EVENT MANAGER: Ignoring defunct object: [list item: 'Dark']'`
   - `same run '(3)': '14:53:27.244053 EVENT MANAGER: Ignoring defunct object: [list box]', no speech`
-  - `source: crates/teksilo-widgets/src/combo_box.rs:15-16 (panel created in build and kept dormant), :791-801 (set_dormant + visible_when(dropdown_id, is_open)); accesskit_atspi_common-0.20.0/src/adapter.rs:91-106; Orca event_manager.py:796-798`
+  - `source: crates/teksilo-widgets-collections/src/combo_box.rs:15-16 (panel created in build and kept dormant), :791-801 (set_dormant + visible_when(dropdown_id, is_open)); accesskit_atspi_common-0.20.0/src/adapter.rs:91-106; Orca event_manager.py:796-798`
 - **Reproduced:** 2 of 2 runs (145254, 145519), openings 2 and 3 silent in both; deterministic
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Give the popup subtree fresh AccessKit ids per opening (as the K2 fix did for the announcer), or keep it exported while closed. The generic fix is in the AT-SPI path: see winintl-v-03. Every popup kept dormant and re-shown (menus, popovers) is likely affected the same way.

@@ -1111,7 +1111,7 @@ impl<T: 'static> Widget for TabBar<T> {
         version.bind_to(self_id, ctx.binding_registry(), BindingLevel::Rebuild);
 
         let data_ver = Rc::new(std::cell::Cell::new(0_u64));
-        let observer_handle = (self.source.observe_fn)(Box::new({
+        let observer_handle = self.source.observe(Box::new({
             let version = version.clone();
             let dv = data_ver.clone();
             move |_change| {
@@ -1133,7 +1133,7 @@ impl<T: 'static> Widget for TabBar<T> {
         let mut pinned_tabs: Vec<bool> = Vec::with_capacity(n);
         for i in 0..n {
             let cell = std::cell::Cell::new((true, false));
-            (self.source.with_item_fn)(i, &|item| {
+            self.source.with_item(i, &|item| {
                 cell.set((
                     self.delegate.resolve_enabled(i, item),
                     self.delegate.resolve_pinned(i, item),
@@ -1167,7 +1167,7 @@ impl<T: 'static> Widget for TabBar<T> {
         let mut index_to_id: Vec<TabId> = Vec::with_capacity(n);
         for i in 0..n {
             let cell: std::cell::Cell<Option<TabId>> = std::cell::Cell::new(None);
-            (self.source.with_item_fn)(i, &|item| {
+            self.source.with_item(i, &|item| {
                 cell.set(Some((self.id_of)(i, item)));
                 Box::new(EnabledProbe) as Box<dyn Widget>
             });
@@ -1282,7 +1282,7 @@ impl<T: 'static> Widget for TabBar<T> {
                 if let Some(explicit) = self.on_reorder.clone() {
                     Some(explicit)
                 } else {
-                    self.source.move_item_fn.clone().map(|move_fn| {
+                    self.source.move_item_fn().map(|move_fn| {
                         Rc::new(move |from: usize, to: usize, _ctx: &mut EventContext| {
                             (move_fn)(from, to);
                         }) as Rc<dyn Fn(usize, usize, &mut EventContext)>
@@ -1305,7 +1305,7 @@ impl<T: 'static> Widget for TabBar<T> {
             if let Some(explicit) = self.on_close.clone() {
                 Some(explicit)
             } else {
-                self.source.remove_item_fn.clone().map(|remove| {
+                self.source.remove_item_fn().map(|remove| {
                     Rc::new(move |i: usize, _ctx: &mut EventContext| {
                         (remove)(i);
                     }) as Rc<dyn Fn(usize, &mut EventContext)>
@@ -1329,7 +1329,7 @@ impl<T: 'static> Widget for TabBar<T> {
             let label_capture: Rc<RefCell<Option<LocalizedString>>> = Rc::new(RefCell::new(None));
             let label_capture_clone = label_capture.clone();
             let close_handler_for_tab = close_handler.clone();
-            let header = (self.source.with_item_fn)(i, &|item| -> Box<dyn Widget> {
+            let header = self.source.with_item(i, &|item| -> Box<dyn Widget> {
                 let label = self.delegate.resolve_label(i, item);
                 // Capture the *original* title (pre display-mode transform) so
                 // the overflow dropdown / a11y always read the real name even in

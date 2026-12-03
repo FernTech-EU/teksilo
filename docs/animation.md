@@ -87,7 +87,7 @@ fn build(&mut self, ctx: &mut BuildContext) -> Vec<WidgetId> {
 
 The signal it returns supports `animate_to`, is registered with the scheduler, and has its owner recorded as `ctx.self_id()`. When the widget is rebuilt (or destroyed), the scheduler cancels all animations on signals owned by that widget, no orphan tickers.
 
-If a widget constructs its `Signal<f32>` outside `build()` (a handful of widgets do, to share the signal with callers), it can call `ctx.register_animated_signal(&signal)` inside `build()` to associate the signal with the current widget for cancellation purposes. See [ScrollArea](../crates/teksilo-widgets-base/src/scroll_area.rs) and [TreeView](../crates/teksilo-widgets/src/tree_view.rs) for examples.
+If a widget constructs its `Signal<f32>` outside `build()` (a handful of widgets do, to share the signal with callers), it can call `ctx.register_animated_signal(&signal)` inside `build()` to associate the signal with the current widget for cancellation purposes. See [ScrollArea](../crates/teksilo-widgets-base/src/scroll_area.rs) and [TreeView](../crates/teksilo-widgets-collections/src/tree_view.rs) for examples.
 
 ### 4.2 `animate_looping` for indeterminate work
 

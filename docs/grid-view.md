@@ -9,7 +9,7 @@ and `TableView`. It is bound to a `ListModel<T>` / `ListDataSource`, realizes
 only the tiles currently visible (plus a buffer), reflows on resize, and is
 supports keyboard navigation and AccessKit.
 
-Source: [crates/teksilo-widgets/src/grid_view.rs](../crates/teksilo-widgets/src/grid_view.rs)
+Source: [crates/teksilo-widgets-collections/src/grid_view.rs](../crates/teksilo-widgets-collections/src/grid_view.rs)
 (+ `grid_view/` submodules). Demo: `cargo run -p grid-view`.
 
 ```rust
@@ -510,7 +510,7 @@ contents.
 
 ## Tests
 
-Headless (no GPU): [crates/teksilo-widgets/src/grid_view/tests.rs](../crates/teksilo-widgets/src/grid_view/tests.rs)
+Headless (no GPU): [crates/teksilo-widgets-collections/src/grid_view/tests.rs](../crates/teksilo-widgets-collections/src/grid_view/tests.rs)
 plus unit tests in `layout/strategy.rs` and, for the prefix-sum table
 (`layout/offsets.rs` is now only a re-export shim), `common/row_offsets.rs`. Coverage:
 virtualization window, column derivation, tile placement (uniform / variable /

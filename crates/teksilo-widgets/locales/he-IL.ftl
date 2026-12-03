@@ -130,10 +130,6 @@ theme-switcher-light = בהיר
 theme-switcher-dark = כהה
 theme-switcher-system = מערכת
 
-# הווידג'ט FontPicker. ראו crates/teksilo-widgets/src/font_picker.rs.
-font-picker-label = גופן
-font-picker-placeholder = יש לבחור גופן…
-
 # התראת כישלון בכתיבת ההגדרות. ראו en-US.ftl להקשר המלא (נשלחת על ידי
 # ToastRegistry::show_settings_write_failed דרך teksilo::install_toast).
 settings-write-failed-toast-title = לא ניתן לשמור את ההגדרות
@@ -168,21 +164,6 @@ command-palette-result-count =
         [many] { $count } פקודות
        *[other] { $count } פקודות
     }
-
-# רשת אריחים. ראו en-US.ftl להקשר המלא ואת
-# crates/teksilo-widgets/src/grid_view/selection_count.rs.
-grid-view-selection-count =
-    { $count ->
-        [0] לא נבחר אף פריט
-        [one] פריט אחד נבחר
-        [two] שני פריטים נבחרו
-        [many] { $count } פריטים נבחרו
-       *[other] { $count } פריטים נבחרו
-    }
-
-grid-view-detail-name = פרטי פריט { $position }
-
-list-view-row-actions-hint = הקישו { $enter } כדי לערוך את השורה. { $exit } חוזר לרשימה.
 
 shortcut-settings-uncategorized = כללי
 shortcut-settings-search-placeholder = חיפוש פקודות או מקשים
@@ -324,20 +305,3 @@ chart-pie-summary =
     }
 chart-legend-name = מקרא התרשים
 
-data-view-move-submenu = העברה
-data-view-move-up = העברה למעלה
-data-view-move-down = העברה למטה
-data-view-move-to-top = העברה לראש
-data-view-move-to-bottom = העברה לתחתית
-data-view-move-left = העברה שמאלה
-data-view-move-right = העברה ימינה
-data-view-move-to-start = העברה להתחלה
-data-view-move-to-end = העברה לסוף
-data-view-move-into-previous = העברה לתוך הקודם
-data-view-move-out-one-level = העברה רמה אחת החוצה
-a11y-data-view-moved-to-position = { $name } הועבר למקום { $position } מתוך { $count }
-a11y-data-view-moved-to-position-unnamed = הועבר למקום { $position } מתוך { $count }
-a11y-data-view-moved-to-level = { $name } הועבר לרמה { $level }
-a11y-data-view-moved-to-level-unnamed = הועבר לרמה { $level }
-
-table-header-filter-trigger = סינון { $column }

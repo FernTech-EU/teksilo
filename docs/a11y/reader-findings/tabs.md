@@ -335,7 +335,7 @@ tab-migration: a tab can be moved to the other group only by dragging; there is 
 - **Evidence (`261a218f`):**
   - `tabs-migration-move-20260925-140817 act 'the context-menu key on Alpha': FAIL the menu offers moving the tab to the other group / menu items: ['Move Right', 'Move to End']`
   - `act 'Alt+Right on Alpha at the end of group A': FAIL Orca says something / Orca said nothing in this act; pass the page tabs read in the order ['Bravo', 'Charlie', 'Alpha', 'Xeno', 'Yotta']`
-  - `crates/teksilo-widgets/src/tab_widget/bar.rs:1368-1417: cross-bar transfer exists only as a drag payload plus on_drag_ended; crates/teksilo-widgets/src/common/ordered_move.rs:443-460 the default menu holds in-bar moves only`
+  - `crates/teksilo-widgets/src/tab_widget/bar.rs:1368-1417: cross-bar transfer exists only as a drag payload plus on_drag_ended; crates/teksilo-widgets-collections/src/common/ordered_move.rs:443-460 the default menu holds in-bar moves only`
   - ``crates/teksilo-widgets/src/tab_widget/header.rs:821-823 `let Some(dest) = mv.destination(index, count) else { return; };` returns without feedback at an end``
   - `examples/tab_migration/src/main.rs:147-170: accept_external_tabs(true) with no TabInfo::context_menu or other route`
 - **Reproduced:** 2 of 2 runs (deterministic)

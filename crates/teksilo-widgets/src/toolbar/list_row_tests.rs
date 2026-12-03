@@ -7,7 +7,6 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use crate::data_views::RowKeyboard;
 use crate::list_view::ListView;
 use teksilo_canvas::SizeProposal;
 use teksilo_core::event::{Key, Modifiers};
@@ -15,6 +14,7 @@ use teksilo_core::signal::Signal;
 use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_data::ListModel;
+use teksilo_widgets_collections::RowKeyboard;
 
 /// Three rows, each a field and a two-item toolbar (a roving group: its
 /// current item carries its own Tab-stop prop), above a button.

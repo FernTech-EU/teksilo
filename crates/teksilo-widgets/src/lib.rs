@@ -46,6 +46,16 @@ pub use teksilo_widgets_pickers::{
     calendar, color_edit, color_picker, date_edit, date_range_edit, date_time_edit,
     hex_color_input, time_edit,
 };
+// The modules of `teksilo-widgets-collections`, at their paths of before the
+// split.
+#[doc(inline)]
+pub use teksilo_widgets_collections::{
+    combo_box, font_picker, grid_view, list_view, repeater, standard_item, table_view,
+    tree_table_view, tree_view,
+};
+// The collections' internal modules the widgets of this crate use,
+// re-imported under their old names (migration scaffolding, see `common`).
+pub(crate) use teksilo_widgets_collections::{drag_preview, list_source};
 
 #[cfg(test)]
 pub(crate) mod a11y_container_naming;
@@ -55,52 +65,40 @@ mod a11y_field_errors;
 mod a11y_form_naming;
 pub(crate) mod a11y_label_invariant;
 pub(crate) mod a11y_reachability;
-pub mod combo_box;
 pub mod command_palette;
 pub mod common;
-pub(crate) mod data_views;
 pub mod dialog;
 pub mod docking;
-pub use data_views::{ActivateOn, DragTransferMode, RowDragData, RowKeyboard, ViewId};
+pub use teksilo_widgets_collections::{
+    ActivateOn, DragTransferMode, RowDragData, RowKeyboard, ViewId,
+};
 // The Option rule for single-key commands, for the sibling widget crates.
 /// When an exporting drag is handed to the platform; see `export_os_handoff` on the data views.
 pub use teksilo_core::OsHandoff;
 #[doc(hidden)]
 pub use teksilo_widgets_base::common::range_nav::option_blocks_key;
-pub(crate) mod drag_preview;
-pub mod font_picker;
-pub mod grid_view;
 pub mod group_box;
 pub mod group_header;
 pub mod input_dialog;
 pub mod language_switcher;
-pub(crate) mod list_item_a11y;
-pub(crate) mod list_source;
-pub mod list_view;
 pub mod menu_bar;
 pub mod message_box;
 pub mod notification;
 pub mod primitives;
 #[cfg(feature = "telemetry")]
 pub mod privacy_settings;
-pub mod repeater;
 pub mod shortcut_settings;
 pub mod snackbar;
 pub mod splitter;
-pub mod standard_item;
 pub mod status_bar;
 pub mod stepper;
 pub mod styles;
 pub mod tab_widget;
-pub mod table_view;
 pub mod theme_switcher;
 pub mod title_bar;
 pub mod toast;
 pub mod tool_box;
 pub mod toolbar;
-pub(crate) mod tree_source;
-pub mod tree_table_view;
-pub mod tree_view;
 
 #[cfg(feature = "preview")]
 mod doc_snippets;
@@ -122,6 +120,7 @@ pub fn link_preview_catalog() {
         teksilo_widgets_controls::preview_catalog::__preview_anchor();
         teksilo_widgets_fields::preview_catalog::__preview_anchor();
         teksilo_widgets_pickers::preview_catalog::__preview_anchor();
+        teksilo_widgets_collections::preview_catalog::__preview_anchor();
         preview_catalog::__preview_anchor();
         doc_snippets::__preview_anchor();
     }
@@ -129,7 +128,8 @@ pub fn link_preview_catalog() {
 
 // `doc(no_inline)` on the flat names of items defined in teksilo-widgets-base,
 // teksilo-widgets-text, teksilo-widgets-editors, teksilo-widgets-controls,
-// teksilo-widgets-fields and teksilo-widgets-pickers:
+// teksilo-widgets-fields, teksilo-widgets-pickers and
+// teksilo-widgets-collections:
 // rustdoc would otherwise give each a page of its own here, since it inlines
 // an item of another crate, where before the split they were listed as
 // re-exports of their module's page, which `doc(inline)` above keeps here.
@@ -172,6 +172,7 @@ pub use color_edit::ColorEdit;
 pub use color_picker::ColorPickerLayout;
 #[doc(no_inline)]
 pub use color_picker::{ColorPicker, ColorSwatch, DEFAULT_SWATCHES};
+#[doc(no_inline)]
 pub use combo_box::ComboBox;
 #[doc(no_inline)]
 pub use command_link_button::CommandLinkButton;
@@ -212,6 +213,7 @@ pub use drop_zone::DropZone;
 pub use file_picker_field::{FilePickerField, FilePickerKind};
 #[doc(no_inline)]
 pub use focus_scope::FocusScope;
+#[doc(no_inline)]
 pub use font_picker::{FontMeta, FontPicker, FontPreviewMode, FontSpacingFilter};
 pub use teksilo_core::styles::{
     DropRegion, DropRegionSet, DropTargetDragState, DropTargetStyle, DropTargetStyleConfig,
@@ -226,6 +228,7 @@ pub use teksilo_core::styles::density::{self, density_min_size, dp, spacing};
 pub use teksilo_data::CheckState;
 // Re-export the policy enum alongside the widget so consumers need a single
 // `use teksilo::widgets::{FocusScope, TraversalScopePolicy}`.
+#[doc(no_inline)]
 pub use grid_view::{
     GridSectionProvider, GridSizing, GridTabTraversal, GridView, GridViewHandle, GroupingSections,
     ScrollAnchor, SectionProvider, TileContext, grouping_sections,
@@ -241,6 +244,7 @@ pub use input_dialog::InputDialog;
 pub use language_switcher::LanguageSwitcher;
 #[doc(no_inline)]
 pub use link::Link;
+#[doc(no_inline)]
 pub use list_view::{ListView, ListViewHandle};
 pub use menu::StandardMenuRole;
 #[doc(no_inline)]
@@ -305,6 +309,7 @@ pub use radio_group::RadioGroup;
 pub use radio_tile::{RadioTile, RadioTileIndicatorSide};
 #[doc(no_inline)]
 pub use radio_tile_group::{RadioTileGroup, TileLayout};
+#[doc(no_inline)]
 pub use repeater::Repeater;
 #[doc(no_inline)]
 pub use scroll_area::{ScrollArea, ScrollBarMode, ScrollBarPolicy};
@@ -334,6 +339,7 @@ pub use splitter::{
 pub use teksilo_core::focus::TraversalScopePolicy;
 // `Splitter`'s public API takes an `Orientation`; re-export it so callers
 // don't need a separate `teksilo_tokens` import.
+#[doc(no_inline)]
 pub use standard_item::{StandardListItem, StandardTreeItem};
 pub use status_bar::StatusBar;
 pub use stepper::{
@@ -344,13 +350,15 @@ pub use tab_widget::{
     TabBarOrientation, TabBarVisibility, TabDelegate, TabDisplayMode, TabHandle, TabId, TabInfo,
     TabOverflowButton, TabSizing, TabWidget,
 };
+pub use table_view::SortDirection;
+#[doc(no_inline)]
 pub use table_view::{
     Alignment as TableAlignment, CellContext, CellSelectionModel, Column, ColumnContext,
-    ColumnResizePolicy, ColumnSpec, ColumnWidth, EditTriggers, GridLines, PinnedSide,
-    SortDirection, TabTraversal, TableHeader, TableSelectionMode, TableView, TableViewHandle,
-    TruncationPolicy,
+    ColumnResizePolicy, ColumnSpec, ColumnWidth, EditTriggers, GridLines, PinnedSide, TabTraversal,
+    TableHeader, TableSelectionMode, TableView, TableViewHandle, TruncationPolicy,
 };
 pub use teksilo_tokens::Orientation;
+pub use teksilo_widgets_collections::{TreeRow, TreeRowMeta};
 #[doc(no_inline)]
 pub use text_base_direction::TextBaseDirection;
 #[doc(no_inline)]
@@ -370,8 +378,9 @@ pub use toast::{
 pub use toggle::Toggle;
 pub use tool_box::{ToolBox, ToolBoxItem, ToolBoxOrientation};
 pub use toolbar::{Toolbar, ToolbarAction, ToolbarItem, ToolbarOrientation, ToolbarOverflow};
-pub use tree_source::{TreeRow, TreeRowMeta};
+#[doc(no_inline)]
 pub use tree_table_view::{TreeTableView, TreeTableViewHandle};
+#[doc(no_inline)]
 pub use tree_view::{TreeRowContext, TreeView, TreeViewHandle};
 
 /// The framework bundle: teksilo-widgets' own translatable strings, grouped
@@ -414,6 +423,7 @@ macro_rules! locale_sources {
                 member_source(teksilo_widgets_controls::LOCALES, $tag),
                 member_source(teksilo_widgets_fields::LOCALES, $tag),
                 member_source(teksilo_widgets_pickers::LOCALES, $tag),
+                member_source(teksilo_widgets_collections::LOCALES, $tag),
                 include_str!(concat!("../locales/", $tag, ".ftl")),
             ],
         )

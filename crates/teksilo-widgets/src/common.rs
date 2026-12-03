@@ -14,9 +14,7 @@
 // their path here; the others are the base's shared internals that the widgets
 // of this crate use, re-imported under their old names (migration scaffolding:
 // the later crates of the split name them from the base directly).
-pub(crate) use teksilo_widgets_base::common::{
-    column_geometry, interaction, item_focus, range_nav, scroll, standard_edit,
-};
+pub(crate) use teksilo_widgets_base::common::{interaction, range_nav, scroll, standard_edit};
 // Named by doc links only, since the editors moved out.
 #[cfg(doc)]
 pub(crate) use teksilo_widgets_base::common::text_nav;
@@ -29,16 +27,10 @@ pub(crate) use teksilo_widgets_text::runtime::editor_runtime;
 // before the split.
 #[doc(inline)]
 pub use teksilo_widgets_pickers::common::datetime;
+// The row moves of `teksilo-widgets-collections`, at their path of before the
+// split.
+#[doc(inline)]
+pub use teksilo_widgets_collections::common::ordered_move;
 
 #[cfg(test)]
 mod caret_blink_cost_tests;
-pub(crate) mod drop_bands;
-pub(crate) mod list_nav;
-pub mod ordered_move;
-pub(crate) mod row_metrics;
-pub(crate) mod row_offsets;
-pub(crate) mod row_reveal;
-pub(crate) mod tree_a11y;
-pub(crate) mod tree_expand;
-pub(crate) mod type_ahead;
-pub(crate) mod viewport;

@@ -31,6 +31,7 @@ preview = [
     "teksilo-widgets-controls/preview",
     "teksilo-widgets-fields/preview",
     "teksilo-widgets-pickers/preview",
+    "teksilo-widgets-collections/preview",
 ]
 # Telemetry support. Gates the `PrivacySettings` widget (the only
 # widget that binds to `teksilo-telemetry` types) and its `serde_json`
@@ -56,6 +57,9 @@ teksilo-widgets-fields = { workspace = true }
 # The value pickers. Their public modules are re-exported at their paths of
 # before the split.
 teksilo-widgets-pickers = { workspace = true }
+# The data views. Their public modules are re-exported at their paths of
+# before the split.
+teksilo-widgets-collections = { workspace = true }
 teksilo-core = { workspace = true }
 teksilo-data = { workspace = true }
 # `notification::archive` uses `PersistedListModel` for the persistent

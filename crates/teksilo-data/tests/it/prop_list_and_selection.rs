@@ -4,7 +4,7 @@
 //! Property tests for `ListModel<T>` (crates/teksilo-data/src/list_model.rs)
 //! and `SelectionModel` (crates/teksilo-data/src/selection_model.rs) — and,
 //! critically, the two wired together the way production code wires them:
-//! `teksilo-widgets/src/data_views.rs`'s `RowSelection::from_index` feeds
+//! `teksilo-widgets-collections/src/data_views.rs`'s `RowSelection::from_index` feeds
 //! every `ListModel::observe_changes` notification into
 //! `SelectionModel::adjust_for_insert` / `adjust_for_remove` /
 //! `adjust_for_move` / `clear`. That wiring is reproduced verbatim in the
@@ -413,7 +413,7 @@ proptest! {
         let sel = SelectionModel::new(mode);
 
         // Production wiring, reproduced verbatim from
-        // `RowSelection::from_index` (crates/teksilo-widgets/src/data_views.rs).
+        // `RowSelection::from_index` (crates/teksilo-widgets-collections/src/data_views.rs).
         let sel_for_obs = sel.clone();
         let _handle = model.observe_changes(move |change| match change {
             DataChange::ItemsInserted { range } => {

@@ -167,7 +167,7 @@ A combo box list opened a second time is dead to Orca: the options and the value
   - `menus-combo-reopen report, '== Alt+Down (second open)': 'FAIL  Orca says 'List'' and 'FAIL  the list box is live (not defunct)' / '[list box] '' states=['defunct', 'enabled', 'sensitive', 'showing', 'vertical', 'visible'] attributes={} relations={}'`
   - `orca-debug.out (menus-combo-reopen-20260925-130648-2274025): '13:07:01.110733 - SPEECH OUTPUT: 'List with 5 items'' and '13:07:01.110748 - SPEECH OUTPUT: 'Blue.'' on the first opening; then '13:07:09.260532 - EVENT MANAGER: Ignoring defunct object: [list box]', '13:07:13.399856 - EVENT MANAGER: Ignoring defunct object: [list item: 'Blue']', '13:07:13.416754 - EVENT MANAGER: Ignoring defunct object: [list box]'`
   - `menus-combo-color, '== Up (the list opens a second time): Yellow': 'FAIL  Orca says 'Yellow'' + 'observed  Orca ignored an event whose source was defunct' (3 of 3)`
-  - `crates/teksilo-widgets/src/combo_box.rs:790-801 (dropdown created once with add_deferred, dormant/visible_when between openings)`
+  - `crates/teksilo-widgets-collections/src/combo_box.rs:790-801 (dropdown created once with add_deferred, dormant/visible_when between openings)`
   - `menus-combo-color (3 runs), 'Up (the list opens a second time)': selection-changed on the list box, 'FAIL Orca says 'Yellow'', 'observed Orca ignored an event whose source was defunct'`
 - **Reproduced:** combo-reopen 3 of 3, combo-color 3 of 3
 - **Verification:** confirmed. Reproduced: combo-reopen 3/3, combo-color 3/3
@@ -233,7 +233,7 @@ A combo box's selected value never reaches AT-SPI, so Orca never says it
   - `menus-combo-color: 'FAIL  Orca says 'Blue'' (3 of 3); orca-debug.out '13:07:25.615824 - SPEECH OUTPUT: 'combo box.''`
   - `menus-country-search '== Enter commits': '+78.0 ms ORCA SAYS: 'combo box.'' and 'FAIL  Orca says 'France'' (3 of 3)`
   - `menus-combo-color orca-debug.out after Enter closes the list: '13:13:28.013545 - FOCUS MANAGER: Locus of focus is [list item: 'Purple']', still the same at '13:13:39.765324'`
-  - `accesskit_atspi_common-0.20.0/src/node.rs:38-44 (name comes from value only when label_comes_from_value, i.e. Role::Label), :486-492 (Text only for supports_text_ranges, Value only for a numeric current_value), :577-579; crates/teksilo-widgets/src/combo_box.rs:1259-1264 (the selection is set_value)`
+  - `accesskit_atspi_common-0.20.0/src/node.rs:38-44 (name comes from value only when label_comes_from_value, i.e. Role::Label), :486-492 (Text only for supports_text_ranges, Value only for a numeric current_value), :577-579; crates/teksilo-widgets-collections/src/combo_box.rs:1259-1264 (the selection is set_value)`
   - `Orca formatting.py:185-187 (focused combo box: 'labelOrName + roleName + expandableState')`
   - `tabwalk-menus-and-dropdowns-20260925-133923-3745945: the four content combo boxes each 'ORCA SAYS: 'combo box.''`
   - `menus-combo-color-20260925-132747-3074457/orca-debug.out: 'FOCUS MANAGER: Locus of focus is [list item: 'Purple']' persisting after the list closed`
@@ -267,7 +267,7 @@ The 10 000-item combo list says nothing on any arrow: options nested inside List
   - `the same runs pass 'pass  [list item] 'Item #09999' has posinset=10000' / 'setsize=10000'`
   - `orca-debug.out in the three runs: '13:07:12.574528 - AXSelection: [list box] reports 0 selected children', '13:12:10.344206 - AXSelection: [list box] reports 0 selected children', '13:16:07.682050 - AXSelection: [list box] reports 0 selected children'`
   - `tree after Alt+Down: '[combo box] '' {focusable,focused} rel=['controller-for']' > '[unknown] ''' > '[list box] '' {vertical}' > '[list box] '' {focusable,vertical} attrs={'setsize': '10000'}' > '[panel] ''' > '[list item] '' {selectable} attrs={'setsize': '10000', 'posinset': '1'}' > '[list item] 'Item #00000' {selectable} ...'`
-  - `crates/teksilo-widgets/src/combo_box/panel.rs:169-193 (the delegate ignores the ListView's own _selected and wraps a DropdownItem in ListView::from_list_source); crates/teksilo-widgets/src/list_view/widget_impl.rs:994 (Role::ListBox); list_view/body_pane.rs:700-707 (Role::Group)`
+  - `crates/teksilo-widgets-collections/src/combo_box/panel.rs:169-193 (the delegate ignores the ListView's own _selected and wraps a DropdownItem in ListView::from_list_source); crates/teksilo-widgets-collections/src/list_view/widget_impl.rs:994 (Role::ListBox); list_view/body_pane.rs:700-707 (Role::Group)`
   - `menus-combo-huge-20260925-132548-2982454/orca-debug.out:1106 '13:26:04.788821 - AXSelection: [list box] reports 0 selected children'`
 - **Reproduced:** deterministic; 3 of 3
 - **Verification:** confirmed. Reproduced: 3/3
@@ -474,7 +474,7 @@ The first item is skipped: Down from an empty combo box picks the second fruit, 
 - **Evidence (`261a218f`):**
   - `menus-combo-fruit '== Down from nothing selected': '+177.4 ms ORCA SAYS: 'List with 7 items'', '+177.4 ms ORCA SAYS: 'Banana.'', 'FAIL  Orca says 'Apple'' (3 of 3)`
   - `menus-popover-typeahead '== Enter runs New project': 'FAIL  the example ran 'NewProject'' / 'the example printed ['NewFileFromPopoverIcon'] during the act' (3 of 3)`
-  - `crates/teksilo-widgets/src/combo_box.rs:1031-1050 ('Treat "no selection" as an implicit cursor at index 0 — ArrowDown advances to index 1'); crates/teksilo-widgets-base/src/menu_list.rs:926-934 (start = focused or 0; the search begins at start+1)`
+  - `crates/teksilo-widgets-collections/src/combo_box.rs:1031-1050 ('Treat "no selection" as an implicit cursor at index 0 — ArrowDown advances to index 1'); crates/teksilo-widgets-base/src/menu_list.rs:926-934 (start = focused or 0; the search begins at start+1)`
 - **Reproduced:** deterministic; 3 of 3 each
 - **Verification:** confirmed. Reproduced: combo-fruit 3/3, combo-huge 3/3, popover-typeahead 3/3
 - **Fix idea:** With no selection or highlight, Down selects index 0, and type-ahead starts its search at offset 0.
@@ -537,7 +537,7 @@ Five combo boxes have no name, and their placeholders are never spoken
   - `tree audit (every run): 'unnamed-control: [combo box] '': a focusable combo box with no name' x5`
   - `tabwalk: 'Tab 6' .. 'Tab 9' each 'ORCA SAYS: 'combo box.''`
   - `menus-combo-fruit: 'FAIL  Orca says 'Fruit'', 'FAIL  Orca says 'Select a fruit'' (3 of 3); menus-combo-huge 'FAIL  Orca says 'Open me'' (3 of 3)`
-  - `examples/menus_and_dropdowns/src/main.rs:108-126 (TextWidget 'Fruit' beside ComboBox::new(...).placeholder(...), no .label()); crates/teksilo-widgets/src/combo_box.rs:1252-1254 (name only from .label()); Orca formatting.py:185-187`
+  - `examples/menus_and_dropdowns/src/main.rs:108-126 (TextWidget 'Fruit' beside ComboBox::new(...).placeholder(...), no .label()); crates/teksilo-widgets-collections/src/combo_box.rs:1252-1254 (name only from .label()); Orca formatting.py:185-187`
 - **Reproduced:** deterministic
 - **Verification:** confirmed. Reproduced: deterministic
 - **Fix idea:** Example: .label(lit!("Fruit")) and so on for each combo box (or labelled\_by the TextWidget). Framework: ComboBox could fall back to its placeholder as a description so it is read.
@@ -621,7 +621,7 @@ The combo box's controller-for relation points at an unnamed role-less node, whi
 - **Evidence (`261a218f`):**
   - `combo box relations {'controller-for': ['/org/a11y/atspi/accessible/0/79228163123006892025959153664']}; that path: 'unknown '' ... ['Accessible', 'Component']'; the list box: '/org/a11y/atspi/accessible/0/79228168970624763391887015936'`
   - `events: '+33.7 ms object:children-changed:add [combo box] '' -> [unknown] '''`
-  - `crates/teksilo-widgets/src/combo_box.rs:790 (dropdown_content_id is the add_deferred host) and :1282 (push_controlled(dropdown_content_id)); crates/teksilo-core/src/deferred_subtree.rs:222-226 (accessibility delegates only while pending)`
+  - `crates/teksilo-widgets-collections/src/combo_box.rs:790 (dropdown_content_id is the add_deferred host) and :1282 (push_controlled(dropdown_content_id)); crates/teksilo-core/src/deferred_subtree.rs:222-226 (accessibility delegates only while pending)`
 - **Reproduced:** deterministic
 - **Verification:** confirmed. Reproduced: deterministic (every combo opening in combo-color, combo-fruit, combo-reopen, country-search, combo-huge)
 - **Fix idea:** Give the built DeferredSubtree host Role::GenericContainer, so the filter drops it, and point controls at the DropdownPanel's own id.
@@ -669,12 +669,12 @@ The searchable combo box's search field placeholder is an English literal in fra
   - `pass1 menus-country-search 'Enter opens the searchable list': +104.0 ms object:state-changed:focused 1 [entry] 'Search'`
   - `pass1 menus-country-search 'Enter opens the searchable list': +164.6 ms ORCA SAYS: 'Search editable combo box.'`
   - `pass2 menus-country-search 'Enter opens the searchable list': +119.1 ms ORCA SAYS: 'Search editable combo box.'`
-  - `crates/teksilo-widgets/src/combo_box/panel.rs:646-647 '.label(self.search_label.clone())' then '.placeholder(teksilo_i18n::tr_widget!(a11y_builtin_search()))': the placeholder is always the localized string`
-  - `crates/teksilo-widgets/src/combo_box.rs:831-834 'search_label: self.label.clone().unwrap_or_else(|| teksilo_i18n::tr_widget!(a11y_builtin_search()))': only the name falls back from the label`
+  - `crates/teksilo-widgets-collections/src/combo_box/panel.rs:646-647 '.label(self.search_label.clone())' then '.placeholder(teksilo_i18n::tr_widget!(a11y_builtin_search()))': the placeholder is always the localized string`
+  - `crates/teksilo-widgets-collections/src/combo_box.rs:831-834 'search_label: self.label.clone().unwrap_or_else(|| teksilo_i18n::tr_widget!(a11y_builtin_search()))': only the name falls back from the label`
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box/panel.rs:646-647; crates/teksilo-widgets/src/combo\_box.rs:831-834; crates/teksilo-widgets/locales/en-US.ftl:54
 - **Evidence (`261a218f`):**
   - `menus-country-search (3/3) orca-debug.out: '13:30:45.421568 - SPEECH OUTPUT: 'Search…''`
-  - `crates/teksilo-widgets/src/combo_box/panel.rs:565 '.placeholder(lit!("Search…"))'`
+  - `crates/teksilo-widgets-collections/src/combo_box/panel.rs:565 '.placeholder(lit!("Search…"))'`
 - **Reproduced:** 3/3 spoken; the locale point is from source
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Take the hint from a localized framework string, or let the application set it (ComboBox::search\_placeholder), and name the field (menus-18).

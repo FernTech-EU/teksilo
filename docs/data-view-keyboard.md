@@ -3,16 +3,16 @@
 
 # Data-view keyboard navigation
 
-The five data views, [`ListView`](../crates/teksilo-widgets/src/list_view.rs),
-[`TreeView`](../crates/teksilo-widgets/src/tree_view.rs),
-[`TableView`](../crates/teksilo-widgets/src/table_view.rs),
-[`TreeTableView`](../crates/teksilo-widgets/src/tree_table_view.rs) and
-[`GridView`](../crates/teksilo-widgets/src/grid_view.rs), answer one keyboard
+The five data views, [`ListView`](../crates/teksilo-widgets-collections/src/list_view.rs),
+[`TreeView`](../crates/teksilo-widgets-collections/src/tree_view.rs),
+[`TableView`](../crates/teksilo-widgets-collections/src/table_view.rs),
+[`TreeTableView`](../crates/teksilo-widgets-collections/src/tree_table_view.rs) and
+[`GridView`](../crates/teksilo-widgets-collections/src/grid_view.rs), answer one keyboard
 contract. This page is that contract, plus the three places Teksilo knowingly
 departs from a platform, a toolkit or an ARIA pattern, and why.
 
 The chord table itself lives in one module,
-[`common/list_nav.rs`](../crates/teksilo-widgets/src/common/list_nav.rs), as
+[`common/list_nav.rs`](../crates/teksilo-widgets-collections/src/common/list_nav.rs), as
 pure functions over `(key, modifiers, view kind)`. Each view keeps only its own
 index arithmetic. Before that module the five views had three different answers
 for `Home`.

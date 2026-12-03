@@ -736,14 +736,14 @@ StandardListItem and StandardTreeItem have no role: 'unknown' nodes everywhere t
   - `pass1 catalog-c-data-views tree-Right--expand-Documents-.txt: [list item] 'Row 1' {selectable} attrs={'posinset': '1', 'setsize': '10'} > [unknown] 'Row 1' attrs={'setsize': '10'}; [unknown] 'First item'; [unknown] 'Root'; [tree item] 'Documents' > [unknown] 'Documents'`
   - `pass1 catalog-c-data-views launch tree audit: unknown-role: [unknown] 'Row 1': a node whose role the adapter could not map`
   - `pass1 and pass2 catalog-c-overlays-notices tree-Space-on-the-Notifications-bell.txt: [unknown] 'Build failed' desc='Three errors, two warnings.' / [unknown] 'Saved' desc='Saved'`
-  - `crates/teksilo-widgets/src/standard_item.rs:916-935 (set_name / set_description, no set_role)`
+  - `crates/teksilo-widgets-collections/src/standard_item.rs:916-935 (set_name / set_description, no set_role)`
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/standard\_item.rs:916-935
 - **Evidence (`261a218f`):**
   - `[list item] 'Row 1' {selectable} attrs={'posinset': '1', 'setsize': '10'} > [unknown] 'Row 1' attrs={'setsize': '10'}`
   - `[unknown] 'First item' / [unknown] 'Second item' / [unknown] 'Root' / [unknown] 'Child A' (standalone section)`
   - `[tree item] 'Documents' > [unknown] 'Documents'`
   - `launch audit: unknown-role: [unknown] 'Row 1': a node whose role the adapter could not map`
-  - `crates/teksilo-widgets/src/standard_item.rs:916-935 (set_name / set_description, no set_role)`
+  - `crates/teksilo-widgets-collections/src/standard_item.rs:916-935 (set_name / set_description, no set_role)`
   - `tree-focus-the-ListView.txt: [list item] 'Row 1' {selectable} attrs={'setsize': '10', 'posinset': '1'} > [unknown] 'Row 1'; [unknown] 'First item' / 'Second item' / 'Root'`
 - **Reproduced:** every tree taken of the Data tab and every open log (8 runs); deterministic
 - **Verification:** confirmed. Reproduced: 2 of 2 data-views trees + 3 of 3 notification-log trees; deterministic
@@ -892,7 +892,7 @@ ListView keyboard reorder: 'Moved to N of M' is emitted in the same update as th
   - `+148.8 ms object:announcement [status bar] 'Moved to 3 of 30' text='Moved to 3 of 30' / +149.4 ms object:state-changed:focused 1 [list item] 'row 2' / observed 'Moved to 3 of 30' reached the bus 0.5 ms before the act's focus change`
   - `run 131516: ORCA SAYS (CUT): 'Moved to 3 of 30' then 'row 2.'`
   - `2nd move: observed 'Moved to 4 of 30' came from a node the bus had already been told was defunct; path /org/a11y/atspi/accessible/0/18446744073709551616 (K2)`
-  - `crates/teksilo-widgets/src/list_view/widget_impl.rs:240-262 (fi.set(Some(dest)) then ctx.announce(utterance) in one handler)`
+  - `crates/teksilo-widgets-collections/src/list_view/widget_impl.rs:240-262 (fi.set(Some(dest)) then ctx.announce(utterance) in one handler)`
   - `catalog-c-touch-20260925-132932-3164675: 13:29:51.466970 object:announcement 'Moved to 3 of 30' / 13:29:51.483932 focused 1 [list item] 'row 2' / orca 13:29:51.557389 SPEECH OUTPUT 'Moved to 3 of 30' / 13:29:51.687837 NULL SPEECH: stop`
   - `catalog-c-touch-20260925-133151-3296560 1st move: orca 13:32:10.463750 EVENT MANAGER: Ignoring defunct object: [DEAD]`
 - **Reproduced:** announced-before-focus: 6 of 6 moves over 3 runs; the first move's text heard whole in 0 of 3

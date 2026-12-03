@@ -110,7 +110,7 @@ Three things, and only the third is obvious:
    For a virtualizing widget an unbounded height is a *measurement* question,
    not an allocation, so it answers its fallback, 300 × 200 for
    `ListView`/`TreeView`, 400 × 300 for the tables, 400 × 400 for `GridView`
-   ([`common/viewport.rs`](../crates/teksilo-widgets/src/common/viewport.rs)).
+   ([`common/viewport.rs`](../crates/teksilo-widgets-collections/src/common/viewport.rs)).
    The list is then 200 dp tall no matter how much room the page has, and the
    outer `ScrollArea` has 200 dp of content and nothing to scroll.
 2. **Virtualization is measuring the wrong viewport.** These widgets decide *in

@@ -131,10 +131,6 @@ theme-switcher-light = Ljust
 theme-switcher-dark = Mörkt
 theme-switcher-system = System
 
-# Widgeten FontPicker. Se crates/teksilo-widgets/src/font_picker.rs.
-font-picker-label = Teckensnitt
-font-picker-placeholder = Välj ett teckensnitt…
-
 # Avisering när inställningar inte kan sparas. Se en-US.ftl för fullständig
 # kontext (utlöses av ToastRegistry::show_settings_write_failed via
 # teksilo::install_toast).
@@ -168,19 +164,6 @@ command-palette-result-count =
         [one] 1 kommando
        *[other] { $count } kommandon
     }
-
-# Rutnät med paneler. Se en-US.ftl för fullständig kontext och
-# crates/teksilo-widgets/src/grid_view/selection_count.rs.
-grid-view-selection-count =
-    { $count ->
-        [0] Inget objekt valt
-        [one] 1 objekt valt
-       *[other] { $count } objekt valda
-    }
-
-grid-view-detail-name = Detaljer för objekt { $position }
-
-list-view-row-actions-hint = Tryck på { $enter } för att redigera raden. { $exit } återgår till listan.
 
 shortcut-settings-uncategorized = Allmänt
 shortcut-settings-search-placeholder = Sök efter kommandon eller tangenter
@@ -316,20 +299,3 @@ chart-pie-summary =
     }
 chart-legend-name = Diagramförklaring
 
-data-view-move-submenu = Flytta
-data-view-move-up = Flytta upp
-data-view-move-down = Flytta ned
-data-view-move-to-top = Flytta överst
-data-view-move-to-bottom = Flytta nederst
-data-view-move-left = Flytta åt vänster
-data-view-move-right = Flytta åt höger
-data-view-move-to-start = Flytta till början
-data-view-move-to-end = Flytta till slutet
-data-view-move-into-previous = Flytta in i föregående
-data-view-move-out-one-level = Flytta ut en nivå
-a11y-data-view-moved-to-position = { $name } flyttad till plats { $position } av { $count }
-a11y-data-view-moved-to-position-unnamed = Flyttad till plats { $position } av { $count }
-a11y-data-view-moved-to-level = { $name } flyttad till nivå { $level }
-a11y-data-view-moved-to-level-unnamed = Flyttad till nivå { $level }
-
-table-header-filter-trigger = Filtrera { $column }

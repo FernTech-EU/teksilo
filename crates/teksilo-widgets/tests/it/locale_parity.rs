@@ -70,5 +70,9 @@ fn no_message_is_defined_by_two_widget_crates() {
         ),
         ("teksilo-widgets-fields", teksilo_widgets_fields::LOCALES),
         ("teksilo-widgets-pickers", teksilo_widgets_pickers::LOCALES),
+        (
+            "teksilo-widgets-collections",
+            teksilo_widgets_collections::LOCALES,
+        ),
     ]);
 }

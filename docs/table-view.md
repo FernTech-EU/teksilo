@@ -4,9 +4,9 @@
 # TableView and TreeTableView
 
 Two tabular widgets for Teksilo: a flat
-[`TableView<T>`](../crates/teksilo-widgets/src/table_view.rs) over any
+[`TableView<T>`](../crates/teksilo-widgets-collections/src/table_view.rs) over any
 `ListDataSource<Item = T>` and a hierarchical
-[`TreeTableView<T>`](../crates/teksilo-widgets/src/tree_table_view.rs) over a
+[`TreeTableView<T>`](../crates/teksilo-widgets-collections/src/tree_table_view.rs) over a
 [`SortFilterTreeModel<T>`](../crates/teksilo-data/src/sort_filter_tree_model.rs)
 (`from_projection`), a plain `TreeModel<T>` (`new`), or any `TreeDataSource<Item = T>`
 (`from_source` / `from_source_keyed`).
@@ -137,7 +137,7 @@ automatically:
 no floor above `0.0`, and spacing defaults to `0.0`, a zero-height row is an
 ordinary, supported configuration (a filtered-to-nothing group header, a
 collapsed detail row), not a corner case to route around. The shared
-[`PrefixSumOffsets`](../crates/teksilo-widgets/src/common/row_offsets.rs)
+[`PrefixSumOffsets`](../crates/teksilo-widgets-collections/src/common/row_offsets.rs)
 table underlies both the exact and auto-measure modes and its `row_at(y)` is
 the single place that resolves a pixel coordinate to a row index, it's what
 both a click and a drag-drop hover call, so it is also the raw drop-target
@@ -291,12 +291,12 @@ rebuild when only the focus ring moves, etc.).
 
 | Signal                                                                  | Type                                          | Mutated by                                                | Persist via     |
 |-------------------------------------------------------------------------|-----------------------------------------------|-----------------------------------------------------------|-----------------|
-| [`sort_signal`](../crates/teksilo-widgets/src/table_view.rs)               | `Signal<Option<(String, SortDirection)>>`     | header click cycle, `set_sort`, `clear_sort`              | `SettingsFile<T>` |
-| [`filters_signal`](../crates/teksilo-widgets/src/table_view.rs)            | `Signal<HashMap<String, String>>`             | filter popover, `set_filter`, `clear_filters`             | `SettingsFile<T>` |
-| [`column_widths_signal`](../crates/teksilo-widgets/src/table_view.rs)      | `Signal<HashMap<String, f32>>`                | header drag-resize, `set_column_width`                    | `SettingsFile<T>` |
-| [`column_order_signal`](../crates/teksilo-widgets/src/table_view.rs)       | `Signal<Vec<String>>`                         | header drag-reorder, `set_column_order`                   | `SettingsStore` key (e.g. `table.order`) |
-| [`column_pinning_signal`](../crates/teksilo-widgets/src/table_view.rs)     | `Signal<HashMap<String, PinnedSide>>`         | drag across pane boundary, `set_column_pinning`           | `SettingsFile<T>` |
-| [`focused_cell_signal`](../crates/teksilo-widgets/src/table_view.rs)       | `Signal<Option<(usize, usize)>>`              | keyboard nav, `set_focused_cell`, `clear_focused_cell`, a selection change in a single-selection table | (transient)     |
+| [`sort_signal`](../crates/teksilo-widgets-collections/src/table_view.rs)               | `Signal<Option<(String, SortDirection)>>`     | header click cycle, `set_sort`, `clear_sort`              | `SettingsFile<T>` |
+| [`filters_signal`](../crates/teksilo-widgets-collections/src/table_view.rs)            | `Signal<HashMap<String, String>>`             | filter popover, `set_filter`, `clear_filters`             | `SettingsFile<T>` |
+| [`column_widths_signal`](../crates/teksilo-widgets-collections/src/table_view.rs)      | `Signal<HashMap<String, f32>>`                | header drag-resize, `set_column_width`                    | `SettingsFile<T>` |
+| [`column_order_signal`](../crates/teksilo-widgets-collections/src/table_view.rs)       | `Signal<Vec<String>>`                         | header drag-reorder, `set_column_order`                   | `SettingsStore` key (e.g. `table.order`) |
+| [`column_pinning_signal`](../crates/teksilo-widgets-collections/src/table_view.rs)     | `Signal<HashMap<String, PinnedSide>>`         | drag across pane boundary, `set_column_pinning`           | `SettingsFile<T>` |
+| [`focused_cell_signal`](../crates/teksilo-widgets-collections/src/table_view.rs)       | `Signal<Option<(usize, usize)>>`              | keyboard nav, `set_focused_cell`, `clear_focused_cell`, a selection change in a single-selection table | (transient)     |
 
 ### Adopting signals the application owns
 
@@ -491,7 +491,7 @@ column to sort on.
 ## The header on its own: `TableHeader`
 
 Both views draw their column header with
-[`TableHeader`](../crates/teksilo-widgets/src/table_view/table_header.rs), and
+[`TableHeader`](../crates/teksilo-widgets-collections/src/table_view/table_header.rs), and
 an application can use it by itself, over rows it lays out itself: a section
 list whose group rows span every column, an album card beside its tracks. It
 has the same resize grips, sort cycle, drag-reorder, pinned panes, filter
@@ -518,7 +518,7 @@ let header = TableHeader::new(vec![
 let columns = header.resolved_widths_signal().clone();
 ```
 
-A column is a [`ColumnSpec`](../crates/teksilo-widgets/src/table_view/column.rs):
+A column is a [`ColumnSpec`](../crates/teksilo-widgets-collections/src/table_view/column.rs):
 a `Column<T>` without its cell delegate. It has the same builders and defaults
 for the id, title, `width` / `min_width` / `max_width`, `alignment`,
 `sortable`, `filterable`, `resizable`, `reorderable` and `pinned`, and a
@@ -723,7 +723,7 @@ cursor behind it. The control shows the focus ring; the grid shows none, and
 its selection takes the inactive colour, until focus comes back to it.
 
 The same handler powers both widgets via the
-[`RowNavigator`](../crates/teksilo-widgets/src/table_view/row_navigator.rs)
+[`RowNavigator`](../crates/teksilo-widgets-collections/src/table_view/row_navigator.rs)
 trait, `FlatNavigator` for `TableView`, `TreeNavigator` for
 `TreeTableView`.
 
@@ -863,7 +863,7 @@ Two exceptions narrow a grip:
   for click-to-sort and reorder-drag instead of becoming all grip.
 
 The header strip paints a separator at every column boundary,
-**independent of [`GridLines`](../crates/teksilo-widgets/src/table_view/column.rs)**, in the header the separator
+**independent of [`GridLines`](../crates/teksilo-widgets-collections/src/table_view/column.rs)**, in the header the separator
 *is* the affordance (it is the only thing showing where the grip is), which is
 why every desktop table draws header separators unconditionally. `GridLines`
 stays a body decoration.
@@ -1055,7 +1055,7 @@ PgDn handler uses.
 
 Static numbers (`ROW_HEIGHT`, `HEADER_HEIGHT`, `RESIZE_HANDLE_WIDTH`,
 `GRID_LINE_THICKNESS`, `TREE_INDENT_PER_LEVEL`, …) are `pub const`s in
-[`recipe_table_style`](../crates/teksilo-widgets/src/styles/recipe_table_style.rs)
+[`recipe_table_style`](../crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs)
 They are snapshot at build time, like every other widget. The row and header
 heights a view lays out come from the active `TableStyle`'s `row_height` and
 `header_height`, which `RecipeTableStyle` answers from its `TableRecipe`;

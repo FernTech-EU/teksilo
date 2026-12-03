@@ -76,22 +76,24 @@ pub use teksilo_widgets_pickers::styles::{
     recipe_calendar_style, recipe_color_picker_style, recipe_date_edit_style,
 };
 
-pub mod recipe_combo_box_style;
-pub mod recipe_grid_view_style;
-pub mod recipe_list_container_style;
+// The recipes of `teksilo-widgets-collections`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_collections::styles::{
+    ComboBoxRecipe, RecipeComboBoxStyle, RecipeGridViewStyle, RecipeListContainerStyle,
+    RecipeStandardItemStyle, RecipeTableStyle, StandardItemRecipe, TableRecipe,
+};
+#[doc(inline)]
+pub use teksilo_widgets_collections::styles::{
+    recipe_combo_box_style, recipe_grid_view_style, recipe_list_container_style,
+    recipe_standard_item_style, recipe_table_style,
+};
+
 pub mod recipe_snackbar_style;
 pub mod recipe_splitter_style;
-pub mod recipe_standard_item_style;
 pub mod recipe_tab_style;
-pub mod recipe_table_style;
 pub mod recipe_toast_style;
 
-pub use recipe_combo_box_style::{ComboBoxRecipe, RecipeComboBoxStyle};
-pub use recipe_grid_view_style::RecipeGridViewStyle;
-pub use recipe_list_container_style::RecipeListContainerStyle;
 pub use recipe_snackbar_style::{RecipeSnackbarStyle, SnackbarRecipe};
 pub use recipe_splitter_style::{RecipeSplitterStyle, SplitterRecipe};
-pub use recipe_standard_item_style::{RecipeStandardItemStyle, StandardItemRecipe};
 pub use recipe_tab_style::{RecipeTabStyle, TabRecipe};
-pub use recipe_table_style::{RecipeTableStyle, TableRecipe};
 pub use recipe_toast_style::{RecipeToastStyle, ToastRecipe};

@@ -60,7 +60,7 @@ Tabbing onto the grid says nothing: the table has no name, no cursor and no size
   - `r3 orca-debug.out: '14:07:54.841928 - AXTable: [table] is layout only: True (Doesn't support table interface.)' / '14:07:54.846146 - SPEECH GENERATOR: Results for [table] are pauses only' / '14:07:54.848671 NULL SPEECH: stop'`
   - `tree after the act: "[table] name='' interfaces=['Accessible', 'Component', 'Selection'] attributes={} states=['enabled', 'focusable', 'focused', 'sensitive', 'showing', 'visible']"`
   - `tree-table-view, 3 of 3 runs: '14:13:35.243127 - SPEECH OUTPUT: 'tree table.'' and "[tree table] name='' ... states=[... 'multiselectable' ...]"`
-  - ``crates/teksilo-widgets/src/table_view/widget_impl.rs:1491-1513: the name is set only from `self.a11y_label`, and active_descendant only when `focused_cell` is Some (it is None until an arrow/Tab moves the cursor); tree_table_view/widget_impl.rs:1559-1578 is the same``
+  - ``crates/teksilo-widgets-collections/src/table_view/widget_impl.rs:1491-1513: the name is set only from `self.a11y_label`, and active_descendant only when `focused_cell` is Some (it is None until an arrow/Tab moves the cursor); tree_table_view/widget_impl.rs:1559-1578 is the same``
   - ``examples/data_grid/src/main.rs:223 and examples/tree_table_view/src/main.rs:140 never call `.a11y_label(..)` (table_view.rs:1017, tree_table_view.rs:915)``
   - `Orca /usr/lib/python3/dist-packages/orca/ax_table.py:1060-1082 is_layout_table: no Table interface means layout only unless the table has a name`
   - `a1 tables-grid-cells 'Tab into the table': '14:20:39.565653 object:state-changed:focused 1 [table] ''' then orca-debug.out '14:20:39.604841 - AXTable: [table] is layout only: True (Doesn't support table interface.)' / '14:20:39.606954 - SPEECH GENERATOR: Results for [table] are pauses only'`
@@ -136,7 +136,7 @@ Row selection is never spoken: each change rebuilds the table, and the reader he
   - `r3 Space act: '+95.6 ms object:state-changed:focused 1 [table cell] ''' (a new focus, not a state change); check 'evidence: the focus gains of the act (at most 0)' FAIL`
   - `r3 orca-debug.out: '14:09:10.399590 - SPEECH OUTPUT: '1.'' (Space off), '14:09:14.908672 - SPEECH OUTPUT: '1.'' (Space on), '14:09:24.131253 - SPEECH OUTPUT: '2.'' (Ctrl+A); 'Orca says 'not selected'' FAIL, 'Orca says 'selected'' FAIL`
   - `defunct counts per act (v2/r2/r3 alike): ArrowDown 405 {'label': 193, 'table cell': 175, 'table row': 26, 'column header': 7, 'panel': 1, 'push button': 3}; Space / Space / Shift+Down / Ctrl+A 216 each`
-  - ``crates/teksilo-widgets/src/table_view/widget_impl.rs:205-215 (`rs.observe_for_rebuild` bumps the root `version`, bound at BindingLevel::Rebuild at :19) and table_view/body_pane.rs:256-264 (the same for the body pane): the selected state is baked into freshly built CellA11y/BodyRow nodes instead of being updated on the existing ones``
+  - ``crates/teksilo-widgets-collections/src/table_view/widget_impl.rs:205-215 (`rs.observe_for_rebuild` bumps the root `version`, bound at BindingLevel::Rebuild at :19) and table_view/body_pane.rs:256-264 (the same for the body pane): the selected state is baked into freshly built CellA11y/BodyRow nodes instead of being updated on the existing ones``
   - `Orca scripts/default.py:1487-1527 onSelectedChanged: announces only on a state-changed:selected from the locus of focus; speech_generator.py:1062-1104 _generateUnselectedCell needs a parent with the Selection interface (the row has none)`
   - `a1 tables-grid-selection 'Space unselects row 1': '14:21:55.356743 object:state-changed:focused 1 [table cell]'; ORCA '14:21:55.577957: '1.''; row '1' states lack 'selected' afterwards`
   - `v1 verify-tables-ttv 'Space selects the cursor row': '+19.5 ms object:state-changed:focused 1 [table cell]', Orca 'README.', 28 nodes defunct`
@@ -171,7 +171,7 @@ Tree table: expanded / collapsed and the level are never spoken on Linux; expand
   - `r3 events on ArrowRight: '14:13:48.503815 object:children-changed:add [tree table] -> table row', '14:13:48.508349 object:children-changed:remove [tree table]', '14:13:48.508602 object:state-changed:focused 1 [table cell]'; "35 nodes went defunct in the act: {'<Error>': 23, 'table row': 5, 'column header': 3, 'table cell': 1, 'push button': 2, 'panel': 1}"`
   - `focused cell on 'docs': "states=['enabled', 'focused', 'selectable', 'selected', 'sensitive', 'showing', 'visible'] attributes=None" (no expandable/collapsed state)`
   - `accesskit_atspi_common-0.20.0/src/node.rs:301-386 state(): no State::Expandable/Expanded/Collapsed (grep -i expand finds nothing); node.rs:415-436 attributes(): no level`
-  - `crates/teksilo-widgets/src/tree_table_view/widget_impl.rs:131-182 (a projection change bumps the root version, rebuild at :19)`
+  - `crates/teksilo-widgets-collections/src/tree_table_view/widget_impl.rs:131-182 (a projection change bumps the root version, rebuild at :19)`
   - `a3 tables-ttv-tree 'ArrowRight expands docs': 35 defunct {'column header': 3, 'push button': 2, 'table row': 5, ...}; ORCA '14:39:59.473636: 'docs.''`
   - `a1 note 'on docs: focused [table cell] ... states=['enabled','focused','selectable','selected','sensitive','showing','visible'] attributes=None'`
 - **Reproduced:** 3 of 3 runs (deterministic)
@@ -206,7 +206,7 @@ Sorting, column filters, column resize and column reorder cannot be done from th
   - `3 of 3 runs: "[column header] 'ID' interfaces=['Accessible', 'Component'] attributes={} actions=[] states=['enabled', 'sensitive', 'showing', 'visible'] description=None"; the same for 'Name'`
   - `3 of 3 runs, AT-SPI click on the Name header: "refused: {'path': '/org/a11y/atspi/accessible/0/79228162698731778330639466496', 'name': 'Name', 'role': 'column header'} offers no action on AT-SPI"`
   - `Filter triggers on the bus: "3 [push button] 'Filter' nodes on the bus, states: [['enabled', 'sensitive', 'showing', 'visible'], ...]" (no 'focusable'); the Tab walk goes '+ Append row push button.' then the table`
-  - ``crates/teksilo-widgets/src/table_view/header.rs:1075 `.focusable(false)`; the sort cycle lives only in the PointerUp arm (header.rs ~984-1000); header.rs:1175-1182 advertises Increment/Decrement only; crates/teksilo-widgets/src/table_view/keyboard.rs has no sort/reorder/resize key``
+  - ``crates/teksilo-widgets-collections/src/table_view/header.rs:1075 `.focusable(false)`; the sort cycle lives only in the PointerUp arm (header.rs ~984-1000); header.rs:1175-1182 advertises Increment/Decrement only; crates/teksilo-widgets-collections/src/table_view/keyboard.rs has no sort/reorder/resize key``
   - `accesskit_atspi_common-0.20.0/src/node.rs:532-544: n_actions is 1 only when clickable, and the only action name is 'click'`
   - `a3 'AT-SPI click on the Name header': "refused: {'path': '/org/a11y/atspi/accessible/0/79228162698731778330639466496', 'name': 'Name', 'role': 'column header'} offers no action on AT-SPI"`
   - `a1 filter tree: "push button 'Filter' ... states ['enabled','sensitive','showing','visible'] interfaces ['Accessible','Action','Component'] actions [{'name': 'click'}]"`
@@ -269,7 +269,7 @@ Applying a column filter tears the popover down and drops focus on the silent ta
   - `r3 events: '+139.1 ms object:state-changed:focused 1 [table] ''' then '+139.1 ms object:state-changed:focused 0 [entry] '''`
   - `r3 orca-debug.out: '14:11:18.174322 - AXTable: [table] is layout only: True (Doesn't support table interface.)', '14:11:18.184077 - SPEECH GENERATOR: Results for [table] are pauses only', '14:11:18.186609 - EVENT MANAGER: Ignoring defunct object: [entry]'`
   - `note after Enter: "focused [table] name='' states=['enabled', 'focusable', 'focused', 'sensitive', 'showing', 'visible'] attributes=None interfaces=['Accessible', 'Component', 'Selection']"`
-  - `crates/teksilo-widgets/src/table_view/filter.rs:188-199 (commit on Enter; its own comment says a filter change rebuilds the owning TableView, which tears the popover down); table_view/widget_impl.rs filters_signal effect bumps the root rebuild version`
+  - `crates/teksilo-widgets-collections/src/table_view/filter.rs:188-199 (commit on Enter; its own comment says a filter change rebuilds the owning TableView, which tears the popover down); table_view/widget_impl.rs filters_signal effect bumps the root rebuild version`
   - `v1 verify-tables-filter-cursor 'Enter applies the filter (with a cursor set before)': '14:29:38.322605 object:state-changed:focused 1 [table cell]', 220 defunct {'dialog':1,'entry':1,'status bar':1,'column header':7,...}, ORCA '14:29:38.519800: 'Blake 1.''`
   - `a1 tables-grid-filter Enter: focus '[table]', 'Orca said []', '14:24:04.433638 EVENT MANAGER: Ignoring defunct object: [entry]'`
 - **Reproduced:** 3 of 3 runs
@@ -300,7 +300,7 @@ The filter popover and its field are unnamed, and every trigger is called 'Filte
   - `3 of 3 runs: r3 '14:11:09.714216 - SPEECH OUTPUT: 'Name column header.'', '14:11:09.714261 - SPEECH OUTPUT: 'dialog'', '14:11:09.714281 - SPEECH OUTPUT: 'entry Filter…''`
   - `checks 'the tree holds [dialog] 'Name'' FAIL and 'the tree holds [entry] 'Name'' FAIL (r2, r3)`
   - `r2 tree: "'name': '', 'role': 'dialog'", "'name': '', 'role': 'entry', ... 'attributes': {'placeholder-text': 'Filter…'}", "'name': 'Clear', 'role': 'push button', 'description': 'Clear'", "'name': '', 'role': 'status bar', ... 'extents': [303, 156, 0, 0]"`
-  - `` crates/teksilo-widgets/src/table_view/filter.rs:132 `placeholder: String::from("Filter…")`; header.rs:555 `OverlayTrigger::around(glyph).named(lit!("Filter").resolve_now())` ``
+  - `` crates/teksilo-widgets-collections/src/table_view/filter.rs:132 `placeholder: String::from("Filter…")`; header.rs:555 `OverlayTrigger::around(glyph).named(lit!("Filter").resolve_now())` ``
   - `a1 tree 'activate the Name column's Filter': "[column header] 'Name' > [push button] 'Filter', [dialog] '' {active} > [entry] '' attrs={'placeholder-text': 'Filter…'}, [push button] 'Clear' desc='Clear', [status bar] ''"`
   - `a3 ORCA '14:38:12.808012: 'Name column header.'', '14:38:12.808041: 'dialog'', '14:38:12.808057: 'entry Filter…''`
 - **Reproduced:** 3 of 3 runs
@@ -364,7 +364,7 @@ Multi-line cells are read only up to their first line
   - `r3 orca-debug.out: '14:08:19.869046 - AXObject: find_descendant: found [label: 'Onboarded in batch 1.'] in 0.0016s' then '14:08:19.878594 - SPEECH OUTPUT: 'Onboarded in batch 1.''`
   - `tree-table-view 3 of 3: '14:13:52.721394 - AXObject: find_descendant: found [label: 'README.md'] in 0.0018s' / '14:13:52.728374 - SPEECH OUTPUT: 'README.md.''`
   - `/usr/lib/python3/dist-packages/orca/script_utilities.py:1621-1632 (unnamed table cell: first descendant with displayed text)`
-  - `crates/teksilo-widgets/src/table_view/a11y.rs:96-101 CellA11y::with_name is #[allow(dead_code)]; no cell is ever named`
+  - `crates/teksilo-widgets-collections/src/table_view/a11y.rs:96-101 CellA11y::with_name is #[allow(dead_code)]; no cell is ever named`
   - `a3 ORCA '14:37:38.644568: 'Onboarded in batch 1.'' (Notes of row 2), check 'Orca says 'Pending equipment request'' FAIL`
 - **Reproduced:** 2 of 2 runs (data-grid Notes), 3 of 3 runs (tree-table-view README.md)
 - **Verification:** confirmed. Reproduced: data-grid Notes 3 of 3 (a1/a2/a3); tree-table-view README.md 3 of 3 (a1/a2/a3)
@@ -391,7 +391,7 @@ A multi-row TableView does not say it is multi-selectable
 - **Evidence (`261a218f`):**
   - `3 of 3 runs: 'the tree holds [table] '*'' (state multiselectable) FAIL: 'no such node in the tree after the act'`
   - `data-grid tree: "[table] name='' ... states=['enabled', 'focusable', 'sensitive', 'showing', 'visible']"; tree-table-view: "[tree table] ... states=['enabled', 'focusable', 'focused', 'multiselectable', ...]"`
-  - `crates/teksilo-widgets/src/table_view/widget_impl.rs:1470-1513 has no set_multiselectable; crates/teksilo-widgets/src/tree_table_view/widget_impl.rs:1539-1557 has it`
+  - `crates/teksilo-widgets-collections/src/table_view/widget_impl.rs:1470-1513 has no set_multiselectable; crates/teksilo-widgets-collections/src/tree_table_view/widget_impl.rs:1539-1557 has it`
   - `a1 selection tree: "[table] ... states ['enabled','focusable','sensitive','showing','visible']"; v1 ttv: "[tree table] ... states=['enabled','focusable','focused','multiselectable',...]"`
 - **Reproduced:** 3 of 3 runs (deterministic)
 - **Verification:** corrected by the verifier. Reproduced: 3 of 3 (a1/a2/a3 tables-grid-headers); deterministic Real (data-grid \[table\] states lack multiselectable, tree table has it). Severity lowered: Orca 46.1 speaks multiselectableState only for lists and list boxes (formatting.py:217, 323-327, 943-946), not tables, so no speech is lost on Linux. On Windows, by source, CanSelectMultiple is false (accesskit\_windows node.rs:1417) and the selection event type follows it (adapter.rs:189-199), but row/cell SelectionItem is unsupported there anyway (see tables-03).
@@ -423,7 +423,7 @@ Tab is trapped in the grid: Shift+Tab from the table goes into the first cell, T
   - `3 of 3 runs: 'Shift+Tab from the table' check 'focus lands on [push button] '+ Append row'' FAIL: '+135.8 ms object:state-changed:focused 1 [table cell] ''', r3 '14:10:02.767056 - SPEECH OUTPUT: '1.''`
   - `3 of 3 runs: Ctrl+Tab '14:10:10.433570 - SPEECH OUTPUT: 'Theme combo box.''; Ctrl+Shift+Tab '14:10:18.287582 - SPEECH OUTPUT: '+ Append row push button.''`
   - `tabwalk data-grid: 'Tab 5' focus [table] with nothing spoken, then 'Tab 6' '+111.8 ms object:state-changed:focused 1 [table cell] ''' / 'ORCA SAYS: 'Avery 0.''; tabwalk tree-table-view: 'Tab 3' 'ORCA SAYS: '768 B.''`
-  - ``crates/teksilo-widgets/src/table_view/keyboard.rs:151 `let (row, col) = cursor.unwrap_or((0, 0));` then :439-462 (Tab steps col+1; at the edges `CellsThenRows` returns `Some((row, col))` and stays); column.rs:188-197 default CellsThenRows``
+  - ``crates/teksilo-widgets-collections/src/table_view/keyboard.rs:151 `let (row, col) = cursor.unwrap_or((0, 0));` then :439-462 (Tab steps col+1; at the edges `CellsThenRows` returns `Some((row, col))` and stays); column.rs:188-197 default CellsThenRows``
   - `v1 verify-tables-entry 'plain Tab from the cursor-less table': ORCA '14:28:30.977200: 'Avery 0.''; 'Shift+Tab again at the first cell': '+113.1 ms object:state-changed:focused 1 [table cell]', 216 defunct, ORCA '14:28:38.756945: '1.''`
 - **Reproduced:** 3 of 3 runs (deterministic); the first-Tab skip in 1 tabwalk per package, deterministic by the code
 - **Verification:** confirmed. Reproduced: Shift+Tab into the first cell 3 of 3 (a1/a2/a3 tab-trap); first Tab skips the first cell 3 of 3 (v1/v2/v3 verify-tables-entry: 'Avery 0.'); Shift+Tab at the first cell stays and re-reads 3 of 3
@@ -456,7 +456,7 @@ Every cursor or selection move replaces the whole visible table on the bus (216-
   - `3 of 3 runs: "405 nodes went defunct in the act: {'label': 193, 'table cell': 175, 'table row': 26, 'column header': 7, 'panel': 1, 'push button': 3}" (first ArrowDown), "216 nodes went defunct in the act: {'<Error>': 213, 'table cell': 1, 'panel': 1, 'table row': 1}" (each later move); '222 events on the bus in the act'`
   - `tables-grid-pace 3 of 3: 'Ctrl+ArrowDown: move the cursor without selecting' 'at most 10 nodes are replaced' pass; 'six ArrowDowns at key-repeat pace' said only '11.' with six 'EVENT MANAGER: Ignoring defunct object' lines, e.g. v2 '13:57:49.596626 EVENT MANAGER: Ignoring defunct object: [DEAD]'; 'Orca does not drop the arriving focus as defunct' pass for the stop row`
   - `tree-table-view r3 per act: ArrowDown 28, Down×2 56, ArrowRight on a leaf (column move only) 51, collapse 58 nodes defunct`
-  - `crates/teksilo-widgets/src/table_view/widget_impl.rs:205-215, table_view/body_pane.rs:256-264, tree_table_view/body_pane.rs:246-268 (selection and focused_cell bump the pane's Rebuild version)`
+  - `crates/teksilo-widgets-collections/src/table_view/widget_impl.rs:205-215, table_view/body_pane.rs:256-264, tree_table_view/body_pane.rs:246-268 (selection and focused_cell bump the pane's Rebuild version)`
   - `a1 cells: 'ArrowRight to the Name column' children-changed ['add [table]->[table row]','add [table]->[panel]','remove [table]->[table row]','remove [table]->[panel]']`
   - `a1 pace orca-debug.out '14:26:44.363495 - FOCUS MANAGER: Changing locus of focus from [table cell] to [DEAD]. Notify: True' then '14:26:45.092251 - SPEECH OUTPUT: '11.''`
 - **Reproduced:** 3 of 3 runs
@@ -574,7 +574,7 @@ A live model change the reader did not make re-announces the focused cell and st
 - **Evidence (`261a218f`):**
   - `v1 'a live append ...': '14:30:28.568527 object:state-changed:focused 1 [table cell]', 216 defunct; orca-debug.out '14:30:28.676130 - NULL SPEECH: stop' then '14:30:28.676251 - SPEECH OUTPUT: '1.''`
   - `v2: '14:34:37.944202 NULL SPEECH: stop' / ''1.''; v3: '14:36:41.692516 NULL SPEECH: stop' / ''1.'' (and the same for each second append)`
-  - `crates/teksilo-widgets/src/table_view/widget_impl.rs:136-202: any DataChange from the source bumps the root's Rebuild-bound version (v_for_data.set(next) at :200)`
+  - `crates/teksilo-widgets-collections/src/table_view/widget_impl.rs:136-202: any DataChange from the source bumps the root's Rebuild-bound version (v_for_data.set(next) at :200)`
 - **Reproduced:** 3 of 3 runs, 6 of 6 appends
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Do not rebuild realised rows on a change outside them (or keep cell nodes and update in place); at least keep the focused cell's node id stable across a rebuild so no focus event is emitted.

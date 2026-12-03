@@ -178,11 +178,11 @@ The rightmost column records what the previous revision got wrong about each.
 | G9 | 1.3.1 / 3.3.2 — DateEdit collapses its redundant middle node | [date_edit.rs](../../crates/teksilo-widgets-pickers/src/date_edit.rs); test `date_edit_collapses_middle_container_node` | Line drift only |
 | G10 | 1.3.5 Input purpose → specialised AT roles | `InputPurpose` at [text_input_field.rs:120-149](../../crates/teksilo-widgets-text/src/primitives/text_input_field.rs) | Line drift, **and the stated blocker is wrong** — see §5.14 |
 | G12 | 1.4.13 Content on hover or focus | No-dismiss-on-anchor-leave at [overlay_impl.rs:1615-1645](../../crates/teksilo-core/src/widget_tree/overlay_impl.rs); 100 ms grace at `:486-494`; bounds check at [widget_tree.rs:1029-1055](../../crates/teksilo-core/src/widget_tree.rs) | **The verdict was wrong when written.** G12 closed *hoverable*; *dismissible* and *persistent* were both still broken and were fixed a month later by `55eb6de4` — see §7 |
-| G13 | 1.4.1 / 1.4.11 + high contrast | `for_high_contrast()` at [theme.rs:230-259](../../crates/teksilo-tokens/src/theme.rs); OS re-query in [window_manager.rs](../../crates/teksilo-app/src/window_manager.rs); list/tree selection boundary at [recipe_standard_item_style.rs:133-166](../../crates/teksilo-widgets/src/styles/recipe_standard_item_style.rs) | Line drift. `for_high_contrast()` hardcoded IntUI hexes and applied them to whatever preset was active; it now lifts the active palette's own colours, see §5.6 |
+| G13 | 1.4.1 / 1.4.11 + high contrast | `for_high_contrast()` at [theme.rs:230-259](../../crates/teksilo-tokens/src/theme.rs); OS re-query in [window_manager.rs](../../crates/teksilo-app/src/window_manager.rs); list/tree selection boundary at [recipe_standard_item_style.rs:133-166](../../crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs) | Line drift. `for_high_contrast()` hardcoded IntUI hexes and applied them to whatever preset was active; it now lifts the active palette's own colours, see §5.6 |
 | G14 | 3.2.1 On focus — debug warning for context change | [focus_impl.rs](../../crates/teksilo-core/src/widget_tree/focus_impl.rs), [event_context.rs](../../crates/teksilo-core/src/widget/event_context.rs) | Line drift only |
 | G15 | 4.1.2 — bound `access_*` props at `AccessibilityOnly` | `register_access_prop_bindings` at [widget_tree.rs:2298-2314](../../crates/teksilo-core/src/widget_tree.rs); test `bound_access_label_change_dirties_accessibility_tree` in [pointer_router.rs](../../crates/teksilo-core/src/widget_tree/pointer_router.rs) | Line drift. G15 covered *override* props only — the editors' own caret signals had the identical defect and were fixed later (`2f305370`) |
 | G16 | 2.3.3 — overlay fades snap under reduced motion | [overlay_impl.rs](../../crates/teksilo-core/src/widget_tree/overlay_impl.rs) (`attach_overlay_fade`, `process_tooltips_impl`) | Previous revision cited a file `process_tooltips_impl.rs` that does not exist — it is a function inside `overlay_impl.rs` |
-| G17 | 1.3.2 Meaningful sequence — `accessibility_children()` | Trait method at [widget.rs:439](../../crates/teksilo-core/src/widget.rs), honoured at [accessibility_impl.rs:499](../../crates/teksilo-core/src/widget_tree/accessibility_impl.rs), overridden at [table_view.rs:2713](../../crates/teksilo-widgets/src/table_view.rs) and [tree_table_view.rs:2673](../../crates/teksilo-widgets/src/tree_table_view.rs) | Line drift only. The "exactly one walker call site" claim re-verified and holds |
+| G17 | 1.3.2 Meaningful sequence — `accessibility_children()` | Trait method at [widget.rs:439](../../crates/teksilo-core/src/widget.rs), honoured at [accessibility_impl.rs:499](../../crates/teksilo-core/src/widget_tree/accessibility_impl.rs), overridden at [table_view.rs:2713](../../crates/teksilo-widgets-collections/src/table_view.rs) and [tree_table_view.rs:2673](../../crates/teksilo-widgets-collections/src/tree_table_view.rs) | Line drift only. The "exactly one walker call site" claim re-verified and holds |
 | — | 2.5.8 Target size — Compact icon button 22→24 dp | `ICON_BUTTON_SIZE_COMPACT = 24.0` in [recipe_icon_button_style.rs](../../crates/teksilo-widgets-controls/src/styles/recipe_icon_button_style.rs), projected per density by `IconButtonRecipe::for_tokens` | Holds for the default recipe, and 24 dp is the AA floor — not a compromise. **A shipped preset can still undercut it:** `macos_icon_button_style_for` paints 18 dp at `IconButtonSize::Compact` ([metrics.rs](../../crates/teksilo-theme-macos/src/styles/metrics.rs)) deliberately, to reproduce AppKit's own metric. `IconButton` implements neither `hit_outset` nor `HitTarget`, so nothing widens it for a mouse — the miss-only slop pass is 0 dp for a precise pointer at every density by design. See §3.2 |
 
 There is no G11 row and never was one in this revision: G11 was the label for the
@@ -550,14 +550,14 @@ Chart tooltips still bypass the tooltip pipeline (1.4.13).
 ### 5.3 Colour-only selection: TableView/TreeTableView — WCAG 1.4.1 / 1.4.11 · framework
 
 `RecipeTableStyle::make_row_background`
-([recipe_table_style.rs:182-233](../../crates/teksilo-widgets/src/styles/recipe_table_style.rs))
+([recipe_table_style.rs:182-233](../../crates/teksilo-widgets-collections/src/styles/recipe_table_style.rs))
 still ends in a single `RectWidget::new().background(ColorProp::DynamicSurfaceRole(role))`
 with no border call. It gained window-active/view-focus awareness since (`Selected` vs
 `SelectedInactive`), which changes the code but not the finding.
 
 **A correction to the previous revision's recommendation:** the stock views also paint
 the band directly via `canvas.fill_rect` at
-[table_view.rs:2465-2491](../../crates/teksilo-widgets/src/table_view.rs), so a fix must
+[table_view.rs:2465-2491](../../crates/teksilo-widgets-collections/src/table_view.rs), so a fix must
 touch **both** the recipe style and the widget's own paint path — porting
 `border_color(BorderRole::Focused).border_width(selection_edge_width)` from
 `recipe_standard_item_style.rs:133-166` into `make_row_background` alone is not enough.

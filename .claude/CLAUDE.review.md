@@ -291,9 +291,9 @@ Widgets / primitives:
 - Reference widget (Button): `crates/teksilo-widgets-controls/src/button.rs`
 - Layout primitives: `crates/teksilo-widgets/src/primitives/`
 - Data models: `crates/teksilo-data/src/` (`list_model.rs`, `tree_model.rs`, `tree_slice.rs`, `selection_model.rs`, `sort_filter_*.rs`, `checked_model.rs`, `tree_checked_model.rs`, `check_state.rs`)
-- Standard row items: `crates/teksilo-widgets/src/standard_item.rs`
-- TableView: `crates/teksilo-widgets/src/table_view.rs` + `table_view/`
-- TreeTableView: `crates/teksilo-widgets/src/tree_table_view.rs`
+- Standard row items: `crates/teksilo-widgets-collections/src/standard_item.rs`
+- TableView: `crates/teksilo-widgets-collections/src/table_view.rs` + `table_view/`
+- TreeTableView: `crates/teksilo-widgets-collections/src/tree_table_view.rs`
 - GridView: `crates/teksilo-widgets/src/` (grid view + `primitives/`)
 - Toast/notifications: `crates/teksilo-widgets/src/toast.rs` + `toast/`, `notification.rs` + `notification/`
 - Menus (native + in-window): `crates/teksilo-widgets-base/src/menu.rs` + `menu/`, `menu_bar.rs`
