@@ -7,7 +7,7 @@ Every public type in `teksilo-settings`, grouped by category. Each page links to
 
 ## Collection
 
-- [Keyed](list.md) — `PersistedListModel<T>` — bridge between a reactive `ListModel<T>` and a single TOML file, merging by **op**, not by…
+- [Keyed](list.md) — `PersistedListModel<T>` — bridge between a reactive `ListModel<T>` and a single TOML file, merging by **op**, not by whole-document snapshot
 
 ## Stores & services
 

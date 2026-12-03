@@ -28,6 +28,7 @@ by `Avatar`. Other widgets that want a non-rectangular image silhouette
 can call `apply_alpha_mask` and `center_crop_square` directly.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::image_mask::{ImageMaskShape, apply_alpha_mask};
 let mut pixels = vec![255u8; 32 * 32 * 4]; // opaque white 32×32
 apply_alpha_mask(&mut pixels, 32, 32, ImageMaskShape::Circle);

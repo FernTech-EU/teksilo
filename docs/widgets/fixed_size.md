@@ -35,6 +35,7 @@ relayout automatically. Unbound dimensions still fall back to the child's
 natural size.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{FixedSize, RectWidget};
 # use teksilo_core::signal::Signal;
 let sidebar_width = Signal::new(240.0_f32);

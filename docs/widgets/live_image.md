@@ -89,6 +89,7 @@ and win over the mode. Inside the box the picture is placed by an
 its edges snap to the device-pixel grid.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 use teksilo_widgets::primitives::live_image::{LiveImage, LiveImageSizing};
 use teksilo_widgets::primitives::live_image::{LiveImageSource, LivePixelFormat};
 use teksilo_widgets::primitives::ImageFit;

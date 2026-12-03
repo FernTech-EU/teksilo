@@ -70,8 +70,9 @@ derived from a stale position. The one requirement is that an item's
 always true for a `ListModel`.
 
 ```rust
-# use teksilo_widgets::Repeater;
-# use teksilo_widgets::primitives::TextWidget;
+# extern crate teksilo_widgets_collections as teksilo_widgets;
+# use teksilo_widgets::repeater::Repeater;
+# use teksilo_widgets_base::primitives::TextWidget;
 # use teksilo_data::ListModel;
 # use teksilo_i18n::lit;
 let model: ListModel<u32> = ListModel::from_vec(vec![1, 2, 3]);

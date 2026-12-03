@@ -5,7 +5,7 @@
 
 Every public widget in `teksilo-widgets`, grouped by category. Each page links to its full rustdoc API reference.
 
-## Layout primitives: `crates/teksilo-widgets/src/primitives/`
+## Layout primitives: `crates/teksilo-widgets-base/src/primitives/`
 
 - [AspectRatio](aspect_ratio.md) — AspectRatio — a single-child wrapper that constrains layout to a fixed width-to-height ratio
 - [Center](center.md) — Center — a single-child wrapper that centers its child within the available space
@@ -99,7 +99,7 @@ Every public widget in `teksilo-widgets`, grouped by category. Each page links t
 - [LogView](log_view.md) — `LogView` — a read-only, append-only, tail-following streaming view
 - [PasswordField](password_field.md) — `PasswordField` — secure single-line text entry with a reveal toggle, masking, Caps Lock warning, and clipboard protection
 - [RichTextEditor](rich_text.md) — Rich text editor and viewer widget
-- [SearchField](search_field.md) — SearchField — a `TextInput` preset configured for search workflows: leading magnifier glyph, default-on clear-X, and an optional anchored suggestions…
+- [SearchField](search_field.md) — SearchField — a `TextInput` preset configured for search workflows: leading magnifier glyph, default-on clear-X, and an optional anchored suggestions popover…
 - [SpinBox](spin_box.md) — `SpinBox` — numeric input with increment/decrement buttons
 - [TextInput](text_input.md) — `TextInput` — styled single-line text field composite
 
@@ -148,7 +148,7 @@ Every public widget in `teksilo-widgets`, grouped by category. Each page links t
 - [TreeTableView](tree_table_view.md) — `TreeTableView<T>` — hierarchical multi-column data table with expand/collapse
 - [TreeView](tree_view.md) — TreeView — a virtualized, expandable/collapsible hierarchical list widget
 
-## Animation wrappers: `crates/teksilo-widgets/src/animations/`
+## Animation wrappers: `crates/teksilo-widgets-base/src/animations/`
 
 - [Blur](blur.md) — `Blur` — a wrapper widget that applies a Gaussian-equivalent blur to its child subtree, driven by a `Prop<f32>` radius (in logical pixels)
 - [Collapse](collapse.md) — `Collapse` — a wrapper widget that animates its child between hidden and natural size when an external `Signal<bool>` toggles
@@ -176,7 +176,7 @@ Every public widget in `teksilo-widgets`, grouped by category. Each page links t
 - [ActivateOn](data_views.md) — Shared substrate for the data views' source-owned drag-and-drop + lazy loading
 - [CodeEditorHandle](code_editor.md) — Multi-line plain-text and code editing surfaces
 - [EditSource](edit_source.md) — `EditSource`: the input route a piece of text reached a text surface by
-- [FormatShortcut](editor_shortcuts.md) — The editors' own rebindable commands: bold and the rest of `RichTextEditor`'s formatting (`FormatShortcut`), comment and…
+- [FormatShortcut](editor_shortcuts.md) — The editors' own rebindable commands: bold and the rest of `RichTextEditor`'s formatting (`FormatShortcut`), comment and duplicate in `CodeEditor`…
 - [NotificationEntry](notification.md) — Persistent notification archive — the storage and data-model layer backing `NotificationLog`, `NotificationCenterButton`, and `NotificationLogDialog`
 - [PopoverSurface](popover_surface.md) — `PopoverSurface` — the themed panel a popover's content sits in
 - [TextBaseDirection](text_base_direction.md) — The base direction of a text a user types: the direction its paragraph reads in, which decides where the text starts, where an empty field puts its caret, and…
@@ -188,7 +188,7 @@ Every public widget in `teksilo-widgets`, grouped by category. Each page links t
 
 ## TableView (submodule)
 
-- [TableHeader](table_header.md) — `TableHeader` — the column header strip of `TableView` and `TreeTableView`, and a widget of its own for an…
+- [TableHeader](table_header.md) — `TableHeader` — the column header strip of `TableView` and `TreeTableView`, and a widget of its own for an application that lays out its own rows under…
 
 ## TitleBar (submodule)
 

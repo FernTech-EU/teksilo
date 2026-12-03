@@ -47,7 +47,8 @@ paths exist internally:
   the track plus a proportional fill rect.
 
 ```rust
-# use teksilo_widgets::ProgressBar;
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::progress_bar::ProgressBar;
 # use teksilo_core::signal::Signal;
 // Static determinate bar at 70 %:
 let _bar = ProgressBar::new(0.7).thickness(6.0);

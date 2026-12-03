@@ -49,7 +49,8 @@ reader can review the text by character, word and line rather than only
 hear it.
 
 ```rust
-# use teksilo_widgets::Badge;
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::badge::Badge;
 # use teksilo_i18n::lit;
 # use teksilo_tokens::Color;
 let _badge = Badge::new(lit!("NEW"))

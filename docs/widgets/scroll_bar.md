@@ -76,6 +76,7 @@ advertised on the parent `ScrollView` node, not on the bar, so screen readers
 navigate the content region directly without stopping on the thumb.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::scroll_bar::{ScrollBar, ScrollBarOrientation, ScrollBarVariant};
 # use teksilo_core::signal::Signal;
 let position = Signal::new(0.0_f32);

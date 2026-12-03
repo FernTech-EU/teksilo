@@ -49,6 +49,7 @@ For claiming *all* remaining stack space and then centering within it, use
 `Expand` wrapping `Center` instead.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{Center, RectWidget};
 // Center a rect in the full slot provided by its parent
 let _centered = Center::new().child(RectWidget::new());

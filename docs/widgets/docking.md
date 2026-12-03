@@ -470,6 +470,7 @@ it removes the hand-picked-`u64`-literal collision hazard entirely.
 way apps already declare their `DockWidgetId`s.
 
 ```
+# extern crate teksilo_widgets_containers as teksilo_widgets;
 # use teksilo_widgets::docking::DockActionId;
 const SETTINGS: DockActionId = DockActionId::named("app.settings");
 assert_eq!(SETTINGS, DockActionId::named("app.settings"));

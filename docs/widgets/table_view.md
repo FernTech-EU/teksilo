@@ -302,8 +302,9 @@ the next layout pass, after row measurement and scroll anchoring, so they
 may follow a model change in the same turn, or be called before mount:
 
 ```rust
+# extern crate teksilo_widgets_collections as teksilo_widgets;
 # use teksilo_data::ListModel;
-# use teksilo_widgets::TableView;
+# use teksilo_widgets::table_view::TableView;
 # let model: ListModel<String> = ListModel::new();
 let table = TableView::new(model.clone());
 let handle = table.handle();
@@ -1096,8 +1097,9 @@ request replaces an earlier pending one. A request on a table with no rows
 is dropped; a row past the end reveals the last row.
 
 ```rust
+# extern crate teksilo_widgets_collections as teksilo_widgets;
 # use teksilo_data::ListModel;
-# use teksilo_widgets::TableView;
+# use teksilo_widgets::table_view::TableView;
 # let model: ListModel<String> = ListModel::new();
 let table = TableView::new(model);
 let handle = table.handle();

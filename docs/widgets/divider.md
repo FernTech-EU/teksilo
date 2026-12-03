@@ -43,6 +43,7 @@ The widget emits `Role::Splitter`, which matches the ARIA separator pattern
 and signals a structural boundary to screen readers.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::Divider;
 // Horizontal rule between two content sections
 let _rule = Divider::new();

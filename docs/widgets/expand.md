@@ -44,6 +44,7 @@ basis where the child's natural size acts as a floor before flex slack is
 added.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{HStack, Expand, RectWidget};
 // Two panels sharing horizontal space in a 1:2 ratio
 let _row = HStack::new()

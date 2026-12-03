@@ -45,6 +45,7 @@ voice output both have a human-readable form. Selected swatches
 append a localized "selected" suffix to their announced name.
 
 ```rust
+# extern crate teksilo_widgets_pickers as teksilo_widgets;
 # use teksilo_widgets::color_picker::ColorSwatch;
 # use teksilo_tokens::Color;
 let _swatch = ColorSwatch::new(Color::new(0.21, 0.52, 0.89, 1.0))

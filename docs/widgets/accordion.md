@@ -64,6 +64,7 @@ announced with the region's name only. Space/Enter toggle the disclosure; AT
 focus (not on pointer clicks), matching the IntUI convention.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::accordion::Accordion;
 # use teksilo_core::signal::Signal;
 # use teksilo_i18n::lit;

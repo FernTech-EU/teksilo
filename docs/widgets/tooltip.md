@@ -50,6 +50,7 @@ mutually exclusive (last-one-wins): each setter clears the others.
 #### Example — plain tooltip
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::tooltip::TooltipWidget;
 # use teksilo_i18n::lit;
 let _tip = TooltipWidget::new(lit!("Save the current file"));

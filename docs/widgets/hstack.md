@@ -34,6 +34,7 @@ overridden per-container or per-child.
 For a vertical counterpart see `VStack`.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{HStack, TextWidget, Spacer};
 # use teksilo_i18n::lit;
 let _row = HStack::new()

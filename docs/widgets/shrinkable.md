@@ -51,6 +51,7 @@ B's). B then loses only a sub-pixel amount until A reaches its floor, and takes
 the rest of the deficit from there.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{HStack, Shrinkable, TextWidget};
 # use teksilo_i18n::lit;
 // The label shrinks as far as 48 dp; the button stays rigid.
@@ -80,6 +81,7 @@ across shrinkable children proportional to their shrink weight, never below
 the floor set here.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{HStack, Shrinkable, TextWidget, IconWidget};
 # use teksilo_i18n::lit;
 # let long_label = TextWidget::new(lit!("A very long label that may need to shrink"));

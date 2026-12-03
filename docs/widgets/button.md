@@ -97,7 +97,8 @@ Keyboard: Space / Enter activate; the lone-KeyUp guard prevents spurious
 re-activation when a shortcut consumes the KeyDown and returns focus here.
 
 ```rust
-# use teksilo_widgets::{Button, ButtonVariant};
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::button::{Button, ButtonVariant};
 # use teksilo_i18n::lit;
 # use teksilo_core::Intent;
 let _btn = Button::new(lit!("Save"))

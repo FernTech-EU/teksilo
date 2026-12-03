@@ -50,6 +50,7 @@ the active density rather than to the call site. Route it through
 recipe does; see `docs/density-and-targets.md`.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{MinSize, icon_widget::IconWidget};
 # use teksilo_core::styles::density::density_min_size;
 # use teksilo_tokens::{InputTokens, TargetAxes, TargetDensity};

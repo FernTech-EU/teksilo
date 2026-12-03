@@ -59,8 +59,9 @@ string. When checkable and unchecked, `set_disabled()` is set on the
 group node so assistive technology announces the cluster as unavailable.
 
 ```rust
-# use teksilo_widgets::GroupBox;
-# use teksilo_widgets::primitives::TextWidget;
+# extern crate teksilo_widgets_containers as teksilo_widgets;
+# use teksilo_widgets::group_box::GroupBox;
+# use teksilo_widgets_base::primitives::TextWidget;
 # use teksilo_i18n::lit;
 let _w = GroupBox::new(lit!("Indentation"))
     .child(TextWidget::new(lit!("Tab width: 4")));

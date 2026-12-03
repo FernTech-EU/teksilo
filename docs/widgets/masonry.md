@@ -33,6 +33,7 @@ spacing are independently configurable. RTL layout mirrors the
 column order so the first logical child still goes to the leading edge.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::masonry::MasonryLayout;
 # use teksilo_widgets::primitives::TextWidget;
 # use teksilo_i18n::lit;

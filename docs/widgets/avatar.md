@@ -56,7 +56,8 @@ presence indicator (Online / Offline / Away / Busy) and outer ring.
 Can be made activable to serve as a user-menu trigger.
 
 ```rust
-# use teksilo_widgets::{Avatar, AvatarPresence, AvatarSize};
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::avatar::{Avatar, AvatarPresence, AvatarSize};
 # use teksilo_canvas::raster::RasterIcon;
 # use teksilo_i18n::lit;
 # use teksilo_core::Intent;

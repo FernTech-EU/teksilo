@@ -45,6 +45,7 @@ overflow — `ColumnFlow` reports its true content height (the tallest
 column), so the scroll extent is correct.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::column_flow::ColumnFlow;
 # use teksilo_widgets::primitives::TextWidget;
 # use teksilo_widgets::scroll_area::ScrollArea;

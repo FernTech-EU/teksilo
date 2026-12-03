@@ -38,6 +38,7 @@ gap; use `HStack` for the horizontal
 counterpart.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{VStack, TextWidget};
 # use teksilo_i18n::lit;
 let _col = VStack::new()

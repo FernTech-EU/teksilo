@@ -36,6 +36,7 @@ whose items vary in width and should reflow as the container resizes.  For
 a fixed grid use `crate::primitives::Grid` instead.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{Wrap, TextWidget};
 # use teksilo_i18n::lit;
 let _chips = Wrap::new()

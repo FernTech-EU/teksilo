@@ -216,8 +216,9 @@ measurement and scroll anchoring, so they may follow an expansion in the
 same turn, or be called before mount:
 
 ```rust
+# extern crate teksilo_widgets_collections as teksilo_widgets;
 # use teksilo_data::TreeModel;
-# use teksilo_widgets::TreeTableView;
+# use teksilo_widgets::tree_table_view::TreeTableView;
 # let model: TreeModel<String> = TreeModel::new();
 let view = TreeTableView::new(model);
 let handle = view.handle();
@@ -1218,8 +1219,9 @@ layout, and a later request replaces an earlier pending one. A request on a
 view with no rows is dropped; a row past the end reveals the last row.
 
 ```rust
+# extern crate teksilo_widgets_collections as teksilo_widgets;
 # use teksilo_data::TreeModel;
-# use teksilo_widgets::TreeTableView;
+# use teksilo_widgets::tree_table_view::TreeTableView;
 # let model: TreeModel<String> = TreeModel::new();
 let view = TreeTableView::new(model);
 let handle = view.handle();

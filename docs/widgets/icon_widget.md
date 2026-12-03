@@ -79,6 +79,7 @@ announce nothing. The parent widget (e.g. `Button`, `IconButton`) is
 responsible for the accessible label.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::icon_widget::{IconWidget, IconMode};
 # use teksilo_tokens::TextRole;
 let _check = IconWidget::checkmark(20.0);

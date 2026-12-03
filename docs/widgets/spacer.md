@@ -29,6 +29,7 @@ imposing a cross-axis floor. `min_length` sets a hard
 minimum so the gap never collapses below a fixed amount under tight layout.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{HStack, Spacer, TextWidget};
 # use teksilo_i18n::lit;
 // Title hugs the leading edge, badge is pushed to the trailing edge.

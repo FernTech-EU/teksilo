@@ -92,6 +92,7 @@ and limit fields. Advertises `ScrollUp` / `ScrollDown` / `ScrollLeft` /
 (NVDA, JAWS, VoiceOver) know which directions are reachable.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::scroll_area::{ScrollArea, ScrollBarMode};
 # use teksilo_widgets::primitives::MinSize;
 let _w = ScrollArea::new()

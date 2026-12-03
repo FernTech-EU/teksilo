@@ -36,6 +36,7 @@ for animated or data-driven constraints.
 For the inverse operation (ensuring a minimum size) see `MinSize`.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{MaxSize, TextWidget};
 # use teksilo_i18n::lit;
 // Cap a text widget to 240 logical pixels wide.

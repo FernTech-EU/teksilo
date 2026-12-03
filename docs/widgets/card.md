@@ -51,7 +51,8 @@ Announces as `Role::Group`. The slots' own accessibility nodes are
 included in the subtree; the card itself carries no additional AT name.
 
 ```rust
-# use teksilo_widgets::Card;
+# extern crate teksilo_widgets_base as teksilo_widgets;
+# use teksilo_widgets::card::Card;
 # use teksilo_core::styles::CardVariant;
 # use teksilo_widgets::primitives::TextWidget;
 # use teksilo_i18n::lit;

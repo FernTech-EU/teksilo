@@ -80,8 +80,9 @@ icon stays at full visual weight (Primary at rest), the right default
 for stand-alone toolbar / menu rows.
 
 ```rust
-# use teksilo_widgets::{IconButton};
-# use teksilo_widgets::primitives::IconWidget;
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::icon_button::IconButton;
+# use teksilo_widgets_base::primitives::IconWidget;
 # use teksilo_i18n::lit;
 # use teksilo_core::Intent;
 # const MY_SVG: &str = "<svg xmlns='http://www.w3.org/2000/svg'/>";
@@ -104,7 +105,8 @@ Common roles ship with the appropriate icon and an i18n tooltip
 call `.embedded()`, `.toolbar()`, `.large()`, etc. to configure:
 
 ```rust
-# use teksilo_widgets::IconButton;
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::icon_button::IconButton;
 # use teksilo_core::signal::Signal;
 # let visible = Signal::new(false);
 let _w = IconButton::browse().embedded();           // 24 dp, dim — TextInput trailing
@@ -131,8 +133,20 @@ Host widgets that accept icon buttons follow the `trailing_slot`
 convention established by `TabWidget`:
 
 ```rust
-# use teksilo_widgets::{IconButton, TextInput};
-# use teksilo_widgets::primitives::HStack;
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::icon_button::IconButton;
+# use teksilo_core::widget::Widget;
+# // `TextInput` belongs to a widget crate above this one, so this example
+# // compiles against a stand-in with its constructor and slot. Its twin,
+# // compiled against the real `TextInput`, is the test in
+# // crates/teksilo-widgets-fields/tests/it/icon_button_slot_example.rs:
+# // change the two together.
+# struct TextInput;
+# impl TextInput {
+#     fn new(_value: Signal<String>) -> Self { TextInput }
+#     fn trailing_slot(self, _slot: impl Widget + 'static) -> Self { self }
+# }
+# use teksilo_widgets_base::primitives::HStack;
 # use teksilo_core::signal::Signal;
 # use teksilo_core::Intent;
 # let value = Signal::new(String::new());
@@ -520,8 +534,9 @@ Call `BuiltInIcons::set_global` at app startup (before creating any
 built-in buttons) to replace the default icon set:
 
 ```rust
-# use teksilo_widgets::{BuiltInIcons};
-# use teksilo_widgets::primitives::IconWidget;
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::icon_button::BuiltInIcons;
+# use teksilo_widgets_base::primitives::IconWidget;
 # const MY_BROWSE_SVG: &str = "<svg xmlns='http://www.w3.org/2000/svg'/>";
 # const MY_CLEAR_SVG: &str = "<svg xmlns='http://www.w3.org/2000/svg'/>";
 BuiltInIcons::set_global(BuiltInIcons {

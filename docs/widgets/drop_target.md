@@ -13,7 +13,7 @@
 | ---: | :--- |
 | `fn` | [`band_depth`](#band_depth) — The depth of one edge band along the axis it is measured on: the caller's fraction of the extent, raised to `floor` when that fraction does not reach it |
 | `fn` | [`region_at_floored`](#region_at_floored) — `region_at` with `band_depth`'s floor applied per axis |
-| `fn` | [`region_rect_floored`](#region_rect_floored) — `region_rect` with `band_depth`'s floor applied per axis — the paint side of `region_at_floored`, so the zone a user… |
+| `fn` | [`region_rect_floored`](#region_rect_floored) — `region_rect` with `band_depth`'s floor applied per axis — the paint side of `region_at_floored`, so the zone a user sees stays the zone that drops |
 | `struct` | [`DropRegionSpec`](#dropregionspec) — Per-region configuration for a multi-zone `DropTarget`: an optional hint plus a reactive enabled flag |
 | `struct` | [`DropTarget`](#droptarget) — A transparent container that turns its child into a drop target |
 

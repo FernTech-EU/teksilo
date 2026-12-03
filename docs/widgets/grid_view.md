@@ -13,7 +13,7 @@ Virtualized 2D tile grid bound to a `ListModel<T>` / `ListDataSource`.
 | ---: | :--- |
 | `struct` | [`TileContext`](#tilecontext) — Context passed to the tile delegate for each realized tile |
 | `struct` | [`GridView`](#gridview) — A virtualized 2D tile grid backed by a `ListModel<T>` |
-| `struct` | [`GridViewHandle`](#gridviewhandle) — A handle on a `GridView`'s scroll position, for a caller outside the widget: a toolbar, a "show current" command, a search result, an… |
+| `struct` | [`GridViewHandle`](#gridviewhandle) — A handle on a `GridView`'s scroll position, for a caller outside the widget: a toolbar, a "show current" command, a search result, an observer of the… |
 | `enum` | [`GridTabTraversal`](#gridtabtraversal) — How Tab moves out of (or within) the grid |
 | `trait` | [`SectionProvider`](#sectionprovider) — Partitions a flat model into display sections |
 | `struct` | [`GroupingSections`](#groupingsections) — A `SectionProvider` built by partitioning consecutive equal-key runs of an (already ordered) model |

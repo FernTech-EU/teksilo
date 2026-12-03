@@ -12,7 +12,7 @@ Debounced, **cross-process-safe** atomic file writer.
 | `enum` | [`FlushError`](#flusherror) — Errors surfaced by `DebouncedWriter::flush_now` |
 | `type` | [`WriteFailureSink`](#writefailuresink) — Invoked (off the caller's thread — on the shared worker thread) when a `DebouncedWriter`'s queued patches are **permanently** discarded: either `flush_writer`… |
 | `fn` | [`set_write_failure_sink`](#set_write_failure_sink) — Register a process-wide sink invoked whenever any `DebouncedWriter` permanently discards a queued write (see `WriteFailureSink`) |
-| `type` | [`LandedStamp`](#landedstamp) — The `(mtime, len)` stamp `disk_stamp` computes for a settings file — named so every `Arc<Mutex<...>>` wrapping it (here and in `WindowStateService`) reads as… |
+| `type` | [`LandedStamp`](#landedstamp) — The `(mtime, len)` stamp `disk_stamp` computes for a settings file, named so an `Arc<Mutex<...>>` wrapping it reads as one term instead of clippy's… |
 | `type` | [`WriteLandedSink`](#writelandedsink) — Invoked on the shared worker thread the instant a `DebouncedWriter`'s queued patches land successfully, with the fresh on-disk `(mtime, len)` stamp (one extra… |
 | `struct` | [`DebouncedWriter`](#debouncedwriter) — Atomic, debounced single-file writer |
 | `fn` | [`flush_every_writer`](#flush_every_writer) — Force the queued patches of every writer in the process to disk synchronously, whoever owns it: for a process about to end without dropping its writers (a… |
@@ -175,10 +175,9 @@ pub fn set_write_failure_sink(sink: WriteFailureSink);
 
 **Import:** `use teksilo::settings::LandedStamp;`
 
-The `(mtime, len)` stamp `disk_stamp` computes for a settings file —
-named so every `Arc<Mutex<...>>` wrapping it (here and in
-`WindowStateService`) reads as one term instead of clippy's
-`type_complexity`-tripping nested-generics spelling.
+The `(mtime, len)` stamp `disk_stamp` computes for a settings file,
+named so an `Arc<Mutex<...>>` wrapping it reads as one term instead of
+clippy's `type_complexity`-tripping nested-generics spelling.
 
 ```rust
 pub type LandedStamp = (Option<SystemTime>, Option<u64>);
@@ -196,8 +195,13 @@ stamp (one extra `fs::metadata`, computed once, right after the write —
 negligible cost). The write-side analogue of `WriteFailureSink`. `Send +
 Sync` because it runs off the caller's thread — a consumer that needs to
 update `!Send` state (an `Rc<Cell<_>>`) must copy the value out on its
-own thread the next time it looks (see
-`WindowStateService::reload_from_disk`).
+own thread the next time it looks.
+
+The stamp says the write landed. It does not say that the file now holds
+what the caller has in memory: the write merged the caller's patches
+into whatever a peer had written, so a caller that skipped its next
+reload on the strength of this stamp would never take in that peer's
+change. This crate's own types do not use it for that reason.
 
 ```rust
 pub type WriteLandedSink = Arc<dyn Fn(LandedStamp) + Send + Sync + 'static>;
@@ -253,8 +257,7 @@ This is how a caller learns the *real* on-disk stamp resulting from
 its own debounced write, without guessing: `apply()` schedules a
 patch and returns before it lands, so only the worker thread — right
 after the write actually succeeds — knows the resulting `(mtime,
-len)`. See `WindowStateService::reload_from_disk` for the consumer
-side (F11).
+len)`. See `WriteLandedSink` for what the stamp does not say.
 
 <a id="debouncedwriter-path"></a>
 

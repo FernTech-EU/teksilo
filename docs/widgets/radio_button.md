@@ -65,7 +65,8 @@ signal). When wrapped in `RadioGroup`, each button emits
 positional membership.
 
 ```rust
-# use teksilo_widgets::RadioButton;
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::radio_button::RadioButton;
 # use teksilo_core::signal::Signal;
 # use teksilo_i18n::lit;
 let selected = Signal::new(0_usize);

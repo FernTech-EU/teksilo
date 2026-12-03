@@ -74,7 +74,10 @@ for the dropdown rows — the caller passes real `MenuItem` values via
 all come for free.
 
 ```rust
-# use teksilo_widgets::{SplitButton, MenuItem, ButtonVariant};
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::split_button::SplitButton;
+# use teksilo_widgets_base::menu_item::MenuItem;
+# use teksilo_widgets::button::ButtonVariant;
 # use teksilo_i18n::lit;
 # use teksilo_core::Intent;
 let _w = SplitButton::new()

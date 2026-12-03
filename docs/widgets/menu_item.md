@@ -87,7 +87,8 @@ disabled counterpart. An icon that should dim wants a role, and then it does
 not want this at all.
 
 ```rust
-# use teksilo_widgets::{MenuItem, primitives::IconWidget};
+# extern crate teksilo_widgets_base as teksilo_widgets;
+# use teksilo_widgets::{menu_item::MenuItem, primitives::IconWidget};
 # use teksilo_canvas::{Path, Point};
 # use teksilo_i18n::lit;
 # use teksilo_tokens::Color;
@@ -103,7 +104,8 @@ underline 'S' when Alt is held; `&&` → literal `&`). The enclosing
 `MenuList` wires bare-letter in-menu activation automatically.
 
 ```rust
-# use teksilo_widgets::MenuItem;
+# extern crate teksilo_widgets_base as teksilo_widgets;
+# use teksilo_widgets::menu_item::MenuItem;
 # use teksilo_i18n::lit;
 # use teksilo_core::Intent;
 let _w = MenuItem::new(lit!("&Save"))
@@ -434,9 +436,10 @@ Mutually exclusive with the other check / radio binders; the last call
 wins.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_core::signal::Signal;
 # use teksilo_i18n::lit;
-# use teksilo_widgets::{MenuItem, MenuList};
+# use teksilo_widgets::{menu_item::MenuItem, menu_list::MenuList};
 // The view mode belongs to the document; `set_view_mode` saves it.
 let view_mode = Signal::new(0_usize);
 let set_view_mode = {
