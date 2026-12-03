@@ -47,6 +47,7 @@ pub struct TextAnnotationSpan {
     pub summary: String,
 }
 use super::image_cache::ImageCache;
+use super::paint::SelectedImageRect;
 use super::policy::{CaretPolicy, PolicyBundle};
 use crate::common::composition::Composition;
 use crate::common::document_offsets::DocumentUtf16;
@@ -903,24 +904,6 @@ pub enum DragState {
         /// that stays put while the pointer moves.
         corner: (f32, f32),
     },
-}
-
-/// The selected inline image's on-screen rect, recorded by the paint pass.
-///
-/// The pointer handler needs the picture's geometry to know whether a press
-/// landed on a resize handle — and a handle sits *outside* the image, so the
-/// engine's own hit-test cannot answer it (it reports `HitRegion::Image` only
-/// within the picture). The paint pass is the one place that already has both
-/// the rect and the selection, so it writes what it saw.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SelectedImageRect {
-    /// The image's resource name, so a resize can report which picture it was.
-    pub name: String,
-    /// `[x, y, width, height]` in engine-local coordinates — the same space
-    /// `to_engine_local` produces, so a pointer position compares directly.
-    pub rect: [f32; 4],
-    /// Document offset of the image's `U+FFFC`.
-    pub offset: usize,
 }
 
 impl NoticeSource for EditorState {

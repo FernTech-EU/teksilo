@@ -27,6 +27,24 @@ use teksilo_tokens::Color;
 
 use super::image_cache::ImageCache;
 
+/// The selected inline image's on-screen rect, recorded by the paint pass.
+///
+/// The pointer handler needs the picture's geometry to know whether a press
+/// landed on a resize handle — and a handle sits *outside* the image, so the
+/// engine's own hit-test cannot answer it (it reports `HitRegion::Image` only
+/// within the picture). The paint pass is the one place that already has both
+/// the rect and the selection, so it writes what it saw.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SelectedImageRect {
+    /// The image's resource name, so a resize can report which picture it was.
+    pub name: String,
+    /// `[x, y, width, height]` in engine-local coordinates — the same space
+    /// `to_engine_local` produces, so a pointer position compares directly.
+    pub rect: [f32; 4],
+    /// Document offset of the image's `U+FFFC`.
+    pub offset: usize,
+}
+
 /// Parameters forwarded from the editor widget to the paint pass.
 pub struct PaintParams<'a> {
     pub frame: &'a RenderFrame,
@@ -58,9 +76,9 @@ pub struct PaintParams<'a> {
     /// rather than as a separately-styled object.
     pub selection_color: [f32; 4],
     /// Where the paint pass records the selected image's rect, for the pointer
-    /// handler — see [`super::state::SelectedImageRect`]. Set to `None` first,
+    /// handler — see [`SelectedImageRect`]. Set to `None` first,
     /// so an image that stops being selected stops being grabbable.
-    pub selected_image_out: Option<&'a std::cell::RefCell<Option<super::state::SelectedImageRect>>>,
+    pub selected_image_out: Option<&'a std::cell::RefCell<Option<SelectedImageRect>>>,
     /// The size a resize drag is currently proposing, drawn as an outline over
     /// the picture's own place in the text.
     pub resize_preview: Option<[f32; 4]>,
@@ -188,7 +206,7 @@ fn paint_images(
     image_resolver: Option<&crate::rich_text::image_cache::ImageResolver>,
     selection: Option<(usize, usize)>,
     selection_color: [f32; 4],
-    selected_image_out: Option<&std::cell::RefCell<Option<super::state::SelectedImageRect>>>,
+    selected_image_out: Option<&std::cell::RefCell<Option<SelectedImageRect>>>,
     resize_preview: Option<[f32; 4]>,
     ox: f32,
     oy: f32,
@@ -239,7 +257,7 @@ fn paint_images(
                 StrokeStyle::solid(SELECTED_IMAGE_BORDER_WIDTH),
             );
             if let Some(out) = selected_image_out {
-                *out.borrow_mut() = Some(super::state::SelectedImageRect {
+                *out.borrow_mut() = Some(SelectedImageRect {
                     name: img.name.clone(),
                     rect: img.screen,
                     offset: img.char_offset,
