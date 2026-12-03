@@ -8,9 +8,9 @@
 //! the active locale changes.
 //!
 //! Compile-failure cases (missing key, missing arg, unknown arg,
-//! `__` in a segment name) live in the separate trybuild harnesses:
-//! `tests/trybuild.rs` for flat-mode cases and `tests/trybuild_nested.rs`
-//! for directory-mode cases. The `#[test]` functions below exercise
+//! `__` in a segment name) live in the separate trybuild harness:
+//! `tests/trybuild.rs`, which runs the flat-mode cases and then the
+//! directory-mode cases. The `#[test]` functions below exercise
 //! only the *happy paths* those errors protect, plus the dynamic
 //! fallback that runs when no `I18nManager` is installed.
 
