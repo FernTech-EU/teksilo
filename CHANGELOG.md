@@ -13,6 +13,18 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+### Fixed
+
+#### Windows and dialogs
+
+- **On X11, a dialog opens centred on its owner.** Its position was computed
+  from the frame winit reports, which, until winit's event loop catches up
+  with the window manager, can be the frame it measured while the window
+  manager was still framing, moving or resizing a window. A dialog could then
+  open off-centre by up to a hundred pixels, or, when the owner read as about
+  2^32 pixels tall, near y = 2^31, off the screen. The frame is now read from
+  the window manager's `_NET_FRAME_EXTENTS`.
+
 ## [0.30.3] - 2026-12-03
 
 ### Added

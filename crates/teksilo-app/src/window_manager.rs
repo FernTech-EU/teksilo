@@ -2287,10 +2287,9 @@ impl WindowManager {
         let mut modal_centre = None;
         if config.position.is_none()
             && let Some(parent_window) = self.parent_window(modal_parent, dispatching)
-            && let Ok(parent_outer_pos) = parent_window.outer_position()
+            && let Some((parent_outer_pos, parent_outer_size)) = outer_frame(parent_window)
         {
             let parent_sf = parent_window.scale_factor();
-            let parent_outer_size = parent_window.outer_size();
             let p_x = parent_outer_pos.x as f64 / parent_sf;
             let p_y = parent_outer_pos.y as f64 / parent_sf;
             let p_w = parent_outer_size.width as f64 / parent_sf;
@@ -2569,7 +2568,7 @@ impl WindowManager {
         // position, Windows cascades it): a window never moved sends no
         // `Moved`, and its state is what its saved geometry records. Wayland
         // answers nothing, and the state keeps the config's position.
-        if let Ok(outer) = pw.window().outer_position() {
+        if let Some((outer, _)) = outer_frame(pw.window()) {
             state.set_position_from_os((
                 (outer.x as f64 / scale_factor).round() as i32,
                 (outer.y as f64 / scale_factor).round() as i32,
@@ -5955,21 +5954,91 @@ pub(crate) fn centred_on(centre: (f64, f64), size: (u32, u32), insets: (f64, f64
     )
 }
 
-/// What `window`'s frame adds to its content on each axis, logical: its
-/// outer size less its inner size, both as the window system reports them
-/// (nothing on Wayland, where the compositor draws or the client does).
+/// What `window`'s frame adds to its content on each axis, logical, as the
+/// window system reports it ([`frame_extents`]); nothing while it reports
+/// none (an X11 window its window manager has not framed yet) and on
+/// Wayland, where the compositor draws the frame or the client does.
+///
+/// [`frame_extents`]: teksilo_platform::window_system::frame_extents
 pub(crate) fn frame_insets(window: &winit::window::Window) -> (f64, f64) {
     let sf = window.scale_factor();
-    let (outer, inner) = (window.outer_size(), window.inner_size());
+    match teksilo_platform::window_system::frame_extents(window) {
+        Some([left, right, top, bottom]) => (
+            left.saturating_add(right) as f64 / sf,
+            top.saturating_add(bottom) as f64 / sf,
+        ),
+        None => (0.0, 0.0),
+    }
+}
+
+/// `window`'s frame in the desktop's coordinates, physical: its outer
+/// corner and outer size, from its content's and the frame the window
+/// system reports round it ([`frame_insets`] says why not winit's outer
+/// geometry); its content's own while no frame is reported. `None` where
+/// the window system tells no position (Wayland).
+pub(crate) fn outer_frame(
+    window: &winit::window::Window,
+) -> Option<(
+    winit::dpi::PhysicalPosition<i32>,
+    winit::dpi::PhysicalSize<u32>,
+)> {
+    let inner_position = window.inner_position().ok()?;
+    Some(outer_from_inner(
+        inner_position,
+        window.inner_size(),
+        teksilo_platform::window_system::frame_extents(window).unwrap_or([0; 4]),
+    ))
+}
+
+/// The frame round content at `position`, `size`, with `extents`
+/// (left, right, top, bottom).
+pub(crate) fn outer_from_inner(
+    position: winit::dpi::PhysicalPosition<i32>,
+    size: winit::dpi::PhysicalSize<u32>,
+    [left, right, top, bottom]: [u32; 4],
+) -> (
+    winit::dpi::PhysicalPosition<i32>,
+    winit::dpi::PhysicalSize<u32>,
+) {
+    let clamp = |v: u32| i32::try_from(v).unwrap_or(i32::MAX);
     (
-        outer.width.saturating_sub(inner.width) as f64 / sf,
-        outer.height.saturating_sub(inner.height) as f64 / sf,
+        winit::dpi::PhysicalPosition::new(
+            position.x.saturating_sub(clamp(left)),
+            position.y.saturating_sub(clamp(top)),
+        ),
+        winit::dpi::PhysicalSize::new(
+            size.width.saturating_add(left).saturating_add(right),
+            size.height.saturating_add(top).saturating_add(bottom),
+        ),
     )
 }
 
 #[cfg(test)]
 mod centred_on_tests {
-    use super::centred_on;
+    use super::{centred_on, outer_from_inner};
+
+    /// The frame is the content's corner less the left and top extents,
+    /// and its size plus all four.
+    #[test]
+    fn the_frame_wraps_the_content() {
+        use winit::dpi::{PhysicalPosition, PhysicalSize};
+        assert_eq!(
+            outer_from_inner(
+                PhysicalPosition::new(101, 122),
+                PhysicalSize::new(700, 500),
+                [1, 1, 22, 5]
+            ),
+            (PhysicalPosition::new(100, 100), PhysicalSize::new(702, 527))
+        );
+        assert_eq!(
+            outer_from_inner(
+                PhysicalPosition::new(10, 10),
+                PhysicalSize::new(70, 50),
+                [0; 4]
+            ),
+            (PhysicalPosition::new(10, 10), PhysicalSize::new(70, 50))
+        );
+    }
 
     /// The frame is centred, not the content: a 28 dp macOS title bar puts
     /// the corner 14 dp higher than the content alone would, and a frame's

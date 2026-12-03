@@ -4369,34 +4369,59 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
                     managed.autosize_centre.expect("centred over its owner"),
                 )
             };
+            // The centre is the owner's, which was opened at (100, 100) and
+            // 700 x 500: a frame caught mid-move by the window manager read
+            // as about 2^32 tall put it near y = 2^31 (see
+            // `window_manager::believable_frame`).
+            assert!(
+                (300.0..=600.0).contains(&centre.0) && (250.0..=500.0).contains(&centre.1),
+                "the dialog is centred on its owner, not on {centre:?}"
+            );
             app.window_event(event_loop, dialog_winit, WindowEvent::RedrawRequested);
             // The frame, not the content, is centred over the owner's frame:
             // the corner asked for is the frame's (on macOS too, see
             // `create_window`), so a corner computed from the content's size
             // puts the dialog half its title bar low. Its frame's insets are
-            // what the window system reports for it: none yet here, the
-            // window manager not having framed it within the turn, so on
-            // X11 this holds the content's centre; `centred_on`'s own tests
-            // hold the insets.
+            // the ones the window manager gives it, `_NET_FRAME_EXTENTS`,
+            // read once it has framed the dialog (with none running, there
+            // is no frame). Not winit's outer size: until its event loop
+            // handles the window manager's `ConfigureNotify`, winit keeps a
+            // frame it measured while the window manager was still framing,
+            // moving or resizing the window, and that frame can be any size
+            // (CI and here: 202 px tall for a 27 px one, and about 2^32 for
+            // the owner, which put the centre near y = 2^31). The product
+            // read the same value, so the two agreed or not with the window
+            // manager's timing (see `window_system::frame_extents`).
+            // `centred_on`'s own tests hold the arithmetic.
+            let dialog_xid = xid(app, dialog);
+            let wm_runs = teksilo_platform::x11::ewmh::capabilities().ewmh_wm_present;
+            let extents = if wm_runs {
+                let deadline = Instant::now() + PRELUDE_TIMEOUT;
+                loop {
+                    if let Some(extents) = teksilo_platform::x11::ewmh::frame_extents(dialog_xid)
+                        .expect("read _NET_FRAME_EXTENTS")
+                    {
+                        break extents;
+                    }
+                    assert!(
+                        Instant::now() < deadline,
+                        "the window manager did not frame the dialog"
+                    );
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+            } else {
+                [0; 4]
+            };
             let managed = app.wm.get_by_teksilo_mut(dialog).expect("open");
             let size = managed.state.size().get();
             assert!(
                 size.0 > requested,
                 "the dialog grew wider than requested: {size:?} for {requested}"
             );
-            let window = managed.platform_window.window();
-            let sf = window.scale_factor();
+            let sf = managed.platform_window.window().scale_factor();
             let insets = (
-                window
-                    .outer_size()
-                    .width
-                    .saturating_sub(window.inner_size().width) as f64
-                    / sf,
-                window
-                    .outer_size()
-                    .height
-                    .saturating_sub(window.inner_size().height) as f64
-                    / sf,
+                (extents[0] + extents[1]) as f64 / sf,
+                (extents[2] + extents[3]) as f64 / sf,
             );
             let corner = managed.state.position().get();
             let frame_centre = (
