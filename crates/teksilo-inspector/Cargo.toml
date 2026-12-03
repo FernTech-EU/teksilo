@@ -40,19 +40,11 @@ teksilo-i18n = { workspace = true }
 teksilo-platform = { workspace = true }
 teksilo-settings = { workspace = true }
 teksilo-tokens = { workspace = true }
-# The widget crates the panel is built from, named one by one rather than
-# through the teksilo-widgets facade, so an edit to another widget does not
-# rebuild the inspector: the base (primitives, menus, scroll areas, panels),
-# the controls (buttons, sliders, the segmented control), the fields (the
-# Tree tab's filter `TextInput`, with `teksilo-text` / text-typeset behind
-# it), the pickers (the Theme tab's `ColorEdit`) and the containers (the tab
-# widget). Inspector is debug-only so the cost is acceptable; release builds
-# compile out everything in this crate.
-teksilo-widgets-base = { workspace = true }
-teksilo-widgets-controls = { workspace = true }
-teksilo-widgets-fields = { workspace = true }
-teksilo-widgets-pickers = { workspace = true }
-teksilo-widgets-containers = { workspace = true }
+# The Tree tab's filter `TextInput` (and `teksilo-text` / text-typeset
+# behind it) come in unconditionally with teksilo-widgets. Inspector is
+# debug-only so the cost is acceptable; release builds compile out
+# everything in this crate.
+teksilo-widgets = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]

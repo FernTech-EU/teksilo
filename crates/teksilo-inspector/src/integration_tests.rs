@@ -19,7 +19,7 @@ use teksilo_i18n::lit;
 use teksilo_canvas::{Point, SizeProposal};
 use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
-use teksilo_widgets_controls::button::Button;
+use teksilo_widgets::Button;
 
 use crate::shell::InspectorShell;
 use crate::state::InspectorState;
@@ -420,7 +420,7 @@ fn tree_tab_renders_rows_for_user_root() {
 #[test]
 fn overflow_stripes_collected_for_overflowing_user_root() {
     use teksilo_core::signal::Signal;
-    use teksilo_widgets_base::primitives::{FixedSize, HStack};
+    use teksilo_widgets::primitives::{FixedSize, HStack};
 
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
 

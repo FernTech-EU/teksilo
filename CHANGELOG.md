@@ -118,13 +118,6 @@ by crate for clarity, not because crates version independently.
   button styles it builds on are theirs, so an edit to another widget no
   longer rebuilds it.
 
-#### Inspector
-
-- **`teksilo-inspector` depends on the widget crates it builds its panel from**
-  (`teksilo-widgets-base`, `-controls`, `-fields`, `-pickers` and
-  `-containers`) instead of `teksilo-widgets`, so an edit to a dialog, a toast
-  or a notification no longer rebuilds it.
-
 #### Automation
 
 - **The type name of a widget of `teksilo-widgets-base` starts with

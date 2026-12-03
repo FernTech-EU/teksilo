@@ -22,9 +22,8 @@ use teksilo_core::widget::{LayoutContext, LayoutResponse, PaintContext, Widget, 
 use teksilo_core::widget_builder::HandlerSet;
 use teksilo_core::widget_id::WidgetId;
 use teksilo_tokens::{Color, TextRole};
-use teksilo_widgets_base::primitives::{Expand, Padding, VStack};
-use teksilo_widgets_base::scroll_area::ScrollArea;
-use teksilo_widgets_fields::text_input::TextInput;
+use teksilo_widgets::primitives::{Expand, Padding, VStack};
+use teksilo_widgets::{ScrollArea, TextInput};
 
 use crate::state::InspectorState;
 use crate::tabs::{ROW_INDENT_PX, ROW_PADDING_X, last_segment, row_height};

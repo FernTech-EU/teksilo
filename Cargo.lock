@@ -11899,11 +11899,7 @@ dependencies = [
  "teksilo-platform",
  "teksilo-settings",
  "teksilo-tokens",
- "teksilo-widgets-base",
- "teksilo-widgets-containers",
- "teksilo-widgets-controls",
- "teksilo-widgets-fields",
- "teksilo-widgets-pickers",
+ "teksilo-widgets",
 ]
 
 [[package]]

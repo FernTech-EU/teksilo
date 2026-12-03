@@ -23,10 +23,8 @@ use teksilo_core::widget_id::WidgetId;
 use teksilo_i18n::lit;
 use teksilo_platform::ClipboardHandle;
 use teksilo_tokens::{Color, ColorTokens, ShapeTokens, TextRole, TextStyleRole};
-use teksilo_widgets_base::primitives::{HStack, Padding, Spacer, VStack};
-use teksilo_widgets_base::{primitives::TextWidget, scroll_area::ScrollArea};
-use teksilo_widgets_controls::{button::Button, slider::Slider};
-use teksilo_widgets_pickers::color_edit::ColorEdit;
+use teksilo_widgets::primitives::{HStack, Padding, Spacer, VStack};
+use teksilo_widgets::{Button, ColorEdit, ScrollArea, Slider, TextWidget};
 
 use crate::state::InspectorState;
 
@@ -211,14 +209,14 @@ fn slider_row(name: &'static str, draft: Signal<f32>) -> impl Widget {
     HStack::new()
         .spacing(8.0)
         .child(
-            teksilo_widgets_base::primitives::FixedSize::new()
+            teksilo_widgets::primitives::FixedSize::new()
                 .width(Signal::new(NAME_COLUMN_WIDTH))
                 .child(name_text),
         )
         .child(Spacer::new())
         .child(Slider::new(draft, 0.0, 1.0).step(0.01))
         .child(
-            teksilo_widgets_base::primitives::FixedSize::new()
+            teksilo_widgets::primitives::FixedSize::new()
                 .width(Signal::new(40.0_f32))
                 .child(value_label),
         )
@@ -356,7 +354,7 @@ impl Widget for ThemeTab {
             let row = HStack::new()
                 .spacing(8.0)
                 .child(
-                    teksilo_widgets_base::primitives::FixedSize::new()
+                    teksilo_widgets::primitives::FixedSize::new()
                         .width(Signal::new(NAME_COLUMN_WIDTH))
                         .child(name_text),
                 )

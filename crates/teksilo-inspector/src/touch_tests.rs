@@ -17,7 +17,7 @@ use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_i18n::lit;
 use teksilo_tokens::{PointerKind, TargetDensity};
-use teksilo_widgets_controls::button::Button;
+use teksilo_widgets::Button;
 
 use crate::shell::InspectorShell;
 use crate::state::InspectorState;
@@ -161,7 +161,7 @@ fn find_resize_handle(tree: &WidgetTree, id: WidgetId) -> Option<WidgetId> {
 fn a_finger_grabs_the_resize_strip_from_outside_its_paint() {
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
     let app = tree.add(teksilo_core::widget_builder::WidgetBuilder::on_tap(
-        teksilo_widgets_base::primitives::RectWidget::new(),
+        teksilo_widgets::primitives::RectWidget::new(),
         |_e: &teksilo_core::gesture::TapEvent, _c: &mut teksilo_core::widget::EventContext| {},
     ));
     let state = InspectorState::new(true);
@@ -462,8 +462,8 @@ fn the_pointers_tab_lists_a_declared_pan_claim_and_the_active_density() {
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
     // A `ScrollArea` is the reference pan claimant: it declares both axes.
     let user = tree.add(
-        teksilo_widgets_base::scroll_area::ScrollArea::new()
-            .child(teksilo_widgets_base::primitives::MinSize::new(0.0, 2000.0)),
+        teksilo_widgets::ScrollArea::new()
+            .child(teksilo_widgets::primitives::MinSize::new(0.0, 2000.0)),
     );
     let state = InspectorState::new(true);
     state.user_root_ids.set(vec![user]);
