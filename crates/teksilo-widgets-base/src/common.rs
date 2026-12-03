@@ -23,14 +23,14 @@ pub mod interaction;
 // Used by teksilo-widgets.
 #[doc(hidden)]
 pub mod item_focus;
-// Used by teksilo-widgets.
+// Used by teksilo-widgets and teksilo-scene (`option_blocks_key`).
 #[doc(hidden)]
 pub mod range_nav;
 // Used by teksilo-widgets.
 #[doc(hidden)]
 pub mod scroll;
 pub mod scrollable;
-// Used by teksilo-widgets.
+// Used by teksilo-widgets and teksilo-app (`localize_standard_shortcuts`).
 #[doc(hidden)]
 pub mod standard_edit;
 // Used by teksilo-widgets.

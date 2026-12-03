@@ -734,7 +734,7 @@ impl SceneView {
         // rebuild of the view. See `teksilo_core::deferred_subtree::DeferredSubtree`.
         let tooltip_content_id = ctx.add_deferred(
             tooltip_shown.clone(),
-            teksilo_widgets::TooltipWidget::bound(tooltip_text.clone()),
+            teksilo_widgets_base::tooltip::TooltipWidget::bound(tooltip_text.clone()),
         );
         ctx.set_dormant(tooltip_content_id);
         let tooltip_fade = if prefers_reduced {

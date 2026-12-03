@@ -34,6 +34,16 @@ by crate for clarity, not because crates version independently.
 
 ### Changed
 
+#### App
+
+- **`teksilo-app` and `teksilo-scene` depend on `teksilo-widgets-base`
+  instead of `teksilo-widgets`**, the only widgets they use, so an edit to a
+  widget outside the base no longer rebuilds them. With it, `teksilo-app`'s
+  `telemetry` feature no longer turns on `teksilo-widgets/telemetry`: an
+  application that names the two crates itself and shows `PrivacySettings`
+  enables `teksilo-widgets`' `telemetry` feature as well. The umbrella's
+  `teksilo/telemetry` turns on both, as before.
+
 #### Automation
 
 - **The type name of a widget of `teksilo-widgets-base` starts with

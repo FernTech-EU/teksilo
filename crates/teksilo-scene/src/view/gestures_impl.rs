@@ -1210,7 +1210,7 @@ impl SceneView {
                 // `Key::Character('0')`, and elsewhere Alt is an accelerator.
                 // ⌘0 alone still resets the zoom; ⌘⌥0 (Option on top) is
                 // ignored on purpose, as every Option chord is here.
-                let option = teksilo_widgets::option_blocks_key(*modifiers);
+                let option = teksilo_widgets_base::common::range_nav::option_blocks_key(*modifiers);
                 let recenter_zoom = |z_new: f32| {
                     // Adjust pan so the viewport center stays fixed
                     // when zoom changes. Same anchor logic as pinch

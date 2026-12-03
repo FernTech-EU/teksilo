@@ -1364,7 +1364,9 @@ impl WindowManager {
         tree.set_application_scope(Some(self.application_scope.clone()));
         // The standard edit shortcuts arrive with English names; the settings
         // UI shows them in the user's language.
-        teksilo_widgets::localize_standard_shortcuts(tree.shortcut_registry_mut());
+        teksilo_widgets_base::common::standard_edit::localize_standard_shortcuts(
+            tree.shortcut_registry_mut(),
+        );
         tree
     }
 
@@ -1637,9 +1639,9 @@ impl WindowManager {
 
     /// The application menu's holder, registered in app-state by the
     /// builder.
-    pub(crate) fn application_menu(&self) -> Option<teksilo_widgets::menu::ApplicationMenu> {
+    pub(crate) fn application_menu(&self) -> Option<teksilo_widgets_base::menu::ApplicationMenu> {
         self.app_context_template.as_ref().and_then(|t| {
-            t.app_state::<teksilo_widgets::menu::ApplicationMenu>()
+            t.app_state::<teksilo_widgets_base::menu::ApplicationMenu>()
                 .cloned()
         })
     }
@@ -1871,7 +1873,7 @@ impl WindowManager {
     /// ([`reapply_os_theme_from`](Self::reapply_os_theme_from)), refresh
     /// the accessibility preferences, among them reduced motion from KDE's
     /// animation speed, and reload the icon theme
-    /// ([`IconThemeService::reload`](teksilo_widgets::IconThemeService::reload)). `Ok` with whether anything changed, so the caller
+    /// ([`IconThemeService::reload`](teksilo_widgets_base::primitives::IconThemeService::reload)). `Ok` with whether anything changed, so the caller
     /// redraws; any other payload is handed back.
     pub(crate) fn route_os_theme_payload(
         &mut self,
@@ -1891,7 +1893,7 @@ impl WindowManager {
         if let Some(icons) = self
             .app_context_template
             .as_ref()
-            .and_then(|t| t.app_state::<teksilo_widgets::IconThemeService>())
+            .and_then(|t| t.app_state::<teksilo_widgets_base::primitives::IconThemeService>())
         {
             icons.reload();
         }

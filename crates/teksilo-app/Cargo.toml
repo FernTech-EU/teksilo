@@ -31,10 +31,11 @@ file-dialog = ["teksilo-platform/file-dialog"]
 rfd-backend = ["file-dialog", "teksilo-platform/rfd-backend"]
 # Telemetry support. Gates the `.telemetry(bundle)` builder method,
 # the `install_telemetry` wiring, and the `dep:teksilo-telemetry`
-# dependency. Also forwards to `teksilo-widgets/telemetry` so the
-# `PrivacySettings` widget surface light up together. Off by default
-# — apps that don't ship analytics pay nothing.
-telemetry = ["dep:teksilo-telemetry", "dep:uuid", "teksilo-widgets/telemetry"]
+# dependency. The `PrivacySettings` widget is gated by `teksilo-widgets`'
+# own `telemetry` feature, which the umbrella `teksilo/telemetry` turns on
+# beside this one. Off by default: apps that don't ship analytics pay
+# nothing.
+telemetry = ["dep:teksilo-telemetry", "dep:uuid"]
 # WebView routing. Lets the app event loop downcast a `WebViewEventPayload`
 # in the `AppEvent::External` arm and route it to the originating window's
 # `WebViewRegistry::deliver`, and purge per-window registrations on close.
@@ -82,10 +83,13 @@ teksilo-render = { workspace = true }
 # payload router reference `teksilo_platform::native_menu` directly. The objc2
 # backing is macOS-target-only, so non-macOS builds pay nothing.
 teksilo-platform = { workspace = true, features = ["native-menu"] }
-# teksilo-widgets is needed for the tooltip registry type surface
-# (`TeksiloAppBuilder::register_tooltips` takes `Vec<TooltipContent>`).
-# Registration wiring only — no widget constructors used here.
-teksilo-widgets = { workspace = true }
+# The base widget crate: the tooltip registry type surface
+# (`TeksiloAppBuilder::register_tooltips` takes `Vec<TooltipContent>`), the
+# application menu holder, the icon theme service, the standard edit shortcut
+# names, and the ZStack and ModalScrim an in-window dialog is mounted in.
+# Not `teksilo-widgets`, so an edit to a widget above the base does not
+# rebuild this crate.
+teksilo-widgets-base = { workspace = true }
 teksilo-settings = { workspace = true }
 serde = { workspace = true }
 teksilo-webview = { workspace = true, optional = true }
@@ -118,6 +122,9 @@ name = "os_taskkill"
 harness = false
 
 [dev-dependencies]
+# The tests build windows out of every kind of widget (message boxes, text
+# fields, rich text, menu bars), so they use the whole library.
+teksilo-widgets = { workspace = true }
 tempfile = { workspace = true }
 teksilo-data = { workspace = true }
 wgpu = { workspace = true }

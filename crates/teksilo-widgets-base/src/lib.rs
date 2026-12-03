@@ -36,7 +36,7 @@ pub mod menu;
 pub mod menu_context;
 pub mod menu_item;
 pub mod menu_list;
-// Used by teksilo-widgets.
+// Used by teksilo-widgets and teksilo-app (`ModalScrim`).
 #[doc(hidden)]
 pub mod modal;
 pub mod overlay_trigger;

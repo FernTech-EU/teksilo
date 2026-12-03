@@ -21,14 +21,18 @@ teksilo-canvas = { workspace = true }
 teksilo-core = { workspace = true }
 teksilo-data = { workspace = true }
 teksilo-i18n = { workspace = true }
-# Runtime dep: the scene reuses the widget catalog both as heavyweight
-# item content and to render lightweight-item tooltips (TooltipWidget).
-# teksilo-widgets does not depend on teksilo-scene, so this is acyclic.
-teksilo-widgets = { workspace = true }
+# Runtime dep: the scene builds its chrome from the base widgets (stacks,
+# `Card`, `DeadZone`, scroll bars) and renders lightweight-item tooltips
+# with `TooltipWidget`. Heavyweight item content can be any widget, which the
+# application brings. The widget crates do not depend on teksilo-scene, so
+# this is acyclic.
+teksilo-widgets-base = { workspace = true }
 accesskit = { workspace = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]
+# The tests embed widgets of every kind (`ScrollArea`, `RichTextEditor`, ...).
+teksilo-widgets = { workspace = true }
 # Test-only: property-based testing (see the `proptest` entry in the
 # workspace manifest for why proptest rather than cargo-fuzz).
 proptest = { workspace = true }

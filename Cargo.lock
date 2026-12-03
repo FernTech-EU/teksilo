@@ -11692,6 +11692,7 @@ dependencies = [
  "teksilo-tokens",
  "teksilo-webview",
  "teksilo-widgets",
+ "teksilo-widgets-base",
  "tempfile",
  "uuid",
  "wgpu",
@@ -12035,6 +12036,7 @@ dependencies = [
  "teksilo-text",
  "teksilo-tokens",
  "teksilo-widgets",
+ "teksilo-widgets-base",
  "thiserror 2.0.21",
 ]
 

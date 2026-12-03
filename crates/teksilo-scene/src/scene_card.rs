@@ -41,7 +41,7 @@
 //! card's business and the canvas never sees it.
 //!
 //! The trailing header slot is wrapped in a
-//! [`DeadZone`](teksilo_widgets::primitives::DeadZone) of its own — the
+//! [`DeadZone`](teksilo_widgets_base::primitives::DeadZone) of its own — the
 //! `Accordion` header precedent exactly — so the `⋮` button can be clicked
 //! *with the jitter a real click carries* without starting a move.
 //!
@@ -120,7 +120,7 @@
 //! takes a subtree out of the Tab ring.
 //!
 //! So a card with a focusable body is two stops, always. An app that wants one
-//! stop per idle note puts a [`Switcher`](teksilo_widgets::Switcher) in the
+//! stop per idle note puts a [`Switcher`](teksilo_widgets_base::primitives::Switcher) in the
 //! body — a read-only viewer and an editor, driven by the same
 //! [`CardMode`] — because a `Switcher` parks its hidden branch dormant, which
 //! takes it out of focus, hit-testing *and* the accessibility tree while
@@ -367,7 +367,7 @@ impl CardHandle {
     ///
     /// The hand-over is asked for **twice**, and has to be: this dispatch can
     /// only reach a body that is already mounted and awake, which the
-    /// recommended [`Switcher`](teksilo_widgets::Switcher) shape's editor branch
+    /// recommended [`Switcher`](teksilo_widgets_base::primitives::Switcher) shape's editor branch
     /// is not until the next layout pass. `EditFocusGate` asks again from the
     /// far side of that pass. See the module docs' "the one frame that shape
     /// costs".
@@ -480,7 +480,7 @@ impl SceneCard {
     /// A control at the trailing end of the header — a `⋮` menu, a colour
     /// swatch, a pin.
     ///
-    /// Wrapped in a [`DeadZone`](teksilo_widgets::primitives::DeadZone), so the
+    /// Wrapped in a [`DeadZone`](teksilo_widgets_base::primitives::DeadZone), so the
     /// header drags everywhere **except** here and a click on the control with
     /// a few pixels of jitter still reads as a click.
     ///
@@ -688,18 +688,18 @@ impl SceneCard {
             return None;
         }
 
-        let mut row = teksilo_widgets::primitives::HStack::new().spacing(4.0);
+        let mut row = teksilo_widgets_base::primitives::HStack::new().spacing(4.0);
         if let Some(h) = header {
             row = row.child(h);
         }
-        row = row.child(teksilo_widgets::primitives::Spacer::new());
+        row = row.child(teksilo_widgets_base::primitives::Spacer::new());
         if let Some(t) = trailing {
             // The `Accordion` precedent: the header drags everywhere except
             // over its own controls. A `DeadZone` is the *innermost* enrolment
             // boundary on a press that lands inside it, so the row's `on_drag`
             // above is never enrolled — even for a click that jitters by a few
             // pixels, which a recognizer-timing race would lose.
-            row = row.child(teksilo_widgets::primitives::DeadZone::new().child(t));
+            row = row.child(teksilo_widgets_base::primitives::DeadZone::new().child(t));
         }
 
         if !self.movable {
@@ -837,7 +837,7 @@ impl Widget for SceneCard {
             .or_else(|| self.body_pending.take().map(|w| ctx.add_boxed(w)));
         self.body = body;
 
-        let mut stack = teksilo_widgets::primitives::VStack::new().spacing(0.0);
+        let mut stack = teksilo_widgets_base::primitives::VStack::new().spacing(0.0);
         if let Some(h) = header_row {
             stack = stack.child(h);
         }
@@ -850,7 +850,7 @@ impl Widget for SceneCard {
             // content height when nothing is imposed and fills the box when
             // something is, which is the same widget serving both policies.
             stack = stack.child(
-                teksilo_widgets::primitives::Expand::vertical()
+                teksilo_widgets_base::primitives::Expand::vertical()
                     .respect_intrinsic()
                     .child(b),
             );
@@ -860,7 +860,7 @@ impl Widget for SceneCard {
         let surface = match &self.surface {
             Some(f) => ctx.add_boxed(f(content)),
             None => ctx.add(
-                teksilo_widgets::Card::new()
+                teksilo_widgets_base::card::Card::new()
                     .variant(CardVariant::Elevated)
                     .content(content)
                     // The card itself is the named `Role::Group`; the surface
@@ -879,7 +879,7 @@ impl Widget for SceneCard {
         // border underneath it) and must not contribute to the card's measured
         // height, which a `ZStack` child of zero intrinsic size does not.
         let ring = ctx.add(
-            teksilo_widgets::primitives::RectWidget::new()
+            teksilo_widgets_base::primitives::RectWidget::new()
                 // One role, three widths. The colour is a role so it follows
                 // the theme (and desaturates with the window); the *mode* is
                 // expressed as thickness, which is what lets both be a single
@@ -1047,13 +1047,13 @@ impl Widget for SceneCard {
         // surface, and a hand-rolled `place_children` here would have to
         // reproduce the framework's absolute-origin convention — which is
         // exactly the kind of duplicate that drifts.
-        let mut layers = teksilo_widgets::primitives::ZStack::new()
+        let mut layers = teksilo_widgets_base::primitives::ZStack::new()
             // A `ZStack` sizes each child to its own measurement and
             // centres it; the surface has to *fill* the box the model gave
             // the card, or a short note paints a floating panel in the
             // middle of its own rectangle.
             .child(
-                teksilo_widgets::primitives::Expand::new()
+                teksilo_widgets_base::primitives::Expand::new()
                     .respect_intrinsic()
                     .child(surface),
             )

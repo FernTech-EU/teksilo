@@ -438,7 +438,7 @@ fn native_modal_escape_dismisses(behavior: ModalCloseBehavior) -> bool {
 fn wrap_native_modal_in_escape_route(tree: &mut WidgetTree, content_id: WidgetId) -> WidgetId {
     use teksilo_core::widget_builder::WidgetBuilder as _;
     tree.add(
-        teksilo_widgets::ZStack::new()
+        teksilo_widgets_base::primitives::ZStack::new()
             .child(content_id)
             .on_key(|event, ctx| match event {
                 teksilo_core::event::WidgetEvent::KeyDown {
@@ -525,7 +525,7 @@ fn present_in_tree_modal_request(
     let dismiss_target: std::rc::Rc<std::cell::Cell<Option<teksilo_core::overlay::OverlayId>>> =
         std::rc::Rc::new(std::cell::Cell::new(None));
     let scrim_id = tree.add(
-        teksilo_widgets::ModalScrim::new()
+        teksilo_widgets_base::modal::ModalScrim::new()
             .dismiss_target(dismiss_target.clone())
             .click_to_dismiss(click_to_dismiss),
     );
@@ -6149,7 +6149,7 @@ pub struct TeksiloAppBuilder {
     /// [`register_tooltips`](Self::register_tooltips). Frozen into a
     /// thread-local registry in `run` / `build_headless` before the
     /// first frame builds.
-    tooltip_contents: Vec<teksilo_widgets::tooltip::TooltipContent>,
+    tooltip_contents: Vec<teksilo_widgets_base::tooltip::TooltipContent>,
     /// OS-correct application paths (config / data dirs). Set via
     /// [`application`](Self::application) or [`app_paths`](Self::app_paths).
     /// Required when `settings_bundle` is set.
@@ -6348,13 +6348,13 @@ impl TeksiloAppBuilder {
 
     /// Register the application's tooltip string catalog.
     ///
-    /// Each [`TooltipContent`](teksilo_widgets::tooltip::TooltipContent)
+    /// Each [`TooltipContent`](teksilo_widgets_base::tooltip::TooltipContent)
     /// in the list maps a short stable key (referenced from inline
     /// markup as `[label](:key)`) to a translatable body, an optional
     /// long-form "more" body revealed by the Accordion disclosure
     /// inside a sticky rich tooltip, and an optional keyboard shortcut
     /// (a literal label, or a registered shortcut id via
-    /// [`TooltipContent::for_shortcut`](teksilo_widgets::tooltip::TooltipContent::for_shortcut),
+    /// [`TooltipContent::for_shortcut`](teksilo_widgets_base::tooltip::TooltipContent::for_shortcut),
     /// which tracks user rebinds).
     ///
     /// The list is merged into the application's tooltip catalog. Register
@@ -6384,10 +6384,10 @@ impl TeksiloAppBuilder {
     /// rich tooltips stop resolving their `[label](:key)` links.
     ///
     /// On a duplicate key the **first** registration wins; see
-    /// [`install_tooltip_registry`](teksilo_widgets::tooltip::install_tooltip_registry).
+    /// [`install_tooltip_registry`](teksilo_widgets_base::tooltip::install_tooltip_registry).
     pub fn register_tooltips(
         mut self,
-        contents: Vec<teksilo_widgets::tooltip::TooltipContent>,
+        contents: Vec<teksilo_widgets_base::tooltip::TooltipContent>,
     ) -> Self {
         self.tooltip_contents.extend(contents);
         self
@@ -6547,9 +6547,9 @@ impl TeksiloAppBuilder {
     /// its own (nor belongs to a window that has one, as a modal dialog
     /// does), and while no window is open; with none declared, a default App
     /// menu whose Quit asks the application to quit. A window's own
-    /// [`MenuBar`](teksilo_widgets::MenuBar) built with
+    /// `MenuBar` built with
     /// `from_model(..).native_on_macos(..)` mirrors its
-    /// [`MenuModel`](teksilo_widgets::MenuModel) into the bar instead while
+    /// [`MenuModel`](teksilo_widgets_base::menu::MenuModel) into the bar instead while
     /// that window is key. Item activations route back through the usual
     /// `Intent`/`Action` pipeline, and the bar follows window focus
     /// automatically (see the `WindowEvent::Focused` arm).
@@ -7160,7 +7160,7 @@ impl TeksiloAppBuilder {
         // that read from it during their first build (e.g. rich
         // tooltips looking up their :key) need it available.
         if !self.tooltip_contents.is_empty() {
-            teksilo_widgets::tooltip::install_tooltip_registry(std::mem::take(
+            teksilo_widgets_base::tooltip::install_tooltip_registry(std::mem::take(
                 &mut self.tooltip_contents,
             ));
         }
@@ -7204,8 +7204,10 @@ impl TeksiloAppBuilder {
         // Every application has an application menu's holder, empty until
         // the application tree declares one.
         self.app_state_registry
-            .entry(std::any::TypeId::of::<teksilo_widgets::menu::ApplicationMenu>())
-            .or_insert_with(|| Box::new(teksilo_widgets::menu::ApplicationMenu::new()));
+            .entry(std::any::TypeId::of::<
+                teksilo_widgets_base::menu::ApplicationMenu,
+            >())
+            .or_insert_with(|| Box::new(teksilo_widgets_base::menu::ApplicationMenu::new()));
 
         // Install the i18n manager (if any) and seed the tree with the
         // resolved initial locale and layout direction. Must happen before
@@ -7221,7 +7223,9 @@ impl TeksiloAppBuilder {
                 Box::new(follower),
             );
         }
-        teksilo_widgets::localize_standard_shortcuts(tree.shortcut_registry_mut());
+        teksilo_widgets_base::common::standard_edit::localize_standard_shortcuts(
+            tree.shortcut_registry_mut(),
+        );
         if let (Some(app_tree), Some(mgr)) = (app_tree.as_mut(), i18n_manager.as_ref()) {
             app_tree.set_locale(mgr.locale_signal().get().to_string());
             app_tree.set_layout_direction(mgr.direction_signal().get());
@@ -7356,7 +7360,7 @@ impl TeksiloAppBuilder {
         // starts building trees — rich tooltips read from it during
         // their first build.
         if !self.tooltip_contents.is_empty() {
-            teksilo_widgets::tooltip::install_tooltip_registry(std::mem::take(
+            teksilo_widgets_base::tooltip::install_tooltip_registry(std::mem::take(
                 &mut self.tooltip_contents,
             ));
         }
@@ -7546,13 +7550,17 @@ impl TeksiloAppBuilder {
         // Every application has an application menu's holder, empty until
         // the application tree declares one.
         self.app_state_registry
-            .entry(std::any::TypeId::of::<teksilo_widgets::menu::ApplicationMenu>())
-            .or_insert_with(|| Box::new(teksilo_widgets::menu::ApplicationMenu::new()));
+            .entry(std::any::TypeId::of::<
+                teksilo_widgets_base::menu::ApplicationMenu,
+            >())
+            .or_insert_with(|| Box::new(teksilo_widgets_base::menu::ApplicationMenu::new()));
         // The desktop's icon theme for `IconWidget::themed`, read on first
         // use; an application that registered its own keeps it.
         self.app_state_registry
-            .entry(std::any::TypeId::of::<teksilo_widgets::IconThemeService>())
-            .or_insert_with(|| Box::new(teksilo_widgets::IconThemeService::new()));
+            .entry(std::any::TypeId::of::<
+                teksilo_widgets_base::primitives::IconThemeService,
+            >())
+            .or_insert_with(|| Box::new(teksilo_widgets_base::primitives::IconThemeService::new()));
 
         // Auto-install a system clipboard handle so `RichTextEditor::editor`
         // (and any future clipboard-aware widget) can reach it via
@@ -7858,7 +7866,7 @@ fn sync_headless_shortcuts(
 ) {
     let Some(menu) = app_tree
         .app_context()
-        .app_state::<teksilo_widgets::menu::ApplicationMenu>()
+        .app_state::<teksilo_widgets_base::menu::ApplicationMenu>()
         .cloned()
     else {
         return;
@@ -7887,7 +7895,7 @@ impl HeadlessApp {
     /// ran (or when the application tree was built); this publishes what
     /// the application tree takes again once it is done.
     ///
-    /// A row of the [application menu](teksilo_widgets::menu::ApplicationMenuExt)
+    /// A row of the [application menu](teksilo_widgets_base::menu::ApplicationMenuExt)
     /// chosen in `tree` whose closure belongs to the application tree runs
     /// first: the closure in the application tree, then the row's intent
     /// from `tree`'s focus. Last, `tree`'s copies of the shortcuts the
@@ -7903,7 +7911,7 @@ impl HeadlessApp {
         let mut ops = teksilo_core::NoopWindowOps;
         if let Some(menu) = app_tree
             .app_context()
-            .app_state::<teksilo_widgets::menu::ApplicationMenu>()
+            .app_state::<teksilo_widgets_base::menu::ApplicationMenu>()
             .cloned()
         {
             for row in menu.take_pending() {
