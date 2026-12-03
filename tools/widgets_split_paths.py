@@ -45,8 +45,12 @@ Modes:
     --rewrite FILE...  rewrite, in the given text files, every mention of the
                        old path of a file that has already moved (its new path
                        exists, its old one does not), and of a directory all of
-                       whose moved files went to one new directory. Mentions
-                       it cannot rewrite are listed; it never guesses.
+                       whose files moved, those that kept their path under it
+                       to one new directory (a file renamed out of it, like
+                       `rich_text/paint.rs`, does not count). Underscores
+                       escaped for Markdown (`date\\_edit.rs`) are matched and
+                       kept escaped. Mentions it cannot rewrite are listed; it
+                       never guesses.
                        `--dry-run` lists without writing.
     --test             self-test on synthetic trees.
 
@@ -331,9 +335,10 @@ def write(root: Path, map_path: Path) -> int:
 
 # `teksilo-widgets/` then one of the trees the map covers and a file or
 # directory path in it. The lookbehind keeps `teksilo-widgets-base/src/` and
-# longer names out.
+# longer names out. Markdown that escapes its underscores (`date\_edit.rs`)
+# is matched too: the path is looked up unescaped and written back escaped.
 MENTION_RE = re.compile(
-    r"(?<![\w-])teksilo-widgets/((?:src|resources|proptest-regressions)/[A-Za-z0-9_/-]*(?:\.(?:rs|svg|txt)\b)?)"
+    r"(?<![\w-])teksilo-widgets/((?:src|resources|proptest-regressions)/(?:[A-Za-z0-9_/-]|\\_)*(?:\.(?:rs|svg|txt)\b)?)"
 )
 FILE_SUFFIXES = (".rs", ".svg", ".txt")
 
@@ -348,25 +353,41 @@ def rewrite_text(text: str, moves: "dict[str, str]", olds: "set[str]") -> "tuple
     unresolved: list[str] = []
 
     def repl(m: "re.Match[str]") -> str:
-        rel = m.group(1)
+        raw = m.group(1)
+        escaped = "\\_" in raw
+        rel = raw.replace("\\_", "_")
+
+        def out(path: str) -> str:
+            return path.replace("_", "\\_") if escaped else path
+
         if rel.endswith(FILE_SUFFIXES):
             if rel in moves:
-                return moves[rel].removeprefix("crates/")
+                return out(moves[rel].removeprefix("crates/"))
             if rel not in olds:
                 unresolved.append(f"{rel}: not in the map")
             return m.group(0)
         prefix = rel if rel.endswith("/") else rel + "/"
         under = [o for o in olds if o.startswith(prefix)]
         moved = [o for o in under if o in moves]
-        if not moved:
+        if not under:
+            # A name cut short (`styles/recipe_*_style.rs` stops at the `*`)
+            # or a directory the map never had.
+            unresolved.append(f"{rel}: not a file or directory of the map")
             return m.group(0)
-        dirs = {moves[o][: len(moves[o]) - len(o)] for o in moved}
-        if len(moved) == len(under) and len(dirs) == 1 and all(
-            moves[o].endswith("/" + o) for o in moved
-        ):
-            new_src = dirs.pop().removeprefix("crates/")
-            return new_src + rel
-        unresolved.append(f"{rel}: a directory whose files are in several crates or not all moved")
+        if not moved or len(moved) != len(under):
+            if moved:
+                unresolved.append(f"{rel}: a directory whose files have not all moved")
+            return m.group(0)
+        # The directory goes where the files that kept their path under it
+        # went. Files renamed out of it (RENAMED) are no longer under any
+        # directory of that name, so they do not make it ambiguous; a
+        # directory whose files kept their path in two crates (`primitives/`,
+        # `common/`) is left alone.
+        kept = [o for o in moved if moves[o].endswith("/" + o)]
+        dirs = {moves[o][: len(moves[o]) - len(o)] for o in kept}
+        if len(dirs) == 1:
+            return out(dirs.pop().removeprefix("crates/") + rel)
+        unresolved.append(f"{rel}: a directory whose files are in several crates")
         return m.group(0)
 
     return MENTION_RE.sub(repl, text), unresolved
@@ -570,6 +591,38 @@ def _self_test() -> int:
             "crates/teksilo-widgets/src/styles.rs"
         ), out
         assert unresolved == [], unresolved
+
+        # Markdown-escaped underscores: looked up unescaped, written escaped.
+        esc = {"src/date_edit.rs": FACADE + "-pickers/src/date_edit.rs",
+               "src/rich_text/state.rs": FACADE + "-editors/src/rich_text/state.rs",
+               "src/rich_text/paint.rs": FACADE + "-text/src/text_paint/paint.rs",
+               "src/primitives/hstack.rs": FACADE + "-base/src/primitives/hstack.rs",
+               "src/primitives/text_input_field.rs": FACADE + "-text/src/primitives/text_input_field.rs"}
+        out, unresolved = rewrite_text(
+            "crates/teksilo-widgets/src/date\\_edit.rs:868, crates/teksilo-widgets/src/date_edit.rs",
+            esc, set(esc),
+        )
+        assert out == (
+            "crates/teksilo-widgets-pickers/src/date\\_edit.rs:868, "
+            "crates/teksilo-widgets-pickers/src/date_edit.rs"
+        ), out
+        assert unresolved == [], unresolved
+        # A directory one of whose files was renamed into another crate goes
+        # where the files that kept their path went, escaped or not.
+        out, unresolved = rewrite_text(
+            "crates/teksilo-widgets/src/rich\\_text/ and crates/teksilo-widgets/src/rich_text/", esc, set(esc)
+        )
+        assert out == (
+            "crates/teksilo-widgets-editors/src/rich\\_text/ and crates/teksilo-widgets-editors/src/rich_text/"
+        ), out
+        # A name cut short by a glob is listed, never rewritten.
+        out, unresolved = rewrite_text("crates/teksilo-widgets/src/primitives/h*.rs", esc, set(esc))
+        assert out == "crates/teksilo-widgets/src/primitives/h*.rs", out
+        assert any("not a file or directory" in u for u in unresolved), unresolved
+        # A directory whose files kept their path in two crates stays as it is.
+        out, unresolved = rewrite_text("crates/teksilo-widgets/src/primitives/", esc, set(esc))
+        assert out == "crates/teksilo-widgets/src/primitives/", out
+        assert any("several crates" in u for u in unresolved), unresolved
     print("widgets_split_paths.py self-tests passed.")
     return 0
 
