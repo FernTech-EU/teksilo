@@ -7,4 +7,5 @@
 
 mod accessibility_info_values;
 mod focus_requests;
+mod icon_button_slot_example;
 mod locale_parity;

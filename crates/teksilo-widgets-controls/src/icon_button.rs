@@ -71,7 +71,10 @@
 //! # use teksilo_widgets::icon_button::IconButton;
 //! # use teksilo_core::widget::Widget;
 //! # // `TextInput` belongs to a widget crate above this one, so this example
-//! # // compiles against a stand-in with its constructor and slot.
+//! # // compiles against a stand-in with its constructor and slot. Its twin,
+//! # // compiled against the real `TextInput`, is the test in
+//! # // crates/teksilo-widgets-fields/tests/it/icon_button_slot_example.rs:
+//! # // change the two together.
 //! # struct TextInput;
 //! # impl TextInput {
 //! #     fn new(_value: Signal<String>) -> Self { TextInput }
