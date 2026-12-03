@@ -354,6 +354,84 @@ mod tests {
         assert_eq!(body, "pub struct Button;");
     }
 
+    /// A facade and one member crate at the same version, as a consumer's
+    /// lock resolves `teksilo-widgets` once it is split.
+    fn facade_with_a_member(root: &Path) -> Vec<ResolvedCrate> {
+        vec![
+            fake_crate(
+                root,
+                "teksilo-widgets",
+                &[(
+                    "lib.rs",
+                    "#[doc(inline)]\npub use teksilo_widgets_controls::button;\npub use button::Button;\n",
+                )],
+            ),
+            fake_crate(
+                root,
+                "teksilo-widgets-controls",
+                &[
+                    ("lib.rs", "pub mod button;\n"),
+                    (
+                        "button.rs",
+                        "//! A push button.\n\n/// A button.\npub struct Button;\n\nimpl Widget for Button {}\n",
+                    ),
+                ],
+            ),
+        ]
+    }
+
+    fn assert_facade_answer(python: &Path, tool: &Path, stage: &Path) {
+        let output = Command::new(python)
+            .arg(tool)
+            .arg("Button")
+            .current_dir(stage)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let text = String::from_utf8_lossy(&output.stdout);
+        // Found in the member, imported through the facade.
+        assert!(
+            text.contains("crates/teksilo-widgets-controls/src/button.rs"),
+            "{text}"
+        );
+        assert!(text.contains("use teksilo_widgets::Button;"), "{text}");
+        assert!(!text.contains("teksilo_widgets_controls::"), "{text}");
+    }
+
+    #[test]
+    fn a_facade_and_its_member_crates_answer_as_one_crate() {
+        let Some(python) = find_python() else {
+            return;
+        };
+        let src = tempfile::tempdir().unwrap();
+        let stage = tempfile::tempdir().unwrap();
+        let tool = stage_monorepo(
+            stage.path(),
+            &resolution_of(facade_with_a_member(src.path())),
+        )
+        .unwrap();
+        assert_facade_answer(&python, &tool, stage.path());
+
+        // The copy fallback stages `src/` only, with no manifest: the members
+        // are still found, from the facade's source.
+        let copied = tempfile::tempdir().unwrap();
+        let tool = copied.path().join("tools").join("extract_widget_api.py");
+        std::fs::create_dir_all(tool.parent().unwrap()).unwrap();
+        std::fs::write(&tool, EMBEDDED_EXTRACTOR).unwrap();
+        for c in facade_with_a_member(src.path()) {
+            copy_tree(
+                &c.src(),
+                &copied.path().join("crates").join(&c.name).join("src"),
+            )
+            .unwrap();
+        }
+        assert_facade_answer(&python, &tool, copied.path());
+    }
+
     #[test]
     fn a_crate_with_no_source_on_disk_is_skipped_not_fatal() {
         let stage = tempfile::tempdir().unwrap();
