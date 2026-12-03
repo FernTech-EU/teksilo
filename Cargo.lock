@@ -12246,7 +12246,6 @@ version = "0.30.3"
 dependencies = [
  "accesskit_consumer",
  "jiff",
- "open",
  "proptest",
  "serde",
  "serde_json",
