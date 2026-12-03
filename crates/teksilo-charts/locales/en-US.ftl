@@ -4,7 +4,7 @@
 # The chart messages, for tr_widget! to check and to fall back on when no
 # I18nManager is installed. The runtime copies, and every translation, are in
 # crates/teksilo-widgets/locales/, the bundle every application registers;
-# tests/locale_copy.rs keeps this file identical to the en-US one there.
+# tests/it/locale_copy.rs keeps this file identical to the en-US one there.
 
 chart-bar-summary =
     Bar chart, { $series ->
