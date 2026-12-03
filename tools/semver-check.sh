@@ -30,6 +30,15 @@
 # Features: each crate is checked with its default features. The tool's own
 # default enables every feature, which here would pull Servo and the system
 # font features into the build.
+#
+# Opting out: a published crate that makes no stability promise (test support,
+# for example) says so in its own manifest,
+#
+#   [package.metadata.teksilo]
+#   semver-check = false
+#
+# and is skipped, with a note, whether listed with -p or not. The script names
+# no crate: the key is the only way out.
 
 set -uo pipefail
 
@@ -49,7 +58,7 @@ while (( $# > 0 )); do
       (( shard_index >= 1 && shard_index <= shard_count )) || { echo "--shard: I must be in 1..N" >&2; exit 2; }
       ;;
     -p|--package) shift; packages+=("${1:?-p needs a crate name}") ;;
-    -h|--help) sed -n '5,33p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '5,41p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
   shift
@@ -62,11 +71,13 @@ if ! cargo semver-checks --version >/dev/null 2>&1; then
   exit 2
 fi
 
+metadata=$(cargo metadata --no-deps --format-version 1) || exit 2
+
 # Workspace members that are published (no `publish = false`) and have a
 # library or proc-macro target, sorted so that shards are stable.
 if (( ${#packages[@]} == 0 )); then
   mapfile -t packages < <(
-    cargo metadata --no-deps --format-version 1 | python3 -c '
+    python3 -c '
 import json, sys
 for p in sorted(json.load(sys.stdin)["packages"], key=lambda p: p["name"]):
     if p["publish"] == []:
@@ -74,9 +85,29 @@ for p in sorted(json.load(sys.stdin)["packages"], key=lambda p: p["name"]):
     kinds = {k for t in p["targets"] for k in t["kind"]}
     if kinds & {"lib", "rlib", "proc-macro"}:
         print(p["name"])
-'
+' <<<"$metadata"
   )
 fi
+
+# The crates whose manifest opts out (see the header).
+mapfile -t opted_out < <(
+  python3 -c '
+import json, sys
+for p in json.load(sys.stdin)["packages"]:
+    if ((p.get("metadata") or {}).get("teksilo") or {}).get("semver-check") is False:
+        print(p["name"])
+' <<<"$metadata"
+)
+kept=()
+for name in "${packages[@]}"; do
+  if [[ " ${opted_out[*]} " == *" $name "* ]]; then
+    echo "note: $name is skipped: its manifest sets [package.metadata.teksilo] semver-check = false"
+  else
+    kept+=("$name")
+  fi
+done
+packages=("${kept[@]}")
+
 if (( ${#packages[@]} == 0 )); then
   echo "no crate to check" >&2
   exit 2

@@ -13,6 +13,16 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+### Added
+
+#### Widgets
+
+- **`teksilo-widgets-testkit` is published.** It holds the test helpers the
+  widget crates' unit tests share, and `teksilo-widgets` names it in its
+  `[dev-dependencies]`, so `cargo test` on the crate as downloaded from
+  crates.io builds again. It is test support with no stability promise, not
+  an API for applications.
+
 ### Changed
 
 #### Internationalization

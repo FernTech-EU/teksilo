@@ -137,6 +137,17 @@ tools/semver-check.sh                    # every published crate, about half an 
 tools/semver-check.sh -p teksilo-core    # one crate
 ```
 
+A published crate that makes no stability promise opts out of the check in its
+own manifest, and `tools/semver-check.sh` skips it with a note:
+
+```toml
+[package.metadata.teksilo]
+semver-check = false
+```
+
+`teksilo-widgets-testkit` is the one such crate: the test helpers of the widget
+crates, published only so that their packaged unit tests build.
+
 ## Developer Certificate of Origin
 
 This project uses the [Developer Certificate of Origin (DCO)](DCO.md).
