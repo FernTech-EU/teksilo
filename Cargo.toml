@@ -231,6 +231,22 @@ teksilo-target-conformance = { path = "crates/teksilo-target-conformance" }
 teksilo-telemetry-codegen = { path = "crates/teksilo-telemetry-codegen", version = "0.30.3" }
 
 
+# Full DWARF (`debuginfo=2`, the dev default) is the largest single thing in a
+# `target/` directory and the slowest part of linking a test binary. A panic
+# backtrace needs function names and file:line, which line tables carry.
+# `profile.test` inherits this, so it covers every test binary as well.
+# Measured on teksilo-widgets' tests (2026-12-03): relink after an edit 28 s
+# to 15 s, `target/` 36 GB to 13 GB. CI uses the same setting through this
+# profile, so local and CI builds share one sccache key.
+#
+# To inspect variables in a debugger, build with `--profile debugger`.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.debugger]
+inherits = "dev"
+debug = true
+
 [profile.release]
 lto = "fat"
 panic = "abort"

@@ -37,13 +37,6 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
-  # Full DWARF (`debuginfo=2`, the dev-profile default) is the largest single
-  # thing in a `target/` dir, and no job here reads it: a panic backtrace needs
-  # function names and file:line, which is precisely what line tables carry.
-  # `profile.test` inherits `profile.dev`, so this one variable covers every
-  # test binary as well. It lives here and not in Cargo.toml so that a local
-  # `cargo test` keeps the full debug info a debugger actually wants.
-  CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 jobs:
   ci:
