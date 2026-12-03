@@ -99,6 +99,43 @@ model, so every other test would fail. The cfg is `teksilo_loom`, never a bare
 `loom`, which other crates in the lockfile react to. A separate
 `CARGO_TARGET_DIR` keeps the loom build from invalidating the ordinary one.
 
+## Versions and releases
+
+Every crate of the workspace carries the same version, and a release publishes
+all of them (`release.toml`, `shared-version = true`). That is deliberate: the
+crates share types (`Signal`, `Theme`, `Widget`), so an application must never
+resolve two versions of `teksilo-core` in one build, and one version for all
+makes that impossible. A crate whose code did not change is therefore released
+again with the others.
+
+Which number moves is decided by the public API, not by the size of the change:
+
+- **Patch** (`0.30.3` to `0.30.4`): fixes and additions. Everything that
+  compiled against the previous release still compiles. A new widget, a new
+  builder method or a new feature flag is a patch.
+- **Minor** (`0.30.3` to `0.31.0`): a breaking change in any published crate.
+  Before 1.0 cargo treats the minor number as the breaking one, so a
+  requirement `teksilo = "0.30"` never picks up `0.31.0`, and every application
+  has to edit its requirement to follow. Keep these for changes that need it,
+  and group them.
+
+Breaking means that code written against the public API may stop compiling or
+change meaning: an item removed or renamed, a parameter or return type changed,
+a trait given a required method, a variant added to an enum that is not
+`#[non_exhaustive]`, a field added to a struct that callers can build with a
+literal. An item marked `#[doc(hidden)]` is not public API.
+
+CI's `semver` job compares the public API with the last release on crates.io
+(`cargo semver-checks`). Between releases a breaking change is reported as a
+notice that says the next release must be a minor. On a release tag the same
+finding fails the job, so a breaking change cannot be published as a patch.
+Locally:
+
+```bash
+cargo install cargo-semver-checks --locked
+cargo semver-checks --workspace --default-features --release-type minor
+```
+
 ## Developer Certificate of Origin
 
 This project uses the [Developer Certificate of Origin (DCO)](DCO.md).
