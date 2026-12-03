@@ -4,7 +4,7 @@
 //! What menus, tab close buttons and revealed row actions do under a finger.
 //!
 //! The mouse side of the same machinery is pinned by
-//! `tests/menu_safe_triangle.rs` (the 400 ms hover-open, the 150 ms
+//! `tests/it/menu_safe_triangle.rs` (the 400 ms hover-open, the 150 ms
 //! pointer-leave grace and the 600 ms safe-region budget, all three at once in
 //! one of its cases). Nothing here may change any of that; these cases cover
 //! the routes a contact has and a mouse does not, plus the two places where

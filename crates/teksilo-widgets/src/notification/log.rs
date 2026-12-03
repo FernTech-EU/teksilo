@@ -786,7 +786,7 @@ mod tests {
 
     /// A finger's tap on a log row replays its entry, on the release. The row is
     /// a `StandardListItem`, so its own target floor follows the density ladder
-    /// with every other list row (`tests/composite_touch.rs`); what this pins is
+    /// with every other list row (`tests/it/composite_touch.rs`); what this pins is
     /// that the row's tap is reachable by a contact at all.
     #[test]
     fn a_finger_taps_a_log_row_to_replay_its_entry() {

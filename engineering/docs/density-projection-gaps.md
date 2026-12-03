@@ -15,7 +15,7 @@ consulted by nothing. Retuning one changes nothing on screen.
 
 This page is the sweep. Two earlier counts — four, then six — were spot checks
 and both were low; the numbers here are derived mechanically by
-`crates/teksilo-widgets/tests/density_projection_gaps.rs`, which also holds this
+`crates/teksilo-widgets/tests/it/density_projection_gaps.rs`, which also holds this
 page to the set so a **newly added** projected field with no reader fails a test
 instead of joining the pile.
 
@@ -262,7 +262,7 @@ length) take effect rather than only be written.
 
 ## The guard
 
-`crates/teksilo-widgets/tests/density_projection_gaps.rs` re-derives the unread
+`crates/teksilo-widgets/tests/it/density_projection_gaps.rs` re-derives the unread
 set from the source on every run and holds it to this page:
 
 * a projected field with no reader that this page does not list **fails**, and
@@ -282,7 +282,7 @@ finding anything fails instead of passing mute.
 
 * [density-inventory.md](density-inventory.md) — the constant-by-constant audit
   the density sweep produced, and the rules
-  `crates/teksilo-widgets/tests/density_projection.rs` holds it to.
+  `crates/teksilo-widgets/tests/it/density_projection.rs` holds it to.
 * [density-and-targets.md](../../docs/density-and-targets.md) — what `dp`, `spacing` and
   `density_min_size` mean, and the ladder they walk.
 * [touch-and-pen.md](../../docs/touch-and-pen.md) §10.1 — the dead-API ledger this page was

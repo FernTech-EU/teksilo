@@ -8,7 +8,7 @@
 //! source about one key was a scan of the whole source, made once per selected
 //! key, so a removal from a select-all cost the row count squared. The prune
 //! now gathers the source's keys once, as `GridView`'s does (see
-//! `grid_view_keyed_selection_cost.rs`).
+//! `tests/alloc_probes/grid_view_keyed_selection_cost.rs`).
 //!
 //! A scan allocates nothing, so the work is counted in reads of the source's
 //! keys rather than in time: a loaded machine cannot fail these tests and a

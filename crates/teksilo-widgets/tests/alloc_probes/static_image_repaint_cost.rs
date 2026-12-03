@@ -15,8 +15,6 @@
 //! pixels is such an allocation; nothing else a repaint of these trees does
 //! comes close to that size.
 
-use std::alloc::{GlobalAlloc, Layout, System};
-use std::cell::Cell;
 use std::sync::Arc;
 
 use teksilo_canvas::{ImagePixels, RasterIcon, RenderFrame, SizeProposal};
@@ -25,6 +23,8 @@ use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_widgets::primitives::icon_widget::{IconMode, IconWidget};
 use teksilo_widgets::primitives::{ImageWidget, VStack};
+
+use crate::counting_alloc;
 
 /// Side of the test image, in pixels: an album cover in a grid.
 const SIDE: u32 = 304;
@@ -35,58 +35,9 @@ const PIXEL_BYTES: usize = (SIDE * SIDE * 4) as usize;
 /// How many repaints each test runs after the first paint.
 const REPAINTS: usize = 100;
 
-/// The system allocator, counting what each thread asks it for.
-struct CountingAllocator;
-
-thread_local! {
-    /// Allocations of at least [`PIXEL_BYTES`] this thread has made so far.
-    /// A `const` thread-local of a type with no destructor never allocates,
-    /// so the allocator may use it.
-    static PIXEL_SIZED: Cell<u64> = const { Cell::new(0) };
-}
-
-fn count(bytes: usize) {
-    if bytes >= PIXEL_BYTES {
-        // `try_with` because a thread being torn down may still allocate.
-        let _ = PIXEL_SIZED.try_with(|total| total.set(total.get() + 1));
-    }
-}
-
-// SAFETY: every method forwards its arguments unchanged to `System`, which
-// upholds the `GlobalAlloc` contract; counting touches no allocator state.
-unsafe impl GlobalAlloc for CountingAllocator {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        count(layout.size());
-        // SAFETY: the caller's contract is `System::alloc`'s.
-        unsafe { System.alloc(layout) }
-    }
-
-    unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
-        count(layout.size());
-        // SAFETY: the caller's contract is `System::alloc_zeroed`'s.
-        unsafe { System.alloc_zeroed(layout) }
-    }
-
-    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
-        count(new_size);
-        // SAFETY: the caller's contract is `System::realloc`'s.
-        unsafe { System.realloc(ptr, layout, new_size) }
-    }
-
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        // SAFETY: the caller's contract is `System::dealloc`'s.
-        unsafe { System.dealloc(ptr, layout) }
-    }
-}
-
-#[global_allocator]
-static ALLOCATOR: CountingAllocator = CountingAllocator;
-
 /// Pixel-sized allocations made on this thread while `work` runs.
 fn pixel_copies_during(work: impl FnOnce()) -> u64 {
-    let before = PIXEL_SIZED.with(Cell::get);
-    work();
-    PIXEL_SIZED.with(Cell::get) - before
+    counting_alloc::allocations_of_at_least_during(PIXEL_BYTES, work)
 }
 
 fn cover() -> RasterIcon {
@@ -141,6 +92,7 @@ fn assert_repaints_copy_no_pixels(what: &str, image: impl Widget + 'static) {
 
 #[test]
 fn repainting_an_image_widget_copies_no_pixels() {
+    let _serial = counting_alloc::serial();
     let icon = cover();
     assert_repaints_copy_no_pixels(
         "ImageWidget::new",
@@ -150,6 +102,7 @@ fn repainting_an_image_widget_copies_no_pixels() {
 
 #[test]
 fn repainting_a_raster_icon_copies_no_pixels() {
+    let _serial = counting_alloc::serial();
     let icon = cover();
     assert_repaints_copy_no_pixels(
         "IconWidget::from_raster, tintable",
@@ -171,6 +124,7 @@ fn queues_the_icons_own_pixels(frame: &RenderFrame, icon: &RasterIcon) -> bool {
 
 #[test]
 fn the_queued_pixels_are_the_icons_own_buffer() {
+    let _serial = counting_alloc::serial();
     let icon = cover();
     for (what, image) in [
         (

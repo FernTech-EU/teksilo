@@ -325,7 +325,7 @@ pub use tree_view::{TreeRowContext, TreeView, TreeViewHandle};
 ///
 /// Every translation carries exactly the same message keys and the same
 /// `{ $variable }` placeables as `en-US.ftl`; `locale_parity` in
-/// `crates/teksilo-widgets/tests/locale_parity.rs` enforces that.
+/// `crates/teksilo-widgets/tests/it/locale_parity.rs` enforces that.
 pub fn framework_locales() -> &'static [(&'static str, &'static [&'static str])] {
     &[
         ("en-US", &[include_str!("../locales/en-US.ftl")]), // source language

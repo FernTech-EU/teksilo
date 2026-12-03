@@ -18,9 +18,6 @@
 //! up there in proportion to the document; a lookup per paragraph shows up as
 //! the square.
 
-use std::alloc::{GlobalAlloc, Layout, System};
-use std::cell::Cell;
-
 use teksilo_canvas::{Point, SizeProposal};
 use teksilo_core::accesskit::Role;
 use teksilo_core::event::{Modifiers, PointerButton, WidgetEvent};
@@ -28,55 +25,11 @@ use teksilo_core::widget_tree::WidgetTree;
 use teksilo_text::text_document::{MoveMode, TextDocument};
 use teksilo_widgets::rich_text::RichTextEditor;
 
-/// The system allocator, counting what each thread asks it for.
-struct CountingAllocator;
-
-thread_local! {
-    /// Bytes this thread has asked for so far. A `const` thread-local of a
-    /// type with no destructor never allocates, so the allocator may use it.
-    static ALLOCATED: Cell<u64> = const { Cell::new(0) };
-}
-
-fn count(bytes: usize) {
-    // `try_with` because a thread being torn down may still free and allocate.
-    let _ = ALLOCATED.try_with(|total| total.set(total.get().saturating_add(bytes as u64)));
-}
-
-// SAFETY: every method forwards its arguments unchanged to `System`, which
-// upholds the `GlobalAlloc` contract; counting touches no allocator state.
-unsafe impl GlobalAlloc for CountingAllocator {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        count(layout.size());
-        // SAFETY: the caller's contract is `System::alloc`'s.
-        unsafe { System.alloc(layout) }
-    }
-
-    unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
-        count(layout.size());
-        // SAFETY: the caller's contract is `System::alloc_zeroed`'s.
-        unsafe { System.alloc_zeroed(layout) }
-    }
-
-    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
-        count(new_size);
-        // SAFETY: the caller's contract is `System::realloc`'s.
-        unsafe { System.realloc(ptr, layout, new_size) }
-    }
-
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        // SAFETY: the caller's contract is `System::dealloc`'s.
-        unsafe { System.dealloc(ptr, layout) }
-    }
-}
-
-#[global_allocator]
-static ALLOCATOR: CountingAllocator = CountingAllocator;
+use crate::counting_alloc;
 
 /// Bytes allocated on this thread while `gesture` runs.
 fn work_of(gesture: impl FnOnce()) -> u64 {
-    let before = ALLOCATED.with(Cell::get);
-    gesture();
-    ALLOCATED.with(Cell::get) - before
+    counting_alloc::bytes_allocated_during(gesture)
 }
 
 /// The two selection sizes compared, in paragraphs: one four times the other.
@@ -138,6 +91,7 @@ fn quote_depth_at(doc: &TextDocument, position: usize) -> usize {
 
 #[test]
 fn toggling_a_quote_over_a_selection_costs_work_in_proportion_to_it() {
+    let _serial = counting_alloc::serial();
     assert_grows_in_proportion("toggle_blockquote", |count| {
         let doc = paragraphs_around_a_quote(count);
         let editor = RichTextEditor::editor(doc.clone());
@@ -156,6 +110,7 @@ fn toggling_a_quote_over_a_selection_costs_work_in_proportion_to_it() {
 
 #[test]
 fn tab_in_a_quote_over_a_selection_costs_work_in_proportion_to_it() {
+    let _serial = counting_alloc::serial();
     // `increase_blockquote_depth` is the command behind Tab in a quote, and
     // asks the same question before it wraps.
     assert_grows_in_proportion("increase_blockquote_depth", |count| {
@@ -176,6 +131,7 @@ fn tab_in_a_quote_over_a_selection_costs_work_in_proportion_to_it() {
 
 #[test]
 fn right_clicking_a_selection_costs_work_in_proportion_to_it() {
+    let _serial = counting_alloc::serial();
     // The default context menu greys its blockquote row out by the same
     // question, and asks it on every right-click.
     assert_grows_in_proportion("the context menu", |count| {

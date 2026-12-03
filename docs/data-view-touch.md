@@ -99,7 +99,7 @@ default `TreeView` row is 28, so on short rows a real finger's first reported
 sample is as likely as not to be outside, and the reorder silently becomes a
 scroll. The measurements, and the question for whoever owns the sequence, are on
 `a_finger_reorder_survives_its_first_sample_leaving_the_row` in
-[`data_view_drag.rs`](../crates/teksilo-widgets/tests/data_view_drag.rs), which is
+[`data_view_drag.rs`](../crates/teksilo-widgets/tests/it/data_view_drag.rs), which is
 `#[ignore]`d against it. The grid's marquee is unaffected: its press is captured
 by the body pane, whose bounds are the whole viewport.
 
@@ -123,7 +123,7 @@ the row's new arena takes the press the cell needs in order to commit on its
 release. So the fix is the four sites *plus* a cell-level absorber *plus* a ruling
 on which node owns a press when an application wraps a data view in a tappable
 container. `a_finger_tap_on_a_list_row_under_a_tappable_ancestor_still_selects_it`
-in [`data_view_selection.rs`](../crates/teksilo-widgets/tests/data_view_selection.rs)
+in [`data_view_selection.rs`](../crates/teksilo-widgets/tests/it/data_view_selection.rs)
 is `#[ignore]`d against it and carries the numbers.
 
 ### The long-press collision ruling
@@ -160,7 +160,7 @@ construction: without it, `.reorderable(true)` / `.exportable(..)` silently
 deleted the row delegate's `on_long_press` under the mouse. The pair
 `a_reorderable_rows_hold_does_not_also_fire_its_own_long_press` (finger, silent)
 and `a_mouse_hold_on_a_reorderable_row_still_fires_its_own_long_press` (mouse,
-fires) in [`data_view_drag.rs`](../crates/teksilo-widgets/tests/data_view_drag.rs)
+fires) in [`data_view_drag.rs`](../crates/teksilo-widgets/tests/it/data_view_drag.rs)
 pin both, and must disagree.
 
 What a mouse does *not* keep is a hold a node asked for by name. An application
@@ -242,9 +242,9 @@ pointer-kind question for the same reason.
 
 | What | Where |
 | --- | --- |
-| a pan scrolls each view, and commits nothing a release would have | [`scrollables_touch.rs`](../crates/teksilo-widgets/tests/scrollables_touch.rs) |
-| what a press commits, and when | [`data_view_selection.rs`](../crates/teksilo-widgets/tests/data_view_selection.rs) |
-| reorder, marquee, the hold, the header strip, and the drop bands through a real view | [`data_view_drag.rs`](../crates/teksilo-widgets/tests/data_view_drag.rs) |
+| a pan scrolls each view, and commits nothing a release would have | [`scrollables_touch.rs`](../crates/teksilo-widgets/tests/it/scrollables_touch.rs) |
+| what a press commits, and when | [`data_view_selection.rs`](../crates/teksilo-widgets/tests/it/data_view_selection.rs) |
+| reorder, marquee, the hold, the header strip, and the drop bands through a real view | [`data_view_drag.rs`](../crates/teksilo-widgets/tests/it/data_view_drag.rs) |
 | the band arithmetic itself | inline in `common/drop_bands.rs` |
 | the *affordance* reading the same bands as the drop | `tree_view/tests.rs` |
 

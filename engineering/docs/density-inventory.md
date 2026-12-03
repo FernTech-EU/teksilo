@@ -14,7 +14,7 @@ quoted in [the touch design](../../docs/events-and-gestures.md).
 either names the function that resolves it (`FooRecipe::for_tokens`,
 `foo_bar(&InputTokens)`, `density_min_size(..)`) or says, in the same column, why
 the dimension is fixed and which mechanism carries its touch conformance instead.
-`crates/teksilo-widgets/tests/density_projection.rs` parses this document and holds
+`crates/teksilo-widgets/tests/it/density_projection.rs` parses this document and holds
 it to those rules, so a row that claims a treatment the code does not implement
 fails a test rather than misleading a reader.
 
@@ -162,7 +162,7 @@ grep -rnE '^\s*(pub )?const [A-Z_0-9]+: f32' --include=*.rs \
 > sites, **40** recipe files (three of them matching `min_size`), **236** recipe
 > constants, **61** / **106** widget-module `pub` / private constants and **136**
 > preset + previewer constants. A row that no longer matches the code is drift in this
-> record, not a claim about the current tree; `tests/density_projection.rs` holds the
+> record, not a claim about the current tree; `tests/it/density_projection.rs` holds the
 > rows that *are* here to their class rules, not the tables to completeness.
 >
 > **Note (2026-10-17).** The §4 grep now sweeps `teksilo-theme-kde` as well, and

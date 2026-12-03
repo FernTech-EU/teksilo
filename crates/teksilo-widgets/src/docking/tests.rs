@@ -1105,7 +1105,7 @@ fn dragging_a_rail_item_reorders_within_the_side() {
 
 /// The dock pane's five split/stack zones are the reusable `DropTarget`'s, not a
 /// hand-computed set of fifths — which is what makes them inherit the per-axis
-/// floor the drop target applies to a small pane (`tests/composite_touch.rs`
+/// floor the drop target applies to a small pane (`tests/it/composite_touch.rs`
 /// measures the floor itself).
 ///
 /// The pin is structural on purpose: if the five-zone overlay were ever

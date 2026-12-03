@@ -18,8 +18,6 @@
 //! regression. The work is the bytes allocated on the test's own thread over
 //! a frame: every lookup in the document model copies what it reads.
 
-use std::alloc::{GlobalAlloc, Layout, System};
-use std::cell::Cell;
 use std::time::Duration;
 
 use teksilo_canvas::SizeProposal;
@@ -27,55 +25,11 @@ use teksilo_core::widget_tree::WidgetTree;
 use teksilo_text::text_document::TextDocument;
 use teksilo_widgets::rich_text::{EditorHandle, RichTextEditor};
 
-/// The system allocator, counting what each thread asks it for.
-struct CountingAllocator;
-
-thread_local! {
-    /// Bytes this thread has asked for so far. A `const` thread-local of a
-    /// type with no destructor never allocates, so the allocator may use it.
-    static ALLOCATED: Cell<u64> = const { Cell::new(0) };
-}
-
-fn count(bytes: usize) {
-    // `try_with` because a thread being torn down may still free and allocate.
-    let _ = ALLOCATED.try_with(|total| total.set(total.get().saturating_add(bytes as u64)));
-}
-
-// SAFETY: every method forwards its arguments unchanged to `System`, which
-// upholds the `GlobalAlloc` contract; counting touches no allocator state.
-unsafe impl GlobalAlloc for CountingAllocator {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        count(layout.size());
-        // SAFETY: the caller's contract is `System::alloc`'s.
-        unsafe { System.alloc(layout) }
-    }
-
-    unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
-        count(layout.size());
-        // SAFETY: the caller's contract is `System::alloc_zeroed`'s.
-        unsafe { System.alloc_zeroed(layout) }
-    }
-
-    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
-        count(new_size);
-        // SAFETY: the caller's contract is `System::realloc`'s.
-        unsafe { System.realloc(ptr, layout, new_size) }
-    }
-
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        // SAFETY: the caller's contract is `System::dealloc`'s.
-        unsafe { System.dealloc(ptr, layout) }
-    }
-}
-
-#[global_allocator]
-static ALLOCATOR: CountingAllocator = CountingAllocator;
+use crate::counting_alloc;
 
 /// Bytes allocated on this thread while `gesture` runs.
 fn work_of(gesture: impl FnOnce()) -> u64 {
-    let before = ALLOCATED.with(Cell::get);
-    gesture();
-    ALLOCATED.with(Cell::get) - before
+    counting_alloc::bytes_allocated_during(gesture)
 }
 
 /// How many times the work may grow when the thing measured grows fourfold.
@@ -139,6 +93,7 @@ fn a_long_text_holding_a_table(paragraphs: usize) -> String {
 
 #[test]
 fn a_frame_over_a_selected_table_costs_work_in_proportion_to_the_table() {
+    let _serial = counting_alloc::serial();
     let work = |rows: usize| {
         let (doc, handle, mut tree) = mounted(&around_a_table(rows));
         handle.select_range(
@@ -159,6 +114,7 @@ fn a_frame_over_a_selected_table_costs_work_in_proportion_to_the_table() {
 
 #[test]
 fn a_frame_over_a_selection_of_a_long_text_does_not_walk_the_text() {
+    let _serial = counting_alloc::serial();
     let work = |paragraphs: usize| {
         let (_doc, handle, mut tree) = mounted(&a_long_text_holding_a_table(paragraphs));
         handle.select_all();
@@ -179,6 +135,7 @@ fn a_frame_over_a_selection_of_a_long_text_does_not_walk_the_text() {
 
 #[test]
 fn extending_a_rectangle_of_cells_costs_work_in_proportion_to_the_table() {
+    let _serial = counting_alloc::serial();
     use teksilo_canvas::Point;
     use teksilo_core::event::{Key, Modifiers, PointerButton, WidgetEvent};
 

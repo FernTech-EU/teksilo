@@ -18,7 +18,6 @@
 //! own thread; a scan of the source allocates nothing, so the second half is
 //! counted in reads of the source's keys.
 
-use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -31,55 +30,11 @@ use teksilo_core::widget_tree::WidgetTree;
 use teksilo_data::{DataChange, KeyedSelectionModel, ListDataSource, ListModel, SelectionMode};
 use teksilo_widgets::GridView;
 
-/// The system allocator, counting what each thread asks it for.
-struct CountingAllocator;
-
-thread_local! {
-    /// Bytes this thread has asked for so far. A `const` thread-local of a
-    /// type with no destructor never allocates, so the allocator may use it.
-    static ALLOCATED: Cell<u64> = const { Cell::new(0) };
-}
-
-fn count(bytes: usize) {
-    // `try_with` because a thread being torn down may still free and allocate.
-    let _ = ALLOCATED.try_with(|total| total.set(total.get().saturating_add(bytes as u64)));
-}
-
-// SAFETY: every method forwards its arguments unchanged to `System`, which
-// upholds the `GlobalAlloc` contract; counting touches no allocator state.
-unsafe impl GlobalAlloc for CountingAllocator {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        count(layout.size());
-        // SAFETY: the caller's contract is `System::alloc`'s.
-        unsafe { System.alloc(layout) }
-    }
-
-    unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
-        count(layout.size());
-        // SAFETY: the caller's contract is `System::alloc_zeroed`'s.
-        unsafe { System.alloc_zeroed(layout) }
-    }
-
-    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
-        count(new_size);
-        // SAFETY: the caller's contract is `System::realloc`'s.
-        unsafe { System.realloc(ptr, layout, new_size) }
-    }
-
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        // SAFETY: the caller's contract is `System::dealloc`'s.
-        unsafe { System.dealloc(ptr, layout) }
-    }
-}
-
-#[global_allocator]
-static ALLOCATOR: CountingAllocator = CountingAllocator;
+use crate::counting_alloc;
 
 /// Bytes allocated on this thread while `gesture` runs.
 fn bytes_of(gesture: impl FnOnce()) -> u64 {
-    let before = ALLOCATED.with(Cell::get);
-    gesture();
-    ALLOCATED.with(Cell::get) - before
+    counting_alloc::bytes_allocated_during(gesture)
 }
 
 /// The two grid sizes compared, in tiles: one four times the other.
@@ -186,6 +141,7 @@ fn key(tree: &mut WidgetTree, key: Key, modifiers: Modifiers) {
 
 #[test]
 fn selecting_every_tile_costs_work_in_proportion_to_the_grid() {
+    let _serial = counting_alloc::serial();
     assert_grows_in_proportion("select all", "bytes", |count| {
         let mut f = grid(count);
         f.tree.focus(f.grid);
@@ -203,6 +159,7 @@ fn selecting_every_tile_costs_work_in_proportion_to_the_grid() {
 
 #[test]
 fn a_key_with_no_cursor_costs_work_in_proportion_to_the_grid() {
+    let _serial = counting_alloc::serial();
     // With no cursor, a key steps from the first selected tile, which the
     // grid finds by asking for the selected positions in order: the state a
     // selection made from outside leaves it in.
@@ -224,6 +181,7 @@ fn a_key_with_no_cursor_costs_work_in_proportion_to_the_grid() {
 
 #[test]
 fn removing_a_tile_from_a_full_selection_reads_keys_in_proportion_to_the_grid() {
+    let _serial = counting_alloc::serial();
     assert_grows_in_proportion("a removal", "key reads", |count| {
         let f = grid(count);
         f.keyed.select_keys(0..count as u64, false);

@@ -51,7 +51,7 @@ fn centre(rect: Rect) -> Point {
     Point::new(rect.x + rect.width * 0.5, rect.y + rect.height * 0.5)
 }
 
-/// Every fill colour in one frame — the same probe `tests/disabled_ancestor.rs`
+/// Every fill colour in one frame: the same probe `tests/it/disabled_ancestor.rs`
 /// uses, and the only way to observe a control's *own* interaction signal from
 /// outside it without a bespoke Tier-3 style per widget.
 fn colours(frame: &RenderFrame) -> Vec<[f32; 4]> {

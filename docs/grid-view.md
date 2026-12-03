@@ -520,6 +520,6 @@ lazy loading (`fetch_more` + placeholder rows), the detail band (layout,
 following its tile, keys, rubber band, accessibility, reveal, focus, scroll
 anchoring, tile node identity, a lazy source's window loads, its visible span),
 `GridViewHandle` (before mount, across rebuilds, in the same turn as opening a
-band; the cursor read, set, clamped and observed), and accessibility roles. `tests/grid_view_keyed_selection_cost.rs` bounds what a
+band; the cursor read, set, clamped and observed), and accessibility roles. `tests/alloc_probes/grid_view_keyed_selection_cost.rs` bounds what a
 keyed selection costs as the grid grows, counting allocated bytes and key
 reads rather than time.

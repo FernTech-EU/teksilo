@@ -128,7 +128,7 @@ said.
 
 Each row cites the census row it discharges. Every one of them has all four
 obligations and a test per obligation in
-[`tests/non_drag_alternatives.rs`](../../crates/teksilo-widgets/tests/non_drag_alternatives.rs).
+[`tests/it/non_drag_alternatives.rs`](../../crates/teksilo-widgets/tests/it/non_drag_alternatives.rs).
 
 | Census | Operation | Commands |
 | ---: | --- | --- |

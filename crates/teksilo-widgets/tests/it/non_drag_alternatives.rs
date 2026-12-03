@@ -1404,10 +1404,22 @@ mod grid_view_tile_reorder {
     #[test]
     fn a_completed_move_announces_its_new_position_once() {
         use teksilo_i18n::{I18nConfig, I18nManager, thread_local};
+
+        /// Takes the manager off this thread again even when an assertion
+        /// below fails: this binary holds every integration test of the
+        /// crate, and under `--test-threads=1` they all run on one thread.
+        struct Uninstall;
+        impl Drop for Uninstall {
+            fn drop(&mut self) {
+                thread_local::clear();
+            }
+        }
+
         thread_local::clear();
         thread_local::install(I18nManager::from_config(
             &I18nConfig::new().framework_locales(teksilo_widgets::framework_locales()),
         ));
+        let _uninstall = Uninstall;
         let mut f = fixture();
         f.tree.focus(f.view);
         f.tree.press_key(Key::Space, Modifiers::NONE);
@@ -1431,7 +1443,6 @@ mod grid_view_tile_reorder {
             .map(|a| a.text)
             .collect();
         assert_eq!(after, vec!["a moved to 2 of 6"]);
-        thread_local::clear();
     }
 }
 
