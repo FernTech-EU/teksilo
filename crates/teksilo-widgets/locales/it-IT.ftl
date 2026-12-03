@@ -310,12 +310,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Ripristina il valore predefinito
 
-# Voci del menu contestuale dei campi di testo e dell'editor di testo
-# formattato.
-menu-open-link = Apri link
-menu-toggle-blockquote = Attiva/disattiva citazione
-menu-remove-blockquote = Rimuovi citazione
-
 # DropZone — annunci della regione «live» (lettori di schermo). Vedi
 # en-US.ftl per il contesto completo: singolare e plurale sono scelti in
 # Rust, non da un'espressione select di Fluent.
@@ -399,11 +393,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = Dettagli dell'elemento { $position }
 
-# Editor di codice. Vedere en-US.ftl per il contesto completo e
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = Tab aumenta il rientro. { $next } passa al controllo successivo, { $previous } a quello precedente.
-rich-text-tab-escape-hint = Tab aumenta il rientro, inserisce una tabulazione o passa alla cella successiva della tabella. { $next } passa al controllo successivo, { $previous } a quello precedente.
-
 list-view-row-actions-hint = Premi { $enter } per modificare la riga. { $exit } torna all'elenco.
 
 shortcut-settings-uncategorized = Generale
@@ -445,14 +434,6 @@ a11y-shortcut-settings-find-result =
         [one] Una scelta rapida usa { $chord }.
        *[other] { $count } scelte rapide usano { $chord }.
     }
-shortcut-format-bold = Grassetto
-shortcut-format-italic = Corsivo
-shortcut-format-underline = Sottolineato
-shortcut-format-insert-paragraph = Inserisci paragrafo
-shortcut-code-toggle-comment = Attiva/disattiva commento
-shortcut-code-duplicate = Duplica
-shortcut-category-format = Formato
-shortcut-category-code = Codice
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

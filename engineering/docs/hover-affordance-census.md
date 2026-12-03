@@ -86,7 +86,7 @@ interaction-state mirror:
 
 Swept with zero hover-reveal hits: `crates/teksilo-preview-ui/src` (no `on_hover` at
 all), `crates/teksilo-webview/src`, `crates/teksilo-terminal/src`,
-`crates/teksilo-widgets/src/code_editor/`, `log_view`, `rich_text/`, `accordion.rs`,
+`crates/teksilo-widgets-editors/src/code_editor/`, `log_view`, `rich_text/`, `accordion.rs`,
 `grid_view.rs`, `docking/activity_bar.rs`, `notification/`.
 
 ## Resolution

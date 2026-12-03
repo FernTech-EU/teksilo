@@ -333,11 +333,6 @@ color-edit-trigger-empty-placeholder = —
 # See `Slider::default_value` in crates/teksilo-widgets/src/slider.rs.
 slider-reset-to-default = Reset to default
 
-# Built-in text-field / rich-text context menu items.
-menu-open-link = Open Link
-menu-toggle-blockquote = Toggle blockquote
-menu-remove-blockquote = Remove blockquote
-
 # DropZone live-region announcements. An OS drag-drop has no AT verb, so
 # a Live::Polite status line narrates hover / drop for screen readers.
 # Singular vs plural is selected in Rust (not a Fluent select expression)
@@ -436,26 +431,12 @@ grid-view-selection-count =
 # the grid, counting from 1. See crates/teksilo-widgets/src/grid_view/detail.rs.
 grid-view-detail-name = Details of item { $position }
 
-# The description of a CodeEditor that takes Tab, telling a reader how to
-# leave it (WCAG 2.1.2). $next and $previous are key chords written for the
-# platform and the locale: "Ctrl+Tab" and "Ctrl+Shift+Tab" here, "Strg+Tab"
-# in German, "⌃⇥" on macOS. See
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = Tab indents. { $next } moves to the next control, { $previous } to the previous one.
-
 # ListView in action mode (`RowKeyboard::Actions`): the description of a
 # row holding a control. $enter is the key that moves focus into the row
 # (F2, or Enter when the list has no activation), $exit is Escape, both named
 # as this platform and locale name keys. See
 # crates/teksilo-widgets/src/list_item_a11y.rs.
 list-view-row-actions-hint = Press { $enter } to edit the row. { $exit } returns to the list.
-
-# The description of a RichTextEditor that takes Tab, telling a reader what
-# Tab does there and how to leave it (WCAG 2.1.2). $next and $previous are
-# key chords written for the platform and the locale, as in
-# code-editor-tab-escape-hint. See
-# crates/teksilo-widgets/src/rich_text/keyboard.rs.
-rich-text-tab-escape-hint = Tab indents, inserts a tab or moves to the next table cell. { $next } moves to the next control, { $previous } to the previous one.
 
 # ShortcutSettings: the header of the group holding every shortcut that
 # declared no category. See crates/teksilo-widgets/src/shortcut_settings.rs.
@@ -503,16 +484,6 @@ a11y-shortcut-settings-find-result =
         [one] One shortcut uses { $chord }.
        *[other] { $count } shortcuts use { $chord }.
     }
-# The editors' own shortcuts, listed while such an editor exists:
-# RichTextEditor's format.* and CodeEditor's code.* commands.
-shortcut-format-bold = Bold
-shortcut-format-italic = Italic
-shortcut-format-underline = Underline
-shortcut-format-insert-paragraph = Insert Paragraph
-shortcut-code-toggle-comment = Toggle Comment
-shortcut-code-duplicate = Duplicate
-shortcut-category-format = Format
-shortcut-category-code = Code
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

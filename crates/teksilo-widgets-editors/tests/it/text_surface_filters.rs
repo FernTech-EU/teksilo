@@ -21,9 +21,9 @@ use teksilo_core::widget_tree::WidgetTree;
 use teksilo_core::window::NoopWindowOps;
 use teksilo_platform::clipboard::{ClipboardHandle, MemoryClipboard};
 use teksilo_text::text_document::TextDocument;
-use teksilo_widgets::code_editor::CodeEditor;
-use teksilo_widgets::primitives::TextInputField;
-use teksilo_widgets::rich_text::{CommandFilter, RichTextEditor};
+use teksilo_widgets_editors::code_editor::CodeEditor;
+use teksilo_widgets_editors::rich_text::{CommandFilter, RichTextEditor};
+use teksilo_widgets_text::primitives::TextInputField;
 
 /// A tree holding `widget`, focused, with a memory clipboard holding `"ABC"`.
 fn focused(widget: impl Widget + 'static) -> (WidgetTree, ClipboardHandle) {
@@ -181,7 +181,7 @@ fn a_read_only_field_refuses_a_routed_cut_and_paste() {
 
 #[test]
 fn a_masked_password_refuses_a_routed_copy() {
-    use teksilo_widgets::primitives::EchoMode;
+    use teksilo_widgets_text::primitives::EchoMode;
     let text = Signal::new("hunter2".to_string());
     let (mut tree, clipboard) = focused(TextInputField::new(text.clone()).secure(EchoMode::Masked));
     route(&mut tree, StandardEdit::SelectAll);

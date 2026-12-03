@@ -302,11 +302,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = איפוס לערך ברירת המחדל
 
-# פריטי תפריט ההקשר המובנים של שדות טקסט ושל העורך המעוצב.
-menu-open-link = פתיחת קישור
-menu-toggle-blockquote = סימון כציטוט
-menu-remove-blockquote = הסרת הציטוט
-
 # DropZone — הכרזות אזור "live" (קוראי מסך). היחיד מול הרבים נבחר בקוד
 # Rust ולא בביטוי select של Fluent. ראו en-US.ftl להקשר המלא ואת
 # crates/teksilo-widgets/src/drop_zone.rs.
@@ -382,11 +377,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = פרטי פריט { $position }
 
-# עורך קוד. ראו en-US.ftl להקשר המלא ואת
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = Tab מוסיף הזחה. { $next } עובר לפקד הבא, { $previous } לפקד הקודם.
-rich-text-tab-escape-hint = Tab מוסיף הזחה, מוסיף תו טאב או עובר לתא הבא בטבלה. { $next } עובר לפקד הבא, { $previous } לפקד הקודם.
-
 list-view-row-actions-hint = הקישו { $enter } כדי לערוך את השורה. { $exit } חוזר לרשימה.
 
 shortcut-settings-uncategorized = כללי
@@ -430,14 +420,6 @@ a11y-shortcut-settings-find-result =
         [many] { $count } מקשי קיצור משתמשים ב־{ $chord }.
        *[other] { $count } מקשי קיצור משתמשים ב־{ $chord }.
     }
-shortcut-format-bold = מודגש
-shortcut-format-italic = נטוי
-shortcut-format-underline = קו תחתון
-shortcut-format-insert-paragraph = הוספת פסקה
-shortcut-code-toggle-comment = החלפת הערה
-shortcut-code-duplicate = שכפול
-shortcut-category-format = עיצוב
-shortcut-category-code = קוד
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

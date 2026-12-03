@@ -111,7 +111,7 @@ RichTextEditor: focus lands on an unnamed 'section' wrapper, so Orca never reads
   - `'type 'x' in the editor': '+31.6 ms object:text-changed:insert [entry] '' text='x'' (the entry was never focused)`
   - `'Ctrl+Tab to the read-only viewer': '+58.5 ms object:state-changed:focused 1 [section] ''' ; '13:10:26.887647 - SPEECH OUTPUT: 'section.''`
   - `census walks (c2 and c4 richtext): 'first walk, Tab 4 (Tab): focus=[section] '' | said=['section.']'. The next Tab typed '\t' into the editor ('+298.1 ms object:text-changed:insert [entry] '' text='\t'') with no focus event.`
-  - `crates/teksilo-widgets/src/rich_text.rs:3853 '.focusable(true)' on the wrapper; rich_text.rs:4281-4291 wrapper accessibility() sets Role::GenericContainer; rich_text.rs:3500-3514 says the body 'itself is non-focusable'`
+  - `crates/teksilo-widgets-editors/src/rich_text.rs:3853 '.focusable(true)' on the wrapper; rich_text.rs:4281-4291 wrapper accessibility() sets Role::GenericContainer; rich_text.rs:3500-3514 says the body 'itself is non-focusable'`
   - `accesskit_consumer-0.39.0/src/filters.rs:18-20 keeps a focused node whatever its role; accesskit_atspi_common-0.20.0/src/adapter.rs:216-218 returns before emitting CaretMoved unless the text node is focused`
   - `b2/catalog-b-richtext-documents-20260925-133335-3406572 orca-debug.out: '13:33:47.181412 - SPEECH OUTPUT: 'section.''`
   - `b1 richtext-documents 'type 'x' in the editor': '+27.0 ms object:text-changed:insert [entry] '' text='x'', '+27.3 ms object:property-change:accessible-name [label] '10x'' (the caret did move to the end; no caret event reached the bus)`
@@ -390,7 +390,7 @@ Rich text: the document text runs blocks together with no separator, and lists l
   - `richtext-documents 'Tab into the editor': 'FAIL  the editor's text keeps its paragraphs apart / [entry] '': text='Type here — bold, italic, and code all work.editable bulletsecond bulletA blockquote you can edit.KnobValuemin_lines3max_lines10''`
   - `'FAIL  the viewer's text keeps its headings and paragraphs apart / [document frame] '': text='Read-only viewerRichTextEditor::read_only renders a TextDocument without a caret. It supports selection, mouse-wheel scrolling, and keyboard''`
   - `richtext census tree: '[entry] '' ... > [block quote] '' > [label] 'A blockquote you can edit.'', '[table] '' > [table row] '' > [table cell] ''', with no list nodes`
-  - `crates/teksilo-widgets/src/rich_text/body/flow_walk.rs:331-397 block() emits TextRunSource::from_geometry(&block.text, ...) with no paragraph separator, and no list role or marker for list blocks`
+  - `crates/teksilo-widgets-editors/src/rich_text/body/flow_walk.rs:331-397 block() emits TextRunSource::from_geometry(&block.text, ...) with no paragraph separator, and no list role or marker for list blocks`
   - `b2/catalog-b-richtext-documents-20260925-133335-3406572 'Tab into the editor': 'FAIL the editor's text keeps its paragraphs apart / [entry] '': text='Type here — bold, italic, and code all work.editable bulletsecond bulletA blockquote you can edit.KnobValuemin_lines3max_lines10''`
 - **Reproduced:** 3 of 3 runs (f1 richtext-documents, c2 and c4 censuses show the same text); deterministic
 - **Verification:** confirmed. Reproduced: 2 of 2 richtext-documents (b1, b2); deterministic
@@ -782,7 +782,7 @@ The rich-text editor and viewer are silent on every return visit, even on the sa
   - `v1/verify-catalog-b-richtext-tab-20260925-133507-3514799 'Ctrl+Shift+Tab back to the editor': '+49.2 ms object:state-changed:defunct 1 [section] ''', '+49.6 ms object:state-changed:focused 1 [section] ''', 'FAIL Orca says something / Orca said nothing'; orca-debug.out '13:35:35.093460 - EVENT MANAGER: Ignoring defunct object: [section]'`
   - `same run 'Ctrl+Tab to the viewer again': '+38.2 ms object:state-changed:defunct 1 [section] ''', '+38.5 ms object:state-changed:focused 1 [section] ''', Orca said nothing; '13:35:39.334951 - EVENT MANAGER: Ignoring defunct object: [section]'`
   - `v2 (…-134226-3837054) '13:42:53.907518 - EVENT MANAGER: Ignoring defunct object: [section]'; v3 (…-134322-3865696) '13:43:49.706982 - EVENT MANAGER: Ignoring defunct object: [section]', both acts silent`
-  - `crates/teksilo-widgets/src/rich_text.rs:3853 (.focusable(true) on the wrapper), rich_text.rs:4281-4291 (Role::GenericContainer); accesskit_consumer-0.39.0/src/filters.rs:17-34`
+  - `crates/teksilo-widgets-editors/src/rich_text.rs:3853 (.focusable(true) on the wrapper), rich_text.rs:4281-4291 (Role::GenericContainer); accesskit_consumer-0.39.0/src/filters.rs:17-34`
 - **Reproduced:** 3 of 3 runs (v1, v2, v3); also in the c2 richtext census
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** The same fix as catalog-b-02: put platform focus on the body node (MultilineTextInput / Document), which the filter never drops, or give the focused wrapper a real role. A fresh NodeId on re-entry (the catalog-b-01 fix) would also end the silence, but not the 'section'.

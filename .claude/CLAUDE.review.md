@@ -298,7 +298,7 @@ Widgets / primitives:
 - Toast/notifications: `crates/teksilo-widgets/src/toast.rs` + `toast/`, `notification.rs` + `notification/`
 - Menus (native + in-window): `crates/teksilo-widgets-base/src/menu.rs` + `menu/`, `menu_bar.rs`
 - Text input: `crates/teksilo-widgets/src/text_input.rs`, `primitives/text_input_field.rs`
-- Rich text: `crates/teksilo-widgets/src/rich_text/`
+- Rich text: `crates/teksilo-widgets-editors/src/rich_text/`
 
 Platform / app / render:
 - Renderer: `crates/teksilo-render/src/renderer.rs`

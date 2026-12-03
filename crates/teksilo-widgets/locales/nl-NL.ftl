@@ -310,11 +310,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Standaardwaarde herstellen
 
-# Ingebouwde contextmenu-items van tekstvelden en de tekstbewerker met opmaak.
-menu-open-link = Koppeling openen
-menu-toggle-blockquote = Blokcitaat in- of uitschakelen
-menu-remove-blockquote = Blokcitaat verwijderen
-
 # DropZone — aankondigingen in de live-regio (schermlezers). Zie en-US.ftl
 # voor de volledige context en crates/teksilo-widgets/src/drop_zone.rs.
 drop-zone-hover-file-one = Neerzetten om 1 bestand toe te voegen
@@ -387,11 +382,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = Details van item { $position }
 
-# Code-editor. Zie en-US.ftl voor de volledige context en
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = Tab springt in. { $next } gaat naar het volgende besturingselement, { $previous } naar het vorige.
-rich-text-tab-escape-hint = Tab springt in, voegt een tab in of gaat naar de volgende tabelcel. { $next } gaat naar het volgende besturingselement, { $previous } naar het vorige.
-
 list-view-row-actions-hint = Druk op { $enter } om de rij te bewerken. { $exit } keert terug naar de lijst.
 
 shortcut-settings-uncategorized = Algemeen
@@ -433,14 +423,6 @@ a11y-shortcut-settings-find-result =
         [one] Eén sneltoets gebruikt { $chord }.
        *[other] { $count } sneltoetsen gebruiken { $chord }.
     }
-shortcut-format-bold = Vet
-shortcut-format-italic = Cursief
-shortcut-format-underline = Onderstrepen
-shortcut-format-insert-paragraph = Alinea invoegen
-shortcut-code-toggle-comment = Commentaar in-/uitschakelen
-shortcut-code-duplicate = Dupliceren
-shortcut-category-format = Opmaak
-shortcut-category-code = Code
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

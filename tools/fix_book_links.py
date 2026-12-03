@@ -54,8 +54,8 @@ DEFAULT_BRANCH = "main"
 # why this is an explicit list rather than a `teksilo-*` pattern.
 BOOK_SRC = REPO_ROOT / "docs"
 _API_CRATES = (
-    "teksilo-widgets", "teksilo-widgets-base", "teksilo-widgets-text", "teksilo-data",
-    "teksilo-settings", "teksilo-scene",
+    "teksilo-widgets", "teksilo-widgets-base", "teksilo-widgets-text", "teksilo-widgets-editors",
+    "teksilo-data", "teksilo-settings", "teksilo-scene",
 )
 _DOCS_RS_RE = re.compile(
     r"^https://docs\.rs/(?:" + "|".join(re.escape(c) for c in _API_CRATES) + r")/latest/(.+)$"

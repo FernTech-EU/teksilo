@@ -31,7 +31,7 @@ use crate::edit_source::EditSource;
 
 /// What a batch queued, handed back as it ends.
 #[derive(Debug, Default, PartialEq, Eq)]
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub struct Deferred {
     /// The insertions to report, in order.

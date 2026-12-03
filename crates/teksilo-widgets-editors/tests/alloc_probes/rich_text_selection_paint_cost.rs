@@ -23,7 +23,7 @@ use std::time::Duration;
 use teksilo_canvas::SizeProposal;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_text::text_document::TextDocument;
-use teksilo_widgets::rich_text::{EditorHandle, RichTextEditor};
+use teksilo_widgets_editors::rich_text::{EditorHandle, RichTextEditor};
 
 use teksilo_widgets_testkit::counting_alloc;
 

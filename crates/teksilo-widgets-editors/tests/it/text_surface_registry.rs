@@ -13,9 +13,9 @@ use teksilo_canvas::SizeProposal;
 use teksilo_core::signal::Signal;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_text::text_document::TextDocument;
-use teksilo_widgets::primitives::TextInputField;
-use teksilo_widgets::rich_text::RichTextEditor;
+use teksilo_widgets_editors::rich_text::RichTextEditor;
 use teksilo_widgets_testkit::FocusSink;
+use teksilo_widgets_text::primitives::TextInputField;
 
 /// A laid-out tree — `build` runs during layout, and registration happens in
 /// `build`.

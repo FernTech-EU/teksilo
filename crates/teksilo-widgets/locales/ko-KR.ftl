@@ -300,11 +300,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = 기본값으로 재설정
 
-# 텍스트 필드 및 서식 있는 편집기의 기본 컨텍스트 메뉴 항목.
-menu-open-link = 링크 열기
-menu-toggle-blockquote = 인용 블록 전환
-menu-remove-blockquote = 인용 블록 제거
-
 # DropZone — 라이브 영역 안내(화면 낭독기용). 단수/복수는 Fluent가 아니라
 # Rust에서 선택합니다. 전체 맥락은 en-US.ftl 및
 # crates/teksilo-widgets/src/drop_zone.rs 참조.
@@ -378,11 +373,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = 항목 { $position } 세부 정보
 
-# 코드 편집기. 전체 맥락은 en-US.ftl 및 다음 파일을 참조하세요.
-# crates/teksilo-widgets/src/code_editor/keyboard.rs
-code-editor-tab-escape-hint = Tab 키는 들여쓰기합니다. { $next } 키는 다음 컨트롤로, { $previous } 키는 이전 컨트롤로 이동합니다.
-rich-text-tab-escape-hint = Tab 키는 들여쓰기하거나 탭 문자를 넣거나 표의 다음 셀로 이동합니다. { $next } 키는 다음 컨트롤로, { $previous } 키는 이전 컨트롤로 이동합니다.
-
 list-view-row-actions-hint = { $enter } 키를 눌러 행을 편집합니다. { $exit } 키를 누르면 목록으로 돌아갑니다.
 
 shortcut-settings-uncategorized = 일반
@@ -423,14 +413,6 @@ a11y-shortcut-settings-find-result =
         [0] { $chord }을(를) 사용하는 바로 가기 키가 없습니다.
        *[other] { $chord }을(를) 사용하는 바로 가기 키가 { $count }개 있습니다.
     }
-shortcut-format-bold = 굵게
-shortcut-format-italic = 기울임꼴
-shortcut-format-underline = 밑줄
-shortcut-format-insert-paragraph = 단락 삽입
-shortcut-code-toggle-comment = 주석 전환
-shortcut-code-duplicate = 복제
-shortcut-category-format = 서식
-shortcut-category-code = 코드
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

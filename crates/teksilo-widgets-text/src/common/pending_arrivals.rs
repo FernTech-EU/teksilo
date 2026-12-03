@@ -19,7 +19,7 @@ use crate::edit_source::EditSource;
 /// Reset by [`flush`](Self::flush), which the surface calls where it inserts
 /// the batch, and only there.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub struct PendingArrivals {
     /// One entry per source in the batch, in the order each first arrived, so

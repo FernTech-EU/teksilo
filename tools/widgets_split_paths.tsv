@@ -564,6 +564,9 @@ crates/teksilo-widgets/src/tree_view/handle_tests.rs	crates/teksilo-widgets-coll
 crates/teksilo-widgets/src/tree_view/tests.rs	crates/teksilo-widgets-collections/src/tree_view/tests.rs
 crates/teksilo-widgets/src/tree_view/widget_impl.rs	crates/teksilo-widgets-collections/src/tree_view/widget_impl.rs
 -	crates/teksilo-widgets-base/src/lib.rs
+-	crates/teksilo-widgets-editors/src/common.rs
+-	crates/teksilo-widgets-editors/src/lib.rs
+-	crates/teksilo-widgets-editors/src/styles.rs
 -	crates/teksilo-widgets-testkit/src/counting_alloc.rs
 -	crates/teksilo-widgets-testkit/src/focus_sink.rs
 -	crates/teksilo-widgets-testkit/src/item_focus_test_support.rs

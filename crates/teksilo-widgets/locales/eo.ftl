@@ -287,11 +287,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Restarigi la defaŭltan valoron
 
-# Text-field / rich-text context menu.
-menu-open-link = Malfermi ligilon
-menu-toggle-blockquote = Ŝalti blokcitaĵon
-menu-remove-blockquote = Forigi blokcitaĵon
-
 # DropZone announcements.
 drop-zone-hover-file-one = Faligu por aldoni 1 dosieron
 drop-zone-hover-file-many = Faligu por aldoni { $count } dosierojn
@@ -349,9 +344,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = Detaloj de ero { $position }
 
-code-editor-tab-escape-hint = Tab enŝovas. { $next } movas al la sekva regilo, { $previous } al la antaŭa.
-rich-text-tab-escape-hint = Tab enŝovas, enmetas tabon aŭ movas al la sekva tabelĉelo. { $next } movas al la sekva regilo, { $previous } al la antaŭa.
-
 list-view-row-actions-hint = Premu { $enter } por redakti la vicon. { $exit } revenas al la listo.
 
 shortcut-settings-uncategorized = Ĝeneralaj
@@ -393,14 +385,6 @@ a11y-shortcut-settings-find-result =
         [one] Unu klavkombino uzas { $chord }.
        *[other] { $count } klavkombinoj uzas { $chord }.
     }
-shortcut-format-bold = Grasa
-shortcut-format-italic = Kursiva
-shortcut-format-underline = Substrekita
-shortcut-format-insert-paragraph = Enmeti alineon
-shortcut-code-toggle-comment = Baskuligi komenton
-shortcut-code-duplicate = Duobligi
-shortcut-category-format = Formato
-shortcut-category-code = Kodo
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

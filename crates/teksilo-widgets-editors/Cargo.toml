@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+[package]
+name = "teksilo-widgets-editors"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "The multi-line document editors of Teksilo's widgets: RichTextEditor, CodeEditor, PlainTextEditor and LogView. Use it through teksilo-widgets."
+documentation = "https://docs.rs/teksilo-widgets-editors"
+readme = "README.md"
+keywords = ["gui", "widgets", "text", "editor", "desktop"]
+categories = ["gui"]
+
+[features]
+# Diagnostic traces, compiled out unless asked for. Each is additionally gated on
+# its own environment variable at runtime (`TEKSILO_HEIGHT_DEBUG`), so enabling
+# the feature makes them *available*, not loud. Off by default because a shipped
+# build should carry neither the formatting nor the environment lookup: a
+# diagnostic nobody can switch on has no business being reachable in a release,
+# and an environment variable is reachable by anyone. `teksilo-widgets/debug-traces`
+# turns it on.
+debug-traces = []
+
+[dependencies]
+# The base layer: primitives, scrolling, menus, the standard edit commands and
+# the caret motion conventions the editors are built from.
+teksilo-widgets-base = { workspace = true }
+# The editor runtime the editors share with the text field: composition, the
+# platform input system's journal, caret blink, notices, the text paint pass.
+teksilo-widgets-text = { workspace = true }
+teksilo-core = { workspace = true }
+teksilo-tokens = { workspace = true }
+teksilo-canvas = { workspace = true }
+teksilo-i18n = { workspace = true }
+# The clipboard handle the editors' cut, copy and paste go through.
+teksilo-platform = { workspace = true }
+# Declared directly (not `workspace = true`) to set `default-features = false`:
+# which Noto fallback fonts ship is the application's call (see the same entry
+# in teksilo-widgets).
+teksilo-text = { path = "../teksilo-text", version = "0.30.3", default-features = false }
+
+[dev-dependencies]
+# The helpers the unit tests share. Versioned, so the packaged crate keeps the
+# edge and its unit tests still build from crates.io.
+teksilo-widgets-testkit = { workspace = true }
+accesskit_consumer = { workspace = true }
+# `rich_text` touch tests encode a tiny PNG so the inline-image pass has a
+# real, decodable resource to resolve rather than a hand-written byte blob.
+png = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true

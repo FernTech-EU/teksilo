@@ -100,7 +100,7 @@ the text it marks. Two conversions, and they are not interchangeable:
 
 Written before any host existed, then corrected in place twice, first by the
 single-line family, which was the first host
-(`teksilo-widgets/src/primitives/text_input_field/touch.rs`), and then by the core
+(`teksilo-widgets-text/src/primitives/text_input_field/touch.rs`), and then by the core
 work that followed it, which is where the intro, step 3, step 4's placement rule
 and the Limits list get their corrections. Where a step is a correction, it says
 what it used to prescribe.
@@ -499,7 +499,7 @@ empty line would be visible nonsense.
 
 `RichTextEditor`, `CodeEditor`, `PlainTextEditor` and `LogView`, four widgets
 over two state types, share one mount,
-`teksilo-widgets/src/rich_text/touch_mount.rs`. It owns the controller, the two
+`teksilo-widgets-editors/src/rich_text/touch_mount.rs`. It owns the controller, the two
 overlays (a `FullViewport` pass-through one for the handles and the lens, a
 standard-band one for the toolbar) and the pass-through content root that lets a
 cursor's click reach a handle. It sits under `rich_text` rather than in `common`

@@ -304,11 +304,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = إعادة التعيين إلى القيمة الافتراضية
 
-# عناصر القائمة السياقية المدمجة لحقول النص والمحرر الغني.
-menu-open-link = فتح الرابط
-menu-toggle-blockquote = تبديل الاقتباس
-menu-remove-blockquote = إزالة الاقتباس
-
 # DropZone — إعلانات المنطقة الحيّة لقارئات الشاشة. يُختار المفرد أو الجمع
 # في كود Rust وليس عبر تعبير select في Fluent، لذا صيغت هذه السلاسل بحيث
 # تصح مع كل الأعداد (العدد بين قوسين بعد الاسم). انظر en-US.ftl للسياق
@@ -394,11 +389,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = تفاصيل العنصر { $position }
 
-# محرر الشيفرة. راجع en-US.ftl للسياق الكامل و
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = يضيف مفتاح Tab مسافة بادئة. ينقل { $next } إلى عنصر التحكم التالي، و{ $previous } إلى السابق.
-rich-text-tab-escape-hint = يضيف مفتاح Tab مسافة بادئة أو يدرج علامة جدولة أو ينتقل إلى الخلية التالية في الجدول. ينقل { $next } إلى عنصر التحكم التالي، و{ $previous } إلى السابق.
-
 list-view-row-actions-hint = اضغط { $enter } لتحرير الصف. يعيدك { $exit } إلى القائمة.
 
 shortcut-settings-uncategorized = عام
@@ -444,14 +434,6 @@ a11y-shortcut-settings-find-result =
         [many] { $count } اختصارًا يستخدم { $chord }.
        *[other] { $count } اختصار يستخدم { $chord }.
     }
-shortcut-format-bold = غامق
-shortcut-format-italic = مائل
-shortcut-format-underline = تسطير
-shortcut-format-insert-paragraph = إدراج فقرة
-shortcut-code-toggle-comment = تبديل التعليق
-shortcut-code-duplicate = تكرار
-shortcut-category-format = تنسيق
-shortcut-category-code = الشيفرة
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

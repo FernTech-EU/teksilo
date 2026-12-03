@@ -23,7 +23,7 @@ use teksilo_core::accesskit::Role;
 use teksilo_core::event::{Modifiers, PointerButton, WidgetEvent};
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_text::text_document::{MoveMode, TextDocument};
-use teksilo_widgets::rich_text::RichTextEditor;
+use teksilo_widgets_editors::rich_text::RichTextEditor;
 
 use teksilo_widgets_testkit::counting_alloc;
 

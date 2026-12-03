@@ -25,7 +25,7 @@ Three examples:
 Where a reader's experience of a rich text surface is produced:
 
 * `RichTextEditorBody::accessibility`
-  (`crates/teksilo-widgets/src/rich_text/body.rs`): `Role::MultilineTextInput`
+  (`crates/teksilo-widgets-editors/src/rich_text/body.rs`): `Role::MultilineTextInput`
   for the editor, `Role::Document` (read only) for the viewer, no name, the
   text selection, the actions. The wrapper `RichTextEditor` is a
   `GenericContainer` (`rich_text.rs`, `impl Widget for RichTextEditor`).

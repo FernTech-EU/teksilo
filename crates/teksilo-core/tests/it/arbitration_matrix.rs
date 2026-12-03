@@ -225,7 +225,7 @@ enum Scenario {
     Slider,
     /// **A5 scenario 3 — text selection inside a `PAN_Y` scroller.** The
     /// editor answers `Ignored` on the press
-    /// (`teksilo-widgets/src/rich_text/mouse.rs:12`) and owns an arena only
+    /// (`teksilo-widgets-editors/src/rich_text/mouse.rs:12`) and owns an arena only
     /// through its multi-tap handlers (`rich_text.rs:3928`), so it is the
     /// implicit captor and **not** an explicit `RawDrag`.
     ///

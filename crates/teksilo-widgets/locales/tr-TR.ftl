@@ -302,11 +302,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Varsayılan değere sıfırla
 
-# Metin alanlarının ve zengin metin düzenleyicinin yerleşik bağlam menüsü.
-menu-open-link = Bağlantıyı Aç
-menu-toggle-blockquote = Alıntıyı aç/kapat
-menu-remove-blockquote = Alıntıyı kaldır
-
 # DropZone — canlı bölge duyuruları (ekran okuyucular). Tekil/çoğul seçimi
 # Fluent'te değil Rust tarafında yapılır. Tam bağlam için bkz. en-US.ftl ve
 # crates/teksilo-widgets/src/drop_zone.rs.
@@ -379,11 +374,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = { $position }. öğenin ayrıntıları
 
-# Kod düzenleyici. Tam bağlam için en-US.ftl ve şu dosyaya bakın:
-# crates/teksilo-widgets/src/code_editor/keyboard.rs
-code-editor-tab-escape-hint = Sekme girinti ekler. { $next } sonraki denetime, { $previous } önceki denetime geçer.
-rich-text-tab-escape-hint = Sekme girinti ekler, sekme karakteri ekler ya da tablonun sonraki hücresine geçer. { $next } sonraki denetime, { $previous } önceki denetime geçer.
-
 list-view-row-actions-hint = Satırı düzenlemek için { $enter } tuşuna basın. { $exit } listeye döner.
 
 shortcut-settings-uncategorized = Genel
@@ -425,14 +415,6 @@ a11y-shortcut-settings-find-result =
         [one] { $chord } kısayolunu bir komut kullanıyor.
        *[other] { $chord } kısayolunu { $count } komut kullanıyor.
     }
-shortcut-format-bold = Kalın
-shortcut-format-italic = İtalik
-shortcut-format-underline = Altı çizili
-shortcut-format-insert-paragraph = Paragraf ekle
-shortcut-code-toggle-comment = Yorumu aç/kapat
-shortcut-code-duplicate = Çoğalt
-shortcut-category-format = Biçim
-shortcut-category-code = Kod
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

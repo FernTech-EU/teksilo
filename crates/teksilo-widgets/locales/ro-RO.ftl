@@ -303,12 +303,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Resetează la valoarea implicită
 
-# Elementele meniului contextual al câmpurilor de text și al editorului
-# de text îmbogățit.
-menu-open-link = Deschidere link
-menu-toggle-blockquote = Comutare citat
-menu-remove-blockquote = Eliminare citat
-
 # DropZone — anunțuri ale regiunii „live” pentru cititoarele de ecran.
 # Singularul și pluralul sunt alese în Rust, nu printr-o expresie de
 # selecție Fluent, așa că formele „many” sunt formulate ca număr după
@@ -393,11 +387,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = Detaliile elementului { $position }
 
-# Editor de cod. Consultați en-US.ftl pentru contextul complet și
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = Tab indentează. { $next } trece la controlul următor, { $previous } la cel anterior.
-rich-text-tab-escape-hint = Tab indentează, inserează un tab sau trece la celula următoare din tabel. { $next } trece la controlul următor, { $previous } la cel anterior.
-
 list-view-row-actions-hint = Apăsați { $enter } pentru a edita rândul. { $exit } revine la listă.
 
 shortcut-settings-uncategorized = Generale
@@ -440,14 +429,6 @@ a11y-shortcut-settings-find-result =
         [few] { $count } comenzi rapide folosesc { $chord }.
        *[other] { $count } de comenzi rapide folosesc { $chord }.
     }
-shortcut-format-bold = Aldin
-shortcut-format-italic = Cursiv
-shortcut-format-underline = Subliniat
-shortcut-format-insert-paragraph = Inserează paragraf
-shortcut-code-toggle-comment = Comută comentariul
-shortcut-code-duplicate = Duplică
-shortcut-category-format = Formatare
-shortcut-category-code = Cod
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

@@ -304,12 +304,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Palauta oletusarvo
 
-# Tekstikenttien ja rikkaan tekstin muokkaimen sisäänrakennetut
-# pikavalikkokomennot.
-menu-open-link = Avaa linkki
-menu-toggle-blockquote = Lisää lainauslohko
-menu-remove-blockquote = Poista lainauslohko
-
 # DropZone — live-alueen kuulutukset ruudunlukijoille. Yksikkö ja monikko
 # valitaan Rust-koodissa, ei Fluentin select-lausekkeella. Katso en-US.ftl
 # koko konteksti ja crates/teksilo-widgets/src/drop_zone.rs.
@@ -383,11 +377,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = Kohteen { $position } tiedot
 
-# Koodieditori. Katso koko konteksti en-US.ftl-tiedostosta ja
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = Sarkain sisentää. { $next } siirtyy seuraavaan ohjausobjektiin, { $previous } edelliseen.
-rich-text-tab-escape-hint = Sarkain sisentää, lisää sarkainmerkin tai siirtyy taulukon seuraavaan soluun. { $next } siirtyy seuraavaan ohjausobjektiin, { $previous } edelliseen.
-
 list-view-row-actions-hint = Muokkaa riviä painamalla { $enter }. { $exit } palaa luetteloon.
 
 shortcut-settings-uncategorized = Yleiset
@@ -429,14 +418,6 @@ a11y-shortcut-settings-find-result =
         [one] Yksi pikanäppäin käyttää yhdistelmää { $chord }.
        *[other] { $count } pikanäppäintä käyttää yhdistelmää { $chord }.
     }
-shortcut-format-bold = Lihavointi
-shortcut-format-italic = Kursivointi
-shortcut-format-underline = Alleviivaus
-shortcut-format-insert-paragraph = Lisää kappale
-shortcut-code-toggle-comment = Vaihda kommentointi
-shortcut-code-duplicate = Monista
-shortcut-category-format = Muotoilu
-shortcut-category-code = Koodi
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

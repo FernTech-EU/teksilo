@@ -302,11 +302,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Återställ till standardvärde
 
-# Poster i den inbyggda snabbmenyn för textfält och formaterad text.
-menu-open-link = Öppna länk
-menu-toggle-blockquote = Växla blockcitat
-menu-remove-blockquote = Ta bort blockcitat
-
 # DropZone — meddelanden i live-området (skärmläsare). Singular och plural
 # väljs i Rust, inte av Fluent. Se en-US.ftl för fullständig kontext och
 # crates/teksilo-widgets/src/drop_zone.rs.
@@ -379,11 +374,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = Detaljer för objekt { $position }
 
-# Kodredigerare. Se en-US.ftl för hela sammanhanget och
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = Tabb drar in. { $next } går till nästa kontroll, { $previous } till föregående.
-rich-text-tab-escape-hint = Tabb drar in, infogar ett tabbtecken eller går till nästa tabellcell. { $next } går till nästa kontroll, { $previous } till föregående.
-
 list-view-row-actions-hint = Tryck på { $enter } för att redigera raden. { $exit } återgår till listan.
 
 shortcut-settings-uncategorized = Allmänt
@@ -425,14 +415,6 @@ a11y-shortcut-settings-find-result =
         [one] Ett kortkommando använder { $chord }.
        *[other] { $count } kortkommandon använder { $chord }.
     }
-shortcut-format-bold = Fet
-shortcut-format-italic = Kursiv
-shortcut-format-underline = Understruken
-shortcut-format-insert-paragraph = Infoga stycke
-shortcut-code-toggle-comment = Växla kommentar
-shortcut-code-duplicate = Duplicera
-shortcut-category-format = Format
-shortcut-category-code = Kod
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

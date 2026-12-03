@@ -17,8 +17,8 @@ use teksilo_core::widget::Widget;
 use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_text::text_document::TextDocument;
-use teksilo_widgets::code_editor::{CodeEditor, LogView};
-use teksilo_widgets::rich_text::RichTextEditor;
+use teksilo_widgets_editors::code_editor::{CodeEditor, LogView};
+use teksilo_widgets_editors::rich_text::RichTextEditor;
 
 struct Rig {
     tree: WidgetTree,

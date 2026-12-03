@@ -193,12 +193,12 @@ const SELECTED_IMAGE_BORDER_WIDTH: f32 = 2.0;
 /// Big enough to hit without care on a touchpad, small enough not to cover a
 /// thumbnail. The pointer's grab area is larger still — see
 /// `RESIZE_HANDLE_SLOP` in `mouse.rs`.
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub const RESIZE_HANDLE_SIZE: f32 = 9.0;
 
 /// The four corners, as `(x, y)` multipliers of the image's rect.
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub const RESIZE_CORNERS: [(f32, f32); 4] = [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)];
 

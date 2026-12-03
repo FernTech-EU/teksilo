@@ -305,11 +305,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Επαναφορά στην προεπιλεγμένη τιμή
 
-# Ενσωματωμένο μενού περιβάλλοντος πεδίων κειμένου και εμπλουτισμένου κειμένου.
-menu-open-link = Άνοιγμα συνδέσμου
-menu-toggle-blockquote = Εναλλαγή παράθεσης
-menu-remove-blockquote = Αφαίρεση παράθεσης
-
 # DropZone — ανακοινώσεις ζωντανής περιοχής για αναγνώστες οθόνης. Ο
 # ενικός και ο πληθυντικός επιλέγονται στη Rust και όχι με έκφραση
 # select του Fluent. Βλ. en-US.ftl για το πλήρες πλαίσιο και
@@ -384,11 +379,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = Λεπτομέρειες στοιχείου { $position }
 
-# Επεξεργαστής κώδικα. Δείτε το en-US.ftl για το πλήρες πλαίσιο και
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = Το Tab προσθέτει εσοχή. Το { $next } μεταβαίνει στο επόμενο στοιχείο ελέγχου, το { $previous } στο προηγούμενο.
-rich-text-tab-escape-hint = Το Tab προσθέτει εσοχή, εισάγει χαρακτήρα στηλοθέτη ή μεταβαίνει στο επόμενο κελί του πίνακα. Το { $next } μεταβαίνει στο επόμενο στοιχείο ελέγχου, το { $previous } στο προηγούμενο.
-
 list-view-row-actions-hint = Πατήστε { $enter } για επεξεργασία της γραμμής. Το { $exit } επιστρέφει στη λίστα.
 
 shortcut-settings-uncategorized = Γενικά
@@ -430,14 +420,6 @@ a11y-shortcut-settings-find-result =
         [one] Μία συντόμευση χρησιμοποιεί το { $chord }.
        *[other] { $count } συντομεύσεις χρησιμοποιούν το { $chord }.
     }
-shortcut-format-bold = Έντονα
-shortcut-format-italic = Πλάγια
-shortcut-format-underline = Υπογράμμιση
-shortcut-format-insert-paragraph = Εισαγωγή παραγράφου
-shortcut-code-toggle-comment = Εναλλαγή σχολίου
-shortcut-code-duplicate = Διπλασιασμός
-shortcut-category-format = Μορφοποίηση
-shortcut-category-code = Κώδικας
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

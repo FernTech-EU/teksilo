@@ -681,6 +681,19 @@ impl CodeEditorHandle {
     pub(crate) fn state_handle(&self) -> SharedState {
         self.state.clone()
     }
+
+    /// The editor's caret flag, and a way to move the start of its caret's
+    /// stillness into the past, for the caret blink tests of teksilo-widgets
+    /// (which run the three text surfaces side by side).
+    // Used by teksilo-widgets (its caret blink tests).
+    #[doc(hidden)]
+    pub fn blink_probe(&self) -> (teksilo_core::Signal<bool>, Box<dyn Fn(std::time::Duration)>) {
+        let state = self.state.clone();
+        let caret = state.borrow().caret_visible.clone();
+        let backdate: Box<dyn Fn(std::time::Duration)> =
+            Box::new(move |by| state.borrow_mut().blink.backdate_stillness(by));
+        (caret, backdate)
+    }
 }
 
 /// Keep `Rc` in the import set for the state alias.

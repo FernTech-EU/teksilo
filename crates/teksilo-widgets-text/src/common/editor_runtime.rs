@@ -216,7 +216,7 @@ pub enum TabKey {
 
 /// The two chords that move focus out of an editor that keeps Tab, as the
 /// platform writes them: (next, previous).
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub fn tab_escape_chords() -> (String, String) {
     use teksilo_core::event::{Key, Modifiers};
@@ -314,7 +314,7 @@ pub const READ_ONLY_PRESET: PolicyBundle = PolicyBundle {
 /// the caret on; [`restart`](Self::restart) and [`reset`](Self::reset) start
 /// it again.
 #[derive(Debug, Default)]
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub struct CaretBlink {
     last_toggle: Option<Instant>,
@@ -471,7 +471,7 @@ impl CaretBlink {
 /// plain input only text + undo/redo), so the caller keeps its own flags and
 /// asks this type one question: has the window elapsed?
 #[derive(Debug)]
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub struct Debounce {
     timer: f32,
@@ -506,7 +506,7 @@ impl Debounce {
 /// The scroll numbers a text surface publishes each frame, derived from the
 /// engine's content metrics and the current viewport.
 #[derive(Debug, Clone, Copy, PartialEq)]
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub struct ScrollMetrics {
     pub max_x: f32,

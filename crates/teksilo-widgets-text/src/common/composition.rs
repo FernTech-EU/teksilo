@@ -72,7 +72,7 @@ use teksilo_text::text_document::{
 /// (`host_override`, for transient edits a host makes itself through the API).
 /// Otherwise it lays out the recorded document. See the
 /// [module documentation](self#whose-composition-a-view-shows).
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub fn shows_transient_edits(
     composition: &Composition,
@@ -85,7 +85,7 @@ pub fn shows_transient_edits(
 /// What a view's layout has to relay out when the flavour it shows flips (see
 /// [`shows_transient_edits`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub enum FlipRelayout {
     /// The one paragraph the transient edits are in, at this position, the
@@ -100,7 +100,7 @@ pub enum FlipRelayout {
 /// same document. A composition that starts in the view flips it with its own
 /// first update, whose events relay its paragraph out anyway: the flip adds that
 /// one paragraph, once, and nothing per update after it.
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub fn flip_relayout(doc: &TextDocument) -> Option<FlipRelayout> {
     let range = doc.transient_range()?;
@@ -132,7 +132,7 @@ pub fn flip_relayout(doc: &TextDocument) -> Option<FlipRelayout> {
 /// as `committed` characters: one after it moves with its end. The input
 /// method's commit can be longer or shorter than what the composition showed
 /// (Microsoft Pinyin's "nihao" for "ni'hao").
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub fn position_after_commit(at: usize, range: &Range<usize>, committed: usize) -> usize {
     if at > range.end {
@@ -181,7 +181,7 @@ pub(crate) fn preedit_strokes(
 
 /// A text surface's composition. See the [module documentation](self).
 #[derive(Debug, Default)]
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub struct Composition {
     /// The segment the input method is converting, in characters of the

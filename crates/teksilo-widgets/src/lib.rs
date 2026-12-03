@@ -27,6 +27,9 @@ pub use teksilo_widgets_base::{
 pub(crate) use teksilo_widgets_base::{menu_context, modal, popover_caret, severity_badge};
 // `edit_source` of `teksilo-widgets-text`, likewise.
 pub(crate) use teksilo_widgets_text::edit_source;
+// The modules of `teksilo-widgets-editors`, at their paths of before the split.
+#[doc(inline)]
+pub use teksilo_widgets_editors::{code_editor, editor_shortcuts, rich_text};
 
 #[cfg(test)]
 pub(crate) mod a11y_container_naming;
@@ -43,11 +46,6 @@ pub mod breadcrumb;
 pub mod button;
 pub mod calendar;
 pub mod checkbox;
-pub mod code_editor;
-pub use code_editor::{
-    BracketPair, COMMON_BRACKETS, CodeConfig, CodeEditor, CodeEditorHandle, CompletionContext,
-    CompletionItem, CompletionKind, IndentStyle, LogView, LogViewHandle, PlainTextEditor, TabKey,
-};
 pub mod color_edit;
 pub mod color_picker;
 pub mod combo_box;
@@ -60,7 +58,6 @@ pub mod date_range_edit;
 pub mod date_time_edit;
 pub mod dialog;
 pub mod docking;
-pub mod editor_shortcuts;
 pub use data_views::{ActivateOn, DragTransferMode, RowDragData, RowKeyboard, ViewId};
 // The Option rule for single-key commands, for the sibling widget crates.
 /// When an exporting drag is handed to the platform; see `export_os_handoff` on the data views.
@@ -97,7 +94,6 @@ pub mod radio_group;
 pub mod radio_tile;
 pub mod radio_tile_group;
 pub mod repeater;
-pub mod rich_text;
 pub mod search_field;
 pub mod segmented_control;
 pub mod shortcut_settings;
@@ -148,8 +144,8 @@ pub fn link_preview_catalog() {
     }
 }
 
-// `doc(no_inline)` on the flat names of items defined in teksilo-widgets-base
-// and teksilo-widgets-text:
+// `doc(no_inline)` on the flat names of items defined in teksilo-widgets-base,
+// teksilo-widgets-text and teksilo-widgets-editors:
 // rustdoc would otherwise give each a page of its own here, since it inlines
 // an item of another crate, where before the split they were listed as
 // re-exports of their module's page, which `doc(inline)` above keeps here.
@@ -172,6 +168,11 @@ pub use calendar::{Calendar, DateRange, WeekNumberDisplay};
 #[doc(no_inline)]
 pub use card::Card;
 pub use checkbox::Checkbox;
+#[doc(no_inline)]
+pub use code_editor::{
+    BracketPair, COMMON_BRACKETS, CodeConfig, CodeEditor, CodeEditorHandle, CompletionContext,
+    CompletionItem, CompletionKind, IndentStyle, LogView, LogViewHandle, PlainTextEditor, TabKey,
+};
 pub use color_edit::ColorEdit;
 pub use color_picker::{ColorPicker, ColorPickerLayout, ColorSwatch, DEFAULT_SWATCHES};
 pub use combo_box::ComboBox;
@@ -180,6 +181,7 @@ pub use command_palette::{CommandPalette, PaletteCommand};
 pub use common::scroll::OverscrollBehavior;
 #[doc(no_inline)]
 pub use common::standard_edit::localize_standard_shortcuts;
+#[doc(no_inline)]
 pub use editor_shortcuts::{CodeShortcut, FormatShortcut};
 // `WidthPolicy` rides along because it is a configuration knob the caller
 // names at the call site (`.width_policy(WidthPolicy::Fill)`), shared by
@@ -384,6 +386,7 @@ macro_rules! locale_sources {
             $tag,
             &[
                 member_source(teksilo_widgets_base::LOCALES, $tag),
+                member_source(teksilo_widgets_editors::LOCALES, $tag),
                 include_str!(concat!("../locales/", $tag, ".ftl")),
             ],
         )

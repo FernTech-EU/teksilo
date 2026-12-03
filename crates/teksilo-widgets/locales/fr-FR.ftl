@@ -302,11 +302,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Rétablir la valeur par défaut
 
-# Entrées du menu contextuel des champs de texte et de l'éditeur enrichi.
-menu-open-link = Ouvrir le lien
-menu-toggle-blockquote = Basculer la citation
-menu-remove-blockquote = Retirer la citation
-
 # DropZone — annonces de la zone « live » (lecteurs d'écran).
 drop-zone-hover-file-one = Déposer pour ajouter 1 fichier
 drop-zone-hover-file-many = Déposer pour ajouter { $count } fichiers
@@ -377,11 +372,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = Détails de l'élément { $position }
 
-# Éditeur de code. Voir en-US.ftl pour le contexte complet et
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = Tab indente. { $next } passe au contrôle suivant, { $previous } au précédent.
-rich-text-tab-escape-hint = Tab indente, insère une tabulation ou passe à la cellule suivante d'un tableau. { $next } passe au contrôle suivant, { $previous } au précédent.
-
 list-view-row-actions-hint = Appuyez sur { $enter } pour modifier la ligne. { $exit } revient à la liste.
 
 shortcut-settings-uncategorized = Général
@@ -423,14 +413,6 @@ a11y-shortcut-settings-find-result =
         [one] Un raccourci utilise { $chord }.
        *[other] { $count } raccourcis utilisent { $chord }.
     }
-shortcut-format-bold = Gras
-shortcut-format-italic = Italique
-shortcut-format-underline = Souligné
-shortcut-format-insert-paragraph = Insérer un paragraphe
-shortcut-code-toggle-comment = Commenter/décommenter
-shortcut-code-duplicate = Dupliquer
-shortcut-category-format = Format
-shortcut-category-code = Code
 
 # Régions latérales de DockingLayout (crates/teksilo-widgets/src/docking/a11y.rs) :
 # nommées d'après leur place à l'écran, inversée de droite à gauche.

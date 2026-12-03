@@ -12247,7 +12247,6 @@ dependencies = [
  "inventory",
  "jiff",
  "open",
- "png",
  "proptest",
  "serde",
  "serde_json",
@@ -12263,6 +12262,7 @@ dependencies = [
  "teksilo-text",
  "teksilo-tokens",
  "teksilo-widgets-base",
+ "teksilo-widgets-editors",
  "teksilo-widgets-testkit",
  "teksilo-widgets-text",
  "tempfile",
@@ -12287,6 +12287,23 @@ dependencies = [
  "teksilo-text",
  "teksilo-tokens",
  "teksilo-widgets-testkit",
+]
+
+[[package]]
+name = "teksilo-widgets-editors"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "png",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-i18n",
+ "teksilo-platform",
+ "teksilo-text",
+ "teksilo-tokens",
+ "teksilo-widgets-base",
+ "teksilo-widgets-testkit",
+ "teksilo-widgets-text",
 ]
 
 [[package]]

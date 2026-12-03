@@ -40,6 +40,16 @@ by crate for clarity, not because crates version independently.
   `teksilo_widgets::EditSource`, `teksilo_widgets::styles::RecipeTextInputStyle`),
   so an application changes nothing. Its `#[doc(hidden)]` items are shared
   with the other widget crates and are not an API.
+- **`teksilo-widgets-editors`, the third crate split out of
+  `teksilo-widgets`.** It holds the multi-line document editors:
+  `RichTextEditor` and its read-only viewer, `CodeEditor`, `PlainTextEditor`
+  and `LogView`, the editors' shortcuts (`FormatShortcut`, `CodeShortcut`) and
+  the rich text editor style. `teksilo-widgets` re-exports it at the same paths
+  (`teksilo_widgets::rich_text::RichTextEditor`, `teksilo_widgets::CodeEditor`,
+  `teksilo_widgets::styles::RecipeRichTextEditorStyle`), and its
+  `debug-traces` feature still turns the editors' traces on, so an application
+  changes nothing. Its `#[doc(hidden)]` items are shared with the other widget
+  crates and are not an API.
 
 ### Changed
 
@@ -62,7 +72,10 @@ by crate for clarity, not because crates version independently.
   `TextWidget`. A probe that matched those names on `teksilo_widgets::`
   needs the new prefix; the paths an application writes are unchanged. The
   same holds for `teksilo-widgets-text`: a `TextInputField` is
-  `teksilo_widgets_text::primitives::text_input_field::TextInputField`.
+  `teksilo_widgets_text::primitives::text_input_field::TextInputField`, and
+  for `teksilo-widgets-editors`: a `RichTextEditor` is
+  `teksilo_widgets_editors::rich_text::RichTextEditor`, a `CodeEditor`
+  `teksilo_widgets_editors::code_editor::widget::CodeEditor`.
 
 #### Internationalization
 

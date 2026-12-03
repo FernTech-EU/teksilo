@@ -302,11 +302,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Alapértelmezett érték visszaállítása
 
-# A szövegmezők és a gazdag szövegszerkesztő beépített helyi menüjének elemei.
-menu-open-link = Hivatkozás megnyitása
-menu-toggle-blockquote = Idézetblokk be- és kikapcsolása
-menu-remove-blockquote = Idézetblokk eltávolítása
-
 # DropZone — élő régió bejelentései képernyőolvasóknak. Az egyes és a
 # többes számú alakot a Rust oldal választja ki, nem Fluent. Lásd
 # en-US.ftl a teljes kontextusért és
@@ -381,11 +376,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = { $position }. elem részletei
 
-# Kódszerkesztő. A teljes háttérért lásd az en-US.ftl fájlt és a
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = A Tab behúz. A { $next } a következő vezérlőre lép, a { $previous } az előzőre.
-rich-text-tab-escape-hint = A Tab behúz, tabulátort szúr be, vagy a táblázat következő cellájára lép. A { $next } a következő vezérlőre lép, a { $previous } az előzőre.
-
 list-view-row-actions-hint = A sor szerkesztéséhez nyomja meg a { $enter } billentyűt. A { $exit } visszavisz a listához.
 
 shortcut-settings-uncategorized = Általános
@@ -427,14 +417,6 @@ a11y-shortcut-settings-find-result =
         [one] Egy gyorsbillentyű használja ezt: { $chord }.
        *[other] { $count } gyorsbillentyű használja ezt: { $chord }.
     }
-shortcut-format-bold = Félkövér
-shortcut-format-italic = Dőlt
-shortcut-format-underline = Aláhúzott
-shortcut-format-insert-paragraph = Bekezdés beszúrása
-shortcut-code-toggle-comment = Megjegyzés be/ki
-shortcut-code-duplicate = Kettőzés
-shortcut-category-format = Formátum
-shortcut-category-code = Kód
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

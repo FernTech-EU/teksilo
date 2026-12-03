@@ -12,11 +12,11 @@ What each surface hands a reader, and where it is made:
   zero-size `Role::Status` / `Live::Polite` child (`LiveAnnouncer`) whose
   *name* is set to "the row the cursor just left" whenever the cursor's row
   changes (`terminal.rs`, `apply_drain`). The drain runs in `paint()`.
-* **LogView** (`crates/teksilo-widgets/src/code_editor/log_view.rs`, the walk in
+* **LogView** (`crates/teksilo-widgets-editors/src/code_editor/log_view.rs`, the walk in
   `code_editor/a11y.rs::build_log_a11y`): a read-only `Role::Document` with
   runs for the visible window only. No live region unless the app opts in
   with `announce_appends(true)`, which the demo does not.
-* **CodeEditor** (`crates/teksilo-widgets/src/code_editor.rs`,
+* **CodeEditor** (`crates/teksilo-widgets-editors/src/code_editor.rs`,
   `accessibility`): `Role::MultilineTextInput` with runs for every block, the
   gutter `set_hidden()` (`code_editor/gutter.rs`), and the completion popup
   as the combobox-with-listbox pattern: the editor keeps focus and points

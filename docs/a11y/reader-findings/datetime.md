@@ -170,7 +170,7 @@ Caret and selection moves inside date/time fields are never reported to the plat
   - `Cause: TextInputField binds only text_signal (and feedback) at AccessibilityOnly (crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:452-481, 209-230); a caret key updates cursor_position/cursor_anchor via sync_cursor_signals (text_input_field/state.rs:575-614, called from keyboard.rs:294-298) but nothing binds those signals to an accessibility re-walk; the selection is written only when the node is walked (widget_impl.rs:1146-1159).`
   - `datetime-caret-20260925-133453-3494766: Home, Right, Right, End and Shift+Left all 'FAIL a object:text-caret-moved event from [entry]' / 'no object:text-selection-changed event'`
   - `datetime-timeedit-20260925-132806-3088695, 'Home then Up (hour)': 'object:text-caret-moved [entry]' appears only at +670.2 ms, after 'object:text-changed:insert [entry] '' text='5''`
-  - `Precedent: crates/teksilo-widgets/src/rich_text/body.rs:196-215 binds cursor_position and cursor_anchor at RepaintOnly and at AccessibilityOnly`
+  - `Precedent: crates/teksilo-widgets-editors/src/rich_text/body.rs:196-215 binds cursor_position and cursor_anchor at RepaintOnly and at AccessibilityOnly`
 - **Reproduced:** 2 of 2 runs (131030, 131710); deterministic
 - **Verification:** confirmed. Reproduced: 2 of 2 (datetime-caret 132743, 133453); deterministic
 - **Fix idea:** Bind the field's cursor\_position and cursor\_anchor signals at BindingLevel::AccessibilityOnly in TextInputField::build, as text\_signal already is.

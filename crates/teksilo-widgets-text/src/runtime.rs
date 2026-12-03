@@ -12,13 +12,15 @@
 //! the caret blink and the debounce of the change signals, and the paint pass
 //! of a laid-out document. That machinery is defined in this crate, beside
 //! the field, and the editors (`rich_text`, `code_editor`, in
-//! teksilo-widgets until they get a crate of their own) take it from here.
+//! teksilo-widgets-editors) take it from here.
 //!
 //! Each submodule below lists, by name, the items of one internal module that
 //! another crate uses; nothing else of that module is reachable from outside
-//! this crate. teksilo-widgets re-imports each submodule under the name of
-//! the internal module (`common::composition`, `rich_text::paint`, ...), so
-//! the editors' paths did not change when the field moved here.
+//! this crate. teksilo-widgets-editors re-imports each submodule under the
+//! name of the internal module (`common::composition`, `rich_text::paint`,
+//! ...), so the editors' paths did not change when the field moved here, nor
+//! when they moved out of teksilo-widgets. teksilo-widgets re-imports
+//! `editor_runtime` the same way (`message_box` names its `TabKey`).
 //!
 //! # What keeps the boundary sound
 //!

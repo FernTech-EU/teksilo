@@ -19,7 +19,7 @@ pub(crate) fn enabled() -> bool {
 }
 
 /// Write one trace line, if tracing is on.
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub fn trace(args: std::fmt::Arguments<'_>) {
     if enabled() {
@@ -31,7 +31,7 @@ pub fn trace(args: std::fmt::Arguments<'_>) {
 /// result, whether a step was there to take and is still there, and whether
 /// the text changed. An undo that answers an error leaves its step on the
 /// stack and changes nothing, which is otherwise silent.
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub fn traced_history_step(
     document: &TextDocument,

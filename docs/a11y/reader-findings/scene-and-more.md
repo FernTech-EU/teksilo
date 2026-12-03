@@ -219,10 +219,10 @@ Corkboard: Tab into a card's prose lands on an unnamed 'section', Tab writes a t
   - `15:05:45.600978 object:text-changed:insert 2 [entry] ''  '\t'  (Tab; no focus change)`
   - `Escape: no event, Orca said nothing`
   - `15:05:57.176637 object:state-changed:focused 1 [section] ''  / ORCA 15:05:57.177796 EVENT MANAGER: Ignoring defunct object: [section]`
-  - `crates/teksilo-widgets/src/rich_text/state.rs:376: the wrapper is the .focusable(true) node (a GenericContainer); the text sweep sees the same in rich-text-editor`
+  - `crates/teksilo-widgets-editors/src/rich_text/state.rs:376: the wrapper is the .focusable(true) node (a GenericContainer); the text sweep sees the same in rich-text-editor`
   - `crates/teksilo-scene/src/scene_card.rs:1001-1012: Esc from the body only deactivates when mode == Editing, which Tab-in never sets`
   - `tabwalk-touch-playground-20260925-154451-1604199 Tab 13 -> [section] '' 'section.', Tab 14 -> object:text-changed:insert [entry] '' text='\t' (no focus change)`
-  - `crates/teksilo-widgets/src/rich_text/keyboard.rs:430-462 'Otherwise swallow (prevents focus-navigation bleed)'`
+  - `crates/teksilo-widgets-editors/src/rich_text/keyboard.rs:430-462 'Otherwise swallow (prevents focus-navigation bleed)'`
 - **Reproduced:** 3 of 3 runs (silent return 2 of 2 runs that had the act)
 - **Verification:** confirmed. Reproduced: 3 of 3 runs
 - **Fix idea:** Put focus on the editor's MultilineTextInput node (the text agent's root cause). SceneCard should let Esc return to the card whenever focus is in the body, and could keep the body out of the Tab ring until Enter. Name the editor after the card.

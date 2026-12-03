@@ -46,7 +46,7 @@ use crate::edit_source::EditSource;
 /// holds must be released as the input system's ([`EndedBatch::release`]),
 /// which a surface holding the parts could get wrong.
 #[derive(Debug)]
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub struct InputSystemState {
     journal: DocumentJournal,
@@ -215,7 +215,7 @@ impl InputSystemState {
 
 /// What the outermost input batch held, handed back as it ends
 /// ([`InputSystemState::end_batch`]).
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub struct EndedBatch {
     ended: Ended,
@@ -251,7 +251,7 @@ fn rect_bits(a: Option<Rect>, b: Option<Rect>) -> [u32; 8] {
 
 /// One underline a composition is drawn with.
 #[derive(Debug, Clone, PartialEq, Eq)]
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub struct Underline {
     /// The characters it is under.
@@ -267,7 +267,7 @@ pub struct Underline {
 /// the text service styled ([`InputSystemState::segments`]), clipped to the
 /// composition, in order, a target thicker; the stretches no segment covers,
 /// and the whole composition when there is none, as typed input.
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub fn composition_underlines(
     range: Range<usize>,
@@ -314,7 +314,7 @@ pub fn composition_underlines(
 /// ([`composition_underlines`]), otherwise the segment the input method's
 /// preedit names, `selected`, thick and the rest thin, none of them inset
 /// ([`preedit_strokes`]).
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub fn preedit_underlines(
     range: Range<usize>,
@@ -341,7 +341,7 @@ pub(crate) fn normalize_breaks(text: &str) -> String {
 }
 
 /// What a surface lends a write.
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub struct Writing<'a> {
     document: &'a TextDocument,
@@ -381,7 +381,7 @@ impl<'a> Writing<'a> {
 /// arrived.
 ///
 /// [`TextInputEditor::replace_text`]: teksilo_core::text_input_document::TextInputEditor::replace_text
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub fn replace(
     writing: Writing<'_>,
@@ -573,7 +573,7 @@ fn breaks_a_typing_run(c: char) -> bool {
 /// becomes the composition's, put back if it is cancelled).
 ///
 /// [`TextInputEditor::mark_composition`]: teksilo_core::text_input_document::TextInputEditor::mark_composition
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub fn mark(
     writing: Writing<'_>,
@@ -615,7 +615,7 @@ pub fn mark(
 /// arrived; `None` when no composition was going on.
 ///
 /// [`TextInputEditor::end_composition`]: teksilo_core::text_input_document::TextInputEditor::end_composition
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub fn end(
     writing: Writing<'_>,

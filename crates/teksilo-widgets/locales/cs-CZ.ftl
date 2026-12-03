@@ -304,11 +304,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Obnovit výchozí hodnotu
 
-# Položky vestavěné místní nabídky textových polí a editoru formátovaného textu.
-menu-open-link = Otevřít odkaz
-menu-toggle-blockquote = Přepnout citaci
-menu-remove-blockquote = Odebrat citaci
-
 # DropZone — hlášení oblasti „live“ pro čtečky obrazovky. Jednotné a množné
 # číslo vybírá Rust, nikoli Fluent, takže tvary s počtem jsou přeformulovány
 # tak, aby byly správné pro libovolný počet. Viz en-US.ftl pro úplný kontext
@@ -386,11 +381,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = Podrobnosti položky { $position }
 
-# Editor kódu. Viz en-US.ftl pro úplný kontext a
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = Tab odsazuje. { $next } přejde na další ovládací prvek, { $previous } na předchozí.
-rich-text-tab-escape-hint = Tab odsazuje, vkládá tabulátor nebo přejde na další buňku tabulky. { $next } přejde na další ovládací prvek, { $previous } na předchozí.
-
 list-view-row-actions-hint = Stisknutím { $enter } upravíte řádek. { $exit } se vrátí do seznamu.
 
 shortcut-settings-uncategorized = Obecné
@@ -434,14 +424,6 @@ a11y-shortcut-settings-find-result =
         [many] { $chord } používá { $count } zkratky.
        *[other] { $chord } používá { $count } zkratek.
     }
-shortcut-format-bold = Tučné
-shortcut-format-italic = Kurzíva
-shortcut-format-underline = Podtržení
-shortcut-format-insert-paragraph = Vložit odstavec
-shortcut-code-toggle-comment = Přepnout komentář
-shortcut-code-duplicate = Duplikovat
-shortcut-category-format = Formát
-shortcut-category-code = Kód
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

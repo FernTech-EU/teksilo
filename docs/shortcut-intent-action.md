@@ -1068,7 +1068,7 @@ exist only while an editor that runs them does.
 | Duplicate | `code.duplicate` | `Ctrl+D` | `CodeEditor` |
 
 The ids are on
-[`FormatShortcut` and `CodeShortcut`](../crates/teksilo-widgets/src/editor_shortcuts.rs).
+[`FormatShortcut` and `CodeShortcut`](../crates/teksilo-widgets-editors/src/editor_shortcuts.rs).
 On a layout that types `/` with Shift (AZERTY, German) the chord arrives with
 Shift held and still matches: the registry tries a punctuation chord again
 without Shift when nothing matches as pressed, and never for a letter or

@@ -39,7 +39,7 @@ use teksilo_text::text_document::{
 ///
 /// Asked of a scratch cursor, which the document answers from the length of
 /// its text without reading it, so it costs the same on any document.
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub fn document_end(document: &TextDocument) -> usize {
     let probe = document.cursor();
@@ -51,7 +51,7 @@ pub fn document_end(document: &TextDocument) -> usize {
 ///
 /// Holds a subscription to the document's change events for as long as it
 /// lives, so it belongs beside the document in the widget's state.
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub struct DocumentUtf16 {
     /// Bumped by the subscription on every event that may change the text.

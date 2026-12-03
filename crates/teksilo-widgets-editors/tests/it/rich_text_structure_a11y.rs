@@ -16,7 +16,7 @@ use teksilo_canvas::SizeProposal;
 use teksilo_core::accesskit::Role;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_text::text_document::{BlockFormat, ListStyle, MarkerType, MoveMode, TextDocument};
-use teksilo_widgets::rich_text::RichTextEditor;
+use teksilo_widgets_editors::rich_text::RichTextEditor;
 
 /// An editor over `text`, laid out and rendered, plus its document.
 fn editor_with(text: &str) -> (TextDocument, WidgetTree) {
@@ -840,7 +840,7 @@ fn a_cell_s_text_container_carries_the_cell_s_box() {
 /// `Role::Heading` arrangement left the same edits unannounced there.
 #[test]
 fn a_code_editor_heading_s_edits_reach_a_text_range_capable_parent() {
-    use teksilo_widgets::code_editor::PlainTextEditor;
+    use teksilo_widgets_editors::code_editor::PlainTextEditor;
 
     let doc = TextDocument::new();
     doc.set_plain_text("Chapter one\nBody text").unwrap();

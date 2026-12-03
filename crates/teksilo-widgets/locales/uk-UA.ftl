@@ -303,11 +303,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Скинути до типового значення
 
-# Пункти вбудованого контекстного меню текстових полів і редактора.
-menu-open-link = Відкрити посилання
-menu-toggle-blockquote = Перемкнути цитату
-menu-remove-blockquote = Видалити цитату
-
 # DropZone — оголошення «живої» області для читачів екрана. Однину й множину
 # обирає код Rust, а не вираз Fluent, тому формулювання побудовано так, щоб
 # бути правильним за будь-якої кількості. Див. en-US.ftl для повного контексту
@@ -385,11 +380,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = Відомості про елемент { $position }
 
-# Редактор коду. Повний контекст див. у en-US.ftl і
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = Tab додає відступ. { $next } переходить до наступного елемента керування, { $previous } до попереднього.
-rich-text-tab-escape-hint = Tab додає відступ, вставляє символ табуляції або переходить до наступної клітинки таблиці. { $next } переходить до наступного елемента керування, { $previous } до попереднього.
-
 list-view-row-actions-hint = Натисніть { $enter }, щоб змінити рядок. { $exit } повертає до списку.
 
 shortcut-settings-uncategorized = Загальні
@@ -433,14 +423,6 @@ a11y-shortcut-settings-find-result =
         [many] { $count } команд використовують { $chord }.
        *[other] { $count } команди використовують { $chord }.
     }
-shortcut-format-bold = Жирний
-shortcut-format-italic = Курсив
-shortcut-format-underline = Підкреслений
-shortcut-format-insert-paragraph = Вставити абзац
-shortcut-code-toggle-comment = Перемкнути коментар
-shortcut-code-duplicate = Дублювати
-shortcut-category-format = Формат
-shortcut-category-code = Код
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

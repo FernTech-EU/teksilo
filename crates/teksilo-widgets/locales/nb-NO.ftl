@@ -305,11 +305,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Tilbakestill til standardverdi
 
-# Innebygde kontekstmenyvalg for tekstfelt og rik tekst.
-menu-open-link = Åpne lenke
-menu-toggle-blockquote = Slå sitatblokk på/av
-menu-remove-blockquote = Fjern sitatblokk
-
 # DropZone — meldinger i «live»-området for skjermlesere. Entall og
 # flertall velges i Rust, ikke med et Fluent select-uttrykk. Se
 # en-US.ftl for fullstendig kontekst og
@@ -393,11 +388,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = Detaljer for element { $position }
 
-# Koderedigering. Se en-US.ftl for full kontekst og
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = Tab rykker inn. { $next } går til neste kontroll, { $previous } til forrige.
-rich-text-tab-escape-hint = Tab rykker inn, setter inn et tabulatortegn eller går til neste tabellcelle. { $next } går til neste kontroll, { $previous } til forrige.
-
 list-view-row-actions-hint = Trykk { $enter } for å redigere raden. { $exit } går tilbake til listen.
 
 shortcut-settings-uncategorized = Generelt
@@ -439,14 +429,6 @@ a11y-shortcut-settings-find-result =
         [one] Én hurtigtast bruker { $chord }.
        *[other] { $count } hurtigtaster bruker { $chord }.
     }
-shortcut-format-bold = Fet
-shortcut-format-italic = Kursiv
-shortcut-format-underline = Understreket
-shortcut-format-insert-paragraph = Sett inn avsnitt
-shortcut-code-toggle-comment = Slå kommentar av/på
-shortcut-code-duplicate = Dupliser
-shortcut-category-format = Format
-shortcut-category-code = Kode
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

@@ -23,9 +23,9 @@ use teksilo_core::widget::{LayoutContext, LayoutResponse, Widget};
 use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_text::text_document::TextDocument;
-use teksilo_widgets::code_editor::CodeEditor;
-use teksilo_widgets::primitives::TextInputField;
-use teksilo_widgets::rich_text::RichTextEditor;
+use teksilo_widgets_editors::code_editor::CodeEditor;
+use teksilo_widgets_editors::rich_text::RichTextEditor;
+use teksilo_widgets_text::primitives::TextInputField;
 
 /// The application: its own Undo, Redo, Cut and Copy, above the text
 /// widget, counting what reaches them.
@@ -347,7 +347,9 @@ fn a_read_only_widget_leaves_the_cut_row_to_the_application() {
 fn a_masked_field_greys_copy_under_an_application_copy() {
     let text = Signal::new("secret".to_string());
     let mut r = Rig::new(
-        Box::new(TextInputField::new(text).secure(teksilo_widgets::primitives::EchoMode::Masked)),
+        Box::new(
+            TextInputField::new(text).secure(teksilo_widgets_text::primitives::EchoMode::Masked),
+        ),
         Box::new(String::new),
         false,
     );

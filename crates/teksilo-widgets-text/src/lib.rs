@@ -34,12 +34,13 @@ pub(crate) use teksilo_widgets_base::{
 };
 
 pub(crate) mod common;
-// Used by teksilo-widgets (the editors name `edit_source::EditSource`).
+// Used by teksilo-widgets-editors and teksilo-widgets (`edit_source::EditSource`).
 #[doc(hidden)]
 pub mod edit_source;
 pub mod primitives;
 // The editor runtime: what the other widget crates use of this crate's
-// internals (see its documentation). Used by teksilo-widgets.
+// internals (see its documentation). Used by teksilo-widgets-editors and
+// teksilo-widgets.
 #[doc(hidden)]
 pub mod runtime;
 pub mod styles;

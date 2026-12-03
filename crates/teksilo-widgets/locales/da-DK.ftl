@@ -302,11 +302,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Nulstil til standardværdi
 
-# Indbyggede genvejsmenupunkter for tekstfelter og den rige teksteditor.
-menu-open-link = Åbn link
-menu-toggle-blockquote = Slå blokcitat til/fra
-menu-remove-blockquote = Fjern blokcitat
-
 # DropZone — oplæste statusbeskeder til skærmlæsere (live-område).
 drop-zone-hover-file-one = Slip for at tilføje 1 fil
 drop-zone-hover-file-many = Slip for at tilføje { $count } filer
@@ -377,11 +372,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = Detaljer for element { $position }
 
-# Kodeeditor. Se en-US.ftl for den fulde kontekst og
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = Tab indrykker. { $next } flytter til næste kontrolelement, { $previous } til det forrige.
-rich-text-tab-escape-hint = Tab indrykker, indsætter et tabulatortegn eller flytter til næste tabelcelle. { $next } flytter til næste kontrolelement, { $previous } til det forrige.
-
 list-view-row-actions-hint = Tryk på { $enter } for at redigere rækken. { $exit } vender tilbage til listen.
 
 shortcut-settings-uncategorized = Generelt
@@ -423,14 +413,6 @@ a11y-shortcut-settings-find-result =
         [one] Én tastaturgenvej bruger { $chord }.
        *[other] { $count } tastaturgenveje bruger { $chord }.
     }
-shortcut-format-bold = Fed
-shortcut-format-italic = Kursiv
-shortcut-format-underline = Understreget
-shortcut-format-insert-paragraph = Indsæt afsnit
-shortcut-code-toggle-comment = Slå kommentar til/fra
-shortcut-code-duplicate = Dupliker
-shortcut-category-format = Formatering
-shortcut-category-code = Kode
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

@@ -47,7 +47,7 @@ use teksilo_core::widget_tree::WidgetTree;
 use teksilo_text::text_document::{
     Color, HighlightFormat, HighlightMask, RangeHighlight, TextDocument, UnderlineStyle,
 };
-use teksilo_widgets::rich_text::{RichTextEditor, ScrollPolicy};
+use teksilo_widgets_editors::rich_text::{RichTextEditor, ScrollPolicy};
 
 /// The outer viewport width.
 const WIDTH: f32 = 900.0;

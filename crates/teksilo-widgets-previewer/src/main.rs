@@ -226,10 +226,13 @@ mod tests {
             BTreeMap::from([("teksilo-widgets", 40), ("teksilo-widgets-base", 17)]);
         // teksilo-widgets-text owns no catalog entry: its one documented
         // widget, the validation strip, is shown with a TextInput, which is
-        // above it, so the facade submits that snippet under its path.
+        // above it, so the facade submits that snippet under its path. The
+        // editors own no catalog entry either; their three snippets (rich
+        // text, code editor, log view) are the facade's, under their paths.
         let expected_snippets = BTreeMap::from([
-            ("teksilo-widgets", 32),
+            ("teksilo-widgets", 29),
             ("teksilo-widgets-base", 16),
+            ("teksilo-widgets-editors", 3),
             ("teksilo-widgets-text", 1),
         ]);
         assert_eq!(entries, expected_entries, "catalog entries by source crate");

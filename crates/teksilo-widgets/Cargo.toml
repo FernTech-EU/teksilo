@@ -16,13 +16,10 @@ keywords = ["gui", "widgets", "layout", "desktop", "components"]
 categories = ["gui"]
 
 [features]
-# Diagnostic traces, compiled out unless asked for. Each is additionally gated on
-# its own environment variable at runtime (`TEKSILO_HEIGHT_DEBUG`), so enabling
-# the feature makes them *available*, not loud. Off by default because a shipped
-# build should carry neither the formatting nor the environment lookup: a
-# diagnostic nobody can switch on has no business being reachable in a release,
-# and an environment variable is reachable by anyone.
-debug-traces = []
+# Diagnostic traces, compiled out unless asked for: the rich text editor's
+# height traces, in teksilo-widgets-editors, whose feature of the same name says
+# more. Off by default.
+debug-traces = ["teksilo-widgets-editors/debug-traces"]
 # Preview catalog impls — opt-in `WidgetCatalog` implementations
 # alongside each widget, registered with the `inventory` crate so the
 # `teksilo-preview-ui` previewer GUI discovers them at link time. Off by
@@ -45,6 +42,9 @@ teksilo-widgets-base = { workspace = true }
 # The text field and the runtime the editors share with it. Its public
 # modules are re-exported at their paths of before the split.
 teksilo-widgets-text = { workspace = true }
+# The multi-line document editors. Their public modules are re-exported at
+# their paths of before the split.
+teksilo-widgets-editors = { workspace = true }
 teksilo-core = { workspace = true }
 teksilo-data = { workspace = true }
 # `notification::archive` uses `PersistedListModel` for the persistent
@@ -122,9 +122,6 @@ slotmap = "1"
 # `tempfile` directories and TOML serialization.
 tempfile = { workspace = true }
 toml = { workspace = true }
-# `rich_text` touch tests encode a tiny PNG so the inline-image pass has a
-# real, decodable resource to resolve rather than a hand-written byte blob.
-png = { workspace = true }
 
 [package.metadata.docs.rs]
 all-features = true

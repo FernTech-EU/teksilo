@@ -768,7 +768,7 @@ doc_snippet!(
 );
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/code_editor/log_view.rs",
+    "crates/teksilo-widgets-editors/src/code_editor/log_view.rs",
     size = (520.0, 190.0),
     { Box::new(SeededLogView::default()) }
 );
@@ -1020,7 +1020,7 @@ impl Widget for SeededLogView {
 // =========================================================================
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/rich_text.rs",
+    "crates/teksilo-widgets-editors/src/rich_text.rs",
     size = (460.0, 180.0),
     {
         let doc = teksilo_text::text_document::TextDocument::new();
@@ -1036,7 +1036,7 @@ doc_snippet!(
 );
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/code_editor.rs",
+    "crates/teksilo-widgets-editors/src/code_editor.rs",
     size = (480.0, 200.0),
     {
         let doc = teksilo_text::text_document::TextDocument::new();

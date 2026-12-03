@@ -304,11 +304,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = 既定値に戻す
 
-# テキストフィールドとリッチテキストエディターの組み込みコンテキストメニュー項目。
-menu-open-link = リンクを開く
-menu-toggle-blockquote = 引用ブロックの切り替え
-menu-remove-blockquote = 引用ブロックを解除
-
 # DropZone のライブリージョン読み上げ（スクリーンリーダー）。単数・複数の
 # 選択は Fluent ではなく Rust 側で行う。日本語には文法的な数がないため
 # -one と -many は同じ言い回しになる。詳しい経緯は en-US.ftl を参照。
@@ -384,11 +379,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = 項目 { $position } の詳細
 
-# コードエディター。詳しい経緯は en-US.ftl と次のファイルを参照。
-# crates/teksilo-widgets/src/code_editor/keyboard.rs
-code-editor-tab-escape-hint = Tab キーでインデントします。{ $next } で次のコントロールへ、{ $previous } で前のコントロールへ移動します。
-rich-text-tab-escape-hint = Tab キーでインデント、タブ文字の挿入、または表の次のセルへの移動を行います。{ $next } で次のコントロールへ、{ $previous } で前のコントロールへ移動します。
-
 list-view-row-actions-hint = { $enter } キーで行を編集します。{ $exit } キーでリストに戻ります。
 
 shortcut-settings-uncategorized = 一般
@@ -429,14 +419,6 @@ a11y-shortcut-settings-find-result =
         [0] { $chord } を使用するショートカットはありません。
        *[other] { $chord } を使用するショートカットは { $count } 件です。
     }
-shortcut-format-bold = 太字
-shortcut-format-italic = 斜体
-shortcut-format-underline = 下線
-shortcut-format-insert-paragraph = 段落を挿入
-shortcut-code-toggle-comment = コメントの切り替え
-shortcut-code-duplicate = 複製
-shortcut-category-format = 書式
-shortcut-category-code = コード
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

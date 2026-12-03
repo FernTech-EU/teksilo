@@ -41,7 +41,7 @@ pub(crate) const CHAIN_LIMIT: usize = 256;
 
 /// One report waiting for its callback.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub enum Notice {
     /// For `on_text_inserted`: the route the text came down and how many
@@ -56,7 +56,7 @@ pub enum Notice {
 /// Interior mutability because reports are queued through a shared borrow of
 /// the surface's state (an insertion site holds `&State`).
 #[derive(Debug, Default)]
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub struct Notices {
     queue: RefCell<VecDeque<Notice>>,
@@ -82,7 +82,7 @@ impl Notices {
 }
 
 /// A surface state that queues [`Notice`]s.
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub trait NoticeSource {
     /// The widget's name, for the panic that stops a runaway chain.
@@ -113,7 +113,7 @@ impl<S: NoticeSource> Drop for Delivering<'_, S> {
 /// borrowed (the caller is still inside the surface; the next delivery takes
 /// the reports) or when a delivery is already running further up the stack (it
 /// takes them once the current callback returns).
-// Runtime API (`crate::runtime`): used by teksilo-widgets.
+// Runtime API (`crate::runtime`): used by teksilo-widgets-editors.
 #[doc(hidden)]
 pub fn deliver<S: NoticeSource>(state: &RefCell<S>) {
     {

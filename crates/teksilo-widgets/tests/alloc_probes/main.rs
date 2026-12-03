@@ -15,5 +15,3 @@ static ALLOCATOR: teksilo_widgets_testkit::counting_alloc::CountingAllocator =
     teksilo_widgets_testkit::counting_alloc::CountingAllocator;
 
 mod grid_view_keyed_selection_cost;
-mod rich_text_quote_probe_cost;
-mod rich_text_selection_paint_cost;

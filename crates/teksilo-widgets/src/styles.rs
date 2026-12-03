@@ -34,6 +34,11 @@ pub use teksilo_widgets_text::styles::{
 };
 #[doc(inline)]
 pub use teksilo_widgets_text::styles::{recipe_text_input_style, recipe_text_selection_style};
+// The recipe of `teksilo-widgets-editors`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_editors::styles::RecipeRichTextEditorStyle;
+#[doc(inline)]
+pub use teksilo_widgets_editors::styles::recipe_rich_text_editor_style;
 
 pub mod recipe_avatar_style;
 pub mod recipe_badge_style;
@@ -53,7 +58,6 @@ pub mod recipe_list_container_style;
 pub mod recipe_progress_bar_style;
 pub mod recipe_radio_style;
 pub mod recipe_radio_tile_style;
-pub mod recipe_rich_text_editor_style;
 pub mod recipe_search_field_style;
 pub mod recipe_segmented_control_style;
 pub mod recipe_slider_style;
@@ -87,7 +91,6 @@ pub use recipe_radio_style::{RadioRecipe, RecipeRadioStyle};
 pub use recipe_radio_tile_style::{
     RADIO_TILE_CORNER_RADIUS, RADIO_TILE_VERTICAL_ROW_HEIGHT, RadioTileRecipe, RecipeRadioTileStyle,
 };
-pub use recipe_rich_text_editor_style::RecipeRichTextEditorStyle;
 pub use recipe_search_field_style::{RecipeSearchFieldStyle, SearchFieldRecipe};
 pub use recipe_segmented_control_style::{RecipeSegmentedControlStyle, SegmentedControlRecipe};
 pub use recipe_slider_style::{RecipeSliderStyle, SliderRecipe};

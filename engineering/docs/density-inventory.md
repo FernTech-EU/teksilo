@@ -75,7 +75,7 @@ two rungs of its own.
 | --- | ---: | ---: | --- |
 | `teksilo-preview-ui/src/navigator.rs` — a navigator tree row | 22 dp | 24 dp | Each row in the previewer's navigator is 2 dp taller; a full-height list shows marginally fewer rows. |
 | `teksilo-theme-macos` — the push button, the text field and the switch (one number: `MACOS_CONTROL_HEIGHT`), plus the icon button (`IconButtonRecipe`'s own two small rungs) | 22 dp, and **18 dp** at `IconButtonSize::Compact` | 24 dp | Four macOS-preset controls get a 24 dp minimum hit box. **The painted metric is unchanged in every one of them** — Apple's 22 dp bezel, field chrome and switch track, and the icon button's own square, which is 22 dp at its default rung and **18 dp** at `IconButtonSize::Compact` — and only the box around it moves, with the paint centred inside. So three of the four gain 2 dp and the icon button's small rung gains **6**. The button and the field take theirs from a `MinSize`; the icon button's is the shared conformance-box helper (`teksilo-widgets-base/src/common/conformance_box.rs`, also the calendar nav arrow's mechanism) called from `RecipeIconButtonStyle::make_body` — under every other preset, whose recipes already clear the floor, the helper is the identity and builds no box at all — and the switch's is the floor in `MacOsSwitchBody::layout_response` that its Int UI counterpart already had. Added by the preset-gate package, which measured all four under the floor at **every** density — the floor does not scale, so this was never a Compact-only shortfall. |
-| `teksilo-widgets/src/code_editor/completion.rs` — a suggestion row (added by P25) | 22 dp measured | 24 dp | Up to 2 dp taller per row of the completion popup. The text and its padding are unchanged; the floor is a `MinSize` around them. The 22 dp is the row's height in a headless tree under the shipped typography — a real text backend with a taller line may already clear the floor, in which case the `MinSize` is inert at Compact as well. |
+| `teksilo-widgets-editors/src/code_editor/completion.rs` — a suggestion row (added by P25) | 22 dp measured | 24 dp | Up to 2 dp taller per row of the completion popup. The text and its padding are unchanged; the floor is a `MinSize` around them. The 22 dp is the row's height in a headless tree under the shipped typography — a real text backend with a taller line may already clear the floor, in which case the `MinSize` is inert at Compact as well. |
 
 Nothing else in the rows below changes at Compact.
 
@@ -763,13 +763,13 @@ from its *items* — `DockRailItemSize` resolves through `IconButtonRecipe`, whi
 | `crates/teksilo-widgets/src/breadcrumb.rs` | 60 | `FALLBACK_CHAR_WIDTH` | `8.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets/src/breadcrumb.rs` | 61 | `FALLBACK_LINE_HEIGHT` | `16.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets/src/calendar/zoom_grid.rs` | 41 | `CELL_SPACING` | `4.0` | Spacing | scales with `spacing_factor` — `cell_spacing(&InputTokens)` |
-| `crates/teksilo-widgets/src/code_editor/gutter.rs` | 49 | `GUTTER_PAD_LEADING` | `8.0` | Spacing | scales with `spacing_factor` — `gutter_pad_leading(&InputTokens)` |
-| `crates/teksilo-widgets/src/code_editor/gutter.rs` | 50 | `GUTTER_PAD_TRAILING` | `12.0` | Spacing | scales with `spacing_factor` — `gutter_pad_trailing(&InputTokens)` |
-| `crates/teksilo-widgets/src/code_editor/log_stream.rs` | 66 | `FOLLOW_EPSILON` | `1.5` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
-| `crates/teksilo-widgets/src/code_editor/log_view.rs` | 50 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
-| `crates/teksilo-widgets/src/code_editor/mouse.rs` | 175 | `MARGIN` | `20.0` | Decoration | fixed — the editor's own auto-scroll band, tighter than `common::drag_autoscroll`'s 32 dp because a caret drag inside text should start scrolling later; a finger selects text through P26's handles, not this ramp |
-| `crates/teksilo-widgets/src/code_editor/mouse.rs` | 176 | `MAX_PER_SEC` | `60.0 * 60.0` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
-| `crates/teksilo-widgets/src/code_editor/widget.rs` | 45 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
+| `crates/teksilo-widgets-editors/src/code_editor/gutter.rs` | 49 | `GUTTER_PAD_LEADING` | `8.0` | Spacing | scales with `spacing_factor` — `gutter_pad_leading(&InputTokens)` |
+| `crates/teksilo-widgets-editors/src/code_editor/gutter.rs` | 50 | `GUTTER_PAD_TRAILING` | `12.0` | Spacing | scales with `spacing_factor` — `gutter_pad_trailing(&InputTokens)` |
+| `crates/teksilo-widgets-editors/src/code_editor/log_stream.rs` | 66 | `FOLLOW_EPSILON` | `1.5` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
+| `crates/teksilo-widgets-editors/src/code_editor/log_view.rs` | 50 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
+| `crates/teksilo-widgets-editors/src/code_editor/mouse.rs` | 175 | `MARGIN` | `20.0` | Decoration | fixed — the editor's own auto-scroll band, tighter than `common::drag_autoscroll`'s 32 dp because a caret drag inside text should start scrolling later; a finger selects text through P26's handles, not this ramp |
+| `crates/teksilo-widgets-editors/src/code_editor/mouse.rs` | 176 | `MAX_PER_SEC` | `60.0 * 60.0` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
+| `crates/teksilo-widgets-editors/src/code_editor/widget.rs` | 45 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
 | `crates/teksilo-widgets/src/combo_box.rs` | 1098 | `MIN_WIDTH` | `120.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets/src/command_palette.rs` | 100 | `SELECTION_MARKER_WIDTH` | `3.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets/src/command_palette.rs` | 97 | `ROW_HEIGHT` | `44.0` | Target | scales with `target_size` — `row_height(&InputTokens)` |
@@ -809,12 +809,12 @@ from its *items* — `DockRailItemSize` resolves through `IconButtonRecipe`, whi
 | `crates/teksilo-widgets/src/progress_bar.rs` | 64 | `INDETERMINATE_SWEEP_RATIO` | `0.42` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets/src/radio_tile.rs` | 64 | `TILE_ROW_GAP` | `10.0` | Spacing | scales with `spacing_factor` — `tile_row_gap(&InputTokens)` |
 | `crates/teksilo-widgets/src/radio_tile.rs` | 66 | `TILE_TITLE_DESC_GAP` | `6.0` | Spacing | scales with `spacing_factor` — `tile_title_desc_gap(&InputTokens)` |
-| `crates/teksilo-widgets/src/rich_text/mouse.rs` | 125 | `TEXT_DRAG_THRESHOLD` | `4.0` | Grab | moves into `GestureProfile.drag_slop` (5 dp mouse / 18 dp touch), not a density scale — P26 owns the switch |
-| `crates/teksilo-widgets/src/rich_text/mouse.rs` | 53 | `RESIZE_MIN_EDGE` | `24.0` | Decoration | fixed — a minimum image edge (a content clamp), not a hit dimension; `dp(24, Grab, ..)` is the identity at every density anyway, and the grip's coarse hit is `Widget::hit_outset` (P26) |
-| `crates/teksilo-widgets/src/rich_text/mouse.rs` | 61 | `RESIZE_HANDLE_SLOP` | `5.0` | Grab | absorbed by `Widget::hit_outset` with `PointerKindMask::ALL` |
+| `crates/teksilo-widgets-editors/src/rich_text/mouse.rs` | 125 | `TEXT_DRAG_THRESHOLD` | `4.0` | Grab | moves into `GestureProfile.drag_slop` (5 dp mouse / 18 dp touch), not a density scale — P26 owns the switch |
+| `crates/teksilo-widgets-editors/src/rich_text/mouse.rs` | 53 | `RESIZE_MIN_EDGE` | `24.0` | Decoration | fixed — a minimum image edge (a content clamp), not a hit dimension; `dp(24, Grab, ..)` is the identity at every density anyway, and the grip's coarse hit is `Widget::hit_outset` (P26) |
+| `crates/teksilo-widgets-editors/src/rich_text/mouse.rs` | 61 | `RESIZE_HANDLE_SLOP` | `5.0` | Grab | absorbed by `Widget::hit_outset` with `PointerKindMask::ALL` |
 | `crates/teksilo-widgets-text/src/text_paint/paint.rs` | 156 | `SELECTED_IMAGE_TINT_ALPHA` | `0.28` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets-text/src/text_paint/paint.rs` | 163 | `SELECTED_IMAGE_BORDER_WIDTH` | `2.0` | Decoration | fixed — hairline stroke; scaling it thickens the design language |
-| `crates/teksilo-widgets/src/rich_text/body.rs` | 54 | `MEAN_ADVANCE_OVER_LINE_HEIGHT` | `0.335` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
+| `crates/teksilo-widgets-editors/src/rich_text/body.rs` | 54 | `MEAN_ADVANCE_OVER_LINE_HEIGHT` | `0.335` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets/src/segmented_control/overflow.rs` | 40 | `EPS` | `0.5` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets/src/segmented_control.rs` | 114 | `FALLBACK_LINE_HEIGHT` | `16.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets/src/segmented_control.rs` | 118 | `OVERFLOW_ICON_SIZE` | `12.0` | Decoration | fixed — glyph metric; follows text scale, not target density |

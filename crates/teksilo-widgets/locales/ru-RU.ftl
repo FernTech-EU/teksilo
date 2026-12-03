@@ -303,12 +303,6 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Сбросить до значения по умолчанию
 
-# Пункты встроенного контекстного меню текстовых полей и редактора
-# форматированного текста.
-menu-open-link = Открыть ссылку
-menu-toggle-blockquote = Переключить цитату
-menu-remove-blockquote = Убрать цитату
-
 # DropZone — объявления «живой» области для программ чтения с экрана.
 # Форма единственного/множественного числа выбирается в Rust, а не
 # выражением Fluent, поэтому строки со счётчиком построены так, чтобы
@@ -388,11 +382,6 @@ grid-view-selection-count =
 
 grid-view-detail-name = Сведения об элементе { $position }
 
-# Редактор кода. Полный контекст см. в en-US.ftl и
-# crates/teksilo-widgets/src/code_editor/keyboard.rs.
-code-editor-tab-escape-hint = Tab добавляет отступ. { $next } переходит к следующему элементу управления, { $previous } к предыдущему.
-rich-text-tab-escape-hint = Tab добавляет отступ, вставляет символ табуляции или переходит к следующей ячейке таблицы. { $next } переходит к следующему элементу управления, { $previous } к предыдущему.
-
 list-view-row-actions-hint = Нажмите { $enter }, чтобы изменить строку. { $exit } возвращает к списку.
 
 shortcut-settings-uncategorized = Общие
@@ -436,14 +425,6 @@ a11y-shortcut-settings-find-result =
         [many] { $count } команд используют { $chord }.
        *[other] { $count } команды используют { $chord }.
     }
-shortcut-format-bold = Полужирный
-shortcut-format-italic = Курсив
-shortcut-format-underline = Подчёркнутый
-shortcut-format-insert-paragraph = Вставить абзац
-shortcut-code-toggle-comment = Закомментировать/раскомментировать
-shortcut-code-duplicate = Дублировать
-shortcut-category-format = Формат
-shortcut-category-code = Код
 
 # DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
 # named for where the side is on screen, mirrored in right-to-left.

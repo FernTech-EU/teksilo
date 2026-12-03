@@ -173,7 +173,7 @@ The rightmost column records what the previous revision got wrong about each.
 | G4 | 4.1.3 Status messages — ProgressBar value + `Live::Polite` | [progress_bar.rs:250-254, :292-301](../../crates/teksilo-widgets/src/progress_bar.rs); test `accessibility_values` at `:480` | Citation intact, **claim overstated**: every AccessKit adapter announces a live node's *name* (as it appears and when the name changes), never a change of its value, so the politeness speaks the bar's label as it appears and nothing as it advances. The advance reaches a screen reader as a value-changed event on the bar, which Orca 46.1 speaks through its own progress-bar updates, focused or not, for a bar in the active application by default (`onValueChanged`, `isProgressBarUpdate`, `progressBarVerbosity`, at most every `progressBarUpdateInterval` seconds, 10 by default); NVDA's and VoiceOver's handling is unverified |
 | G5 | 3.3.1 Error identification: field↔error `access_described_by` | [text_input/widget_impl.rs](../../crates/teksilo-widgets/src/text_input/widget_impl.rs), `password_field.rs`, `date_time_edit.rs`, `date_range_edit.rs` | Line drift on three of four. **The wiring was intact and reached no reader:** `described_by` is inert in AccessKit 0.25 (§5.8). Since 2026-09-24 the tree writes each target's text into the field's description ([accessibility_description_impl.rs](../../crates/teksilo-core/src/widget_tree/accessibility_description_impl.rs)), which is what a reader hears on arriving at the field |
 | G6 | 2.5.7 Dragging movements — Alt+Arrow scene nudge | [gestures_impl.rs](../../crates/teksilo-scene/src/view/gestures_impl.rs); test `alt_arrow_nudges_all_selected_items` at [view/tests.rs:1020](../../crates/teksilo-scene/src/view/tests.rs) | Line drift only. Now joined by two further keyboard drag-alternatives — Splitter and scene magnetism (§3.2) |
-| G7 | EN 11.5.2.9 — text run attributes reach AT | `TextRunAttributes` at [accessibility.rs:178-187](../../crates/teksilo-core/src/accessibility.rs); rich-text walk in [rich_text.rs](../../crates/teksilo-widgets/src/rich_text.rs) | Line drift (~+1900 lines in `rich_text.rs`). The struct gained `font_weight` since; still **no colour and no language** — see §5.9 |
+| G7 | EN 11.5.2.9 — text run attributes reach AT | `TextRunAttributes` at [accessibility.rs:178-187](../../crates/teksilo-core/src/accessibility.rs); rich-text walk in [rich_text.rs](../../crates/teksilo-widgets-editors/src/rich_text.rs) | Line drift (~+1900 lines in `rich_text.rs`). The struct gained `font_weight` since; still **no colour and no language** — see §5.9 |
 | G8 | 3.3.2 Labels — `FormLayout` wires `access_labelled_by` | [form_layout.rs:210-219](../../crates/teksilo-widgets-base/src/primitives/form_layout.rs); test `line_wires_field_labelled_by_label` | **Accurate as written** |
 | G9 | 1.3.1 / 3.3.2 — DateEdit collapses its redundant middle node | [date_edit.rs](../../crates/teksilo-widgets/src/date_edit.rs); test `date_edit_collapses_middle_container_node` | Line drift only |
 | G10 | 1.3.5 Input purpose → specialised AT roles | `InputPurpose` at [text_input_field.rs:120-149](../../crates/teksilo-widgets-text/src/primitives/text_input_field.rs) | Line drift, **and the stated blocker is wrong** — see §5.14 |
@@ -482,9 +482,9 @@ widget-side behaviour against the `MemoryEngine`.
 `RichTextEditor`'s `tab_escape` guard, and it is not a `keyboard_capture` surface, so
 the dispatcher reservation did not cover it: Ctrl+Tab indented and Ctrl+Shift+Tab
 dedented. It now leaves both chords to focus traversal
-([keyboard.rs](../../crates/teksilo-widgets/src/code_editor/keyboard.rs)), and its text
+([keyboard.rs](../../crates/teksilo-widgets-editors/src/code_editor/keyboard.rs)), and its text
 node's description names them, in the user's language
-([a11y.rs](../../crates/teksilo-widgets/src/code_editor/a11y.rs)). Tests:
+([a11y.rs](../../crates/teksilo-widgets-editors/src/code_editor/a11y.rs)). Tests:
 `ctrl_tab_leaves_the_editor_and_writes_nothing` and its neighbours in
 `code_editor/tests.rs`.
 
@@ -624,7 +624,7 @@ solve it to three different standards:
 - **`SegmentedControl`** — correct. Overflowed segments become real `Role::MenuItemRadio`
   rows behind a `HasPopup::Menu` chevron. This is the house pattern.
 - **`LogView`** — partial and defensible. The AT walk covers only the visible window
-  ([a11y.rs](../../crates/teksilo-widgets/src/code_editor/a11y.rs)); the alternative is a
+  ([a11y.rs](../../crates/teksilo-widgets-editors/src/code_editor/a11y.rs)); the alternative is a
   128k-node tree per walk. Keyboard scrolling moves the window and re-walks, so it is
   not a 1.3.1 failure — but AT-action-driven traversal stops at the window edge, because
   `ScrollUp`/`ScrollDown` are not advertised. **Recommendation:** advertise and service

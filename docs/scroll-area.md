@@ -145,7 +145,7 @@ the window root all allocate a definite height too. What does not is a bare
 A text surface deliberately sized to its content inside a scrolling page, the
 long-form document editor, the messenger composer. `RichTextEditor` and
 `CodeEditor` take a per-axis
-[`ScrollPolicy`](../crates/teksilo-widgets/src/rich_text.rs) whose `AlwaysOff`
+[`ScrollPolicy`](../crates/teksilo-widgets-editors/src/rich_text.rs) whose `AlwaysOff`
 variant exists for exactly this, and `RichTextEditor::editor(..).min_lines(n)` /
 `.max_lines(n)` switch it from greedy to intrinsic sizing so it reports a real
 height to the page:
