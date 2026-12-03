@@ -22,94 +22,47 @@ by crate for clarity, not because crates version independently.
   `[dev-dependencies]`, so `cargo test` on the crate as downloaded from
   crates.io builds again. It is test support with no stability promise, not
   an API for applications.
-- **`teksilo-widgets-base`, the first crate split out of `teksilo-widgets`.**
-  It holds what every widget is built from: the layout and rendering
-  primitives, scrolling, the animation wrappers, panel, card, popover surface
-  and modal scrim, the tooltip system, popup menus and the application menu
-  model. `teksilo-widgets` re-exports all of it at the same paths, so an
-  application changes nothing: `teksilo_widgets::primitives::HStack`,
-  `teksilo_widgets::tooltip` and `teksilo::widgets::*` are as before. Its
-  items marked `#[doc(hidden)]` are shared with the other widget crates and
-  are not an API.
-- **`teksilo-widgets-text`, the second crate split out of `teksilo-widgets`.**
-  It holds the text field every text-entry widget is built on
-  (`TextInputField`, with its validation strip, input masks and validators),
-  `EditSource`, the text input and text selection styles, and what the rich
-  text and code editors share with the field. `teksilo-widgets` re-exports it
-  at the same paths (`teksilo_widgets::primitives::TextInputField`,
-  `teksilo_widgets::EditSource`, `teksilo_widgets::styles::RecipeTextInputStyle`),
-  so an application changes nothing. Its `#[doc(hidden)]` items are shared
-  with the other widget crates and are not an API.
-- **`teksilo-widgets-editors`, the third crate split out of
-  `teksilo-widgets`.** It holds the multi-line document editors:
-  `RichTextEditor` and its read-only viewer, `CodeEditor`, `PlainTextEditor`
-  and `LogView`, the editors' shortcuts (`FormatShortcut`, `CodeShortcut`) and
-  the rich text editor style. `teksilo-widgets` re-exports it at the same paths
-  (`teksilo_widgets::rich_text::RichTextEditor`, `teksilo_widgets::CodeEditor`,
-  `teksilo_widgets::styles::RecipeRichTextEditorStyle`), and its
-  `debug-traces` feature still turns the editors' traces on, so an application
-  changes nothing. Its `#[doc(hidden)]` items are shared with the other widget
+- **`teksilo-widgets` is split into nine crates, and is now a facade over
+  them.** It re-exports every widget at the path it had, so an application
+  changes nothing: `teksilo_widgets::button::Button`,
+  `teksilo_widgets::primitives::HStack`, `teksilo_widgets::styles::RecipeButtonStyle`
+  and `teksilo::widgets::*` resolve to the same items as before, and its
+  `preview`, `telemetry` and `debug-traces` features are unchanged. An edit to
+  one widget now rebuilds only its crate and the crates above it. The crates,
+  from the bottom:
+  - `teksilo-widgets-base`: what every widget is built from: the layout and
+    rendering primitives, scrolling, the animation wrappers, panel, card,
+    popover surface and modal scrim, the tooltip system, popup menus and the
+    application menu model.
+  - `teksilo-widgets-text`: the text field every text-entry widget is built on
+    (`TextInputField`, with its validation strip, input masks and validators),
+    `EditSource`, the text input and text selection styles, and what the rich
+    text and code editors share with the field.
+  - `teksilo-widgets-editors`: `RichTextEditor` and its read-only viewer,
+    `CodeEditor`, `PlainTextEditor`, `LogView` and the editors' shortcuts.
+  - `teksilo-widgets-controls`: the buttons, `Checkbox`, the radio buttons and
+    tiles, `Toggle`, `Slider`, `SegmentedControl`, `Link`, `Badge`, `Avatar`,
+    `ProgressBar`, `Spinner`, `Breadcrumb`, `Banner`, `DropZone` and
+    `DropTarget`.
+  - `teksilo-widgets-fields`: `TextInput`, `PasswordField`, `SearchField`,
+    `SpinBox`, `FilePickerField` and `TextScaleControl`.
+  - `teksilo-widgets-pickers`: `Calendar`, the date and time edits,
+    `ColorPicker`, `ColorEdit`, `HexColorInput` and `common::datetime`.
+  - `teksilo-widgets-collections`: `ListView`, `TreeView`, `TableView`,
+    `TreeTableView`, `GridView`, `Repeater`, the standard rows, `ComboBox` and
+    `FontPicker`.
+  - `teksilo-widgets-containers`: `TabWidget`, `DockingLayout`, `Splitter`,
+    `ToolBox`, `Toolbar`, `MenuBar`, `TitleBar`, `StatusBar`, `GroupBox` and
+    `GroupHeader`.
+  - `teksilo-widgets-dialogs`: `Dialog`, `MessageBox`, `InputDialog`,
+    `Stepper` and `Wizard`, `Snackbar`, toasts and the notification log,
+    `CommandPalette`, `ShortcutSettings`, `PrivacySettings`, `ThemeSwitcher`
+    and `LanguageSwitcher`.
+
+  Each widget's styles and translated messages are in its crate.
+  `teksilo_widgets::framework_locales()` still returns the whole bundle.
+  Items of these crates marked `#[doc(hidden)]` are shared between the widget
   crates and are not an API.
-- **`teksilo-widgets-controls`, the fourth crate split out of
-  `teksilo-widgets`.** It holds the self-contained interactive controls:
-  `Button`, `IconButton`, `CommandLinkButton`, `SplitButton`, the popover
-  buttons, `Checkbox`, `RadioButton`, `RadioGroup`, `RadioTile`,
-  `RadioTileGroup`, `Toggle`, `Slider`, `SegmentedControl`, `Link`, `Badge`,
-  `Avatar`, `ProgressBar`, `Spinner`, `Breadcrumb`, `Banner`, `DropZone` and
-  `DropTarget`, with their styles. `teksilo-widgets` re-exports it at the same
-  paths (`teksilo_widgets::button::Button`, `teksilo_widgets::Toggle`,
-  `teksilo_widgets::styles::RecipeButtonStyle`), so an application changes
-  nothing. Its `#[doc(hidden)]` items are shared with the other widget crates
-  and are not an API.
-- **`teksilo-widgets-fields`, the fifth crate split out of
-  `teksilo-widgets`.** It holds the text-entry controls: `TextInput`,
-  `PasswordField`, `SearchField`, `SpinBox`, `FilePickerField` and
-  `TextScaleControl`, with their styles. `teksilo-widgets` re-exports it at
-  the same paths (`teksilo_widgets::text_input::TextInput`,
-  `teksilo_widgets::SpinBox`, `teksilo_widgets::styles::RecipeSpinBoxStyle`),
-  so an application changes nothing. Its `#[doc(hidden)]` items are shared
-  with the other widget crates and are not an API.
-- **`teksilo-widgets-pickers`, the sixth crate split out of
-  `teksilo-widgets`.** It holds the value pickers: `Calendar`, `DateEdit`,
-  `TimeEdit`, `DateTimeEdit`, `DateRangeEdit`, `ColorPicker`, `ColorEdit` and
-  `HexColorInput`, the date and time types of `common::datetime`, and their
-  styles. `teksilo-widgets` re-exports it at the same paths
-  (`teksilo_widgets::date_edit::DateEdit`, `teksilo_widgets::ColorPicker`,
-  `teksilo_widgets::common::datetime::Date`,
-  `teksilo_widgets::styles::RecipeCalendarStyle`), so an application changes
-  nothing. Its `#[doc(hidden)]` items are shared with the other widget crates
-  and are not an API.
-- **`teksilo-widgets-collections`, the seventh crate split out of
-  `teksilo-widgets`.** It holds the data views: `ListView`, `TreeView`,
-  `TableView`, `TreeTableView`, `GridView` and `Repeater`, the standard rows
-  `StandardListItem` and `StandardTreeItem`, `ComboBox` and `FontPicker`, the
-  row moves of `common::ordered_move`, and their styles. `teksilo-widgets`
-  re-exports it at the same paths (`teksilo_widgets::table_view::TableView`,
-  `teksilo_widgets::ListView`, `teksilo_widgets::RowDragData`,
-  `teksilo_widgets::styles::RecipeTableStyle`), so an application changes
-  nothing. Its `#[doc(hidden)]` items are shared with the other widget crates
-  and are not an API.
-- **`teksilo-widgets-containers`, the eighth crate split out of
-  `teksilo-widgets`.** It holds the layout containers and window chrome:
-  `TabWidget` and `TabBar`, `DockingLayout`, `Splitter`, `ToolBox`, `Toolbar`,
-  `MenuBar`, `TitleBar`, `StatusBar`, `GroupBox` and `GroupHeader`, and their
-  styles. `teksilo-widgets` re-exports it at the same paths
-  (`teksilo_widgets::tab_widget::TabWidget`, `teksilo_widgets::Splitter`,
-  `teksilo_widgets::DockingModel`, `teksilo_widgets::styles::RecipeTabStyle`),
-  so an application changes nothing. Its `#[doc(hidden)]` items are shared with
-  the other widget crates and are not an API.
-- **`teksilo-widgets-dialogs`, the ninth and last crate split out of
-  `teksilo-widgets`.** It holds the dialogs, transient surfaces and ready-made
-  panels: `Dialog`, `MessageBox`, `InputDialog`, `Stepper` and `Wizard`,
-  `Snackbar`, `Toast` with the notification log, its bell button and dialog,
-  `CommandPalette`, `ShortcutSettings`, `PrivacySettings`, `ThemeSwitcher` and
-  `LanguageSwitcher`, and their styles. `teksilo-widgets` re-exports it at the
-  same paths (`teksilo_widgets::message_box::MessageBox`,
-  `teksilo_widgets::Toast`, `teksilo_widgets::styles::RecipeToastStyle`), and
-  its `telemetry` feature turns on the new crate's, so an application changes
-  nothing. `teksilo-widgets` itself now defines no widget: it is the facade
-  over the nine crates. Its `#[doc(hidden)]` items are shared with the other
-  widget crates and are not an API.
 
 ### Changed
 
@@ -132,35 +85,14 @@ by crate for clarity, not because crates version independently.
 
 #### Automation
 
-- **The type name of a widget of `teksilo-widgets-base` starts with
-  `teksilo_widgets_base::`** where the inspector and the automation tools
-  (`layout_tree`, `inspect_node`) show it, since it is the Rust type name:
-  `teksilo_widgets_base::primitives::text_widget::TextWidget` for a
-  `TextWidget`. A probe that matched those names on `teksilo_widgets::`
-  needs the new prefix; the paths an application writes are unchanged. The
-  same holds for `teksilo-widgets-text`: a `TextInputField` is
-  `teksilo_widgets_text::primitives::text_input_field::TextInputField`, and
-  for `teksilo-widgets-editors`: a `RichTextEditor` is
-  `teksilo_widgets_editors::rich_text::RichTextEditor`, a `CodeEditor`
-  `teksilo_widgets_editors::code_editor::widget::CodeEditor`, and for
-  `teksilo-widgets-controls`: a `Button` is
-  `teksilo_widgets_controls::button::Button`, a `Checkbox`
-  `teksilo_widgets_controls::checkbox::Checkbox`, and for
-  `teksilo-widgets-fields`: a `TextInput` is
-  `teksilo_widgets_fields::text_input::TextInput`, a `SpinBox`
-  `teksilo_widgets_fields::spin_box::SpinBox`, and for
-  `teksilo-widgets-pickers`: a `DateEdit` is
-  `teksilo_widgets_pickers::date_edit::DateEdit`, a `ColorPicker`
-  `teksilo_widgets_pickers::color_picker::ColorPicker`, and for
-  `teksilo-widgets-collections`: a `ListView` is
-  `teksilo_widgets_collections::list_view::ListView`, a `TableView`
-  `teksilo_widgets_collections::table_view::TableView`, and for
-  `teksilo-widgets-containers`: a `TabWidget` is
-  `teksilo_widgets_containers::tab_widget::TabWidget`, a `Splitter`
-  `teksilo_widgets_containers::splitter::Splitter`, and for
-  `teksilo-widgets-dialogs`: a `MessageBox` is
-  `teksilo_widgets_dialogs::message_box::MessageBox`, a `ToastHost`
-  `teksilo_widgets_dialogs::toast::host::ToastHost`.
+- **The type name of a widget names the crate that defines it** where the
+  inspector and the automation tools (`layout_tree`, `inspect_node`) show it,
+  since it is the Rust type name: a `Button` is
+  `teksilo_widgets_controls::button::Button`, a `TextWidget`
+  `teksilo_widgets_base::primitives::text_widget::TextWidget`, a `ListView`
+  `teksilo_widgets_collections::list_view::ListView`. A probe that matched
+  those names on `teksilo_widgets::` needs the new prefix, or the last
+  segment; the paths an application writes are unchanged.
 
 #### Internationalization
 
