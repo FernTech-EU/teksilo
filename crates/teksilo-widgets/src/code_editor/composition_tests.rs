@@ -31,7 +31,8 @@ fn viewport() -> SizeProposal {
 /// What a tool does when clicked: the editor's undo, through its handle.
 #[derive(Clone, Copy, Debug)]
 enum Tool {
-    /// A `Button` built with `focus_on_click(false)`.
+    /// A focusable control built with `focus_on_click(false)`, as a toolbar's
+    /// button is. (Not a `Button`: the controls are not below the editors.)
     KeepsFocusAway,
     /// A plain `on_tap` node with nothing focusable up to the root.
     NotFocusable,
@@ -65,9 +66,13 @@ impl Editor {
         };
         let tool = match tool {
             Tool::KeepsFocusAway => tree.add(
-                crate::button::Button::new(teksilo_i18n::lit!("Undo"))
-                    .on_activate_fn(move |_| undo())
-                    .focus_on_click(false),
+                crate::primitives::FixedSize::new()
+                    .width(60.0)
+                    .height(24.0)
+                    .child(crate::primitives::RectWidget::new())
+                    .focusable(true)
+                    .focus_on_click(false)
+                    .on_tap(move |_, _| undo()),
             ),
             Tool::NotFocusable => tree.add(
                 crate::primitives::FixedSize::new()

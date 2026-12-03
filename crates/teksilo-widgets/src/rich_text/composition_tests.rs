@@ -975,13 +975,19 @@ fn a_command_from_a_control_that_takes_no_focus_ends_the_composition_first() {
     let editor = RichTextEditor::editor(doc.clone());
     let handle = editor.handle();
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
+    // A focusable control built with `focus_on_click(false)`, as a toolbar's
+    // button is. (Not a `Button`: the controls are not below the editors.)
     let tool = tree.add(
-        crate::button::Button::new(teksilo_i18n::lit!("Undo"))
-            .on_activate_fn({
+        crate::primitives::FixedSize::new()
+            .width(60.0)
+            .height(24.0)
+            .child(crate::primitives::RectWidget::new())
+            .focusable(true)
+            .focus_on_click(false)
+            .on_tap({
                 let handle = handle.clone();
-                move |_| handle.undo()
-            })
-            .focus_on_click(false),
+                move |_, _| handle.undo()
+            }),
     );
     let editor = tree.add(
         crate::primitives::FixedSize::new()

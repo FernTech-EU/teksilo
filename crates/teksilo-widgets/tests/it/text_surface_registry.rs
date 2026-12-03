@@ -12,11 +12,10 @@
 use teksilo_canvas::SizeProposal;
 use teksilo_core::signal::Signal;
 use teksilo_core::widget_tree::WidgetTree;
-use teksilo_i18n::lit;
 use teksilo_text::text_document::TextDocument;
-use teksilo_widgets::button::Button;
 use teksilo_widgets::primitives::TextInputField;
 use teksilo_widgets::rich_text::RichTextEditor;
+use teksilo_widgets_testkit::FocusSink;
 
 /// A laid-out tree — `build` runs during layout, and registration happens in
 /// `build`.
@@ -75,7 +74,7 @@ fn focus_on_a_non_text_widget_reports_nothing() {
     let mut tree = WidgetTree::new();
     let editor = RichTextEditor::editor(TextDocument::new());
     let editor_id = tree.add(editor);
-    let button = tree.add(Button::new(lit!("press me")));
+    let button = tree.add(FocusSink::new("press me"));
     laid_out(&mut tree);
 
     tree.focus(editor_id);
