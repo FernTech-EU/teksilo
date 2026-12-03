@@ -44,6 +44,10 @@ pub(crate) mod dwell_indicator;
 pub mod registry;
 pub mod rich;
 
+// `doc(no_inline)`: listed as re-exports of their modules, also where
+// teksilo-widgets inlines this module, which would otherwise give each a
+// second page here.
+#[doc(no_inline)]
 pub use attach::{
     RichTooltipSource, attach_composite_tooltip, attach_composite_tooltip_boxed,
     attach_composite_tooltip_boxed_with_placement, attach_composite_tooltip_widget_with_placement,
@@ -52,10 +56,13 @@ pub use attach::{
     attach_rich_tooltip_source, attach_rich_tooltip_source_with_placement,
     attach_rich_tooltip_with_placement,
 };
+#[doc(no_inline)]
 pub use composite::CompositeTooltipWidget;
+#[doc(no_inline)]
 pub use registry::{
     TooltipContent, TooltipRegistry, install_tooltip_registry, with_tooltip_registry,
 };
+#[doc(no_inline)]
 pub use rich::RichTooltipWidget;
 /// Where a tooltip opens relative to its anchor — re-exported from
 /// `teksilo-core` so widgets can request `Side` placement in a vertical

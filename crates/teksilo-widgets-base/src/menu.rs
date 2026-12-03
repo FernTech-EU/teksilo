@@ -51,10 +51,16 @@ pub mod application;
 pub mod model;
 pub mod native;
 
+// `doc(no_inline)`: listed as re-exports of their modules, also where
+// teksilo-widgets inlines this module, which would otherwise give each a
+// second page here.
+#[doc(no_inline)]
 pub use application::ApplicationMenuExt;
 #[doc(hidden)]
 pub use application::{ApplicationMenu, ApplicationMenuActivation};
+#[doc(no_inline)]
 pub use model::{MenuEntry, MenuItemState, MenuItems, MenuModel, MenuNode, StandardMenu};
+#[doc(no_inline)]
 pub use native::NativeMenuMode;
 
 // Re-export the platform standard-menu roles so apps name them through the

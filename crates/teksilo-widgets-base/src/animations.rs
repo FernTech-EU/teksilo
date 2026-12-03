@@ -31,15 +31,30 @@ pub mod slide;
 pub mod smooth_size;
 pub mod unroll;
 
+// `doc(no_inline)`: listed as re-exports of their modules, also where
+// teksilo-widgets inlines this module, which would otherwise give each a
+// second page here.
+#[doc(no_inline)]
 pub use blur::Blur;
+#[doc(no_inline)]
 pub use collapse::Collapse;
+#[doc(no_inline)]
 pub use crossfade::Crossfade;
+#[doc(no_inline)]
 pub use cycle::Cycle;
+#[doc(no_inline)]
 pub use fade::Fade;
+#[doc(no_inline)]
 pub use pulse::Pulse;
+#[doc(no_inline)]
 pub use rotate::Rotate;
+#[doc(no_inline)]
 pub use scale::{Scale, ScaleOrigin};
+#[doc(no_inline)]
 pub use shake::Shake;
+#[doc(no_inline)]
 pub use slide::{Slide, SlideEdge};
+#[doc(no_inline)]
 pub use smooth_size::{SmoothSize, SmoothSizeAxes};
+#[doc(no_inline)]
 pub use unroll::{Unroll, UnrollFrom};
