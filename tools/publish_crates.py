@@ -11,8 +11,10 @@ with the two things that make a *first* publication awkward:
   * **crates.io rate-limits new crates.** The registry hands out a small
     burst of publishes and then refills one token every so often (at the
     time of writing: a burst of ~10 new crates, refilling ~1 per hour —
-    but the script never hardcodes those numbers). With 40 crates in this
-    workspace the run therefore spans many hours. On a 429 the server
+    but the script never hardcodes those numbers). Only a crate name that
+    is not on crates.io yet counts against that limit: a first publication
+    of the whole workspace spans many hours, a release that adds a few new
+    crates spends part of the burst. On a 429 the server
     replies with the exact instant the next publish is allowed; this
     script parses that instant and sleeps until it, rather than guessing
     a backoff.
@@ -53,7 +55,17 @@ Authentication is cargo's: run ``cargo login`` first, or export
 Note: cargo 1.90+ can publish a whole workspace in one go
 (``cargo publish --workspace``), which handles ordering and index waits
 itself — but it gives up on the first rate-limit refusal, which is fatal
-for a 40-crate first publication. Hence this script.
+for a first publication of more names than the burst allows. Hence this
+script.
+
+The version published is the one the manifests carry. A crate new in this
+release is published at the release version, from the release commit,
+after `cargo release` has bumped the workspace: its dependencies at the
+current version are published by the same run, ahead of it. Publishing it
+at a version already released (the manifests not bumped yet) would pair it
+with the registry's copies of its dependencies, which lack this commit's
+changes. The script refuses to publish when the tag ``v<version>`` exists
+and is not the commit checked out (see ``tag_blocks_publish``).
 """
 
 from __future__ import annotations
@@ -295,6 +307,33 @@ def wait_for_index(name: str, version: str, timeout: float,
 # ----------------------------------------------------------------------
 # Workspace inspection
 # ----------------------------------------------------------------------
+
+def tag_blocks_publish(version: str, tag_commit: str | None,
+                       head_commit: str) -> str | None:
+    """Why publishing `version` from `head_commit` is refused, or None.
+
+    `tag_commit` is the commit the tag `v<version>` names, None when there is
+    no such tag. A release is published from its own commit: before the tag
+    exists (the release commit, not pushed yet) or at the tag. A tag on
+    another commit means `version` was already released from there, and the
+    crates of this checkout would go out under its number."""
+    if tag_commit is None or tag_commit == head_commit:
+        return None
+    return (f"v{version} is tagged on {tag_commit[:12]}, not on the commit "
+            f"checked out ({head_commit[:12]}): {version} was released from "
+            "there. Bump the workspace with `cargo release` and publish from "
+            "the release commit.")
+
+
+def git_commit(root: str, rev: str) -> str | None:
+    """The commit `rev` names in the repository at `root`, or None."""
+    proc = subprocess.run(["git", "rev-parse", "--verify", "--quiet",
+                           rev + "^{commit}"], cwd=root,
+                          capture_output=True, text=True)
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip() or None
+
 
 def release_order(root: str) -> list[str]:
     """The publishable crates, dependencies first, from check_release_order.py."""
@@ -734,6 +773,12 @@ def self_test() -> int:
           is_rate_limited(registry_error_text("please try again in 5 minutes")),
           False)
 
+    head = "a" * 40
+    check("no tag: allowed", tag_blocks_publish("1.2.3", None, head), None)
+    check("tag on head: allowed", tag_blocks_publish("1.2.3", head, head), None)
+    check("tag elsewhere: refused",
+          tag_blocks_publish("1.2.3", "b" * 40, head) is not None, True)
+
     check("duration hours", human_duration(3725), "1h02m")
     check("duration minutes", human_duration(125), "2m05s")
     check("duration seconds", human_duration(9), "9s")
@@ -848,6 +893,14 @@ def main() -> int:
             f"(from {state_path})")
     if state.interval:
         log(f"state: learned registry pace {human_duration(state.interval)}")
+
+    head = git_commit(root, "HEAD")
+    blocked = head and tag_blocks_publish(
+        ws_version, git_commit(root, f"refs/tags/v{ws_version}"), head)
+    if blocked:
+        if not args.plan:
+            raise SystemExit(f"error: {blocked}")
+        log(f"warning: {blocked}")
 
     if not (args.plan or args.dry_run):
         if not (os.environ.get("CARGO_REGISTRY_TOKEN")
