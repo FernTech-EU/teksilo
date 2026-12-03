@@ -14,6 +14,12 @@ description = "macOS Aqua and Dark Aqua theme preset for Teksilo — tokens plus
 documentation = "https://docs.rs/teksilo-theme-macos"
 keywords = ["macos", "aqua", "theme", "gui", "design-system"]
 categories = ["gui", "os::macos-apis"]
+# `tests/repo/preset_metrics.rs` needs `teksilo-target-conformance`, a
+# path-only dev-dependency that cargo strips from the published manifest;
+# left in, it would not compile from the package and `cargo test` there would
+# fail. The `it` binary in `tests/it/` needs nothing the package lacks and is
+# published.
+exclude = ["tests/repo/**"]
 
 [features]
 # Off by default. Switches the theme's typography families to the macOS
@@ -39,16 +45,16 @@ teksilo-canvas = { workspace = true }
 teksilo-widgets = { workspace = true }
 
 [dev-dependencies]
-# `tests/mount.rs` builds a real `WidgetTree` per widget; `lit!` supplies
+# `tests/it/mount.rs` builds a real `WidgetTree` per widget; `lit!` supplies
 # the untranslated labels those constructors take.
 teksilo-i18n = { workspace = true }
-# `tests/preset_metrics.rs` reuses the conformance harness's `in_tappable_row`
+# `tests/repo/preset_metrics.rs` reuses the conformance harness's `in_tappable_row`
 # — the row geometry that denies the miss-only slop pass — instead of keeping
 # a copy that could drift from the gate's. Path-only (no version): the crate
 # is `publish = false`, and cargo strips versionless path dev-dependencies at
 # publish time, so this never reaches a published manifest.
 teksilo-target-conformance = { path = "../teksilo-target-conformance" }
-# `tests/preset_metrics.rs` mounts the data views this preset restyles, and
+# `tests/repo/preset_metrics.rs` mounts the data views this preset restyles, and
 # those take a `ListModel` rather than a plain slice.
 teksilo-data = { workspace = true }
 
