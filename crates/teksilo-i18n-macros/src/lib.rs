@@ -41,13 +41,36 @@
 //! single proc-macro process, so a crate with hundreds of `tr!` calls
 //! parses each `.ftl` file once.
 //!
-//! To ensure cargo rebuilds the downstream crate when the `.ftl` file
-//! changes, every expansion also emits an `include_bytes!(...)` token
-//! for the source file. `include_bytes!` is a compiler builtin that
-//! registers the path as a build dependency — the same mechanism cargo
-//! uses to track `include_str!` files.
+//! To ensure cargo rebuilds the downstream crate when an `.ftl` file
+//! changes, the first expansion that reads a file in the crate being
+//! compiled emits a tracking item for it:
+//!
+//! ```ignore
+//! #[allow(dead_code)]
+//! fn __teksilo_i18n_track_ftl_files() {
+//!     let _ = ::core::include_bytes!("/abs/path/locales/en-US.ftl");
+//! }
+//! ```
+//!
+//! `include_bytes!` is a compiler builtin that registers the path as a
+//! build dependency, the mechanism cargo uses to track `include_str!`
+//! files. Two choices keep this cheap, both measured with `-Zmeta-stats`:
+//!
+//! - The bytes sit in a private function nothing calls, so rustc neither
+//!   compiles it nor stores its MIR: the file reaches neither the code
+//!   nor the crate metadata. A constant would: rustc stores the MIR of
+//!   every constant, so `const _: &[u8] = include_bytes!(..)` stores the
+//!   whole file once per constant, and even
+//!   `const _: () = { let _ = include_bytes!(..); };` stores it once per
+//!   crate.
+//! - Each file is tracked once per crate, not at every call site
+//!   (`take_untracked`). rustc compiles one crate per process and
+//!   expands every macro on every compile, incremental or not, so the
+//!   first expansion that reads a file is always there to carry its
+//!   dependency. Later calls emit nothing: thousands of call sites would
+//!   otherwise each add an item and read every file again.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 
@@ -325,8 +348,9 @@ enum FallbackPart {
 
 /// Parsed key map for one source (file or directory). Carries both the
 /// key → `MessageInfo` map and the list of files that contributed to
-/// it — the expansion emits one `include_bytes!` per file so cargo
-/// rebuilds the consuming crate when any of them change.
+/// it: the first expansion that reads a file in a crate emits one
+/// `include_bytes!` for it ([`take_untracked`]), so cargo rebuilds the
+/// consuming crate when any of them change.
 #[derive(Clone, Debug)]
 struct KeyMap {
     messages: HashMap<String, MessageInfo>,
@@ -336,6 +360,47 @@ struct KeyMap {
     /// For file mode, a single entry. For directory mode, one entry
     /// per file discovered during the walk.
     watched_files: Vec<PathBuf>,
+}
+
+/// The `.ftl` files a tracking item was already emitted for, per crate.
+///
+/// The key is the crate being compiled (`CARGO_MANIFEST_DIR` and
+/// `CARGO_CRATE_NAME`) and the file. Under cargo each crate is its own
+/// rustc process, so the crate part only matters in a host that expands
+/// macros for several crates in one process (rust-analyzer's proc-macro
+/// server): there each crate still tracks each file itself. A host that
+/// expands without compiling (rust-analyzer again) writes no dep-info,
+/// so what it is given here changes no rebuild.
+fn tracked_files() -> &'static Mutex<HashSet<(String, PathBuf)>> {
+    static TRACKED: OnceLock<Mutex<HashSet<(String, PathBuf)>>> = OnceLock::new();
+    TRACKED.get_or_init(|| Mutex::new(HashSet::new()))
+}
+
+/// The crate being compiled, as the key of [`tracked_files`].
+fn crate_identity() -> String {
+    let manifest = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default();
+    let name = std::env::var("CARGO_CRATE_NAME").unwrap_or_default();
+    format!("{manifest}\0{name}")
+}
+
+/// The files of `files` no expansion has tracked yet in crate
+/// `crate_id`, marked tracked as they are returned. The caller must emit
+/// a tracking item for each one it gets: no later call will.
+fn take_untracked(
+    tracked: &Mutex<HashSet<(String, PathBuf)>>,
+    crate_id: &str,
+    files: &[PathBuf],
+) -> Vec<PathBuf> {
+    // A poisoned lock still holds a usable set; at worst a file is
+    // tracked twice, which costs a read and changes nothing.
+    let mut tracked = tracked
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    files
+        .iter()
+        .filter(|file| tracked.insert((crate_id.to_string(), (*file).clone())))
+        .cloned()
+        .collect()
 }
 
 fn cache() -> &'static Mutex<HashMap<PathBuf, KeyMap>> {
@@ -903,21 +968,25 @@ fn tr_impl(input: TokenStream, kind: SourceKind, signal: bool) -> TokenStream {
     let i18n_root = kind.i18n_root();
     let resolver = kind.resolver_path();
     let key_lit = proc_macro2::Literal::string(&fluent_key);
-    // One tracked `include_bytes!` per `.ftl` file that contributed to
-    // the key map. In file mode there's a single entry; in directory
-    // mode the list covers every file walked. `const _: &[u8] = ...`
-    // with anonymous names means multiple tracking consts coexist in
-    // the same expansion block without name conflicts.
-    let watch_stmts: Vec<TokenStream2> = key_map
-        .watched_files
-        .iter()
-        .map(|p| {
+    // One tracked `include_bytes!` for each `.ftl` file of the key map
+    // that no earlier expansion in this crate tracked (see the module
+    // doc, "Cache and rebuild tracking"). From here on the expansion
+    // cannot fail, so a file taken here is always emitted. The calls sit
+    // in a function nothing calls: rustc neither compiles it nor stores
+    // its MIR, so the bytes reach neither the code nor the metadata.
+    let untracked = take_untracked(tracked_files(), &crate_identity(), &key_map.watched_files);
+    let watch_stmts: Option<TokenStream2> = (!untracked.is_empty()).then(|| {
+        let includes = untracked.iter().map(|p| {
             let lit = proc_macro2::Literal::string(&p.to_string_lossy());
-            quote! {
-                const _: &[u8] = ::core::include_bytes!(#lit);
+            quote! { let _ = ::core::include_bytes!(#lit); }
+        });
+        quote! {
+            #[allow(dead_code)]
+            fn __teksilo_i18n_track_ftl_files() {
+                #(#includes)*
             }
-        })
-        .collect();
+        }
+    });
 
     // Per-arg let bindings. In `tr!` mode the let stores the expression
     // by-value (consistent with the historical behaviour). In
@@ -1067,7 +1136,7 @@ fn tr_impl(input: TokenStream, kind: SourceKind, signal: bool) -> TokenStream {
 
         quote! {
             {
-                #(#watch_stmts)*
+                #watch_stmts
 
                 // `observe`, `attach_keepalive` and `downgrade` are
                 // inherent methods on `Signal`, so the expansion needs
@@ -1105,12 +1174,13 @@ fn tr_impl(input: TokenStream, kind: SourceKind, signal: bool) -> TokenStream {
     } else {
         quote! {
             {
-                // Force cargo to track every source `.ftl` file that
-                // contributed to the key map. `include_bytes!` is a
-                // compiler builtin that registers the path as a build
-                // dependency — when any file changes, cargo rebuilds the
-                // containing crate. The constants are discarded.
-                #(#watch_stmts)*
+                // Make cargo track the source `.ftl` files this
+                // expansion is the first in the crate to read (nothing
+                // when an earlier expansion tracked them).
+                // `include_bytes!` is a compiler builtin that registers
+                // the path as a build dependency: when the file changes,
+                // cargo rebuilds the containing crate.
+                #watch_stmts
 
                 #i18n_root::localized({
                     #(#arg_let_bindings)*
@@ -1123,4 +1193,49 @@ fn tr_impl(input: TokenStream, kind: SourceKind, signal: bool) -> TokenStream {
     };
 
     expanded.into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn paths(names: &[&str]) -> Vec<PathBuf> {
+        names.iter().map(PathBuf::from).collect()
+    }
+
+    #[test]
+    fn a_file_is_tracked_by_the_first_expansion_that_reads_it() {
+        let tracked = Mutex::new(HashSet::new());
+        assert_eq!(
+            take_untracked(&tracked, "crate", &paths(&["a.ftl", "b.ftl"])),
+            paths(&["a.ftl", "b.ftl"])
+        );
+        // Every later call site reading the same files emits nothing.
+        assert!(take_untracked(&tracked, "crate", &paths(&["a.ftl", "b.ftl"])).is_empty());
+    }
+
+    #[test]
+    fn a_file_first_reached_by_a_later_expansion_is_still_tracked() {
+        // A second key map (another root, another layout) that shares one
+        // file with the first: only its new file is emitted, and it is.
+        let tracked = Mutex::new(HashSet::new());
+        take_untracked(&tracked, "crate", &paths(&["a.ftl"]));
+        assert_eq!(
+            take_untracked(&tracked, "crate", &paths(&["a.ftl", "c.ftl"])),
+            paths(&["c.ftl"])
+        );
+    }
+
+    #[test]
+    fn each_crate_tracks_each_file_itself() {
+        // One process expanding macros for two crates (rust-analyzer's
+        // proc-macro server) must not let the first hide a file from the
+        // second.
+        let tracked = Mutex::new(HashSet::new());
+        take_untracked(&tracked, "one", &paths(&["shared.ftl"]));
+        assert_eq!(
+            take_untracked(&tracked, "two", &paths(&["shared.ftl"])),
+            paths(&["shared.ftl"])
+        );
+    }
 }

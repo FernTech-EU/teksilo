@@ -13,6 +13,20 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+### Changed
+
+#### Internationalization
+
+- **A crate with many `tr!` calls compiles to far smaller artifacts.** Each
+  `tr!`, `tr_widget!`, `tr_signal!` and `tr_signal_widget!` call used to store
+  a copy of every source `.ftl` file in the crate's metadata, so the rlib grew
+  with calls times source size: an application with about 5,000 calls over
+  372 KB of `.ftl` had 1.8 GB of metadata. Each file is now registered as a
+  build dependency once per crate and its contents are stored nowhere.
+  teksilo-widgets' metadata goes from 30.8 MB to 19.5 MB and an incremental
+  rebuild of it is about a second faster. Editing an `.ftl` file still
+  rebuilds the crates that read it.
+
 ### Fixed
 
 #### Windows and dialogs
