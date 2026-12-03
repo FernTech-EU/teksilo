@@ -13,7 +13,7 @@
 //!
 //! ```sh
 //! VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json WGPU_BACKEND=vulkan \
-//!     TEKSILO_TEST_REQUIRE_ADAPTER=lavapipe cargo test -p teksilo-render --test live_image
+//!     TEKSILO_TEST_REQUIRE_ADAPTER=lavapipe cargo test -p teksilo-render --test it live_image::
 //! ```
 
 use std::sync::Arc;

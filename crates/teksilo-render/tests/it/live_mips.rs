@@ -14,7 +14,7 @@
 //!
 //! ```sh
 //! VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json WGPU_BACKEND=vulkan \
-//!     TEKSILO_TEST_REQUIRE_ADAPTER=lavapipe cargo test -p teksilo-render --test live_mips
+//!     TEKSILO_TEST_REQUIRE_ADAPTER=lavapipe cargo test -p teksilo-render --test it live_mips::
 //! ```
 
 use teksilo_canvas::live_image::internal::{mip_bytes, mip_levels};
