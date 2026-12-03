@@ -163,6 +163,36 @@ semver-check = false
 `teksilo-widgets-testkit` is the one such crate: the test helpers of the widget
 crates, published only so that their packaged unit tests build.
 
+### A release that adds crates
+
+The Release workflow publishes with trusted publishing, which can only
+publish a crate that already exists on crates.io. A release that adds crate
+names (the first release with the `teksilo-widgets-*` crates adds ten) is
+therefore published from a maintainer's machine with an API token, before the
+tag is pushed:
+
+```bash
+# on main, gates green: bump, run the release hook, commit and tag, locally only
+RUSTC_WRAPPER= cargo release <version> --workspace --execute --no-push
+python3 tools/publish_crates.py --plan   # every crate at <version>; the new ones "would publish"
+python3 tools/publish_crates.py          # needs `cargo login` with a token that may publish new crates
+git push origin main v<version>          # the workflow finds every crate published and cuts the GitHub release
+```
+
+The script publishes every crate at `<version>` in dependency order, the
+existing ones too, because a new crate depends on them at that version; it
+sleeps through crates.io's limit on new names and resumes where it stopped.
+It refuses to run on a commit whose version is already tagged elsewhere, so a
+new crate cannot go out under the previous release's number. Then, on
+crates.io, add the repository's trusted publisher to each new crate, so the
+next release publishes it from the workflow.
+
+`cargo semver-checks` does not follow a re-export from another crate: against
+a release in which `teksilo-widgets` still defined its widgets, it reports
+every item of the facade's member crates as removed, although no path changed.
+On a patch tag the semver job can count these as breaking and fail, and the
+GitHub release waits on it: release the first split as a minor.
+
 ## Developer Certificate of Origin
 
 This project uses the [Developer Certificate of Origin (DCO)](DCO.md).
