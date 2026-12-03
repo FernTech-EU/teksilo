@@ -39,6 +39,16 @@ by crate for clarity, not because crates version independently.
   2^32 pixels tall, near y = 2^31, off the screen. The frame is now read from
   the window manager's `_NET_FRAME_EXTENTS`.
 
+#### Rendering
+
+- **Renderers created on several threads at once no longer crash on
+  Direct3D 12.** wgpu compiles shaders there with FXC by default and shares
+  each compiled shader between pipelines, and FXC does not count references
+  to it atomically, so two threads building pipelines from the same shader
+  could free it while it was still in use (an access violation or heap
+  corruption on Windows). teksilo-render now creates its pipelines one at a
+  time.
+
 ## [0.30.3] - 2026-12-03
 
 ### Added
