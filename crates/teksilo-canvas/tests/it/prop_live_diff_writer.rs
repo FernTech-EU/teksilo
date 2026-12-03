@@ -12,7 +12,7 @@
 //! generalises them over sizes, edit shapes (one rect, scattered pixels,
 //! nothing), resizes, and three kinds of interference: a commit, a clear,
 //! and a transaction abandoned without one. Manual override knob:
-//! `PROPTEST_CASES=N cargo test -p teksilo-canvas --test prop_live_diff_writer`.
+//! `PROPTEST_CASES=N cargo test -p teksilo-canvas --test it prop_live_diff_writer::`.
 
 use proptest::prelude::*;
 use teksilo_canvas::live_image::testing::LiveImageMirror;

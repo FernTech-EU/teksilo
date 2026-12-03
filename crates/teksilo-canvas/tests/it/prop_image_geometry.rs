@@ -12,7 +12,7 @@
 //! fixed grid of fits, orientations and scales). This file generalises the
 //! relations behind them over arbitrary boxes, sources and device grids.
 //! Manual override knob: `PROPTEST_CASES=N cargo test -p teksilo-canvas
-//! --test prop_image_geometry`.
+//! --test it prop_image_geometry::`.
 
 use proptest::prelude::*;
 use teksilo_canvas::image_geometry::oriented_crop;

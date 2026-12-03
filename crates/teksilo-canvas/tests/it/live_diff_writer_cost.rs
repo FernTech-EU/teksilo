@@ -8,7 +8,7 @@
 //! optimized build:
 //!
 //! ```sh
-//! cargo test -p teksilo-canvas --release --test live_diff_writer_cost -- --ignored --nocapture
+//! cargo test -p teksilo-canvas --release --test it live_diff_writer_cost:: -- --ignored --nocapture
 //! ```
 
 use std::time::{Duration, Instant};

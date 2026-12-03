@@ -351,7 +351,7 @@ wake within the producer's short write, every render meets the lock. A real
 window and producer drift between these cases. AC14 needs a real window
 over 60 s.
 
-**The diff writer (`tests/live_diff_writer_cost.rs`, teksilo-canvas).** For
+**The diff writer (`tests/it/live_diff_writer_cost.rs`, teksilo-canvas).** For
 720 × 1280, release, the producer's side of `write_frame`, as medians of 101
 calls: an identical frame 50 µs, a frame with a 64 × 64 change 59 µs, against
 47 µs for a plain `LiveImageWriter::write_frame` of the same frame. In debug

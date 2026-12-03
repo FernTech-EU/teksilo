@@ -11,7 +11,7 @@
 //! The unit tests in `live_image/pass/tests.rs` pin the rebuild for chosen
 //! rects; this generalises it over sizes, rect sequences, the frames that
 //! skip `Trilinear` in between, and both alpha kinds. Manual override knob:
-//! `PROPTEST_CASES=N cargo test -p teksilo-canvas --test prop_live_mips`.
+//! `PROPTEST_CASES=N cargo test -p teksilo-canvas --test it prop_live_mips::`.
 
 use proptest::prelude::*;
 use teksilo_canvas::live_image::internal::mip_levels;
