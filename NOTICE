@@ -315,7 +315,7 @@ copies; see 2.7.
     unmodified, as part of a larger work. Bitstream Vera is a trademark of
     Bitstream, Inc.
 
-The tests in crates/teksilo-theme-kde/tests/fonts.rs check every file in
+The tests in crates/teksilo-theme-kde/tests/it/fonts.rs check every file in
 crates/teksilo-theme-kde/fonts/ against the sha256 values above.
 
 

@@ -7,7 +7,7 @@
 //! `tools/kde_golden/README.md`).
 //!
 //! The unit tests beside each style check the colours and the rectangles it
-//! asks for, and `tests/mount.rs` checks them in the render frame. Neither
+//! asks for, and `tests/repo/mount.rs` checks them in the render frame. Neither
 //! sees where a 1 px outline lands on the pixel grid, how much of a corner
 //! pixel a radius covers, how a 2 px check mark with mitred joins
 //! rasterises, or which pixels a scroll-bar handle covers: those are decided

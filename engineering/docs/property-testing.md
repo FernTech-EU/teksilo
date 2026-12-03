@@ -142,11 +142,14 @@ shapes, matching the two file-placement shapes above:
   declares `mod prop_x;` for `tests/it/prop_x.rs`): proptest walks up from the
   source file to the first directory holding a `main.rs` or `lib.rs`
   (`tests/it/`) and roots the file at its parent, so it is
-  `tests/proptest-regressions/prop_x.txt`, e.g.
+  `tests/proptest-regressions/prop_x.txt`. The same holds for any other merged
+  binary of the crate (`tests/repo/`, `tests/perf/`), so the stems of one
+  crate's merged suites share that directory, e.g.
   [`crates/teksilo-core/tests/proptest-regressions/pointer_invariants.txt`](../../crates/teksilo-core/tests/proptest-regressions/pointer_invariants.txt),
-  [`crates/teksilo-scene/tests/proptest-regressions/prop_selection_modes.txt`](../../crates/teksilo-scene/tests/proptest-regressions/prop_selection_modes.txt)
-  and
-  [`crates/teksilo-kde-scheme/tests/proptest-regressions/prop_config.txt`](../../crates/teksilo-kde-scheme/tests/proptest-regressions/prop_config.txt).
+  [`crates/teksilo-scene/tests/proptest-regressions/prop_selection_modes.txt`](../../crates/teksilo-scene/tests/proptest-regressions/prop_selection_modes.txt),
+  [`crates/teksilo-kde-scheme/tests/proptest-regressions/prop_config.txt`](../../crates/teksilo-kde-scheme/tests/proptest-regressions/prop_config.txt)
+  and, for `tests/repo/contrast.rs`,
+  [`crates/teksilo-theme-kde/tests/proptest-regressions/contrast.txt`](../../crates/teksilo-theme-kde/tests/proptest-regressions/contrast.txt).
   A `.proptest-regressions` file left beside the moved source is not read,
   and nothing says so: move it when the suite moves.
 - Inline `mod proptests` suites: proptest names the file after the module
@@ -429,7 +432,7 @@ being wrong.
 | `teksilo-core` | [`tests/it/pointer_invariants.rs`](../../crates/teksilo-core/tests/it/pointer_invariants.rs), [`tests/it/prop_kinetic.rs`](../../crates/teksilo-core/tests/it/prop_kinetic.rs), [`tests/it/text_run_invariants.rs`](../../crates/teksilo-core/tests/it/text_run_invariants.rs) |
 | `teksilo-tokens` | [`tests/prop_color.rs`](../../crates/teksilo-tokens/tests/prop_color.rs) |
 | `teksilo-kde-scheme` | [`tests/it/prop_config.rs`](../../crates/teksilo-kde-scheme/tests/it/prop_config.rs), [`tests/it/prop_math.rs`](../../crates/teksilo-kde-scheme/tests/it/prop_math.rs) |
-| `teksilo-theme-kde` | [`tests/contrast.rs`](../../crates/teksilo-theme-kde/tests/contrast.rs) |
+| `teksilo-theme-kde` | [`tests/repo/contrast.rs`](../../crates/teksilo-theme-kde/tests/repo/contrast.rs) |
 | `teksilo-data` | [`tests/prop_list_and_selection.rs`](../../crates/teksilo-data/tests/prop_list_and_selection.rs), [`tests/prop_tree_slice.rs`](../../crates/teksilo-data/tests/prop_tree_slice.rs), [`tests/prop_tree_checked.rs`](../../crates/teksilo-data/tests/prop_tree_checked.rs), [`tests/prop_sort_filter.rs`](../../crates/teksilo-data/tests/prop_sort_filter.rs) |
 | `teksilo-scene` | [`src/index.rs`](../../crates/teksilo-scene/src/index.rs) (`mod proptests`, inline), [`tests/it/prop_selection_modes.rs`](../../crates/teksilo-scene/tests/it/prop_selection_modes.rs) |
 | `teksilo-widgets` | [`src/common/row_offsets.rs`](../../crates/teksilo-widgets/src/common/row_offsets.rs), [`src/common/row_metrics.rs`](../../crates/teksilo-widgets/src/common/row_metrics.rs), [`src/primitives/column_flow.rs`](../../crates/teksilo-widgets/src/primitives/column_flow.rs), [`src/common/column_geometry.rs`](../../crates/teksilo-widgets/src/common/column_geometry.rs), [`src/splitter/distribute.rs`](../../crates/teksilo-widgets/src/splitter/distribute.rs) (all `mod proptests`, inline) |

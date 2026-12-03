@@ -251,7 +251,7 @@ Neither preset sets either, so nothing is lost today.
 Writing a field that no widget reads is writing a number nobody renders, and a
 preset whose design language publishes the number would look faithful in its own
 tests while painting the IntUI constant. The KDE preset is held to that from the
-page itself: `crates/teksilo-theme-kde/tests/density_gaps.rs` parses sections 1
+page itself: `crates/teksilo-theme-kde/tests/repo/density_gaps.rs` parses sections 1
 to 3 and fails when a recipe struct literal in the crate sets a listed field, or
 when a factory that builds such a recipe gives one a value other than the stock
 recipe's at any density. A row added here is covered there with no edit, and a

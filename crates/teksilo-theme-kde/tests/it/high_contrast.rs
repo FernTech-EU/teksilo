@@ -6,7 +6,7 @@
 //! Under the OS "increase contrast" preference every text must reach 7:1 on
 //! what it is set on (WCAG SC 1.4.6) and every boundary, focus ring and the
 //! accent 4.5:1, for Breeze Light and Dark, each of Plasma's ten accents on
-//! both, and an active and an inactive window. `tests/contrast.rs` holds
+//! both, and an active and an inactive window. `tests/repo/contrast.rs` holds
 //! every other scheme it sweeps to the same floors, inactive effects and
 //! translucent colours included.
 //!

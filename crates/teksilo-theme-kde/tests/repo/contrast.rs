@@ -29,15 +29,15 @@
 //! thirty colours by up to 256 luma steps against up to twelve backdrops,
 //! and mounts a tab bar in each of the four paint states: about 10 ms a
 //! case in a debug build, so it keeps proptest's default 256 cases. Manual override knob: `PROPTEST_CASES=N cargo test -p
-//! teksilo-theme-kde --test contrast`.
+//! teksilo-theme-kde --test repo contrast::`.
 //!
 //! Safe run (engineering/docs/property-testing.md):
 //!
 //! ```text
-//! cargo test -p teksilo-theme-kde --test contrast --no-run
-//! BIN=$(cargo test -p teksilo-theme-kde --test contrast --no-run --message-format=json 2>/dev/null \
+//! cargo test -p teksilo-theme-kde --test repo --no-run
+//! BIN=$(cargo test -p teksilo-theme-kde --test repo --no-run --message-format=json 2>/dev/null \
 //!   | jq -r 'select(.executable != null) | .executable' | tail -1)
-//! ( ulimit -v 6000000 -t 300; "$BIN" --test-threads=1 )
+//! ( ulimit -v 6000000 -t 300; "$BIN" contrast:: --test-threads=1 )
 //! ```
 
 use std::cell::RefCell;

@@ -186,7 +186,7 @@ impl BoxPaint {
     /// The renderer composites in linear light, Qt's painter in sRGB: left
     /// to the renderer, the highlight at 30 % over Breeze Light's face is
     /// #d9e8f7 where Plasma paints #c2e4f6 (`check_box.on` in the golden
-    /// pixel samples, `tests/breeze_reference.rs`). The face is the style's
+    /// pixel samples, `tests/repo/breeze_reference.rs`). The face is the style's
     /// own, so the composite is known and is painted instead.
     pub fn composited_fill(&self) -> Option<Color> {
         if self.face.a() < 1.0 {

@@ -14,18 +14,17 @@ description = "KDE Plasma theme preset for Teksilo: the Breeze design language a
 documentation = "https://docs.rs/teksilo-theme-kde"
 keywords = ["kde", "plasma", "breeze", "theme", "gui"]
 categories = ["gui"]
-# `tests/breeze_reference.rs`, `tests/contrast.rs`, `tests/mount.rs` and
-# `tests/preset_metrics.rs` read the golden vectors under `tools/kde_golden`
+# The `repo` test binary in `tests/repo/` is left out of the published
+# crate: its modules `breeze_reference.rs`, `contrast.rs`, `mount.rs` and
+# `preset_metrics.rs` read the golden vectors under `tools/kde_golden`
 # (Plasma's painted pixels, the Oxygen schemes and its control sizes), and
-# `tests/density_gaps.rs` reads
-# `engineering/docs/density-projection-gaps.md`; left in, they would not
-# compile from the package and `cargo test` there would fail.
+# `density_gaps.rs` reads `engineering/docs/density-projection-gaps.md`;
+# left in, they would not compile from the package and `cargo test` there
+# would fail. The proptest seeds of `contrast.rs` go with it. The `it`
+# binary in `tests/it/` reads nothing outside the package and is published.
 exclude = [
-    "tests/breeze_reference.rs",
-    "tests/contrast.rs",
-    "tests/density_gaps.rs",
-    "tests/mount.rs",
-    "tests/preset_metrics.rs",
+    "tests/repo/**",
+    "tests/proptest-regressions/contrast.txt",
 ]
 
 [features]
@@ -64,35 +63,37 @@ thiserror = { workspace = true }
 teksilo-text = { path = "../teksilo-text", version = "0.30.3", optional = true, default-features = false }
 
 [dev-dependencies]
-# Property-based testing: `tests/contrast.rs` checks every declared text and
-# backdrop pair over random coherent schemes. `cargo-fuzz` needs a nightly
-# toolchain, which is not a guaranteed CI dependency; proptest gives the same
-# coverage plus shrinking on stable (see the workspace `Cargo.toml`).
+# Property-based testing: `tests/repo/contrast.rs` checks every declared
+# text and backdrop pair over random coherent schemes. `cargo-fuzz` needs a
+# nightly toolchain, which is not a guaranteed CI dependency; proptest gives
+# the same coverage plus shrinking on stable (see the workspace
+# `Cargo.toml`).
 proptest = { workspace = true }
-# `tests/fonts.rs` checks every file under `fonts/` against the sha256
+# `tests/it/fonts.rs` checks every file under `fonts/` against the sha256
 # recorded for its upstream release.
 sha2 = { workspace = true }
 # Reads the golden vectors in `tools/kde_golden/vectors`.
 serde_json = { workspace = true }
-# `tests/mount.rs` and `tests/preset_metrics.rs` build real widget trees;
-# `lit!` supplies the untranslated labels those constructors take.
+# `tests/repo/mount.rs` and `tests/repo/preset_metrics.rs` build real
+# widget trees; `lit!` supplies the untranslated labels those constructors
+# take.
 teksilo-i18n = { workspace = true }
 # The models behind the tables and tab bars those tests mount.
 teksilo-data = { workspace = true }
-# `tests/preset_metrics.rs` reuses the conformance harness's
+# `tests/repo/preset_metrics.rs` reuses the conformance harness's
 # `in_tappable_row`, the row geometry that denies the miss-only slop pass,
 # rather than a copy that could drift from the gate's. Path-only (no
 # version): the crate is `publish = false`, and cargo strips versionless
 # path dev-dependencies at publish time.
 teksilo-target-conformance = { path = "../teksilo-target-conformance" }
-# `tests/native.rs` hands `native_theme` to the app's native-theme seam,
+# `tests/it/native.rs` hands `native_theme` to the app's native-theme seam,
 # `resolve_native_theme`, with the desktop report the platform builds.
 # Neither crate depends on this one, so this is acyclic.
 teksilo-app = { workspace = true }
 teksilo-platform = { workspace = true }
-# `tests/breeze_reference.rs` renders the styles through the production wgpu
-# renderer, with the text engine and the glyph atlas the previewer's
-# snapshots use, and compares the pixels with Plasma's.
+# `tests/repo/breeze_reference.rs` renders the styles through the
+# production wgpu renderer, with the text engine and the glyph atlas the
+# previewer's snapshots use, and compares the pixels with Plasma's.
 teksilo-render = { workspace = true }
 teksilo-text = { workspace = true }
 wgpu = { workspace = true }
