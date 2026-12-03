@@ -25,6 +25,10 @@ pub mod max_size;
 pub mod min_size;
 pub mod padding;
 pub mod rect_widget;
+/// `RotatedLabel`: a single-line label painted rotated 90 degrees, for the
+/// vertical header strips of `Accordion`, `ToolBox` and the docking rail.
+/// Internal helper, not part of the public API.
+pub(crate) mod rotated_label;
 pub mod shrinkable;
 pub mod spacer;
 pub mod switcher;

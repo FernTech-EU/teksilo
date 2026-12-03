@@ -69,11 +69,11 @@ use teksilo_tokens::{BorderRole, CornerRadius, HAlignment, SurfaceRole, TextRole
 
 use crate::icon_button::{IconButton, IconButtonSize};
 use crate::popover_widget::PopoverIconButton;
+use crate::primitives::rotated_label::RotatedLabel;
 use crate::primitives::{
     Center, FixedSize, HStack, IconWidget, Padding, RectWidget, Spacer, TextWidget, VStack, ZStack,
 };
 use crate::styles::recipe_icon_button_style::ICON_BUTTON_CORNER_RADIUS;
-use crate::tool_box::RotatedLabel;
 
 use super::context_menu::{DockMenuKind, activity_context_menu, background_menu};
 use super::drag::{DockTabDragData, dropped_dock_tab, dropped_dock_widget};

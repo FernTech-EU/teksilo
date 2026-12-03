@@ -58,8 +58,8 @@ use teksilo_core::widget_id::WidgetId;
 use teksilo_tokens::{BorderRole, InputTokens, TargetRole, TextRole, TextStyleRole};
 
 use crate::animations::collapse::Collapse;
+use crate::primitives::rotated_label::RotatedLabel;
 use crate::primitives::{HStack, IconWidget, MinSize, Spacer, TextWidget, VStack};
-use crate::tool_box::RotatedLabel;
 use teksilo_core::styles::density::{dp, spacing};
 use teksilo_i18n::LocalizedString;
 
