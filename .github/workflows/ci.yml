@@ -150,7 +150,7 @@ jobs:
       # test only the build without them. `bundled-fonts` embeds the faces and
       # adds `font_registrar()`, `system-fonts` only names the families. With
       # both on, every item and test gated on either feature compiles and
-      # runs (tests/fonts.rs checks the registrar's faces under the first);
+      # runs (tests/it/fonts.rs checks the registrar's faces under the first);
       # the workspace steps cover the ones gated on neither.
       - name: Check and test teksilo-theme-kde (bundled-fonts, system-fonts)
         run: |
