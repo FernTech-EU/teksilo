@@ -252,7 +252,7 @@ keeps the old measurement as the record of why. See the `*_id` removal entry abo
 **§6.1's `IntoTeksiChild` dispatch landed in the builders, not in the macro.** A body-position
 `#{ expr }` emits a plain `.child(expr)` (`crates/teksilo-macros/src/lower.rs:204`); the
 widget-or-id dispatch happens inside `child`, which takes `impl IntoTeksiChild`, so a widget
-value and a `WidgetId` both compile there (`crates/teksilo/tests/escape_carries_a_widget.rs`).
+value and a `WidgetId` both compile there (`crates/teksilo/tests/it/escape_carries_a_widget.rs`).
 The IR's own doc comment (`crates/teksilo-parse/src/ir.rs:76`) still says the routing is not
 implemented; that comment predates the `*_id` removal.
 

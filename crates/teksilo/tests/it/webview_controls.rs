@@ -3,8 +3,6 @@
 
 //! The default presenter of a page's dialogs and lists, driven headlessly.
 
-#![cfg(all(feature = "web-view-headless", feature = "widgets", feature = "i18n"))]
-
 use std::cell::RefCell;
 use std::rc::Rc;
 

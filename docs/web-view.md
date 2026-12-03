@@ -513,7 +513,7 @@ the crate's **default** features, i.e. with no engine at all, so what they
 assert is the framework half of each
 mechanism: whether a real engine honours `set_input_passthrough` is a property of
 that engine and no headless test can reach it. The Servo smoke test (above) and
-[crates/teksilo/tests/webview_controls.rs](../crates/teksilo/tests/webview_controls.rs)
+[crates/teksilo/tests/it/webview_controls.rs](../crates/teksilo/tests/it/webview_controls.rs)
 (the dialogs `WidgetsControlPresenter` shows) cover the rest.
 Install it with
 `install_web_view(MemoryWebViewBackend::new().0)` (or the `memory_registry()`

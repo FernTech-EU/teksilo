@@ -4,8 +4,6 @@
 //! `native_theme_kde`: the factory it installs gives Breeze for a Breeze
 //! desktop and nothing for any other.
 
-#![cfg(feature = "theme-kde")]
-
 use teksilo::kde_native_install::kde_native_theme;
 use teksilo::platform::os_theme::NativeDesktop;
 use teksilo::prelude::kde::scheme::{KdeColorScheme, KdeDesktop};
