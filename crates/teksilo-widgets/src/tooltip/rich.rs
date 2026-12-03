@@ -938,11 +938,49 @@ mod tests {
         (tree, anchor, elsewhere, tip)
     }
 
-    /// Two real `Button`s, the first carrying a rich tooltip — the shape every
-    /// real call site has, and the one Tab traversal can be reasoned about in.
+    /// Two focusable leaves, the first carrying a rich tooltip, and the one
+    /// Tab traversal can be reasoned about in.
     fn two_buttons_first_with_tooltip()
     -> (teksilo_core::widget_tree::WidgetTree, WidgetId, WidgetId) {
         two_buttons_first_with_tooltip_with(true)
+    }
+
+    /// Host of two `FocusSink`s, the first with a rich tooltip attached.
+    #[derive(Debug)]
+    struct TwoSinksHost {
+        ids_sink: Rc<std::cell::Cell<Option<(WidgetId, WidgetId)>>>,
+        children: Vec<WidgetId>,
+    }
+
+    impl teksilo_core::widget::Widget for TwoSinksHost {
+        fn build(&mut self, ctx: &mut teksilo_core::build_context::BuildContext) -> Vec<WidgetId> {
+            use teksilo_widgets_testkit::FocusSink;
+            let first = ctx.add(FocusSink::new("First"));
+            crate::tooltip::attach::attach_rich_tooltip_content(
+                ctx,
+                first,
+                TooltipContent::new("first-tip", lit!("Body of the first button's tip")),
+                ctx.theme().motion.tooltip_delay,
+            );
+            let second = ctx.add(FocusSink::new("Second"));
+            self.ids_sink.set(Some((first, second)));
+            self.children = vec![first, second];
+            self.children.clone()
+        }
+        fn layout_response(
+            &self,
+            proposal: teksilo_canvas::SizeProposal,
+            ctx: &teksilo_core::LayoutContext<'_>,
+        ) -> teksilo_core::LayoutResponse {
+            self.children
+                .first()
+                .and_then(|id| ctx.child_size(*id, proposal))
+                .unwrap_or_else(|| teksilo_canvas::Size::new(0.0, 0.0))
+                .into()
+        }
+        fn children(&self) -> Vec<WidgetId> {
+            self.children.clone()
+        }
     }
 
     /// [`two_buttons_first_with_tooltip`], choosing whether motion is reduced.
@@ -951,7 +989,6 @@ mod tests {
     fn two_buttons_first_with_tooltip_with(
         reduced_motion: bool,
     ) -> (teksilo_core::widget_tree::WidgetTree, WidgetId, WidgetId) {
-        use crate::button::Button;
         use std::cell::RefCell;
         use teksilo_canvas::MockTextBackend;
         use teksilo_core::widget_tree::WidgetTree;
@@ -959,14 +996,13 @@ mod tests {
         let mut tree =
             WidgetTree::new().with_text_backend(Rc::new(RefCell::new(MockTextBackend::new())));
         tree.set_accessibility_preferences(false, reduced_motion, 1.0);
-        let first = tree.add(
-            Button::new(lit!("First")).rich_tooltip_content(TooltipContent::new(
-                "first-tip",
-                lit!("Body of the first button's tip"),
-            )),
-        );
-        let second = tree.add(Button::new(lit!("Second")));
+        let sink = Rc::new(std::cell::Cell::new(None));
+        tree.add(TwoSinksHost {
+            ids_sink: sink.clone(),
+            children: Vec::new(),
+        });
         tree.layout(SizeProposal::exact(400.0, 200.0));
+        let (first, second) = sink.get().expect("host built");
         (tree, first, second)
     }
 

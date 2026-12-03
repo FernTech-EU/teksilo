@@ -543,33 +543,3 @@ fn a_burst_of_typing_is_one_insertion_and_one_undo_step() {
 }
 
 // ── The fields built on it ──────────────────────────────────────────────────
-
-#[test]
-fn a_password_field_submits_the_characters_typed_in_its_frame() {
-    let log = Log::default();
-    let seen = log.clone();
-    let password = Signal::new(String::new());
-    let read = password.clone();
-    let mut h = Harness::mount(
-        crate::password_field::PasswordField::new(password)
-            .on_submit_fn(move |_| seen.push(format!("submit {}", read.get()))),
-    );
-    h.type_now("hunter2");
-    h.press(Key::Enter, Modifiers::NONE);
-    assert_eq!(log.seen(), vec!["submit hunter2".to_string()]);
-}
-
-#[test]
-fn a_search_field_submits_the_characters_typed_in_its_frame() {
-    let log = Log::default();
-    let seen = log.clone();
-    let query = Signal::new(String::new());
-    let read = query.clone();
-    let mut h = Harness::mount(
-        crate::search_field::SearchField::new(query)
-            .on_submit_fn(move |_| seen.push(format!("submit {}", read.get()))),
-    );
-    h.type_now("rust");
-    h.press(Key::Enter, Modifiers::NONE);
-    assert_eq!(log.seen(), vec!["submit rust".to_string()]);
-}

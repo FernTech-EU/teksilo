@@ -161,36 +161,6 @@ fn the_focused_field_answers_through_the_window_registry() {
     );
 }
 
-#[test]
-fn text_input_search_field_and_password_field_answer_through_the_field() {
-    let text = Signal::new("hello".to_string());
-    let input = Field::mount(
-        crate::text_input::TextInput::new(text.clone()),
-        text,
-        Rc::default(),
-    );
-    assert_eq!(input.ask(|d| d.text_in(0..5)).as_deref(), Some("hello"));
-
-    let text = Signal::new("query".to_string());
-    let search = Field::mount(
-        crate::search_field::SearchField::new(text.clone()),
-        text,
-        Rc::default(),
-    );
-    assert_eq!(search.ask(|d| d.text_in(0..5)).as_deref(), Some("query"));
-
-    let text = Signal::new("secret".to_string());
-    let password = Field::mount(
-        crate::password_field::PasswordField::new(text.clone()),
-        text,
-        Rc::default(),
-    );
-    assert_eq!(
-        password.ask(|d| (d.is_secure(), d.text_in(0..6), d.char_count())),
-        (true, None, Some(6))
-    );
-}
-
 // ── The text and its UTF-16 offsets ─────────────────────────────────────────
 
 #[test]

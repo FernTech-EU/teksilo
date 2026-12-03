@@ -11574,17 +11574,16 @@ fn a_forward_only_editor_refuses_its_own_drag_and_takes_another_editors() {
 fn tabbed_into_rich(
     editor: impl teksilo_core::widget::Widget + 'static,
 ) -> (WidgetTree, teksilo_widgets_testkit::heard_test::Listener) {
-    use crate::button::Button;
     use crate::primitives::VStack;
     use teksilo_core::event::{Key, Modifiers};
-    use teksilo_i18n::lit;
+    use teksilo_widgets_testkit::FocusSink;
 
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
     tree.add(
         VStack::new()
-            .child(Button::new(lit!("Before")))
+            .child(FocusSink::new("Before"))
             .child(editor)
-            .child(Button::new(lit!("After"))),
+            .child(FocusSink::new("After")),
     );
     tree.layout(SizeProposal::exact(600.0, 400.0));
     let _ = tree.render();
@@ -11735,20 +11734,20 @@ fn narrowing_the_filter_drops_the_rich_editors_hint() {
 /// which keeps its place first.
 #[test]
 fn the_rich_editors_hint_comes_before_a_described_by_text() {
-    use crate::button::Button;
     use crate::primitives::{TextWidget, VStack};
     use teksilo_core::event::{Key, Modifiers};
     use teksilo_core::widget_builder::WidgetBuilder as _;
     use teksilo_i18n::lit;
+    use teksilo_widgets_testkit::FocusSink;
 
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
     let note = tree.add(TextWidget::new(lit!("Shown on the cover.")));
     tree.add(
         VStack::new()
-            .child(Button::new(lit!("Before")))
+            .child(FocusSink::new("Before"))
             .child(RichTextEditor::editor(rich_doc("prose")).access_described_by(note))
             .child(note)
-            .child(Button::new(lit!("After"))),
+            .child(FocusSink::new("After")),
     );
     tree.layout(SizeProposal::exact(600.0, 400.0));
     let _ = tree.render();

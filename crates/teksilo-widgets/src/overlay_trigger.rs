@@ -486,8 +486,3 @@ impl Widget for OverlayTrigger {
         self.wrapped_control
     }
 }
-
-#[cfg(test)]
-mod pointer_tests;
-#[cfg(test)]
-mod reader_tests;

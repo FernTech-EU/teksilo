@@ -812,3 +812,9 @@ fn feedback_to_state(fb: &ValidationFeedback) -> ValidationState {
         ValidationFeedback::Invalid { message } => ValidationState::Error(message.clone()),
     }
 }
+
+#[cfg(test)]
+mod accordion_tests;
+
+#[cfg(test)]
+mod field_engine_tests;

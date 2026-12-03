@@ -1464,3 +1464,6 @@ pub(crate) fn try_clamp_recovery(
     };
     Some((formatted, message))
 }
+
+#[cfg(test)]
+mod framed_field_tests;

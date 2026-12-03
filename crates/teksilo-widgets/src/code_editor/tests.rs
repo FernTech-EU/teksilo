@@ -2271,17 +2271,16 @@ use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 /// `editor` between a "Before" and an "After" button, with focus Tabbed into
 /// the editor the way a keyboard user reaches it, and a reader attached.
 fn tabbed_into(editor: CodeEditor) -> (WidgetTree, SharedState, Listener) {
-    use crate::button::Button;
     use crate::primitives::VStack;
-    use teksilo_i18n::lit;
+    use teksilo_widgets_testkit::FocusSink;
 
     let st = editor.handle().state_handle();
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
     tree.add(
         VStack::new()
-            .child(Button::new(lit!("Before")))
+            .child(FocusSink::new("Before"))
             .child(editor)
-            .child(Button::new(lit!("After"))),
+            .child(FocusSink::new("After")),
     );
     tree.layout(SizeProposal::exact(600.0, 400.0));
     let reader = Listener::attach(&mut tree);
@@ -3367,18 +3366,17 @@ fn move_focus_lets_tab_and_shift_tab_leave_the_code_editor() {
 /// The same through a `PlainTextEditor`, the natural home of the mode.
 #[test]
 fn move_focus_lets_tab_leave_a_plain_text_editor() {
-    use crate::button::Button;
     use crate::common::editor_runtime::TabKey;
     use crate::primitives::VStack;
-    use teksilo_i18n::lit;
+    use teksilo_widgets_testkit::FocusSink;
 
     let document = doc("a comment");
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
     tree.add(
         VStack::new()
-            .child(Button::new(lit!("Before")))
+            .child(FocusSink::new("Before"))
             .child(PlainTextEditor::new(document.clone()).tab_key(TabKey::MoveFocus))
-            .child(Button::new(lit!("After"))),
+            .child(FocusSink::new("After")),
     );
     tree.layout(SizeProposal::exact(600.0, 400.0));
     let mut reader = Listener::attach(&mut tree);

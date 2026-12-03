@@ -1703,3 +1703,6 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+mod overlay_trigger_pointer_tests;

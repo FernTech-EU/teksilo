@@ -1077,7 +1077,7 @@ impl TextInputField {
     /// Borrow the shared state. Panics if called before `build()`
     /// has run — the state is allocated in `build()` from the
     /// builder config.
-    fn state(&self) -> &SharedState {
+    pub(crate) fn state(&self) -> &SharedState {
         self.state
             .as_ref()
             .expect("TextInputField::state called before build")
@@ -2134,3 +2134,6 @@ impl teksilo_core::text_surface::TextSurface for TextFieldHandle {
         (!st.read_only && !st.secure).then_some(self as _)
     }
 }
+
+#[cfg(test)]
+mod scroll_bar_tests;

@@ -401,37 +401,6 @@ fn only_a_commit_changes_the_value() {
 }
 
 #[test]
-fn the_language_switcher_changes_the_language_only_on_enter() {
-    use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
-    tree.add(
-        crate::language_switcher::LanguageSwitcher::new().locales(vec![
-            "en-US".parse().unwrap(),
-            "fr-FR".parse().unwrap(),
-            "ja-JP".parse().unwrap(),
-        ]),
-    );
-    laid_out(&mut tree);
-    let combo = tree
-        .find_by_role(Role::ComboBox)
-        .expect("the switcher is a combo box");
-    tree.focus(combo);
-    laid_out(&mut tree);
-
-    press(&mut tree, Key::ArrowDown, Modifiers::NONE);
-    assert_eq!(
-        tree.take_pending_locale_request(),
-        None,
-        "arrowing to a language must not switch to it"
-    );
-    press(&mut tree, Key::ArrowDown, Modifiers::NONE);
-    assert_eq!(tree.take_pending_locale_request(), None);
-    press(&mut tree, Key::Enter, Modifiers::NONE);
-    assert_eq!(tree.take_pending_locale_request().as_deref(), Some("ja-JP"));
-    teksilo_i18n::thread_local::clear();
-}
-
-#[test]
 fn the_search_field_is_named_and_its_arrows_speak_the_matches() {
     let mut tree = light_tree();
     let selected = Signal::new(None::<String>);

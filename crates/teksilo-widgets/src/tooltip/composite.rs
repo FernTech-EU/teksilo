@@ -505,7 +505,6 @@ impl Widget for CompositeTooltipWidget {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::button::Button;
     use crate::primitives::{TextWidget, VStack};
     use std::cell::RefCell;
     use std::rc::Rc;
@@ -513,13 +512,14 @@ mod tests {
     use teksilo_canvas::{MockTextBackend, SizeProposal};
     use teksilo_core::widget_tree::WidgetTree;
     use teksilo_i18n::lit;
+    use teksilo_widgets_testkit::FocusSink;
 
     fn tree_with_backend() -> WidgetTree {
         WidgetTree::new().with_text_backend(Rc::new(RefCell::new(MockTextBackend::new())))
     }
 
     /// Test-only host widget that wires a composite tooltip onto a
-    /// child `Button` from inside its `build()`. Exposes the resulting
+    /// child `FocusSink` from inside its `build()`. Exposes the resulting
     /// tooltip content id via a shared `Cell` so tests can drive the
     /// tree's `promote_tooltip_to_sticky` API directly.
     #[derive(Debug)]
@@ -548,7 +548,7 @@ mod tests {
 
     impl Widget for ComposeTooltipHost {
         fn build(&mut self, ctx: &mut BuildContext) -> Vec<WidgetId> {
-            let anchor = ctx.add(Button::new(lit!("Hover me")));
+            let anchor = ctx.add(FocusSink::new("Hover me"));
             self.anchor_id = Some(anchor);
             let body = VStack::new()
                 .child(TextWidget::new(lit!("Header")))

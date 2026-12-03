@@ -413,3 +413,6 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+mod menu_list_tests;

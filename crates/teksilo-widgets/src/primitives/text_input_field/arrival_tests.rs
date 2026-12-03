@@ -391,68 +391,6 @@ fn a_secure_field_never_lets_writing_tools_in() {
 
 // ── The composites forward them ─────────────────────────────────────────────
 
-#[test]
-fn text_input_forwards_its_arrivals() {
-    let text = Signal::new(String::new());
-    let arrivals = Arrivals::default();
-    let input =
-        crate::text_input::TextInput::new(text.clone()).on_text_inserted(arrivals.recorder());
-    let mut f = Field::mount(input, text, arrivals);
-    f.type_text("ab");
-    assert_eq!(f.text.get(), "ab");
-    assert_eq!(f.arrivals.seen(), vec![(EditSource::Keyboard, 2)]);
-}
-
-#[test]
-fn search_field_forwards_its_arrivals() {
-    let text = Signal::new(String::new());
-    let arrivals = Arrivals::default();
-    let search =
-        crate::search_field::SearchField::new(text.clone()).on_text_inserted(arrivals.recorder());
-    let mut f = Field::mount(search, text, arrivals);
-    f.type_text("q");
-    assert_eq!(f.arrivals.seen(), vec![(EditSource::Keyboard, 1)]);
-}
-
-#[test]
-fn password_field_forwards_its_arrivals() {
-    let text = Signal::new(String::new());
-    let arrivals = Arrivals::default();
-    let password = crate::password_field::PasswordField::new(text.clone())
-        .on_text_inserted(arrivals.recorder());
-    let mut f = Field::mount(password, text, arrivals);
-    f.type_text("pw");
-    assert_eq!(
-        f.arrivals.seen(),
-        vec![(EditSource::Keyboard, 2)],
-        "counted like any field, and only counted"
-    );
-}
-
-#[test]
-fn text_input_and_search_field_forward_writing_tools() {
-    let text = Signal::new(String::new());
-    let input = crate::text_input::TextInput::new(text.clone()).writing_tools(false);
-    let f = Field::mount(input, text, Arrivals::default());
-    assert!(!f.writing_tools_allowed());
-
-    let text = Signal::new(String::new());
-    let search = crate::search_field::SearchField::new(text.clone()).writing_tools(false);
-    let g = Field::mount(search, text, Arrivals::default());
-    assert!(!g.writing_tools_allowed());
-}
-
-#[test]
-fn a_password_field_keeps_writing_tools_out() {
-    let text = Signal::new(String::new());
-    let password = crate::password_field::PasswordField::new(text.clone());
-    let f = Field::mount(password, text, Arrivals::default());
-    assert!(
-        !f.writing_tools_allowed(),
-        "a secure field, whatever is set"
-    );
-}
-
 /// `on_text_inserted` runs with the field free: it reads the field through
 /// its handle and sees the text the insertion made, in the bound signal too.
 #[test]

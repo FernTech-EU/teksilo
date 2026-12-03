@@ -965,3 +965,6 @@ fn spinner_cell(label_key: &str, spinner: impl Widget + 'static) -> HStack {
         .child(TextWidget::new(lit!(label)))
         .child(spinner)
 }
+
+#[cfg(test)]
+mod swatch_in_button_tests;

@@ -1040,3 +1040,6 @@ mod scrim_hit_targeting_tests {
         );
     }
 }
+
+#[cfg(test)]
+mod overlay_trigger_reader_tests;

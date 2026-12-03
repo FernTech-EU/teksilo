@@ -53,16 +53,15 @@ impl Mounted {
     /// `editor` between a "Before" and an "After" button, focus Tabbed into
     /// it, a reader attached.
     fn new(editor: RichTextEditor) -> Self {
-        use crate::button::Button;
         use crate::primitives::VStack;
-        use teksilo_i18n::lit;
+        use teksilo_widgets_testkit::FocusSink;
         let handle = editor.handle();
         let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
         tree.add(
             VStack::new()
-                .child(Button::new(lit!("Before")))
+                .child(FocusSink::new("Before"))
                 .child(editor)
-                .child(Button::new(lit!("After"))),
+                .child(FocusSink::new("After")),
         );
         tree.layout(SizeProposal::exact(600.0, 400.0));
         let _ = tree.render();
@@ -899,10 +898,9 @@ fn a_tab_from_the_document_moves_the_readers_focus_before_the_selection() {
 /// 758e0f8c, about 7 px of "bold link"). Down to one, its last line shows.
 #[test]
 fn a_link_stop_that_wraps_is_scrolled_into_view_whole() {
-    use crate::button::Button;
     use crate::primitives::{FixedSize, VStack};
-    use teksilo_i18n::lit;
     use teksilo_text::CursorAffinity;
+    use teksilo_widgets_testkit::FocusSink;
 
     let mut markdown = String::new();
     for i in 0..20 {
@@ -917,9 +915,9 @@ fn a_link_stop_that_wraps_is_scrolled_into_view_whole() {
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
     tree.add(
         VStack::new()
-            .child(Button::new(lit!("Before")))
+            .child(FocusSink::new("Before"))
             .child(FixedSize::new().width(160.0).height(120.0).child(editor))
-            .child(Button::new(lit!("After"))),
+            .child(FocusSink::new("After")),
     );
     tree.layout(SizeProposal::exact(600.0, 400.0));
     let _ = tree.render();
@@ -1265,10 +1263,9 @@ fn the_link_node(tree: &mut WidgetTree, handle: &EditorHandle) -> teksilo_core::
 /// focused, and from another control.
 #[test]
 fn an_assistive_focus_on_a_link_outside_the_viewport_scrolls_it_into_view() {
-    use crate::button::Button;
     use crate::primitives::{FixedSize, VStack};
-    use teksilo_i18n::lit;
     use teksilo_text::CursorAffinity;
+    use teksilo_widgets_testkit::FocusSink;
     use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
 
     let mut markdown = String::new();
@@ -1282,10 +1279,10 @@ fn an_assistive_focus_on_a_link_outside_the_viewport_scrolls_it_into_view() {
     let editor = viewer(doc(&markdown)).v_scroll_policy(super::ScrollPolicy::Auto);
     let handle = editor.handle();
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
-    let after = tree.add(Button::new(lit!("After")));
+    let after = tree.add(FocusSink::new("After"));
     tree.add(
         VStack::new()
-            .child(Button::new(lit!("Before")))
+            .child(FocusSink::new("Before"))
             .child(FixedSize::new().width(160.0).height(120.0).child(editor))
             .child(after),
     );

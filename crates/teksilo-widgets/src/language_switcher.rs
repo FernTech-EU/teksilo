@@ -407,3 +407,6 @@ mod tests {
         assert!(tree.find_by_label("Tip").is_some());
     }
 }
+
+#[cfg(test)]
+mod reader_tests;
