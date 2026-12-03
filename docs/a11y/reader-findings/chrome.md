@@ -310,7 +310,7 @@ A disabled push button reads as enabled, sensitive and focusable (ToolBox 'Build
   - `pass1 chrome-walk-shortcuts 'Tab 11': +68.5 ms ORCA SAYS: 'Rebind push button.' (Tab goes from 'Rebind 2nd' to the next row's 'Rebind', skipping 'Reset')`
   - `pass1 chrome-native-menu run.json 'Down (open File)': menu item 'Save' states ['showing', 'visible'] actions [click]`
   - `pass2 chrome-native-menu run.json 'Down, Down (to the disabled Save)': menu item 'Save' states ['showing', 'visible'] actions [click]`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tool\_box.rs:1033; crates/teksilo-widgets-controls/src/button.rs:1301-1302; crates/teksilo-widgets-base/src/menu\_item/widget\_impl.rs:1021; upstream accesskit\_atspi\_common-0.21.0/src/node.rs:376-382
+- **Where (`c198e4d1`):** crates/teksilo-widgets-containers/src/tool\_box.rs:1033; crates/teksilo-widgets-controls/src/button.rs:1301-1302; crates/teksilo-widgets-base/src/menu\_item/widget\_impl.rs:1021; upstream accesskit\_atspi\_common-0.21.0/src/node.rs:376-382
 - **Evidence (`261a218f`):**
   - `chrome-toolbox FAIL: "[push button] 'Build tasks' desc=None states=['enabled', 'focusable', 'sensitive', 'showing', 'visible'] attributes={} relations={} value=None"`
   - `accesskit_atspi_common-0.20.0/src/node.rs:376: 'if state.is_read_only_supported() && state.is_read_only_or_disabled() { ReadOnly } else { Enabled | Sensitive }'; accesskit_consumer-0.39.0/src/node.rs:861-879 is_read_only_supported excludes Role::Button`
@@ -419,7 +419,7 @@ ShortcutSettings: 42 buttons named 'Rebind', 'Rebind 2nd' or 'Reset' with no sho
 - **Evidence (`c198e4d1`):**
   - `pass1 chrome-walk-shortcuts 'Tab 9': +356.0 ms ORCA SAYS: 'Shortcut settings panel.' +356.0 ms ORCA SAYS: 'Cycle Bounds Overlay Go to line… Scroll by page' +356.0 ms ORCA SAYS: 'Rebind push button.'`
   - `pass2 chrome-walk-shortcuts 'Tab 10' to 'Tab 14': 'Rebind 2nd push button.', 'Rebind push button.', 'Rebind 2nd push button.', 'Rebind push button.', 'Rebind 2nd push button.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/shortcut\_settings.rs:424, :469-476
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/shortcut\_settings.rs:424, :469-476
 - **Evidence (`261a218f`):**
   - `chrome-walk-shortcuts Tab 10: "ORCA SAYS: 'Shortcut settings panel.'" "ORCA SAYS: 'Cycle Bounds Overlay Go to line… Scroll by page'" "ORCA SAYS: 'Rebind push button.'"; Tab 11-14: "'Rebind 2nd push button.'", "'Rebind push button.'" …`
   - `orca-debug.out: "GENERATION TIME: 0.2278 ----> unrelatedLabels=[Cycle Bounds Overlay Go to line… Scroll by page]"`
@@ -448,7 +448,7 @@ The rebind capture hint 'Press any key…' is cut: the whole panel rebuilds and 
   - `pass2 chrome-shortcuts-capture same act: +74.6 ms object:announcement [status bar] 'Press any key. ...'; +164.0 ms object:state-changed:focused 1 [push button] 'Rebind'; +326.7 ms ORCA SAYS (CUT): 'Press any key. Delete to clear. Escape to cancel.'`
   - `pass1 chrome-shortcuts-conflict 'Space on Rebind': +70.1 ms object:announcement; +269.8 ms focused 1 [push button] 'Rebind'; +505.5 ms ORCA SAYS (CUT): 'Press any key. Delete to clear. Escape to cancel.'`
   - `orca-debug.out, both capture runs: 'EVENT MANAGER: Ignoring defunct object: [push button: 'Rebind']'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/shortcut\_settings.rs:208-209, :478-486
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/shortcut\_settings.rs:208-209, :478-486
 - **Evidence (`261a218f`):**
   - `"+64.1 ms object:announcement [status bar] 'Press any key. Delete to clear. Escape to cancel.'" "+114.6 ms object:state-changed:focused 1 [push button] 'Rebind'" "+209.1 ms ORCA SAYS (CUT): 'Press any key. Delete to clear. Escape to cancel.'" "+248.6 ms ORCA SAYS: 'Rebind push button.'" (chrome-shortcuts-capture-20260925-150702)`
   - `observed: "'Press any key. Delete to clear. Escape to cancel.' reached the bus 123.2 ms before the act's focus change"; "EVENT MANAGER: Ignoring defunct object: [push button: 'Rebind']"`
@@ -476,7 +476,7 @@ The outcome of a rebind is never spoken, including a conflict that silently unbi
   - `pass1 chrome-shortcuts-capture 'press Ctrl+K (the new chord)': +162.0 ms object:state-changed:focused 1 [push button] 'Rebind'; +401.7 ms ORCA SAYS: 'Rebind push button.'; FAIL Orca says 'Ctrl+K'`
   - `pass2 chrome-shortcuts-conflict 'press Ctrl+I (Italic's chord)': +150.2 ms object:state-changed:focused 1 [push button] 'Rebind'; +287.2 ms ORCA SAYS: 'Rebind push button.'; FAIL Orca says one of ('Italic', 'conflict', 'assigned')`
   - `pass1 chrome-shortcuts-conflict tree after Ctrl+I: [label] 'Cycle Bounds Overlay' [label] 'Ctrl+I' ... [label] 'Italic' [label] '—'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/shortcut\_settings.rs:585
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/shortcut\_settings.rs:585
 - **Evidence (`261a218f`):**
   - `chrome-shortcuts-capture (3 runs): "+120.2 ms object:state-changed:focused 1 [push button] 'Rebind'" "+243.3 ms ORCA SAYS: 'Rebind push button.'" FAIL "Orca says 'Ctrl+K'"`
   - `chrome-shortcuts-conflict: "+164.8 ms object:state-changed:focused 1 [push button] 'Rebind'" "+381.4 ms ORCA SAYS: 'Rebind push button.'" FAIL "Orca says one of ('Italic', 'conflict', 'assigned')"`
@@ -693,7 +693,7 @@ Status lines that are the only feedback are not live
   - `pass2 chrome-cmb-slider 'Home on the width slider (narrow the second bar)': +23.5 ms object:text-changed:insert [label] 'State: expanded → the full inline bar fits' text='collapsed → click the ☰ to reveal the bar trailing it'; +40.9 ms ORCA SAYS: '60'`
   - `pass1 chrome-cmb-slider 'Home on the width slider (narrow the second bar)': FAIL Orca says one of ('collapsed',): Orca said: '60'`
   - `pass1 chrome-native-activate 'focus 'Add recent file' (AT-SPI), then Ctrl+O': +829.4 ms ORCA SAYS: 'o'; +836.3 ms object:text-changed:insert [label] 'Choose a menu item…' text='Open chosen'`
-- **Where (`c198e4d1`):** examples/splitter/src/main.rs:177; examples/native\_menu/src/main.rs (StatusBar); examples/collapsible\_menu\_bar/src/main.rs (demo\_state label); crates/teksilo-widgets/src/status\_bar.rs:95, :277-285
+- **Where (`c198e4d1`):** examples/splitter/src/main.rs:177; examples/native\_menu/src/main.rs (StatusBar); examples/collapsible\_menu\_bar/src/main.rs (demo\_state label); crates/teksilo-widgets-containers/src/status\_bar.rs:95, :277-285
 - **Evidence (`261a218f`):**
   - `chrome-splitter-buttons: "+33.6 ms object:text-changed:insert [label] … text='Exported  v1 · #0=220px  #1=0px  #2=280px'" FAIL "Orca says 'Exported'"`
   - `chrome-cmb-slider: "+21.8 ms object:text-changed:insert [label] 'State: expanded …' text='collapsed → click the ☰ to reveal the bar trailing it'" "+66.1 ms ORCA SAYS: '60'"`
@@ -832,7 +832,7 @@ Custom title bar: no keyboard route to its window controls or window menu
   - `pass2 chrome-titlebar 'Tab again': +6.3 ms ORCA SAYS: 'tab' (no focus event)`
   - `pass2 chrome-titlebar 'Alt+Space (the window menu chord on Windows / most Linux desktops)': +7.2 ms ORCA SAYS (CUT): 'left alt'; +22.4 ms ORCA SAYS: 'space'; no other event`
   - `pass2 chrome-titlebar 'activate Maximize through AT-SPI': +11.7 ms object:children-changed:add [panel] 'Window controls' -> [push button] 'Restore'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/title\_bar/controls.rs:213-241 (ControlButton's handlers: tap and AT click, never focusable); crates/teksilo-widgets/src/title\_bar/drag\_region.rs:187-225 (the window menu is reached only by pointer)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-containers/src/title\_bar/controls.rs:213-241 (ControlButton's handlers: tap and AT click, never focusable); crates/teksilo-widgets-containers/src/title\_bar/drag\_region.rs:187-225 (the window menu is reached only by pointer)
 - **Evidence (`261a218f`):**
   - `chrome-walk-titlebar: Tab 2-6 produce no focus change after 'Theme combo box.'`
   - `chrome-titlebar 'Alt+Space': FAIL "Orca says something" "Orca said nothing in this act"`
@@ -970,7 +970,7 @@ StatusBar::announce\_changes(true) cannot announce its content: the live node's 
   - `read from source: crates/teksilo-widgets-containers/src/status_bar.rs:277-285 sets role Status, a fixed name, and Live::Polite only when announce_changes`
   - `read from source: accesskit_atspi_common-0.21.0/src/node.rs:622-635 emits Announcement only when a live node's name changes; adapter.rs:72-77 when it is added`
   - `read from source: accesskit_windows-0.35.1/src/adapter.rs:313-322 and accesskit_macos-0.27.1/src/event.rs:300-306 raise the live-region event on a name or label change of the live node`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/status\_bar.rs:277-285
+- **Where (`c198e4d1`):** crates/teksilo-widgets-containers/src/status\_bar.rs:277-285
 - **Evidence (`261a218f`):**
   - `crates/teksilo-widgets-containers/src/status_bar.rs:277-285 accessibility(): set_role(Status), set_name(self.name or tr a11y_status_bar_name), set_live(Polite) only when announce_changes`
   - `grep: no example or crate calls announce_changes(true) outside status_bar.rs's own test (status_bar.rs:347)`

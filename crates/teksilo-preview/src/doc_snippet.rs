@@ -65,7 +65,7 @@ pub fn iter_doc_snippets() -> impl Iterator<Item = &'static DocSnippet> {
 ///
 /// ```ignore
 /// doc_snippet!("crates/teksilo-widgets-controls/src/banner.rs", { Box::new(Banner::info(lit!("Hi"))) });
-/// doc_snippet!("crates/teksilo-widgets/src/log_view.rs", size = (620.0, 220.0), { Box::new(v) });
+/// doc_snippet!("crates/teksilo-widgets-editors/src/code_editor/log_view.rs", size = (620.0, 220.0), { Box::new(v) });
 /// ```
 #[macro_export]
 macro_rules! doc_snippet {

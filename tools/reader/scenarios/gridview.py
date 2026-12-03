@@ -42,7 +42,7 @@ CAPTIONS = [caption(i) for i in range(COUNT)]
 
 
 def count_words(n: int) -> str:
-    """`grid-view-selection-count` in `crates/teksilo-widgets/locales/en-US.ftl`."""
+    """`grid-view-selection-count` in `crates/teksilo-widgets-collections/locales/en-US.ftl`."""
     if n == 0:
         return "No item selected"
     return "1 item selected" if n == 1 else f"{n} items selected"

@@ -889,7 +889,7 @@ per-call .style(impl ChartStyle)  >  theme.style_slots.chart  >  RecipeChartStyl
 (`SharedChartStyle`).
 
 **Layering note:** `RecipeChartStyle`, the shipped default, lives in
-**`teksilo-charts` itself, not `teksilo-widgets/src/styles/*`** — the
+**`teksilo-charts` itself, not a widget crate's `styles` module** — the
 one place this default breaks the convention every other `Recipe*Style`
 follows (see §1 and [styling-system.md](../../docs/styling-system.md)). The
 reason is layering, not oversight: `teksilo-charts` deliberately does

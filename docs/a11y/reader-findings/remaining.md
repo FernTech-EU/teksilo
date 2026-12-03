@@ -142,7 +142,7 @@ Every consent change and every recorded event rebuilds the whole privacy panel, 
   - `pass1 rest-telemetry-inspect 'AT-SPI click on Fire 'click' intent while focus is on the accordion': '+37.7 ms object:state-changed:focused 1 [toggle button] 'Anonymous usage metrics'' / '+150.1 ms ORCA SAYS: 'Anonymous usage metrics toggle button pressed.''; pass2 '+51.7 ms object:state-changed:focused 1 [toggle button] 'Anonymous usage metrics''`
   - `crates/teksilo-widgets-dialogs/src/privacy_settings.rs:208-219: consent state and recent_log_revision still bound at BindingLevel::Rebuild; :820-823 the accordion still gets a fresh Signal::new(false)`
   - `crates/teksilo-core/src/widget_tree/layout_impl.rs:377-402, 425-436, 892-902: focus now goes to the first focusable of the innermost surviving ancestor; the rebuild here destroys every child, so that ancestor is still the PrivacySettings node`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/privacy\_settings.rs:208-219, 820-823; crates/teksilo-core/src/widget\_tree/layout\_impl.rs:377-402, 425-436, 892-902
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/privacy\_settings.rs:208-219, 820-823; crates/teksilo-core/src/widget\_tree/layout\_impl.rs:377-402, 425-436, 892-902
 - **Evidence (`261a218f`):**
   - `Space on Accept all: '+52.7 ms object:state-changed:focused 1 [toggle button] 'Anonymous usage metrics'', '+53.6 ms object:state-changed:focused 0 [push button] 'Accept all'', then defunct for every old node; ORCA SAYS 'Anonymous usage metrics toggle button pressed.'; FAIL 'focus ends on [push button] 'Accept all'' - 'focus moved to [toggle button] 'Anonymous usage metrics'' (3 of 3 runs)`
   - `Tab after Accept all: FAIL 'focus lands on [push button] 'Inspect data sent'' - '+19.4 ms object:state-changed:focused 1 [push button] 'Reject all'' (3 of 3 runs)`
@@ -173,7 +173,7 @@ The consent switch is not described by the line under its label, so moving onto 
   - `pass1 rest-telemetry-switch 'Shift+Tab back onto the switch': FAIL "Orca says 'Counts of which buttons'" - "Orca said: 'Anonymous usage metrics toggle button pressed.'"`
   - `pass2 rest-telemetry-switch 'Shift+Tab back onto the switch': '+31.9 ms object:state-changed:focused 1 [toggle button] 'Anonymous usage metrics'' / '+113.2 ms ORCA SAYS: 'Anonymous usage metrics toggle button pressed.''`
   - `crates/teksilo-widgets-dialogs/src/privacy_settings.rs:436-439: the toggle gets access_labelled_by(label_id) only; description_id is not linked`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/privacy\_settings.rs:436-439
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/privacy\_settings.rs:436-439
 - **Evidence (`261a218f`):**
   - `Shift+Tab back onto the switch: '+32.3 ms object:state-changed:focused 1 [toggle button] 'Anonymous usage metrics'' / ORCA SAYS 'Anonymous usage metrics toggle button pressed.'; FAIL "Orca says 'Counts of which buttons'" (2 of 2 runs of the final scenario; the earlier grab_focus return in runs 1-3 read the same)`
   - `tree-launch.txt: "[label] 'Counts of which buttons / menu items / shortcuts are used, plus app version and OS.'" beside "[toggle button] 'Anonymous usage metrics' {focusable}" with no desc`

@@ -3,7 +3,7 @@
 
 # Widget pointer inventory
 
-Every file under `crates/teksilo-widgets/src/` that carries pointer, gesture or hover
+Every file under `crates/teksilo-widgets*/src/` that carries pointer, gesture or hover
 code, with the touch-migration package that owned it. This was the checklist the
 control sweeps sized themselves from; it is now **closed** — every row is either
 migrated with a named test or carries a written no-change reason, and no row says
@@ -36,9 +36,9 @@ Marker columns show the supplementary two in *italics*.
 
 ```bash
 # reproduce the file list
-cd crates/teksilo-widgets/src
+cd crates
 grep -rlnE 'on_pointer_event|Pointer(Down|Up|Move|Enter|Leave)|on_tap|on_double_tap|on_triple_tap|on_long_press|on_drag|on_drop|on_swipe|on_hover|on_scroll|capture_pointer|hover_within|start_drag|DragPhase|TapEvent' \
-  --include=*.rs . | grep -v tests.rs | sort
+  --include=*.rs teksilo-widgets*/src | grep -v tests.rs | sort
 ```
 
 (The published table applies the comment and `#[cfg(test)]` filters the bare grep
@@ -213,7 +213,7 @@ callback with no pointer plumbing behind it.
 | `crates/teksilo-widgets-base/src/primitives/dead_zone.rs` | `on_tap`, `on_drag` | Sets `gesture_dead_zone(true)` plus a no-op `on_tap`/`on_drag` pair that absorbs a press on the wrapper's own bare area. A4 keeps the flag. | P08 — reviewed and **kept**: the flag governs whether an ancestor may enrol the subtree's press, the absorbers are what give the wrapper a gesture arena, and the arena is what stops the bubble for a press on its own bare area. Stated in the module's own touch section. |
 | `crates/teksilo-widgets-text/src/primitives/text_input_field.rs` | `on_pointer_event`, `on_double_tap`, `on_triple_tap`, `on_hover` | Installs the pointer handler set for the editable single-line surface; double/triple tap word and line selection; hover cursor. | P27 done |
 | `crates/teksilo-widgets-text/src/primitives/text_input_field/mouse.rs` | `PointerDown`, `PointerUp`, `PointerMove` | Press places the caret and latches a selection, move extends it, release ends it. | P27 done |
-| `crates/teksilo-widgets-base/src/primitives/text_widget.rs` | `on_pointer_event`, `PointerMove`, `PointerLeave`, `on_tap`, `on_hover` | Inline-link hit testing: `PointerMove` re-resolves the hovered link run and swaps the cursor, `PointerLeave` clears it, `on_tap` follows. | P24 done — **and it corrected this row**: the Ctrl gate is `rich_text/mouse.rs`'s, not this file's, so an inline link always followed a plain tap. Link runs are text-height and take WCAG 2.2 SC 2.5.8's *inline* exception, so they are neither raised to the floor nor reported as target regions. |
+| `crates/teksilo-widgets-base/src/primitives/text_widget.rs` | `on_pointer_event`, `PointerMove`, `PointerLeave`, `on_tap`, `on_hover` | Inline-link hit testing: `PointerMove` re-resolves the hovered link run and swaps the cursor, `PointerLeave` clears it, `on_tap` follows. | P24 done — **and it corrected this row**: the Ctrl gate is `crates/teksilo-widgets-editors/src/rich_text/mouse.rs`'s, not this file's, so an inline link always followed a plain tap. Link runs are text-height and take WCAG 2.2 SC 2.5.8's *inline* exception, so they are neither raised to the floor nor reported as target regions. |
 | `crates/teksilo-widgets-base/src/primitives/twist_arrow.rs` | `on_tap` | Tap the 12 dp chevron toggles a tree node's expansion. | P24 done |
 | `crates/teksilo-widgets-controls/src/radio_button.rs` | `on_tap`, `on_hover` | Tap selects; hover tint; 24 dp `MinSize` hit area around a 19 dp visual dot. | P24 done |
 | `crates/teksilo-widgets-controls/src/radio_tile.rs` | `on_tap`, `on_hover` | Tap the whole card selects the option; hover tint. 44 dp row height already. | P25 — **fixed**: the tile's pressed appearance was written by the `Space` path alone, and a tap by a contact left it resting `Hovered` with nothing on it. Now `bind_press_state` plus a kind-aware resting state. `a_press_on_a_radio_tile_shows_its_pressed_chrome` and `a_finger_tapping_a_radio_tile_leaves_it_untinted` (`tests/it/composite_touch.rs`). |

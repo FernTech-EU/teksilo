@@ -558,11 +558,14 @@ teksilo-core ← accesskit
     │
     ├── teksilo-platform ← winit, accesskit_winit  (+ teksilo-render)
     │
-teksilo-widgets (core, data, settings, telemetry, i18n, text,
-                 platform — the file-dialog and native-menu surfaces)
+teksilo-widgets-* (core, data, settings, telemetry, i18n, text,
+                   platform — the file-dialog and native-menu surfaces;
+                   nine member crates, base at the bottom)
+    ↑
+teksilo-widgets (the facade: re-exports every widget path)
     ↑
 teksilo-app (wires the text backend into Canvas, teksilo-text,
-             teksilo-widgets, teksilo-platform, teksilo-i18n,
+             teksilo-widgets-base, teksilo-platform, teksilo-i18n,
              teksilo-settings — auto-restores/saves window geometry;
              optionally teksilo-telemetry, teksilo-webview)
     ↑
@@ -573,7 +576,7 @@ teksilo (umbrella, re-exports)
 
 The RichTextEditor widget (in `teksilo-widgets`) reaches `text-document` and `text-typeset` through `teksilo-text`'s re-exports (`teksilo_text::text_document`, `teksilo_text::RichTextEngine`). The application owns the `TextDocument` instance and passes it to the widget — Teksilo never owns or wraps the document model. The application reaches the model directly for highlighter, cursors and import/export — through `teksilo::text_document`, or its own `text-document` dependency, which Cargo deduplicates.
 
-Platform-specific code (winit, wgpu, accesskit_winit) is confined to `teksilo-render` and `teksilo-platform`. `teksilo-widgets` links `teksilo-platform` for two trait surfaces (file dialogs, native menu), but the widget tree itself never touches a window or a GPU and stays headlessly testable.
+Platform-specific code (winit, wgpu, accesskit_winit) is confined to `teksilo-render` and `teksilo-platform`. The widget crates link `teksilo-platform` for two trait surfaces (file dialogs, native menu), but the widget tree itself never touches a window or a GPU and stays headlessly testable.
 
 ### 25.2 The teksilo Umbrella
 

@@ -140,7 +140,7 @@ A control that scrolls out of view and back is defunct to Orca, so focusing it a
   - `pass1 sceneetc-animkit '(scene) focus Toggle content': ORCA SAYS: 'Toggle content push button.'`
   - `pass2 sceneetc-animkit '(scene) focus Toggle content': ORCA SAYS: 'Toggle content push button.'`
   - `accesskit_atspi_common-0.21.0/src/adapter.rs:91-116: remove_node still emits StateChanged(Defunct, true) at 105; add_node (49-83) never clears it`
-- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/adapter.rs:49-116; accesskit\_consumer-0.39.1/src/filters.rs:54-90; Teksilo side: crates/teksilo-widgets/src/scroll\_area.rs:1305; the workaround: crates/teksilo-core/src/accessibility/adapter\_ids.rs:128-336, called from crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196
+- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/adapter.rs:49-116; accesskit\_consumer-0.39.1/src/filters.rs:54-90; Teksilo side: crates/teksilo-widgets-base/src/scroll\_area.rs:1305; the workaround: crates/teksilo-core/src/accessibility/adapter\_ids.rs:128-336, called from crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196
 - **Evidence (`261a218f`):**
   - `15:06:55.855995 object:state-changed:defunct 1 [push button] 'Hover or hold me'  (focus then on 'Toggle banner')`
   - `15:07:03.878074 object:children-changed:add 1 [panel] '' -> [push button] 'Hover or hold me'`
@@ -212,7 +212,7 @@ Corkboard: Tab into a card's prose lands on an unnamed 'section', Tab writes a t
   - `pass1 sceneetc-corkboard-cards 'Shift+Tab back to the first card's prose': ORCA SAYS: 'Act I — Opening panel.' / ORCA SAYS: 'entry zz\tAn ordinary morning. '`
   - `pass1 sceneetc-corkboard-cards 'Shift+Tab to the first card': FAIL focus lands on [panel] 'Act I — Opening': no focus change on the bus in this act`
   - `pass2 sceneetc-corkboard-cards: the same in every act`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/rich\_text.rs:3886 (the focusable wrapper), 4321-4336 (GenericContainer role, now with accessibility\_proxy to the body); crates/teksilo-widgets/src/rich\_text/keyboard.rs:430-500; crates/teksilo-scene/src/scene\_card.rs:995-1012
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/rich\_text.rs:3886 (the focusable wrapper), 4321-4336 (GenericContainer role, now with accessibility\_proxy to the body); crates/teksilo-widgets-editors/src/rich\_text/keyboard.rs:430-500; crates/teksilo-scene/src/scene\_card.rs:995-1012
 - **Evidence (`261a218f`):**
   - `15:05:37.776899 object:state-changed:focused 1 [section] ''  / ORCA 15:05:37.851680 SPEECH OUTPUT: 'section.'`
   - `15:05:41.655266 object:text-changed:insert 0 [entry] ''  'z'  (focus path ...02035801260032, entry paths ...12743370457088 and ...13843561447424)`
@@ -445,7 +445,7 @@ SegmentedControl's current segment is read as 'not selected radio button'
   - `pass1 sceneetc-touch-density 'Right arrow: switch to Comfortable': ORCA SAYS: 'Comfortable.' / ORCA SAYS: 'selected radio button'`
   - `pass2 sceneetc-touch-density: the same speech in both acts`
   - `pass1 sceneetc-previewer-nav tree-Enter-on-the-navigator-row.txt: [radio button] 'Themed' {checkable,checked} attrs={'posinset': '1', 'setsize': '4'}`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/segmented\_control/cell.rs:284-294
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/segmented\_control/cell.rs:284-294
 - **Evidence (`261a218f`):**
   - `15:06:03.487573 object:state-changed:focused 1 [radio button] 'Compact'`
   - `ORCA 15:06:03.546392 SPEECH OUTPUT: 'Compact.'  / 15:06:03.546416 SPEECH OUTPUT: 'not selected radio button'`
@@ -571,7 +571,7 @@ A live progress bar is announced again every time it scrolls into view
   - `pass1 sceneetc-animkit 'Tab from Toggle Fade to the next control (scrolls the Loading bar in)': +35.0 ms object:announcement [progress bar] 'Loading' text='Loading' / +46.2 ms object:state-changed:focused 1 [push button] 'Hover or hold me' / ORCA SAYS (CUT): 'Loading'`
   - `pass1 same act: observed Orca's 'Loading' was cut by a stop 76 ms in (estimated)`
   - `pass2 same act: +38.8 ms object:announcement [progress bar] 'Loading' text='Loading' / +40.8 ms object:state-changed:focused 1 [push button] 'Hover or hold me' / ORCA SAYS (CUT): 'Loading' / observed Orca's 'Loading' was cut by a stop 70 ms in (estimated)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/progress\_bar.rs:296-309; crates/teksilo-widgets-controls/src/spinner.rs:191-197; accesskit\_atspi\_common-0.21.0/src/adapter.rs:72-78; accesskit\_windows-0.35.1/src/adapter.rs:313-323
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/progress\_bar.rs:296-309; crates/teksilo-widgets-controls/src/spinner.rs:191-197; accesskit\_atspi\_common-0.21.0/src/adapter.rs:72-78; accesskit\_windows-0.35.1/src/adapter.rs:313-323
 - **Evidence (`261a218f`):**
   - `+30.6 ms object:announcement [progress bar] 'Loading' text='Loading'`
   - `+31.2 ms object:state-changed:focused 1 [push button] 'Hover or hold me'`
@@ -925,7 +925,7 @@ touch-playground list rows carry an \[unknown\]-role child that repeats the row'
   - `pass1 tabwalk-touch-playground tree-launch.txt:36-37 [list item] 'Row 1' {selectable} attrs={'posinset': '1', 'setsize': '50'} > [unknown] 'Row 1' attrs={'setsize': '50'}`
   - `pass2 tabwalk-touch-playground tree-launch.txt:36-37: the same`
   - `pass1 and pass2 sceneetc-touch-density launch audit: unknown-role: [unknown] 'Row 1' ... 'Row 20': a node whose role the adapter could not map`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/standard\_item.rs:916-935
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/standard\_item.rs:916-935
 - **Evidence (`261a218f`):**
   - `{'name': 'Row 1', 'role': 'unknown', 'attributes': {'setsize': '50'}, 'interfaces': ['Accessible', 'Component']}`
   - `audit: unknown-role: [unknown] 'Row 1': a node whose role the adapter could not map`

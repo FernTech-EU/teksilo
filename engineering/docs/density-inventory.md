@@ -107,7 +107,7 @@ the floor that governs hit boxes, and the paint has to move.
 Dimensions live in **three** homes, and P20 has to reach all three:
 
 1. `MinSize::new(w, h)` call sites — the existing hit-area pattern (§1).
-2. `crates/teksilo-widgets/src/styles/recipe_*_style.rs` — the 39 default Tier-3
+2. `crates/teksilo-widgets-*/src/styles/recipe_*_style.rs` — the 39 default Tier-3
    recipes, whose module constants are the real dimension table for every themable
    widget (§2).
 3. `const … : f32` in the widget modules themselves, plus the theme presets'
@@ -139,16 +139,15 @@ Two treatments recur and mean something specific:
 grep -rn "MinSize::new" --include=*.rs crates/ | wc -l                        # 40
 
 # §2 — recipe files, and the one carrying a min_size field
-ls crates/teksilo-widgets/src/styles/recipe_*_style.rs | wc -l                # 39
-grep -rln "min_size" crates/teksilo-widgets/src/styles/recipe_*_style.rs      # 1 file
+ls crates/teksilo-widgets*/src/styles/recipe_*_style.rs | wc -l               # 39
+grep -rln "min_size" crates/teksilo-widgets*/src/styles/recipe_*_style.rs     # 1 file
 grep -rnE '^\s*(pub )?const [A-Z_0-9]+: f32' \
-     crates/teksilo-widgets/src/styles/recipe_*_style.rs | wc -l              # 233
+     crates/teksilo-widgets*/src/styles/recipe_*_style.rs | wc -l             # 233
 
 # §3 — widget-module constants outside styles/
-cd crates/teksilo-widgets/src
-grep -rnE '^\s*pub const [A-Z_0-9]+: f32' --include=*.rs . \
+grep -rnE '^\s*pub const [A-Z_0-9]+: f32' --include=*.rs crates/teksilo-widgets*/src \
   | grep -v '/styles/' | grep -v 'tests.rs' | wc -l                           # 53
-grep -rnE '^\s*const [A-Z_0-9]+: f32' --include=*.rs . \
+grep -rnE '^\s*const [A-Z_0-9]+: f32' --include=*.rs crates/teksilo-widgets*/src \
   | grep -v '/styles/' | grep -v 'tests.rs' | wc -l                           # 113
 
 # §4 — theme presets and the previewer UI
@@ -213,7 +212,7 @@ they were considered and dismissed, not missed.
 | 37 non-test `MinSize::new` sites | **29** production sites (40 total) | 37 = 40 minus the three sites in files *named* `tests.rs`. It does not exclude the five sites inside inline `#[cfg(test)]` modules (`button.rs:1287-1288`, `popover_widget.rs:907`, `min_size.rs:226`/`:238`, `scroll_bar.rs:868`) nor the two doc-comment occurrences (`min_size.rs:22`, `scroll_area.rs:25`). |
 | exactly one recipe has `min_size` | **confirmed** — `recipe_button_style.rs` only | The field is on `ButtonRecipe`; three variant constructors set it (lines 267, 298, 325), all to `Size::new(72.0, 24.0)`. |
 | ~53 dimension constants in widget modules | **53** `pub const … : f32` outside `styles/`, of which **50 are dimensions** | The three non-dimensions are `shadow.rs:46/48/50` (`DENSITY_TOOLTIP` / `DENSITY_SURFACE` / `DENSITY_DIALOG`, unitless elevation multipliers). The 53 figure is exact but it is the *public* subset — a further **113** private `const … : f32` (112 after dropping one in-function alias) live in the same modules and P20 must touch them too (§3b): they hold the splitter gutter, the dock gutter, every `SCROLLBAR_THICKNESS`, the five auto-scroll `EDGE` / `MAX_VELOCITY` copies and the text-drag threshold. |
-| ~276 `pub const` f32 in teksilo-widgets | **278** `pub const … : f32`, of which 225 are in `styles/` | `grep -rnE 'pub const [A-Z_0-9]+: f32' --include=*.rs crates/teksilo-widgets/src \| wc -l` |
+| ~276 `pub const` f32 in teksilo-widgets | **278** `pub const … : f32`, of which 225 are in `styles/` | `grep -rnE 'pub const [A-Z_0-9]+: f32' --include=*.rs crates/teksilo-widgets*/src \| wc -l` |
 
 ## Corrections P20 made to this document
 

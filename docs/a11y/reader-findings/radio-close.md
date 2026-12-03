@@ -157,7 +157,7 @@ The message box title is spoken twice as the dialog opens, the first time cut af
   - `pass2 radioclose-close-title same act: '+34.6 ms object:announcement [alert] 'Close window?' text='Close window?'' / '+36.4 ms object:state-changed:focused 1 [push button] 'Save'' / '+46.6 ms ORCA SAYS (CUT): 'Close window?'' / '+97.9 ms ORCA SAYS: 'alert Close window?''; observed: 'Orca's 'Close window?' was cut by a stop 51 ms in (estimated)'`
   - `pass2 radioclose-sugar-button 'Space on Close window (can_close)': '+34.9 ms object:announcement [alert] 'Close this window?' text='Close this window?'' / '+36.0 ms object:state-changed:focused 1 [push button] 'No''`
   - `every box opening in this group's runs (close-escape, close-twice, close-again, behind-modal-*, space-leak) carries the same observation: 'Close window?' reached the bus 1.2 to 18.7 ms before the act's focus change`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/message\_box.rs:1115-1124 (set\_live at 1122), 1129-1131 (initial\_focus\_hint)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/message\_box.rs:1115-1124 (set\_live at 1122), 1129-1131 (initial\_focus\_hint)
 - **Evidence (`261a218f`):**
   - `radioclose-close-title-20260925-140258-4176546: "+45.0 ms object:announcement [alert] 'Close window?' text='Close window?'" / "+47.0 ms object:state-changed:focused 1 [push button] 'Save'" / "+59.2 ms ORCA SAYS (CUT): 'Close window?'" / "+121.4 ms ORCA SAYS: 'alert Close window?'" / "FAIL  Orca says 'Close window?' exactly 1 time(s)"`
   - `same run, observed: "'Close window?' reached the bus 2.0 ms before the act's focus change, which Orca interrupts to read the new focus"`
@@ -191,7 +191,7 @@ Radio group membership is not exported on AT-SPI: Orca repeats the group name on
   - `pass2 radioclose-tile-row 'Tab into Project format': '+889.0 ms ORCA SAYS: 'Project format panel.'' / '+889.0 ms ORCA SAYS: 'Project format.''`
   - `pass1 and pass2 radioclose-tile-tree: 'FAIL  [radio button] 'Single file' has a member-of relation' / '[radio button] 'Single file' relations={}'; 'pass  each tile says its position'`
   - `source: accesskit_atspi_common-0.21.0/src/node.rs:972-989 relation_set inserts only RelationType::ControllerFor; node.rs:228 Role::RadioGroup => AtspiRole::Panel`
-- **Where (`c198e4d1`):** upstream: accesskit\_atspi\_common-0.21.0/src/node.rs:972-989 (Teksilo side correct at crates/teksilo-widgets/src/radio\_tile.rs:778-784)
+- **Where (`c198e4d1`):** upstream: accesskit\_atspi\_common-0.21.0/src/node.rs:972-989 (Teksilo side correct at crates/teksilo-widgets-controls/src/radio\_tile.rs:778-784)
 - **Evidence (`261a218f`):**
   - `radioclose-tile-row-20260925-135127-4005518, "== Right: Bundle": "+6.6 ms object:state-changed:focused 1 [radio button] 'Bundle'" / "+101.9 ms ORCA SAYS: 'Project format.'" / "+101.9 ms ORCA SAYS: 'Bundle.'" / "FAIL  Orca does not say 'Project format'" / "Orca said: 'Project format.'"`
   - `radioclose-tile-list-20260925-141702-250141 orca-debug.out: "14:17:18.531965 - EVENT MANAGER: object:state-changed:focused for [radio button: 'None'] in [application: 'radio-tile'] (1, 0, 0)" then "14:17:18.576387 - SPEECH OUTPUT: 'Template.'" / "14:17:18.576421 - SPEECH OUTPUT: 'None.'"; report: Home, End, Up and Down each "FAIL  Orca does not say 'Template'"`

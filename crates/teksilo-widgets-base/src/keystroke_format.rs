@@ -96,7 +96,7 @@ fn modifier_labels(modifiers: Modifiers) -> Vec<String> {
 #[cfg(not(target_os = "macos"))]
 fn modifier_labels(modifiers: Modifiers) -> Vec<String> {
     // Modifier labels come from framework locale bundles
-    // (`crates/teksilo-widgets/locales/*.ftl`) so apps get "Strg+S" in
+    // (`crates/teksilo-widgets-base/locales/*.ftl`) so apps get "Strg+S" in
     // German, "Ctrl+S" in English, etc. The macro validates these keys at
     // compile time.
     let mut out = Vec::new();
@@ -139,7 +139,7 @@ pub(crate) fn key_label(key: Key) -> String {
 #[doc(hidden)]
 pub fn key_label(key: Key) -> String {
     // Named-key labels come from framework locale bundles
-    // (`crates/teksilo-widgets/locales/*.ftl`) so apps see "Entrée"
+    // (`crates/teksilo-widgets-base/locales/*.ftl`) so apps see "Entrée"
     // in French, "Enter" in English, etc. Letters, digits, the
     // `Character(_)` catch-all and F1..F24 use `Key::Display`:
     // those names are universal across Latin-script locales.

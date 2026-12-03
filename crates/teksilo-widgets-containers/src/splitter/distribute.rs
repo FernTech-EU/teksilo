@@ -526,7 +526,7 @@ mod tests {
 
 /// Property tests for [`distribute`], the pure N-pane sizing engine.
 ///
-/// **Why inline, not `crates/teksilo-widgets/tests/`**: `distribute` is a
+/// **Why inline, not `crates/teksilo-widgets-containers/tests/`**: `distribute` is a
 /// `pub fn`, but the module that declares it (`mod distribute;` in
 /// `splitter.rs`, line ~33) is private, and `splitter.rs`'s `pub use
 /// self::model::{...}` re-export list does not include `distribute` itself
@@ -535,7 +535,7 @@ mod tests {
 /// integration-test crate under `tests/`, and the task rules forbid loosening
 /// visibility just to make a test reachable. This lives as a sibling of the
 /// existing `#[cfg(test)] mod tests` in the same file instead, reached via
-/// `cargo test -p teksilo-widgets --lib splitter::distribute::proptests`.
+/// `cargo test -p teksilo-widgets-containers --lib splitter::distribute::proptests`.
 ///
 /// **Why proptest for this function specifically**: `distribute` is a pure,
 /// total function (`no `Signal`/model mutation, no `Result`, no
@@ -598,7 +598,7 @@ mod tests {
 /// dependent inputs" rule.
 ///
 /// Override the per-property case count with `PROPTEST_CASES=N cargo test
-/// -p teksilo-widgets --lib splitter::distribute::proptests`.
+/// -p teksilo-widgets-containers --lib splitter::distribute::proptests`.
 #[cfg(test)]
 mod proptests {
     use super::*;

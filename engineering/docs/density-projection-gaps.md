@@ -21,7 +21,7 @@ instead of joining the pile.
 
 ## How the set is derived
 
-Scope: `crates/teksilo-widgets/src/styles/*.rs`. A field is **projected** when it
+Scope: `crates/teksilo-widgets*/src/styles/*.rs`. A field is **projected** when it
 is initialised in a struct literal whose initialiser expression mentions `dp(`,
 `spacing(` or `density_min_size(`. A projected field counts as **read** when the
 token `recipe.<field>` — optionally `self.recipe.`, or with the binding named

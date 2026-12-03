@@ -303,7 +303,7 @@ The ChartStyle and chart-kind toggles say the selected option is 'not selected'
   - `pass1 fix-segmented-charts 'Right: Lines': pass [radio button] 'Lines' is checked; pass [radio button] 'Bars' is not checked; pass no object:selection-changed event from [*] '*'`
   - `pass1 tabwalk-chart-demo tree-launch.txt: [radio button] 'Bars' {checkable,checked}`
   - `pass1 charts-bar-keys 'launch': the only speech is ORCA SAYS: 'Teksilo — Chart Demo frame.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/segmented\_control/cell.rs:285-294 (RadioButton with set\_toggled, no set\_selected)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/segmented\_control/cell.rs:285-294 (RadioButton with set\_toggled, no set\_selected)
 - **Evidence (`261a218f`):**
   - `tabwalk-chart-demo-20260925-135407-4053592/report.txt 'Tab 3': 'object:state-changed:focused 1 [radio button] 'Default'', 'ORCA SAYS: 'Default.'', 'ORCA SAYS: 'not selected radio button''`
   - `charts-style-toggle-20260925-141053-145354 'Right: Gradient theme': 'object:state-changed:selected 1 [radio button] 'Gradient theme'', 'SAYS: 'Gradient theme.'', 'SAYS: 'not selected radio button''`
@@ -513,7 +513,7 @@ The chart-kind control ('Bars') goes silent once the reader has visited the live
   - `pass1 verify-charts-quiet-donut 'Tab six times to the chart kind': +1005.4 ms object:state-changed:focused 1 [radio button] 'Bars', +1255.9 ms ORCA SAYS: 'Bars.'`
   - `pass2 verify-charts-quiet-donut 'Tab six times to the chart kind': +1037.4 ms ORCA SAYS: 'Bars.', +1037.5 ms ORCA SAYS: 'selected radio button'`
   - `orca-debug.out of all four runs: 0 'Ignoring defunct' lines`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/scroll\_area.rs:1305 (clips\_children, unchanged) together with crates/teksilo-core/src/accessibility/adapter\_ids.rs:128 (a new id for a node that comes back)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/scroll\_area.rs:1305 (clips\_children, unchanged) together with crates/teksilo-core/src/accessibility/adapter\_ids.rs:128 (a new id for a node that comes back)
 - **Evidence (`261a218f`):**
   - `verify-charts-reshown-visited-20260925-145257-1104833 events.jsonl: '14:53:07.768831 object:state-changed:defunct 1 radio button 'Bars'', '14:53:07.773449 object:children-changed:remove panel '' -> panel ...8540050432', later '14:53:49.402376 object:children-changed:add panel '' -> panel ...8540050432' (same path)`
   - `same run 'Shift+Tab twice to the chart kind (scrolled out and back)': '+240.4 ms object:state-changed:focused 1 [radio button] 'Bars'', 'FAIL Orca says 'Bars'' 'Orca unheard', '14:54:09.524382 EVENT MANAGER: Ignoring defunct object: [radio button: 'Bars']'; next act 'Right: Lines': 'Lines.' spoken`

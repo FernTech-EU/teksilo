@@ -767,7 +767,7 @@ fn typing_inside_a_link_still_raises_a_text_change() {
 }
 
 /// What the walk and a Tab press cost on a document with many links. A
-/// measurement to read, not a gate: `cargo test -p teksilo-widgets --lib
+/// measurement to read, not a gate: `cargo test -p teksilo-widgets-editors --lib
 /// links_cost -- --ignored --nocapture`.
 #[test]
 #[ignore = "measurement, prints the cost of the walk and of Tab with 2000 links"]

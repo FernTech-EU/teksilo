@@ -14,12 +14,13 @@ editors, timeline views, CAD canvases, simple maps — where content is
 free-positioned at scene coordinates instead of placed by a layout
 algorithm.
 
-The crate sits at the same tier as `teksilo-widgets` and depends on it
-(alongside `teksilo-core`, `teksilo-canvas`, `teksilo-tokens`,
-`teksilo-data` and `teksilo-i18n`): the widget catalog is both the
-heavyweight tier's content and what renders lightweight-item tooltips.
-`teksilo-widgets` does not depend on `teksilo-scene`, so the edge is
-acyclic.
+The crate sits at the same tier as `teksilo-widgets` and depends on its base
+crate, `teksilo-widgets-base` (alongside `teksilo-core`, `teksilo-canvas`,
+`teksilo-tokens`, `teksilo-data` and `teksilo-i18n`): the base's primitives,
+card, scroll bar and tooltip render the scene's chrome and lightweight-item
+tooltips, and the heavyweight tier's content can be any widget, which the
+application brings. No widget crate depends on `teksilo-scene`, so the edge
+is acyclic.
 
 ---
 

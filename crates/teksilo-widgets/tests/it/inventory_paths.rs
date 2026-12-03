@@ -30,7 +30,7 @@ fn repo_root() -> PathBuf {
 /// Pull every backtick-quoted token that looks like a repo-relative Rust source
 /// path out of one markdown document.
 ///
-/// The inventories quote paths as `` `crates/teksilo-widgets/src/button.rs` ``.
+/// The inventories quote paths as `` `crates/teksilo-widgets-controls/src/button.rs` ``.
 /// Anything inside backticks that starts with `crates/` and ends with `.rs` is a
 /// claim about the tree and gets checked; everything else (identifiers, method
 /// names, token names) is ignored.

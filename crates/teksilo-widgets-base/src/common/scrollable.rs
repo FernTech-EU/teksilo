@@ -43,7 +43,7 @@
 //! existing call site and every existing test keeps the path it had. The
 //! distinction is load-bearing rather than cosmetic, and is pinned by
 //! `a_trackpad_stream_takes_the_wheel_path_and_not_the_kinetic_one`
-//! (`tests/it/scrollables_touch.rs`): a trackpad stream carries the same
+//! (teksilo-widgets-collections' `tests/it/scrollables_touch.rs`): a trackpad stream carries the same
 //! `Began`/`Changed`/`Ended` phases a synthesised pan does, so a phase test
 //! would route a pointing device into the kinetic path and start tracking
 //! velocity for a contact that will never lift.

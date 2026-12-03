@@ -61,7 +61,7 @@ Orca goes silent on any control the reader has already met once its page is reop
   - `pass1 verify-catalog-b-datetime-reopen 'after reopening, Tab 24 (Tab)': '+226.3 ms ORCA SAYS: 'Start date entry __/__/____''; all 27 stops after reopening were spoken`
   - `pass1 and pass2 catalog-b-menus 'after reopening, Tab 4 (Tab)': 'ORCA SAYS: 'File.''`
   - `no 'Ignoring defunct object' line for a returning control in any orca-debug.out of this group's runs`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/adapter\_ids.rs:128 (AdapterIds::deliver hands a node that comes back a new id); crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196 (deliver\_accessibility); crates/teksilo-core/src/accessibility.rs:1991-1996 (widget\_id\_to\_node\_id, still the tree's own id); crates/teksilo-widgets/src/scroll\_area.rs:1305; accesskit\_atspi\_common-0.21.0/src/adapter.rs:49-110 (add\_node still never clears Defunct)
+- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/adapter\_ids.rs:128 (AdapterIds::deliver hands a node that comes back a new id); crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196 (deliver\_accessibility); crates/teksilo-core/src/accessibility.rs:1991-1996 (widget\_id\_to\_node\_id, still the tree's own id); crates/teksilo-widgets-base/src/scroll\_area.rs:1305; accesskit\_atspi\_common-0.21.0/src/adapter.rs:49-110 (add\_node still never clears Defunct)
 - **Evidence (`261a218f`):**
   - `text-return, round 2 (report.txt): '+1669.0 ms object:state-changed:focused 1 [entry] 'Username'' then 'FAIL  Orca says 'Username' / Orca unheard: 'Username''; orca-debug.out: '13:00:26.077787 - EVENT MANAGER: Ignoring defunct object: [entry: 'Username']'`
   - `text census, hiding the page ('Up to the Scene tab'): '+62.0 ms object:state-changed:defunct 1 [entry] 'Username''; after reopening, Tab 4: '+24.5 ms object:state-changed:focused 1 [entry] 'Username'' and Orca '13:16:45.637097 - EVENT MANAGER: Ignoring defunct object: [entry: 'Username']' (c4/catalog-b-text-20260925-131556-2722724)`
@@ -104,7 +104,7 @@ RichTextEditor: focus lands on an unnamed 'section' wrapper, so Orca never reads
   - `pass2 catalog-b-richtext-documents 'Ctrl+Tab to the read-only viewer': '+115.3 ms object:text-caret-moved [document frame] ''', '+262.5 ms ORCA SAYS: 'document frame Read-only viewer.''`
   - `pass2 catalog-b-richtext-documents 'ctrl+End in the viewer': '+270.6 ms ORCA SAYS: 'teksilo-scene''`
   - `pass1 and pass2 catalog-b-richtext-documents 'Tab into the editor': 'FAIL  the stop has a name / focus on [entry] '''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/rich\_text.rs:3886 (the wrapper still takes the keys), rich\_text.rs:4321-4336 (the wrapper is a GenericContainer and accessibility\_proxy publishes focus and name on the body), rich\_text.rs:325-336 (RichTextEditor::label)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/rich\_text.rs:3886 (the wrapper still takes the keys), rich\_text.rs:4321-4336 (the wrapper is a GenericContainer and accessibility\_proxy publishes focus and name on the body), rich\_text.rs:325-336 (RichTextEditor::label)
 - **Evidence (`261a218f`):**
   - `f1 richtext-documents 'Tab into the editor': '+1776.8 ms object:state-changed:focused 1 [section] ''' ; orca-debug.out '13:09:58.776657 - SPEECH OUTPUT: 'section.''`
   - `'Down in the editor' x3 and 'ctrl+End in the editor': 'FAIL  a object:text-caret-moved event from [*] '*' / no object:text-caret-moved event from [*] '*'' and 'Orca said nothing'`
@@ -215,7 +215,7 @@ ColorPicker: the seven channel spin boxes (R, G, B, A, H, S, V) have no accessib
   - `pass1 tabwalk-widget-catalog-color 'Tab 18' to 'Tab 24': '136 spin button.', '68 spin button.', '187 spin button.', '255 spin button.', '274 spin button.', '64 spin button.', '73 spin button.'`
   - `pass1 catalog-b-color-channels launch tree audit: 'unnamed-control: [spin button] '': a focusable spin button with no name (its text is '136')'`
   - `pass1 catalog-b-color-channels 'Up on the R channel': '+125.4 ms ORCA SAYS: '138''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/color\_picker.rs:862-987
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/color\_picker.rs:862-987
 - **Evidence (`261a218f`):**
   - `color census first walk 'Tab 11..17': focus=[spin button] '' and orca-debug.out '13:10:18.157288 - SPEECH OUTPUT: '137 spin button.'', '13:10:26.237797 - SPEECH OUTPUT: '66 spin button.'' (color-channels)`
   - `color-channels 'Tab on to the R channel': 'FAIL  the spin box is named for its channel / focus on [spin button] '''`
@@ -250,7 +250,7 @@ ColorPicker: a live region over the whole picker floods 27 names when it appears
   - `pass1 catalog-b-color-fr 'activate Français': 15 whole utterances from '+280.7 ms ORCA SAYS: 'Nuance #5C5CD4'' to '+645.7 ms ORCA SAYS: 'Sélecteur de couleur''`
   - `pass2 catalog-b-color-fr 'activate Français': 15 whole utterances from '+311.9 ms ORCA SAYS: 'Nuance #E84D3D'' to '+607.1 ms ORCA SAYS: 'Nuance #F5F5F5''`
   - `pass1 catalog-b-color-channels 'Enter in the swatch grid': '+54.1 ms object:text-changed:insert [entry] 'Hex' text='F5D445'', no object:announcement, 'FAIL  Orca says one of ['Color changed', '#']' (pass2 the same)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/color\_picker.rs:813-832; accesskit\_atspi\_common-0.21.0/src/adapter.rs:72-77 (a live node's name announced on add)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/color\_picker.rs:813-832; accesskit\_atspi\_common-0.21.0/src/adapter.rs:72-77 (a live node's name announced on add)
 - **Evidence (`261a218f`):**
   - `color census launch: 135 object:announcement lines in report.txt, e.g. '+2341.7 ms object:announcement [slider] 'Hue' text='Hue'', '+2360.1 ms object:announcement [push button] 'Swatch #F5F5F5' text='Swatch #F5F5F5'', '+2361.3 ms object:announcement [label] 'S' text='S''`
   - `menus census 'Up to the Color tab': Orca said (all cut) 'Selected color', 'Swatch #F5F5F5', 'Swatch #0F0F0F', 'Hue', 'R', 'Color presets', ... 27 names, then 'Color page tab.'`
@@ -284,7 +284,7 @@ ColorPicker swatch grid: arrows move an index nothing exposes, and Enter picks a
   - `pass2 catalog-b-color-channels 'Right in the swatch grid, 2': the same`
   - `pass2 catalog-b-color-channels 'Enter in the swatch grid': 'FAIL  Orca says one of ['Color changed', '#'] / Orca said nothing'`
   - `pass1 tabwalk-widget-catalog-color 'Tab 25': 'ORCA SAYS: 'Color presets.''; 'Tab 26' to 'Tab 37': 'Swatch #E84D3D push button.' through 'Swatch #F5F5F5 push button.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/color\_picker/swatch\_grid.rs:125-225
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/color\_picker/swatch\_grid.rs:125-225
 - **Evidence (`261a218f`):**
   - `color-channels 'Right in the swatch grid, 1' and '2': 'FAIL  a object:active-descendant-changed event from [*] '*' / no object:active-descendant-changed event from [*] '*'', 'Orca unheard: 'Swatch'' (2 of 2 runs)`
   - `'Enter in the swatch grid': '+65.0 ms object:text-changed:insert [entry] 'Hex' text='F5D445'' and 'Orca said nothing'`
@@ -316,7 +316,7 @@ Saturation/brightness area: its position is not exposed on AT-SPI, so focus read
   - `pass2 catalog-b-color-channels, same act: '+130.8 ms ORCA SAYS: 'Saturation and brightness panel.'' and the same FAIL`
   - `pass1 catalog-b-color-channels 'Right on the saturation/brightness area': '+32.1 ms object:announcement [status bar] 'Saturation 65%, brightness 73%'', '+49.0 ms ORCA SAYS: 'Saturation 65%, brightness 73%''`
   - `pass2 catalog-b-color-channels, same act: '+69.0 ms ORCA SAYS: 'Saturation 65%, brightness 73%''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/color\_picker/hsv\_canvas.rs:384-400 (position as a string value on a Group), hsv\_canvas.rs:238-242 (the arrow announcement)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/color\_picker/hsv\_canvas.rs:384-400 (position as a string value on a Group), hsv\_canvas.rs:238-242 (the arrow announcement)
 - **Evidence (`261a218f`):**
   - `color-channels 'Tab to the saturation/brightness area': '13:10:01.903430 - SPEECH OUTPUT: 'Saturation and brightness panel.'' and 'FAIL  Orca says one of ['64%', '64 %', '64 percent']' (2 of 2 runs, and c5 color census)`
   - `'Right on the saturation/brightness area': '+199.1 ms object:announcement [status bar] 'Saturation 65%, brightness 73%' text='Saturation 65%, brightness 73%'' then '13:10:05.703101 - EVENT MANAGER: Ignoring defunct object: [DEAD]' (the announcer, path /org/a11y/atspi/accessible/0/18446744073709551616)`
@@ -347,7 +347,7 @@ Accessible names stay English in a French UI: chart names, 'Chart legend', the H
   - `pass2 catalog-b-charts-fr 'Tab to the first chart, in French': '+1716.2 ms ORCA SAYS: 'Bar chart: 3 series, 4 categories document frame.''`
   - `pass1 catalog-b-color-fr tree after the switch: '[entry] 'Couleur de marque'' > '[entry] 'Brand color''; '[panel] 'Saturation and brightness''; '[slider] 'Hue''; '[slider] 'Opacity''; '[push button] 'Scroll tabs down' desc='Scroll tabs down''`
   - `pass2 catalog-b-color-fr 'Right on the saturation/brightness area, in French': '+50.8 ms ORCA SAYS: 'Saturation 65%, brightness 73%''`
-- **Where (`c198e4d1`):** crates/teksilo-charts/src/bar\_chart.rs:783-786, line\_chart.rs:774-777, pie\_chart.rs:714, legend.rs:639-640; crates/teksilo-widgets/src/color\_picker/hsv\_canvas.rs:238-242, 395; color\_picker.rs:534, 546; tab\_widget/bar.rs:2736, 2817
+- **Where (`c198e4d1`):** crates/teksilo-charts/src/bar\_chart.rs:783-786, line\_chart.rs:774-777, pie\_chart.rs:714, legend.rs:639-640; crates/teksilo-widgets-pickers/src/color\_picker/hsv\_canvas.rs:238-242, 395; color\_picker.rs:534, 546; crates/teksilo-widgets-containers/src/tab\_widget/bar.rs:2736, 2817
 - **Evidence (`261a218f`):**
   - `charts-fr 'look at the charts' names after the switch': 'found [document frame] 'Bar chart: 3 series, 4 categories'', 'found [document frame] 'Line chart: 3 series, 4 points'', 'found [list] 'Chart legend'' (the page tab is already 'Graphiques')`
   - `charts-fr 'Tab to the first chart, in French': Orca said 'Bar chart: 3 series, 4 categories document frame.'`
@@ -385,7 +385,7 @@ Rich text: the document text runs blocks together with no separator, and lists l
   - `pass1 catalog-b-richtext-documents 'Tab into the editor': 'FAIL  the editor's text keeps its paragraphs apart / [entry] '': text='Type here — bold, italic, and code all work.editable bulletsecond bulletA blockquote you can edit.KnobValuemin_lines3max_lines10''`
   - `pass2 catalog-b-richtext-documents, same act: 'FAIL  the viewer's text keeps its headings and paragraphs apart / [document frame] '': text='Read-only viewerRichTextEditor::read_only renders a TextDocument without a caret. It supports selection, mouse-wheel scrolling, and keyboard''`
   - `pass1 catalog-b-richtext-documents tree-launch.txt: '[heading] '' > [label] 'Lists'' followed by '[heading] '' > [label] 'Blockquote'', with no list node between them`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/rich\_text/body/flow\_walk.rs:331-397
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/rich\_text/body/flow\_walk.rs:331-397
 - **Evidence (`261a218f`):**
   - `richtext-documents 'Tab into the editor': 'FAIL  the editor's text keeps its paragraphs apart / [entry] '': text='Type here — bold, italic, and code all work.editable bulletsecond bulletA blockquote you can edit.KnobValuemin_lines3max_lines10''`
   - `'FAIL  the viewer's text keeps its headings and paragraphs apart / [document frame] '': text='Read-only viewerRichTextEditor::read_only renders a TextDocument without a caret. It supports selection, mouse-wheel scrolling, and keyboard''`
@@ -415,7 +415,7 @@ DateEdit and TimeEdit: Tab lands on an unnamed inner entry, so the reader hears 
   - `pass2 catalog-b-datetime-fields 'Tab to the TimeEdit': '+128.3 ms ORCA SAYS: 'Time entry __:__ __'', 'pass  Orca says the stop's name'`
   - `pass1 verify-catalog-b-datetime-reopen 'first walk, Tab 21' and 'Tab 24': 'ORCA SAYS: 'Date entry __/__/____'', 'ORCA SAYS: 'Start date entry __/__/____''`
   - `pass1 tabwalk-widget-catalog-datetime tree-launch.txt: '[date editor] 'Date'' > '[entry] 'Date' {editable,focusable,selectable-text,single-line} attrs={'placeholder-text': '__/__/____'}'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/date\_edit.rs:868-881 (the inner field is labelled), date\_edit.rs:1116-1145 (accessibility\_proxy and the DateInput node)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/date\_edit.rs:868-881 (the inner field is labelled), date\_edit.rs:1116-1145 (accessibility\_proxy and the DateInput node)
 - **Evidence (`261a218f`):**
   - `datetime census first walk: 'Tab 18 (Tab): focus=[entry] '' | said=['entry __/__/____']', 'Tab 20 (Tab): focus=[entry] '' | said=['entry __:__ __']', 'Tab 21 ... focus=[date editor] 'Date' | said=['Date date editor.']'`
   - `orca-debug.out (datetime-fields): '13:12:22.350764 - SPEECH OUTPUT: 'entry __/__/____'', '13:12:34.884106 - SPEECH OUTPUT: 'entry __:__ __''`
@@ -446,7 +446,7 @@ ProgressBar and Spinner announce their labels whenever their page opens, ahead o
   - `pass1 catalog-b-indicators-open 'Down to Indicators, visit 4': '+58.2 ms ORCA SAYS (CUT): '60 %'', '+65.5 ms ORCA SAYS (CUT): 'Loading…'', '+117.1 ms ORCA SAYS: 'Indicators page tab.''`
   - `pass2 catalog-b-indicators-open visits 1 to 4: both labels cut on every visit, e.g. visit 2 '+85.8 ms ORCA SAYS (CUT): 'Loading…'', '+95.0 ms ORCA SAYS (CUT): '60 %''`
   - `pass1 catalog-b-text 'Down back to the Text tab': '+43.6 ms object:announcement [status bar] 'Use at least 8 characters'', '+80.9 ms ORCA SAYS (CUT): 'Use at least 8 characters''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/progress\_bar.rs:296-315; crates/teksilo-widgets-controls/src/spinner.rs:191-199
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/progress\_bar.rs:296-315; crates/teksilo-widgets-controls/src/spinner.rs:191-199
 - **Evidence (`261a218f`):**
   - `indicators-open 'Down to Indicators, visit 1': '+85.2 ms object:announcement [progress bar] 'Loading…' text='Loading…'', '+96.0 ms object:announcement [progress bar] '60 %' text='60 %'', '+99.5 ms object:state-changed:focused 1 [page tab] 'Indicators''; Orca: ''Loading…' was cut by a stop 144 ms in (estimated)'`
   - `visits 2-4: '12:58:19.000324 EVENT MANAGER: Ignoring defunct object: [progress bar: 'Loading…']', '12:58:19.015176 EVENT MANAGER: Ignoring defunct object: [progress bar: '60 %']'`
@@ -565,7 +565,7 @@ Wrapped text fields announce twice: HexColorInput and SearchField nest a named e
   - `pass2 catalog-b-text-fields 'Tab to the SearchField': '+160.0 ms ORCA SAYS: 'entry'', '+160.0 ms ORCA SAYS: 'entry Type a fruit — Apple, Banana, …''`
   - `pass1 catalog-b-text-fields 'type 'ap' into the SearchField': '+56.0 ms object:children-changed:add [entry] '' -> [list box] ''', '+112.7 ms ORCA SAYS: 'p'', 'FAIL  Orca says one of ['Apple', 'Apricot', 'suggestion', 'result']'`
   - `pass1 catalog-b-color tree-launch.txt: '[entry] 'Brand color' {editable,selectable-text,single-line}' > '[entry] 'Brand color' {editable,focusable,selectable-text,single-line}'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/hex\_color\_input.rs:599-620; search\_field.rs:772-805
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/hex\_color\_input.rs:599-620; crates/teksilo-widgets-fields/src/search\_field.rs:772-805
 - **Evidence (`261a218f`):**
   - `color census 'Tab 4': said=['Brand color entry #CC6633', 'Brand color entry #CC6633 selected.']; 'Tab 10': said=['Hex entry #8844BBFF', 'Hex entry #8844BBFF selected.']`
   - `text census 'Tab 7': focus=[entry] '' said=['entry', 'entry Type a fruit — Apple, Banana, …']`
@@ -595,7 +595,7 @@ Content below the fold is missing from the accessibility tree until it is scroll
   - `pass1 catalog-b-charts tree-launch.txt: the page ends '[label] 'PieChart (donut + center slot)'' then '[status bar] 'Status''`
   - `pass1 catalog-b-charts-marks 'Tab to the pie chart': '+35.4 ms object:state-changed:defunct 1 [document frame] 'Bar chart: 3 series, 4 categories'', '+36.5 ms object:children-changed:add [panel] '' -> [document frame] 'Pie chart: 5 slices''`
   - `pass2 catalog-b-charts-marks, same act: '+42.7 ms object:children-changed:add [panel] '' -> [document frame] 'Pie chart: 5 slices''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/scroll\_area.rs:1303-1306
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/scroll\_area.rs:1303-1306
 - **Evidence (`261a218f`):**
   - `tree-charts launch (v2/tree-charts/.../tree-launch.txt): the page ends '[label] 'PieChart (donut + center slot)'' then '[status bar] 'Status''`
   - `charts census 'Tab 7': '+69.9 ms object:children-changed:add [panel] '' -> [document frame] 'Pie chart: 5 slices''`
@@ -689,7 +689,7 @@ The colour of the ColorEdit trigger and of the picker's 'Selected color' well ne
 - **Evidence (`c198e4d1`):**
   - `pass1 catalog-b-color-channels 'Tab to the ColorEdit': '+2242.3 ms ORCA SAYS: 'Theme accent push button.'', 'FAIL  Orca says one of ['55AADD', '#55']'`
   - `pass2 tabwalk-widget-catalog-color 'Tab 12': 'ORCA SAYS: 'Theme accent push button.''; 'Tab 16': 'ORCA SAYS: 'Selected color push button.''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/color\_edit.rs:457-467; color\_picker/swatch.rs:363-381
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/color\_edit.rs:457-467; color\_picker/swatch.rs:363-381
 - **Evidence (`261a218f`):**
   - `color census 'Tab 5': said=['Theme accent push button.']; 'Tab 9': said=['Selected color push button.']`
   - `color-channels 'Tab to the ColorEdit': 'FAIL  Orca says one of ['55AADD', '#55']'`
@@ -716,7 +716,7 @@ Decorative chrome reaches AT: an unnamed separator after every SpinBox, and an e
 - **Evidence (`c198e4d1`):**
   - `pass1 catalog-b-color tree-launch.txt: '[spin button] '' ... value={'current': 136.0, ...' then '[separator] ''', seven times; '[entry] 'Hex'' > '[entry] 'Hex'', '[status bar] '''`
   - `pass1 catalog-b-text tree-launch.txt: '[entry] 'Username' ...' then '[status bar] '''; '[spin button] '' ...' then '[separator] '''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/styles/recipe\_spin\_box\_style.rs:76
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/styles/recipe\_spin\_box\_style.rs:76
 - **Evidence (`261a218f`):**
   - `color tree: '[spin button] '' ... value={'current': 136.0, ...}' then '[separator] '''`
   - `text tree: '[entry] 'Username' ...' then '[status bar] '''`
@@ -747,7 +747,7 @@ ColorEdit's popover is an unnamed dialog, and opening it replays the ColorPicker
   - `re-run 1 (17:57) verify-catalog-b-coloredit-popover 'Space opens its popover': '+188.3 ms object:children-changed:add [panel] '' -> [dialog] 'Theme accent'', '+269.8 ms ORCA SAYS: 'Hex'', seven names cut from '+288.0 ms ORCA SAYS (CUT): 'Cancel'' to '+415.9 ms ORCA SAYS (CUT): 'Opacity'', then '+1072.8 ms ORCA SAYS: 'Theme accent dialog''`
   - `re-run 2 (18:56) verify-catalog-b-coloredit-popover 'Space opens its popover': '+159.0 ms object:children-changed:add [panel] '' -> [dialog] 'Theme accent'', eight names cut from '+219.4 ms ORCA SAYS (CUT): 'Opacity'' to '+350.8 ms ORCA SAYS (CUT): 'Hue'', then '+522.9 ms ORCA SAYS: 'Theme accent dialog'', '+522.9 ms ORCA SAYS: 'Color picker panel.'', '+523.0 ms ORCA SAYS: 'Saturation and brightness panel.''`
   - `pass2 verify-catalog-b-coloredit-popover 'Tab to the ColorEdit': 'RunError: Tab never reached {'role': 'push button', 'name_startswith': 'Theme accent'}'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/popover\_widget.rs:641-649 (an unnamed surface is labelled by its trigger); crates/teksilo-widgets/src/color\_edit.rs:475-478; crates/teksilo-widgets/src/color\_picker.rs:813-832 (the live root behind the flood)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/popover\_widget.rs:641-649 (an unnamed surface is labelled by its trigger); crates/teksilo-widgets-pickers/src/color\_edit.rs:475-478; crates/teksilo-widgets-pickers/src/color\_picker.rs:813-832 (the live root behind the flood)
 - **Evidence (`261a218f`):**
   - `v1/verify-catalog-b-coloredit-popover-20260925-133513-3527996 report.txt 'Space opens its popover': '+86.9 ms object:announcement [panel] 'Color picker'' … '+93.3 ms object:announcement [push button] 'Done'', '+94.0 ms object:announcement [slider] 'Opacity'', '+94.8 ms object:children-changed:add [panel] '' -> [dialog] ''', '+95.7 ms object:state-changed:focused 1 [panel] 'Saturation and brightness''`
   - `same run orca-debug.out: '13:35:29.483073 - SPEECH OUTPUT: 'Cancel'', '13:35:29.602196 - NULL SPEECH: stop', '13:35:29.602274 - SPEECH OUTPUT: 'dialog'', '13:35:29.602305 - SPEECH OUTPUT: 'Color picker panel.''`
@@ -777,7 +777,7 @@ The rich-text editor and viewer are silent on every return visit, even on the sa
   - `pass1 verify-catalog-b-richtext-tab 'Ctrl+Tab to the viewer again': '+51.4 ms object:state-changed:focused 1 [document frame] ''', '+113.9 ms ORCA SAYS: 'document frame Read-only viewer.''`
   - `pass2 verify-catalog-b-richtext-tab, the same two acts: '+158.5 ms ORCA SAYS: 'entry \tType here — bold, italic, and '' and '+135.1 ms ORCA SAYS: 'document frame Read-only viewer.''`
   - `no 'Ignoring defunct object: [section]' in either run's orca-debug.out`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/rich\_text.rs:4321-4336 (accessibility\_proxy publishes focus on the body)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/rich\_text.rs:4321-4336 (accessibility\_proxy publishes focus on the body)
 - **Evidence (`261a218f`):**
   - `v1/verify-catalog-b-richtext-tab-20260925-133507-3514799 'Ctrl+Shift+Tab back to the editor': '+49.2 ms object:state-changed:defunct 1 [section] ''', '+49.6 ms object:state-changed:focused 1 [section] ''', 'FAIL Orca says something / Orca said nothing'; orca-debug.out '13:35:35.093460 - EVENT MANAGER: Ignoring defunct object: [section]'`
   - `same run 'Ctrl+Tab to the viewer again': '+38.2 ms object:state-changed:defunct 1 [section] ''', '+38.5 ms object:state-changed:focused 1 [section] ''', Orca said nothing; '13:35:39.334951 - EVENT MANAGER: Ignoring defunct object: [section]'`

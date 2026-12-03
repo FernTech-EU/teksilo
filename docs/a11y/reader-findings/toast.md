@@ -208,7 +208,7 @@ A toast that arrives while focus is inside a toast or on the bell is cut by Orca
   - `pass2 toast-focus-survives 'AT-SPI click on Success while focus is on the bell': pass  focus stays, untouched, on [push button] 'Notifications'`
   - `pass2 toast-focus-second 'AT-SPI click on Success (a third toast arrives)': +67.7 ms ORCA SAYS: 'Saved #3'`
   - `pass2 toast-focus-second 'AT-SPI click on Success (a third toast arrives)': pass  Orca's first 'Saved #3' is not cut`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/notification/center\_button.rs:231-330 (the bell no longer follows the archive), 369-418 (UnreadBadge follows it); crates/teksilo-widgets-dialogs/src/toast/host.rs:284-322
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/notification/center\_button.rs:231-330 (the bell no longer follows the archive), 369-418 (UnreadBadge follows it); crates/teksilo-widgets-dialogs/src/toast/host.rs:284-322
 - **Evidence (`261a218f`):**
   - `toast-focus-survives (run 20260925-130412), AT-SPI click on Info: '+26.0 ms object:announcement [status bar] 'Info notice #2' text='Info notice #2'', '+29.2 ms object:announcement [notification] 'Sticky error #1' text='Sticky error #1'', '+32.7 ms object:state-changed:focused 1 [notification] 'Sticky error #1'', '+32.7 ms object:state-changed:focused 0 [notification] 'Sticky error #1'', '+57.5 ms ORCA SAYS (CUT): 'Info notice #2'', '+161.9 ms ORCA SAYS: 'notification Sticky error #1.''`
   - `toast-focus-survives (run 20260925-131250), bell act, orca-debug.out: '13:13:13.793470 - SPEECH OUTPUT: 'Saved #3'', '13:13:13.832359 - NULL SPEECH: stop', '13:13:13.832427 - SPEECH OUTPUT: 'Notifications push button.'', '13:13:16.051132 - SPEECH OUTPUT: 'Saved #3'' (the later one comes from Info's expiry)`
@@ -344,7 +344,7 @@ The toast's close button is named 'Clear'
   - `pass1 toast-dismiss 'Tab to the toast's close button': +64.6 ms ORCA SAYS: 'Clear push button.'`
   - `pass1 toast-dismiss 'Tab to the toast's close button': FAIL  Orca says any of ('Close', 'Dismiss')`
   - `pass2 toast-dismiss 'Tab to the toast's close button': +72.8 ms ORCA SAYS: 'Clear push button.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/surface.rs:433-451 (IconButton::clear() at 439); crates/teksilo-widgets/src/icon\_button.rs:505-508
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/surface.rs:433-451 (IconButton::clear() at 439); crates/teksilo-widgets-controls/src/icon\_button.rs:505-508
 - **Evidence (`261a218f`):**
   - `toast-dismiss (run 20260925-130322): '+6.0 ms object:state-changed:focused 1 [push button] 'Clear'', '+54.1 ms ORCA SAYS: 'Clear push button.''; 'FAIL  Orca says any of ('Close', 'Dismiss')'`
   - `tree: '[push button] 'Clear' desc='Clear' {focusable}' under every toast`
@@ -373,7 +373,7 @@ The bell does not tell a reader how many notifications are unread
   - `pass1 toast-bell 'Tab to the bell with two unread notifications': FAIL  Orca says any of ('2 unread', '2 new', '2 notifications', 'Notifications 2', 'Notifications, 2', '2')`
   - `pass2 toast-bell 'Tab to the bell with two unread notifications': +91.4 ms ORCA SAYS: 'Notifications push button.'`
   - `pass1 toast-log-dialog tree after 'Space on Open log dialog': [label] '2'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/notification/center\_button.rs:14-21 (the count is deliberately not announced), 244, 369-418 (the count is a separate Badge in UnreadBadge)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/notification/center\_button.rs:14-21 (the count is deliberately not announced), 244, 369-418 (the count is a separate Badge in UnreadBadge)
 - **Evidence (`261a218f`):**
   - `toast-bell (run 20260925-131212): '+5.7 ms object:state-changed:focused 1 [push button] 'Notifications'', orca-debug.out '13:12:25.559461 - SPEECH OUTPUT: 'Notifications push button.''; 'FAIL  Orca says any of ('2 unread', '2 new', '2 notifications', 'Notifications 2', 'Notifications, 2', '2')'`
   - `tree after the act: '[status bar] 'Status'' > '[push button] 'Open log dialog' {focusable}', '[push button] 'Notifications' desc='Notifications' {focusable,focused}', '[label] '2''`
@@ -404,7 +404,7 @@ The bell's popover is an unnamed dialog, which Orca names 'Today' from its first
   - `pass2 toast-bell 'Space on the bell': FAIL  Orca does not say 'Today'`
   - `pass1 toast-bell-escape 'Space on the bell': +120.2 ms ORCA SAYS: 'Notifications dialog Today'`
   - `pass1 toast-bell orca-debug.out: GENERATION TIME: 0.0138 ----> unrelatedLabelsOrDescription=[Today]`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/notification/center\_button.rs:271-279 (no surface\_name); crates/teksilo-widgets/src/popover\_widget.rs:648 (the surface is labelled by its trigger)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/notification/center\_button.rs:271-279 (no surface\_name); crates/teksilo-widgets-controls/src/popover\_widget.rs:648 (the surface is labelled by its trigger)
 - **Evidence (`261a218f`):**
   - `toast-bell (run 20260925-131212), orca-debug.out: '13:12:29.644675 - SPEECH OUTPUT: 'dialog Today'', '13:12:29.644719 - SPEECH OUTPUT: 'Notifications.'', '13:12:29.644735 - SPEECH OUTPUT: 'list.'', '13:12:29.644753 - SPEECH OUTPUT: 'Mark all read push button.''`
   - `tree: '[dialog] '' {active}' > '[list] 'Notifications'' > ... '[label] 'Today''; 'FAIL  the tree holds [dialog] 'Notifications''`
@@ -601,7 +601,7 @@ Any toast shown or updated while the bell's popover is open closes the popover a
   - `pass1 verify-toast-popover-during-job 'Space on Start background job, Tab x2 to the bell, Space, listen 2 s': pass  once on [push button] 'Mark all read', focus stays there`
   - `pass2 verify-toast-popover-during-job 'Space on Start background job, Tab x2 to the bell, Space, listen 2 s': +3262.8 ms ORCA SAYS: 'Background job complete'`
   - `pass2 verify-toast-popover-mark-read 'Space on Mark all read': pass  focus stays, untouched, on [push button] 'Mark all read'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/notification/center\_button.rs:231-330, 369-418; crates/teksilo-widgets-dialogs/src/notification/log.rs:349-373 (the log reconciles)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/notification/center\_button.rs:231-330, 369-418; crates/teksilo-widgets-dialogs/src/notification/log.rs:349-373 (the log reconciles)
 - **Evidence (`261a218f`):**
   - `verify-toast-popover-toast-20260925-132919-3155812, AT-SPI click on Warning: '+23.8 ms object:announcement [status bar] 'Info notice #1'', '+26.0 ms object:announcement [status bar] 'Warning #2'', '+28.1 ms object:children-changed:remove [status bar] 'Status' -> [dialog] ''', '+28.4 ms object:state-changed:focused 1 [push button] 'Notifications'', '+28.5 ms object:state-changed:focused 0 [push button] 'Mark all read'', '+31.7 ms object:children-changed:remove [status bar] 'Status' -> [label] '2''; 'FAIL  a dialog is in the tree after the act'`
   - `same run, orca-debug.out: '13:29:34.452397 SPEECH OUTPUT: 'Info notice #1'', '13:29:34.480224 SPEECH OUTPUT: 'Warning #2'', '13:29:34.600077 NULL SPEECH: stop', '13:29:34.600227 SPEECH OUTPUT: 'Notifications push button.''`

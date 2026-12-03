@@ -31,7 +31,7 @@
 //! The ratios loaded÷clean, and spread vs concentrated, name the culprit exactly.
 //! Run it with output shown:
 //!
-//!   cargo test -p teksilo-widgets --release --test it -- editor_freeze_repro:: --ignored --nocapture
+//!   cargo test -p teksilo-widgets-editors --release --test it -- editor_freeze_repro:: --ignored --nocapture
 //!
 //! Frames are dropped the instant they are timed, so a cache-hit render stays a
 //! cache hit (holding a second `Rc` would force `render()`'s `Rc::make_mut` into

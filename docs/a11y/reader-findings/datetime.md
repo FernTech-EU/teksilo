@@ -55,7 +55,7 @@ DateEdit and DateTimeEdit calendars reopen on a stale cursor, and Enter writes t
   - `pass1 datetime-dateedit-popover 'Alt+Down reopens it' (after Right to 3 May and Escape): '+61.9 ms object:state-changed:focused 1 [table cell] 'Saturday, May 2, 2026'' and '+194.1 ms ORCA SAYS: 'Saturday, May 2, 2026.''`
   - `pass2 verify-datetime-reopen-others 'Space reopens the DateRangeEdit calendar': '+69.4 ms object:state-changed:focused 1 [table cell] 'Saturday, May 2, 2026'' (the previous opening's cursor was on 3 May)`
   - `pass1 verify-datetime-rangeedit-stale 'Space opens the range calendar': '+63.5 ms object:state-changed:focused 1 [table cell] 'Saturday, May 16, 2026'', the range's start as the field now holds it`
-- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/calendar.rs:475-530 (Calendar::opening, CalendarOpening::open\_on); crates/teksilo-widgets/src/date\_edit.rs:764-773; crates/teksilo-widgets/src/date\_time\_edit.rs:678-683; crates/teksilo-widgets/src/date\_range\_edit.rs:521-525
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/calendar.rs:475-530 (Calendar::opening, CalendarOpening::open\_on); crates/teksilo-widgets-pickers/src/date\_edit.rs:764-773; crates/teksilo-widgets-pickers/src/date\_time\_edit.rs:678-683; crates/teksilo-widgets-pickers/src/date\_range\_edit.rs:521-525
 - **Evidence (`261a218f`):**
   - `datetime-dateedit-stale-20260925-131141-2478059 report.txt, Up: '+29.1 ms object:property-change:accessible-name [label] 'Edit: 2027-05-02' text='Edit: 2027-05-02''`
   - `same run, Alt+Down: '+51.0 ms object:state-changed:focused 1 [table cell] 'Saturday, May 2, 2026'' then '+181.4 ms ORCA SAYS: 'Saturday, May 2, 2026.''; orca-debug.out '13:11:54.456223 - SPEECH OUTPUT: 'Saturday, May 2, 2026.''`
@@ -130,7 +130,7 @@ The calendar's months/years view cannot be operated from the keyboard or by a sc
   - `pass1 fix-dateedit-zoom 'Space on the title once more': 'pass  [table cell] 'March 2026' offers a 'click' action'; 'AT-SPI click on the month March': '+72.5 ms object:property-change:accessible-name [table] 'Calendar, March 2026' text='Calendar, March 2026''`
   - `pass1 verify-datetime-months-dataloss 'Alt+Down reopens it (in the months view)': '+77.7 ms object:state-changed:focused 1 [table cell] 'Saturday, May 2, 2026''; 'Enter in the reopened calendar': 'pass  the tree holds [label] 'Edit: 2026-05-02''`
   - `pass1 datetime-zoom 'Down in the months view' (focus on the title button '2026'): '+20.9 ms object:property-change:accessible-name [table] 'Calendar, August 2026' text='Calendar, August 2026'', no focus change and no speech`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/calendar/zoom\_grid.rs:88-160 (Zoom keys), 526-541 (not a Tab stop, Click routed), 586-596 (Click advertised); crates/teksilo-widgets-pickers/src/calendar.rs:1431-1443 (view branch of the key handler); crates/teksilo-widgets-pickers/src/calendar/header.rs:207-225 (title hands focus to the grid)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/calendar/zoom\_grid.rs:88-160 (Zoom keys), 526-541 (not a Tab stop, Click routed), 586-596 (Click advertised); crates/teksilo-widgets-pickers/src/calendar.rs:1431-1443 (view branch of the key handler); crates/teksilo-widgets-pickers/src/calendar/header.rs:207-225 (title hands focus to the grid)
 - **Evidence (`261a218f`):**
   - `datetime-zoom-20260925-131710-2787163, Down in the months view: 'FAIL focus lands on [table cell] 'April'' - 'no focus change on the bus in this act'`
   - `same run, Enter on the focused month: '+31.8 ms object:property-change:accessible-name [label] 'Selected: 2026-05-09' text='Selected: 2026-05-09'' and 'pass the tree holds [push button] '2026'' (still the months view)`
@@ -163,7 +163,7 @@ Caret and selection moves inside date/time fields are never reported to the plat
   - `pass1 datetime-caret 'Right': '+22.2 ms object:text-caret-moved [entry] 'Date'' and '+32.6 ms ORCA SAYS: '5''`
   - `pass2 datetime-caret 'Shift+Left': '+43.5 ms object:text-selection-changed [entry] 'Date'', '+60.7 ms ORCA SAYS: '6'', '+60.8 ms ORCA SAYS: 'selected''`
   - `pass1 datetime-timeedit 'Home then Up (hour)': '+24.8 ms object:text-caret-moved [entry] 'Time'' and '+38.3 ms ORCA SAYS: '1'', before the step's text change`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:491-510 (caret and anchor bound at AccessibilityOnly)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/text\_input\_field/widget\_impl.rs:491-510 (caret and anchor bound at AccessibilityOnly)
 - **Evidence (`261a218f`):**
   - `datetime-caret-20260925-131030-2422452 and datetime-caret-20260925-131710-2786962, every navigation act: 'FAIL a object:text-caret-moved event from [entry] '*'' - 'no object:text-caret-moved event from [entry] '*''; Home and Shift+Left also 'no object:text-selection-changed event from [entry] '*''`
   - `same runs, Type 7 over the selection: '+33.4 ms object:text-changed:delete [entry] '' text='6'', '+33.7 ms object:text-changed:insert [entry] '' text='7'' and 'pass the tree holds [label] 'Edit: 2027-05-02''`
@@ -197,7 +197,7 @@ Stepping a date or time segment with Up/Down is silent: only a one-character dif
   - `pass2 datetime-timeedit 'End then Up (AM/PM)': only '+41.4 ms ORCA SAYS (CUT): 'Text unselected.'' then 'FAIL  Orca says 'AM''`
   - `pass1 datetime-dateedit-stale 'Up in the DateEdit field (caret on the year)': '+42.5 ms object:text-changed:insert [entry] 'Date' text='7'' then 'FAIL  Orca says '2027''`
   - `pass2 datetime-datetimeedit-stale 'Up in the DateTimeEdit date part': '+42.1 ms object:text-changed:insert [entry] 'Date' text='7'' then 'FAIL  Orca says '2027''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/date\_edit.rs:950-996; crates/teksilo-widgets/src/time\_edit.rs:716-736; crates/teksilo-widgets/src/date\_time\_edit.rs:1304-1319; crates/teksilo-widgets/src/date\_range\_edit.rs:1030-1045
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/date\_edit.rs:950-996; crates/teksilo-widgets-pickers/src/time\_edit.rs:716-736; crates/teksilo-widgets-pickers/src/date\_time\_edit.rs:1304-1319; crates/teksilo-widgets-pickers/src/date\_range\_edit.rs:1030-1045
 - **Evidence (`261a218f`):**
   - `datetime-timeedit-20260925-130723-2298159, Up: '+42.7 ms object:text-changed:delete [entry] '' text='5'', '+43.1 ms object:text-changed:insert [entry] '' text='6'', '+43.3 ms object:text-selection-changed [entry] ''' and 'FAIL Orca says '14:36'' - 'Orca unheard: '14:36''`
   - `same run orca-debug.out: '13:07:38.608167 - DEFAULT: Not speaking inserted string due to lack of cause'`
@@ -229,7 +229,7 @@ DateTimeEdit's date/time parts and DateRangeEdit's start/end are read without th
   - `pass1 tabwalk-datetime-pickers Tab 8: '+72.8 ms ORCA SAYS: 'End date entry 05/16/2026 selected.''`
   - `pass1 datetime-range-edit 'Shift+Tab to the end date': '+48.3 ms object:state-changed:focused 1 [entry] 'End date'' and '+107.7 ms ORCA SAYS: 'End date entry 05/05/2026 selected.''`
   - `pass2 datetime-datetimeedit-stale 'Enter in the calendar': '+112.7 ms ORCA SAYS: 'Date entry 05/02/2027 selected.''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/date\_time\_edit.rs:1211-1215; crates/teksilo-widgets/src/date\_range\_edit.rs:961-970
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/date\_time\_edit.rs:1211-1215; crates/teksilo-widgets-pickers/src/date\_range\_edit.rs:961-970
 - **Evidence (`261a218f`):**
   - `tabwalk-datetime-pickers-20260925-132032-2912751: '+22.3 ms object:state-changed:focused 1 [date editor] 'Date'' / '+127.5 ms ORCA SAYS: 'Date date editor.''; Tab 7: 'ORCA SAYS: 'Start date date editor.''; Tab 8: 'ORCA SAYS: 'End date date editor.''`
   - `tree-datetime-pickers-20260925-125905-2013173 tree-launch.txt: "[date editor] 'Date' {editable,focusable,selectable-text,single-line} text='05/02/2026'"`
@@ -262,7 +262,7 @@ The DateEdit and TimeEdit fields where focus lands have no name, and the example
   - `pass1 datetime-timeedit 'Tab twice, to the 24 h field': '+762.5 ms ORCA SAYS: 'Time entry 14:35 selected.''; 'Tab to the 12 h field': '+123.5 ms ORCA SAYS: 'Time entry 02:35:00 PM selected.''`
   - `pass1 tabwalk-datetime-pickers tree-launch.txt: "[entry] 'Time' {editable,focusable,selectable-text,single-line} text='14:35'", "[entry] 'Time' ... text='02:35:00 PM'" and "[entry] 'Time' ... text='02:35 PM'"`
   - `pass1 tabwalk-datetime-pickers Tab 5: '+108.2 ms ORCA SAYS: 'Time entry 02:35 PM selected.''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/date\_edit.rs:870-880; crates/teksilo-widgets/src/time\_edit.rs:612-621; examples/datetime\_pickers/src/main.rs:130-162
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/date\_edit.rs:870-880; crates/teksilo-widgets-pickers/src/time\_edit.rs:612-621; examples/datetime\_pickers/src/main.rs:130-162
 - **Evidence (`261a218f`):**
   - `tree-datetime-pickers-20260925-125905-2013173 report.txt tree audit: "unnamed-control: [entry] '': a focusable entry with no name (its text is '05/02/2026')", '... (its text is '14:35')', '... (its text is '02:35:00 PM')'`
   - `tree-launch.txt: "[date editor] 'Date' ... [entry] '' {editable,focusable,focused,selectable-text,single-line} text='05/02/2026'" and two "[date editor] 'Time'" wrappers`
@@ -328,7 +328,7 @@ Committing a range in DateRangeEdit's calendar tells the reader nothing about th
   - `pass1 datetime-range-edit 'Enter on 2 May starts a range': only '+6.2 ms ORCA SAYS: 'return''`
   - `pass1 datetime-range-edit 'Enter ends the range': '+36.6 ms object:property-change:accessible-name [label] 'Range edit: 2026-05-02 – 2026-05-05' text='Range edit: 2026-05-02 – 2026-05-05'', '+37.0 ms object:state-changed:focused 1 [push button] 'Open range calendar'', '+115.0 ms ORCA SAYS: 'Open range calendar push button.''`
   - `pass2 datetime-range-edit 'Enter ends the range': '+110.6 ms ORCA SAYS: 'Open range calendar push button.'' and 'FAIL  Orca says 'May 5, 2026''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/date\_range\_edit.rs:476-483
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/date\_range\_edit.rs:476-483
 - **Evidence (`261a218f`):**
   - `datetime-range-edit-20260925-131250-2552648, Enter ends the range: '+34.5 ms object:property-change:accessible-name [label] 'Range edit: 2026-05-02 – 2026-05-05' ...', '+34.7 ms object:state-changed:focused 1 [push button] 'Open range calendar'', '+187.1 ms ORCA SAYS: 'Open range calendar push button.'' / 'FAIL Orca says 'May 5, 2026''`
   - `same run, Enter on 2 May starts a range: said=[] and no event`
@@ -441,7 +441,7 @@ Zooming to the months view is heard only as '2026', and the months are twelve Ta
   - `pass1 fix-dateedit-zoom 'Space on the title button (May 2026)': '+80.1 ms object:state-changed:focused 1 [table cell] 'May 2026'', '+172.9 ms ORCA SAYS (CUT): '2026'', '+265.7 ms ORCA SAYS: 'May 2026.''`
   - `pass1 fix-dateedit-zoom 'Tab from the months': '+25.1 ms object:state-changed:focused 1 [push button] 'Previous year'' and 'pass  focus lands on [push button] 'Previous year''`
   - `pass2 datetime-dateedit-popover 'Space on the title: the months view': '+84.8 ms object:state-changed:focused 1 [table cell] 'April 2026'' and '+185.9 ms ORCA SAYS: 'April 2026.''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/calendar/zoom\_grid.rs:526 (a month is not a Tab stop); crates/teksilo-widgets-pickers/src/calendar/header.rs:207-225 (the title hands focus to the grid)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/calendar/zoom\_grid.rs:526 (a month is not a Tab stop); crates/teksilo-widgets-pickers/src/calendar/header.rs:207-225 (the title hands focus to the grid)
 - **Evidence (`261a218f`):**
   - `datetime-zoom-20260925-130331-2131260, Space on the title: '+60.5 ms object:property-change:accessible-name [push button] '2026' text='2026'' / '+98.6 ms ORCA SAYS: '2026'' / 'FAIL Orca says 'month''; Tab x3: '+1302.7 ms object:state-changed:focused 1 [table cell] 'January'' / 'ORCA SAYS: 'January.''`
   - `datetime-zoom-20260925-131710-2787163, Tab from the month: '+33.4 ms object:state-changed:focused 1 [table cell] 'February''`
@@ -471,7 +471,7 @@ Opening a date field's calendar is not presented as a popup; its content hangs u
   - `pass1 datetime-dateedit-popover 'Alt+Down opens the DateEdit calendar': 'FAIL  Orca says 'Calendar'' / 'Orca said: 'Saturday, May 2, 2026.''`
   - `pass1 verify-datetime-reopen-others 'Space opens the DateRangeEdit calendar': '+55.5 ms object:children-changed:add [frame] 'Teksilo — Date / Time pickers' -> [table] 'Calendar, May 2026''`
   - `read from source: accesskit_atspi_common-0.21.0/src/node.rs:300-390 has no expanded or has-popup state`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/date\_edit.rs:1152-1161; crates/teksilo-core/src/deferred\_subtree.rs:222-226; crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:242-266
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/date\_edit.rs:1152-1161; crates/teksilo-core/src/deferred\_subtree.rs:222-226; crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:242-266
 - **Evidence (`261a218f`):**
   - `datetime-dateedit-stale-20260925-130553-2236815, Alt+Down: '+66.2 ms object:children-changed:add [frame] '' -> [unknown] ''' / 'ORCA SAYS: 'Saturday, May 2, 2026.''`
   - `same run tree-Alt-Down-opens-the-calendar.txt: "[frame] '' {active}" / "  [unknown] ''" / "    [table] 'Calendar, May 2026' {focusable}"`
@@ -502,7 +502,7 @@ The DateTimeEdit and DateRangeEdit wrappers expose their halves' text run togeth
   - `pass1 tabwalk-datetime-pickers tree-launch.txt: "[date editor] 'Date and time' {editable,focusable,selectable-text,single-line} text='05/02/202602:35 PM'"`
   - `pass1 tabwalk-datetime-pickers tree-launch.txt: "[date editor] 'Date range' {editable,focusable,selectable-text,single-line} text='05/02/202605/16/2026'"`
   - `pass2 verify-datetime-rangeedit-stale 'Up in the start date (year)': '+43.5 ms object:text-changed:delete [date editor] 'Date range' text='02/202605/16/2026''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/date\_time\_edit.rs:917-955; crates/teksilo-widgets/src/date\_range\_edit.rs:747-778
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/date\_time\_edit.rs:917-955; crates/teksilo-widgets-pickers/src/date\_range\_edit.rs:747-778
 - **Evidence (`261a218f`):**
   - `tree-datetime-pickers-20260925-125905-2013173 tree-launch.txt: "[date editor] 'Date and time' {editable,focusable,selectable-text,single-line} text='05/02/202602:35 PM'" and "[date editor] 'Date range' ... text='05/02/202605/16/2026'"`
   - `Cause: the wrappers' text-input roles make accesskit_consumer build a text range over every descendant text run (text.rs:1402-1406); the separators are painted or a11y-hidden (date_time_edit.rs:586-589).`
@@ -557,7 +557,7 @@ Every date/time editor carries an empty unnamed status bar, and Open calendar re
   - `pass1 tabwalk-datetime-pickers tree-launch.txt: "[push button] 'Open calendar' desc='Open calendar' {focusable}" under the DateEdit (line 146) and under the DateTimeEdit (line 160), and "[push button] 'Open range calendar' desc='Open range calendar' {focusable}" (line 166)`
   - `pass2 tabwalk-datetime-pickers tree-launch.txt: the same five "[status bar] ''" lines and the same three triggers with desc equal to the name`
   - `pass1 tabwalk-datetime-pickers: 'ORCA SAYS: 'Open calendar push button.'' and 'ORCA SAYS: 'Open range calendar push button.''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/validation\_strip.rs:147-163; crates/teksilo-widgets/src/date\_edit.rs:799-808; crates/teksilo-widgets/src/date\_time\_edit.rs:669-675; crates/teksilo-widgets/src/date\_range\_edit.rs:511-517; crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:721-730
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/validation\_strip.rs:147-163; crates/teksilo-widgets-pickers/src/date\_edit.rs:799-808; crates/teksilo-widgets-pickers/src/date\_time\_edit.rs:669-675; crates/teksilo-widgets-pickers/src/date\_range\_edit.rs:511-517; crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:721-730
 - **Evidence (`261a218f`):**
   - `tree-launch.txt: "[status bar] ''" (5 times), "[push button] 'Open calendar' desc='Open calendar' {focusable}"`
   - `Cause: the ValidationStrip keeps Role::Status with no name while pristine (crates/teksilo-widgets-text/src/primitives/validation_strip.rs:149-163); the trigger's tooltip text is copied to both name and description.`
@@ -585,7 +585,7 @@ Tab or Shift+Tab out of a date field's open calendar sends the reader to the far
   - `pass2 verify-datetime-popover-tab 'Tab 6 inside the open calendar': '+33.7 ms object:state-changed:focused 1 [combo box] 'Theme''`
   - `pass1 verify-datetime-popover-shifttab 'Shift+Tab 1 from the open calendar's grid': '+41.2 ms object:state-changed:focused 1 [push button] 'Open range calendar'' and '+111.3 ms ORCA SAYS: 'Open range calendar push button.''`
   - `pass2 verify-datetime-popover-shifttab 'Shift+Tab 1 from the open calendar's grid': '+60.5 ms object:state-changed:focused 1 [push button] 'Open range calendar''`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/widget\_tree/focus\_impl.rs:460-495 (cycle\_focus); crates/teksilo-widgets/src/date\_edit.rs:719
+- **Where (`c198e4d1`):** crates/teksilo-core/src/widget\_tree/focus\_impl.rs:460-495 (cycle\_focus); crates/teksilo-widgets-pickers/src/date\_edit.rs:719
 - **Evidence (`261a218f`):**
   - `verify-datetime-popover-tab-20260925-133552-3573378, Tab 6: 'object:children-changed:remove [frame] '' -> [unknown] ''', 'object:state-changed:focused 1 [combo box] 'Theme'', 'ORCA SAYS: 'Toolbar tool bar'', 'ORCA SAYS: 'Theme combo box.''`
   - `verify-datetime-popover-shifttab-20260925-133721-3644612, Shift+Tab 1: 'object:state-changed:focused 1 [push button] 'Open range calendar'' / 'ORCA SAYS: 'Open range calendar push button.''`
@@ -613,7 +613,7 @@ Stepping DateRangeEdit's start past its end silently swaps the two dates under t
   - `pass1 verify-datetime-rangeedit-stale 'Up in the start date (year)': '+37.6 ms object:text-changed:delete [entry] 'Start date' text='02'', '+37.7 ms object:text-changed:insert [entry] 'Start date' text='16'', '+38.0 ms object:text-changed:insert [entry] 'End date' text='02/2027'', no ORCA SAYS`
   - `pass2 verify-datetime-rangeedit-stale 'Up in the start date (year)': '+43.2 ms object:property-change:accessible-name [label] 'Range edit: 2026-05-16 – 2027-05-02' text='Range edit: 2026-05-16 – 2027-05-02'', no ORCA SAYS`
   - `pass1 verify-datetime-rangeedit-stale 'Tab twice, to Open range calendar': '+102.9 ms ORCA SAYS (CUT): 'End date entry 05/02/2027 selected.''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/date\_range\_edit.rs:823-841
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/date\_range\_edit.rs:823-841
 - **Evidence (`261a218f`):**
   - `verify-datetime-rangeedit-stale-20260925-133238-3336374 'Up in the start date (year)': 'object:text-changed:delete [date editor] 'End date' text='16/2026'', 'object:text-changed:insert [date editor] 'End date' text='02/2027'', 'object:text-changed:delete [date editor] 'Start date' text='02'', 'object:text-changed:insert [date editor] 'Start date' text='16'', 'object:property-change:accessible-name [label] 'Range edit: 2026-05-16 – 2027-05-02''; no ORCA SAYS`
   - `Cause: the half's merge builds the outer value with DateRange::new(s, e) (crates/teksilo-widgets-pickers/src/date_range_edit.rs:817-826), which orders the pair (calendar.rs:161-167). The ordered range is then written back into both halves. Nothing is announced (05).`

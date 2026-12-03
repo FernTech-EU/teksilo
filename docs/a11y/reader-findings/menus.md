@@ -162,7 +162,7 @@ A combo box list opened a second time is dead to Orca: the options and the value
   - `pass2 menus-combo-reopen 'Down: Yellow (in the reopened list)': +91.6 ms object:state-changed:focused 1 [list item] 'Yellow' / +722.4 ms ORCA SAYS: 'Yellow.'`
   - `pass1 menus-combo-color 'Up (the list opens a second time): Yellow': +73.7 ms ORCA SAYS: 'List with 5 items' / +73.7 ms ORCA SAYS: 'Yellow.'`
   - `pass2 menus-combo-color 'Up (the list opens a second time): Yellow': +587.5 ms ORCA SAYS: 'Yellow.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box.rs:850-861 (panel built once with add\_deferred, dormant and visible\_when between openings); crates/teksilo-core/src/accessibility.rs:1991 (widget\_id\_to\_node\_id); crates/teksilo-core/src/accessibility/adapter\_ids.rs:128-187 (a node that comes back is handed a new id)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box.rs:850-861 (panel built once with add\_deferred, dormant and visible\_when between openings); crates/teksilo-core/src/accessibility.rs:1991 (widget\_id\_to\_node\_id); crates/teksilo-core/src/accessibility/adapter\_ids.rs:128-187 (a node that comes back is handed a new id)
 - **Evidence (`261a218f`):**
   - `menus-combo-reopen report, '== Alt+Down (second open)': 'FAIL  Orca says 'List'' and 'FAIL  the list box is live (not defunct)' / '[list box] '' states=['defunct', 'enabled', 'sensitive', 'showing', 'vertical', 'visible'] attributes={} relations={}'`
   - `orca-debug.out (menus-combo-reopen-20260925-130648-2274025): '13:07:01.110733 - SPEECH OUTPUT: 'List with 5 items'' and '13:07:01.110748 - SPEECH OUTPUT: 'Blue.'' on the first opening; then '13:07:09.260532 - EVENT MANAGER: Ignoring defunct object: [list box]', '13:07:13.399856 - EVENT MANAGER: Ignoring defunct object: [list item: 'Blue']', '13:07:13.416754 - EVENT MANAGER: Ignoring defunct object: [list box]'`
@@ -227,7 +227,7 @@ A combo box's selected value never reaches AT-SPI, so Orca never says it
   - `pass2 menus-combo-huge 'Enter closes': +64.7 ms ORCA SAYS: 'combo box.' / FAIL Orca says 'Item #09989'`
   - `pass1 tabwalk-menus-and-dropdowns 'Tab 5': +78.1 ms ORCA SAYS: 'Theme combo box.'`
   - `accesskit_atspi_common-0.21.0/src/node.rs:38-44 (name from the value only when label_comes_from_value), 476-482 (Text only with text ranges, Value only for a numeric value)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box.rs:1338-1350 (the selection is set as a string value); accesskit\_atspi\_common-0.21.0/src/node.rs:38-44, 476-482
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box.rs:1338-1350 (the selection is set as a string value); accesskit\_atspi\_common-0.21.0/src/node.rs:38-44, 476-482
 - **Evidence (`261a218f`):**
   - `tabwalk report: 'Tab 7' -> '+10.4 ms object:state-changed:focused 1 [combo box] ''' / '+128.8 ms ORCA SAYS: 'combo box.'' (Color, Blue selected); 'Tab 5' -> 'ORCA SAYS: 'Theme combo box.''`
   - `menus-combo-color: 'FAIL  Orca says 'Blue'' (3 of 3); orca-debug.out '13:07:25.615824 - SPEECH OUTPUT: 'combo box.''`
@@ -261,7 +261,7 @@ The 10 000-item combo list says nothing on any arrow: options nested inside List
   - `pass2 menus-combo-huge 'End: the last item': +290.4 ms ORCA SAYS: 'Item #09999.' / pass [list item] 'Item #09999' has posinset=10000 / pass [list item] 'Item #09999' has setsize=10000`
   - `pass2 menus-combo-huge 'PageUp': +19.8 ms object:state-changed:focused 1 [list item] 'Item #09989' / +83.8 ms ORCA SAYS: 'Item #09989.'`
   - `pass1 and pass2 fix-combobox-huge: every check passed`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box/panel.rs:136-230 (virtualized list; the ListView is made presentational at 225-228); crates/teksilo-widgets/src/list\_view/widget\_impl.rs:997
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box/panel.rs:136-230 (virtualized list; the ListView is made presentational at 225-228); crates/teksilo-widgets-collections/src/list\_view/widget\_impl.rs:997
 - **Evidence (`261a218f`):**
   - `menus-combo-huge: 'FAIL  Orca says 'Item #09999'', 'FAIL  Orca says 'Item #09989'', and '== Alt+Down opens ...' 'FAIL  Orca says one of ('10000', '10,000', 'List')' / 'Orca said nothing in this act' (3 of 3)`
   - `the same runs pass 'pass  [list item] 'Item #09999' has posinset=10000' / 'setsize=10000'`
@@ -470,7 +470,7 @@ The first item is skipped: Down from an empty combo box picks the second fruit, 
   - `pass1 menus-popover-typeahead 'type-ahead 'n'': +16.4 ms object:state-changed:focused 1 [menu item] 'New folder' / +77.3 ms ORCA SAYS: 'New folder.'`
   - `pass2 menus-popover-typeahead 'type-ahead 'n' a third time': +15.7 ms object:state-changed:focused 1 [menu item] 'New file' / +76.3 ms ORCA SAYS: 'New file.'`
   - `pass1 and pass2 menus-popover-typeahead 'Enter runs New project': FAIL the example ran 'NewProject' / the example printed ['NewFileFromPopoverIcon'] during the act`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box.rs:984-1000 (no value is before the first item); crates/teksilo-widgets-base/src/menu\_list.rs:1053-1071 (type-ahead: the start is the highlight or 0, and the search begins one past it)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box.rs:984-1000 (no value is before the first item); crates/teksilo-widgets-base/src/menu\_list.rs:1053-1071 (type-ahead: the start is the highlight or 0, and the search begins one past it)
 - **Evidence (`261a218f`):**
   - `menus-combo-fruit '== Down from nothing selected': '+177.4 ms ORCA SAYS: 'List with 7 items'', '+177.4 ms ORCA SAYS: 'Banana.'', 'FAIL  Orca says 'Apple'' (3 of 3)`
   - `menus-popover-typeahead '== Enter runs New project': 'FAIL  the example ran 'NewProject'' / 'the example printed ['NewFileFromPopoverIcon'] during the act' (3 of 3)`
@@ -532,7 +532,7 @@ Five combo boxes have no name, and their placeholders are never spoken
   - `pass2 tabwalk-menus-and-dropdowns 'Tab 9': +18.4 ms object:state-changed:focused 1 [combo box] '' / +68.8 ms ORCA SAYS: 'combo box.'`
   - `pass2 menus-combo-fruit 'focus the Fruit combo box (nothing selected)': +836.4 ms ORCA SAYS: 'combo box.' / FAIL Orca says 'Fruit' / FAIL Orca says 'Select a fruit'`
   - `pass1 menus-combo-huge 'focus the Huge combo box': +115.3 ms ORCA SAYS: 'combo box.' / FAIL Orca says 'Open me'`
-- **Where (`c198e4d1`):** examples/menus\_and\_dropdowns/src/main.rs:118-223; crates/teksilo-widgets/src/combo\_box.rs:1331-1333 (name only from .label()), 1345-1349 (placeholder)
+- **Where (`c198e4d1`):** examples/menus\_and\_dropdowns/src/main.rs:118-223; crates/teksilo-widgets-collections/src/combo\_box.rs:1331-1333 (name only from .label()), 1345-1349 (placeholder)
 - **Evidence (`261a218f`):**
   - `tree audit (every run): 'unnamed-control: [combo box] '': a focusable combo box with no name' x5`
   - `tabwalk: 'Tab 6' .. 'Tab 9' each 'ORCA SAYS: 'combo box.''`
@@ -561,7 +561,7 @@ No 'has popup' and no 'expanded/collapsed' on AT-SPI: menu-bar items, the Add bu
   - `pass2 tabwalk-menus-and-dropdowns 'Tab 10': +28.7 ms object:state-changed:focused 1 [push button] 'Add' / +141.1 ms ORCA SAYS: 'Add push button.'`
   - `pass1 tabwalk-menus-and-dropdowns 'Tab 7': +26.4 ms object:state-changed:focused 1 [combo box] '' / +89.9 ms ORCA SAYS: 'combo box.'`
   - `accesskit_atspi_common-0.21.0/src/node.rs:301-389: the state set has no Expandable, Expanded or HasPopup (no match for Expand or HasPopup in the crate)`
-- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/node.rs:301-389; crates/teksilo-widgets-base/src/menu\_bar/trigger.rs:213-215; crates/teksilo-widgets/src/combo\_box.rs:1329, 1353
+- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/node.rs:301-389; crates/teksilo-widgets-base/src/menu\_bar/trigger.rs:213-215; crates/teksilo-widgets-collections/src/combo\_box.rs:1329, 1353
 - **Evidence (`261a218f`):**
   - `menus-menubar-f10 '== F10': '+158.9 ms ORCA SAYS: 'File.'' (3 of 3); tabwalk: 'ORCA SAYS: 'Add push button.'', 'ORCA SAYS: 'combo box.''`
   - `tree-launch.txt: '[menu item] 'File' {focusable}' with states ['enabled', 'focusable', 'sensitive', 'showing', 'visible'] and no attributes`
@@ -589,7 +589,7 @@ The searchable combo's search field is unnamed and filtering is silent
   - `pass2 menus-country-search 'type 'fr'': +492.5 ms ORCA SAYS: 'r' / FAIL Orca says 'France'`
   - `pass1 menus-country-search 'Down: the first match': +137.1 ms ORCA SAYS: 'List with 1 item' / +137.1 ms ORCA SAYS: 'France.'`
   - `pass2 fix-combobox-country 'Enter opens the searchable list': +152.6 ms ORCA SAYS: 'Search editable combo box.' / pass the tree holds no [unknown] '*'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box/panel.rs:645-651 (the named search field), 664-668 (typing drops the highlight; nothing announces the matches)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box/panel.rs:645-651 (the named search field), 664-668 (typing drops the highlight; nothing announces the matches)
 - **Evidence (`261a218f`):**
   - `orca-debug.out (menus-country-search, third run): '13:18:48.212065 - SPEECH OUTPUT: 'list box'', '13:18:48.212085 - SPEECH OUTPUT: 'Search…''`
   - `tree after Enter: entry '' attributes {'setsize': '30', 'placeholder-text': 'Search…'}`
@@ -617,7 +617,7 @@ The combo box's controller-for relation points at an unnamed role-less node, whi
   - `pass1 menus-combo-reopen run.json tree after 'Alt+Down (first open)': [combo box] relations {'controller-for': ['/org/a11y/atspi/accessible/0/79228168970624763391887015936']}, the path of [list box] ''`
   - `pass2 menus-combo-fruit 'Down from nothing selected': +89.4 ms object:children-changed:add [combo box] '' -> [list box] ''`
   - `pass1 fix-combobox-country 'Enter opens the searchable list': pass the tree holds no [unknown] '*'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box.rs:1355-1365 (controls the list box itself)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box.rs:1355-1365 (controls the list box itself)
 - **Evidence (`261a218f`):**
   - `combo box relations {'controller-for': ['/org/a11y/atspi/accessible/0/79228163123006892025959153664']}; that path: 'unknown '' ... ['Accessible', 'Component']'; the list box: '/org/a11y/atspi/accessible/0/79228168970624763391887015936'`
   - `events: '+33.7 ms object:children-changed:add [combo box] '' -> [unknown] '''`
@@ -671,7 +671,7 @@ The searchable combo box's search field placeholder is an English literal in fra
   - `pass2 menus-country-search 'Enter opens the searchable list': +119.1 ms ORCA SAYS: 'Search editable combo box.'`
   - `crates/teksilo-widgets-collections/src/combo_box/panel.rs:646-647 '.label(self.search_label.clone())' then '.placeholder(teksilo_i18n::tr_widget!(a11y_builtin_search()))': the placeholder is always the localized string`
   - `crates/teksilo-widgets-collections/src/combo_box.rs:831-834 'search_label: self.label.clone().unwrap_or_else(|| teksilo_i18n::tr_widget!(a11y_builtin_search()))': only the name falls back from the label`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box/panel.rs:646-647; crates/teksilo-widgets/src/combo\_box.rs:831-834; crates/teksilo-widgets/locales/en-US.ftl:54
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box/panel.rs:646-647; crates/teksilo-widgets-collections/src/combo\_box.rs:831-834; crates/teksilo-widgets/locales/en-US.ftl:54
 - **Evidence (`261a218f`):**
   - `menus-country-search (3/3) orca-debug.out: '13:30:45.421568 - SPEECH OUTPUT: 'Search…''`
   - `crates/teksilo-widgets-collections/src/combo_box/panel.rs:565 '.placeholder(lit!("Search…"))'`
@@ -696,7 +696,7 @@ The first character typed into the combo's search field is never reported as ins
   - `pass1 menus-country-search 'type 'fr'': +44.0 ms object:text-changed:insert [entry] 'Search' text='f' / +160.5 ms object:text-changed:insert [entry] 'Search' text='r'`
   - `pass2 menus-country-search 'type 'fr'': +81.4 ms object:text-changed:insert [entry] 'Search' text='f' / +309.4 ms object:text-changed:insert [entry] 'Search' text='r'`
   - `pass1 fix-combobox-country 'type 'fr'': +34.6 ms object:text-changed:insert [entry] 'Search' text='f'`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/text\_runs.rs:269-281 (a text measured with no lines, such as an empty field, now gets one run, so the adapter reports the first character inserted); crates/teksilo-widgets/src/combo\_box/panel.rs:645-651 (the search field, a TextInput)
+- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/text\_runs.rs:269-281 (a text measured with no lines, such as an empty field, now gets one run, so the adapter reports the first character inserted); crates/teksilo-widgets-collections/src/combo\_box/panel.rs:645-651 (the search field, a TextInput)
 - **Evidence (`261a218f`):**
   - `menus-country-search, all 3 runs: act 'type 'fr'' inserts [('r', ...)] only, caret-moved detail1 1 then 2`
   - `menus-country-search-20260925-132717-3048174 report: '+47.6 ms object:text-changed:insert [entry] '' text='r''`

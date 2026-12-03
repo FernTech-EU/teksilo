@@ -96,7 +96,7 @@ below.
 [Data-visualization styling](#data-visualization-styling) below).
 `RecipeChartStyle` and `RecipeWebViewStyle` are the two entries in this
 table whose `Recipe*Style` does **not** live under
-`teksilo-widgets/src/styles/*` — `teksilo-charts` and `teksilo-webview`
+`crates/teksilo-widgets-*/src/styles/*` — `teksilo-charts` and `teksilo-webview`
 deliberately have no dependency on `teksilo-widgets`, so each default
 style has to live where its own dependencies already reach. See
 [charts.md §11](charts.md) for the
@@ -141,7 +141,7 @@ impl StandardItemStyle for MyStyle {
 The legacy per-widget dimension structs are gone: the 17
 old `teksilo-tokens::components::*Style` structs were deleted and their
 IntUI constants folded into the matching
-`teksilo-widgets/src/styles/recipe_*_style.rs` modules.
+`crates/teksilo-widgets-*/src/styles/recipe_*_style.rs` modules.
 The `ComponentStyles` struct has been fully removed from `Theme`.
 Migrated widgets read entirely from `theme.style_slots.*` plus their
 `Recipe*Style` defaults. Dimension data for any remaining non-themable

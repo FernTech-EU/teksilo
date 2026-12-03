@@ -54,7 +54,7 @@ Tabbing onto the grid says nothing: the table has no name, no cursor and no size
   - `pass2 tables-grid-cells 'Tab into the table': 16:50:52.478770 SPEECH GENERATOR: Results for [table] are pauses only, Orca said []`
   - `pass1 and pass2 tabwalk-data-grid 'Tab 5': object:state-changed:focused 1 [table] '' and no ORCA SAYS line`
   - `pass1 tables-ttv-tree 'Tab into the tree table': +43.5 ms ORCA SAYS: 'tree table.'; pass2 +768.6 ms ORCA SAYS: 'tree table.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/widget\_impl.rs:1509-1513 (active\_descendant only when focused\_cell is Some); table\_view/keyboard.rs:141-151 (None = no cursor yet); tree\_table\_view/widget\_impl.rs:1574-1578; examples/data\_grid/src/main.rs:223 and examples/tree\_table\_view/src/main.rs:140 (no .a11y\_label)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/widget\_impl.rs:1509-1513 (active\_descendant only when focused\_cell is Some); table\_view/keyboard.rs:141-151 (None = no cursor yet); tree\_table\_view/widget\_impl.rs:1574-1578; examples/data\_grid/src/main.rs:223 and examples/tree\_table\_view/src/main.rs:140 (no .a11y\_label)
 - **Evidence (`261a218f`):**
   - `3 of 3 runs (v2/135313, r2/140037, r3/140735): r3 report: '+15.7 ms object:state-changed:focused 1 [table] ''' then nothing spoken; check 'Orca has something to say for the new focus' FAIL 'Orca said []'`
   - `r3 orca-debug.out: '14:07:54.841928 - AXTable: [table] is layout only: True (Doesn't support table interface.)' / '14:07:54.846146 - SPEECH GENERATOR: Results for [table] are pauses only' / '14:07:54.848671 NULL SPEECH: stop'`
@@ -93,7 +93,7 @@ No table structure reaches any reader: no column header, no row/column position 
   - `pass1 note: focused [table cell] name='' states=['enabled', 'focused', 'selectable', 'selected', 'sensitive', 'showing', 'visible'] attributes=None interfaces=['Accessible', 'Component'] actions=None`
   - `pass1 and pass2 tables-ttv-tree 'ArrowRight on a leaf moves to the Size column': ORCA SAYS: '4321 B.' only`
   - `accesskit_atspi_common-0.21.0/src/node.rs:417-440 attributes() carries only placeholder-text, posinset, setsize, id, braillelabel, brailleroledescription; node.rs:484-513 interfaces() adds no Table or TableCell`
-- **Where (`c198e4d1`):** upstream accesskit\_atspi\_common-0.21.0/src/node.rs:417-440 (attributes), 484-513 (interfaces); Teksilo mitigation point crates/teksilo-widgets/src/table\_view/a11y.rs:96-101 (CellA11y::with\_name dead code)
+- **Where (`c198e4d1`):** upstream accesskit\_atspi\_common-0.21.0/src/node.rs:417-440 (attributes), 484-513 (interfaces); Teksilo mitigation point crates/teksilo-widgets-collections/src/table\_view/a11y.rs:96-101 (CellA11y::with\_name dead code)
 - **Evidence (`261a218f`):**
   - `3 of 3 runs, check 'Orca says 'ID' as a word' / 'Orca says 'Name'' / 'Orca says 'Email'' / 'Orca says 'row 1'' / 'Orca says '1000'' all FAIL; r3: '14:07:59.692017 - SPEECH OUTPUT: '1.'', '14:08:07.458374 - SPEECH OUTPUT: 'Blake 1.'', '14:08:25.719592 - SPEECH OUTPUT: '—''`
   - `r3 orca-debug.out: '14:07:59.679077 - AXTable: Couldn't find table-implementing ancestor for [table cell]' / '14:07:59.679311 - AXTable: Row and col index attributes for [table cell]: None, None'`
@@ -130,7 +130,7 @@ Row selection is never spoken: each change rebuilds the table, and the reader he
   - `pass1 tables-grid-selection 'Ctrl+A selects all': +207.5 ms ORCA SAYS: '2.'; FAIL Orca says 'selected'`
   - `pass2 tables-grid-selection: the same events and speech ('1.', '1.', '1.', '2.', '2.')`
   - `pass1 and pass2 verify-tables-ttv 'Space selects the cursor row': object:state-changed:focused 1 [table cell] ''; ORCA SAYS: 'README.'; 28 nodes went defunct in the act`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/widget\_impl.rs:205-224 and table\_view/body\_pane.rs:256-272 (selection bumps Rebuild versions); tree\_table\_view/body\_pane.rs:246-268
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/widget\_impl.rs:205-224 and table\_view/body\_pane.rs:256-272 (selection bumps Rebuild versions); tree\_table\_view/body\_pane.rs:246-268
 - **Evidence (`261a218f`):**
   - `3 of 3 runs: checks 'a object:state-changed:selected event from [*]' FAIL on ArrowDown, Space, Space; 'a object:selection-changed event from [table]' FAIL; 'the row '1' lacks 'selected'' pass after Space (so the state did change)`
   - `r3 Space act: '+95.6 ms object:state-changed:focused 1 [table cell] ''' (a new focus, not a state change); check 'evidence: the focus gains of the act (at most 0)' FAIL`
@@ -164,7 +164,7 @@ Tree table: expanded / collapsed and the level are never spoken on Linux; expand
   - `pass1 tables-ttv-tree 'ArrowRight expands 'docs'': +55.8 ms object:state-changed:focused 1 [table cell] ''; FAIL Orca says 'expanded'; 35 nodes went defunct in the act: {'push button': 2, 'table row': 5, 'gone': 23, 'column header': 3, 'panel': 1, 'table cell': 1}`
   - `pass2 tables-ttv-tree 'ArrowRight expands 'docs'': +1810.7 ms ORCA SAYS: 'docs.'; 35 nodes went defunct in the act`
   - `accesskit_atspi_common-0.21.0/src/node.rs:301-389 state() has no Expandable, Expanded or Collapsed; node.rs:417-440 attributes() has no level`
-- **Where (`c198e4d1`):** upstream accesskit\_atspi\_common-0.21.0/src/node.rs:301-389 (state), 417-440 (attributes); Teksilo rebuild at crates/teksilo-widgets/src/tree\_table\_view/widget\_impl.rs:131-182
+- **Where (`c198e4d1`):** upstream accesskit\_atspi\_common-0.21.0/src/node.rs:301-389 (state), 417-440 (attributes); Teksilo rebuild at crates/teksilo-widgets-collections/src/tree\_table\_view/widget\_impl.rs:131-182
 - **Evidence (`261a218f`):**
   - `3 of 3 runs: 'Orca says 'collapsed'' FAIL, 'Orca says 'expanded'' FAIL, 'Orca says 'level 1'' / 'level 2'' FAIL; 'the rows on the bus include 'README.md'' pass, 'the children left the bus' pass`
   - `r3 orca-debug.out: '14:13:44.035672 - SPEECH OUTPUT: 'docs.'' (arrive), '14:13:48.727419 - SPEECH OUTPUT: 'docs.'' (ArrowRight), '14:13:52.728374 - SPEECH OUTPUT: 'README.md.'' (child), '14:14:08.250420 - SPEECH OUTPUT: 'docs.'' (ArrowLeft collapse)`
@@ -201,7 +201,7 @@ Sorting, column filters, column resize and column reorder cannot be done from th
   - `judge remeasure-tables-filter-keyboard 'Escape closes the popover': object:state-changed:focused 1 [push button] 'Filter'; ORCA SAYS: 'Filter push button.'`
   - `judge remeasure-tables-filter-keyboard 'Ctrl+Tab from the Filter': object:state-changed:focused 1 [push button] 'Filter'; ORCA SAYS: 'Email column header.' / 'Filter push button.'`
   - `judge remeasure-tables-filter-keyboard 'Tab from the Filter': object:state-changed:focused 1 [table cell] ''; ORCA SAYS: 'Avery 0.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/header.rs:1075 (.focusable(false)), 941-1016 (sort cycle only on PointerUp), 1030-1062 (on\_access\_action handles only Increment/Decrement), 1175-1182 (actions advertised); table\_view/keyboard.rs (no sort/resize/reorder chord); header.rs:555 (Filter trigger), made focusable at crates/teksilo-widgets/src/overlay\_trigger.rs:278-294
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/header.rs:1075 (.focusable(false)), 941-1016 (sort cycle only on PointerUp), 1030-1062 (on\_access\_action handles only Increment/Decrement), 1175-1182 (actions advertised); table\_view/keyboard.rs (no sort/resize/reorder chord); header.rs:555 (Filter trigger), made focusable at crates/teksilo-widgets-base/src/overlay\_trigger.rs:278-294
 - **Evidence (`261a218f`):**
   - `3 of 3 runs: "[column header] 'ID' interfaces=['Accessible', 'Component'] attributes={} actions=[] states=['enabled', 'sensitive', 'showing', 'visible'] description=None"; the same for 'Name'`
   - `3 of 3 runs, AT-SPI click on the Name header: "refused: {'path': '/org/a11y/atspi/accessible/0/79228162698731778330639466496', 'name': 'Name', 'role': 'column header'} offers no action on AT-SPI"`
@@ -233,7 +233,7 @@ Sort state ('sorted ascending') is never exposed to Orca
   - `pass1 and pass2 tables-grid-headers 'activate 'Reset sort'': FAIL the 'ID' header publishes its sort, attributes={}`
   - `accesskit_atspi_common-0.21.0/src/node.rs:417-440 attributes() has no sort`
   - `/usr/lib/python3/dist-packages/orca/script_utilities.py:1039-1040: def isSorted(self, obj): return False`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/header.rs:1187-1193 (sets sort\_direction); upstream accesskit\_atspi\_common-0.21.0/src/node.rs:417-440, Orca script\_utilities.py:1039-1046
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/header.rs:1187-1193 (sets sort\_direction); upstream accesskit\_atspi\_common-0.21.0/src/node.rs:417-440, Orca script\_utilities.py:1039-1046
 - **Evidence (`261a218f`):**
   - `3 of 3 runs: 'the 'ID' header publishes its sort' FAIL: "[column header] 'ID' interfaces=['Accessible', 'Component'] attributes={} actions=[] ..."`
   - `accesskit_atspi_common-0.20.0/src/node.rs:415-436 attributes() carries no sort`
@@ -263,7 +263,7 @@ Applying a column filter tears the popover down and drops focus on the silent ta
   - `pass2 tables-grid-filter 'Enter applies the filter': 16:51:35.587167 SPEECH GENERATOR: Results for [table] are pauses only, Orca said []`
   - `pass1 and pass2 tables-grid-filter 'Escape closes the filter': FAIL focus lands on [*] '*': no focus change on the bus in this act`
   - `pass1 verify-tables-filter-cursor 'Enter applies the filter (with a cursor set before)': +152.4 ms object:state-changed:focused 1 [table cell] ''; +380.0 ms ORCA SAYS: 'Blake 1.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/widget\_impl.rs:120-124 (filters\_signal effect bumps the Rebuild version), 1509-1513; table\_view/filter.rs:188-199
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/widget\_impl.rs:120-124 (filters\_signal effect bumps the Rebuild version), 1509-1513; table\_view/filter.rs:188-199
 - **Evidence (`261a218f`):**
   - `3 of 3 runs: 'Orca has something to say for the new focus' FAIL 'Orca said []'; 'the table holds only Blake rows' pass`
   - `r3 events: '+139.1 ms object:state-changed:focused 1 [table] ''' then '+139.1 ms object:state-changed:focused 0 [entry] '''`
@@ -295,7 +295,7 @@ The filter popover and its field are unnamed, and every trigger is called 'Filte
   - `pass1 tables-grid-filter 'activate the Name column's Filter': +90.0 ms object:children-changed:add [column header] 'Name' -> [dialog] 'Filter'; FAIL the tree holds [dialog] 'Name'; FAIL the tree holds [entry] 'Name'`
   - `pass1 tree after the act: [dialog] 'Filter' {active} > [entry] '' attrs={'placeholder-text': 'Filter…'}, [push button] 'Clear' desc='Clear', [status bar] ''; the Email and Role columns each hold [push button] 'Filter'`
   - `pass2 tables-grid-filter: +3627.6 ms ORCA SAYS: 'Name column header.' / 'Filter dialog' / 'entry Filter…'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/filter.rs:132 (String::from("Filter…")); header.rs:555 (named(lit!("Filter")))
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/filter.rs:132 (String::from("Filter…")); header.rs:555 (named(lit!("Filter")))
 - **Evidence (`261a218f`):**
   - `3 of 3 runs: r3 '14:11:09.714216 - SPEECH OUTPUT: 'Name column header.'', '14:11:09.714261 - SPEECH OUTPUT: 'dialog'', '14:11:09.714281 - SPEECH OUTPUT: 'entry Filter…''`
   - `checks 'the tree holds [dialog] 'Name'' FAIL and 'the tree holds [entry] 'Name'' FAIL (r2, r3)`
@@ -327,7 +327,7 @@ An empty TextInput has no Text interface on AT-SPI, so the first character typed
   - `pass1 tables-grid-filter orca-debug.out: '16:30:23.732824 - EVENT MANAGER: object:text-changed:insert for [entry] in [application: 'data-grid'] (0, 1, B)'`
   - `pass1 and pass2 verify-tables-filter-cursor 'type 'Blake'': object:text-changed:insert [entry] '' text='B' at detail1 0`
   - `pass2 tables-grid-filter: the field's interfaces include 'EditableText' and 'Text'; the typing arrived as one insert text='Blake' at offset 0`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/text\_runs.rs:228-300 (TextRunSource::from\_geometry; 269-275 give a geometry with no lines its one line) reached from crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:1190-1231
+- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/text\_runs.rs:228-300 (TextRunSource::from\_geometry; 269-275 give a geometry with no lines its one line) reached from crates/teksilo-widgets-text/src/primitives/text\_input\_field/widget\_impl.rs:1190-1231
 - **Evidence (`261a218f`):**
   - `3 of 3 runs: "focused [entry] name='' states=['editable', ... 'focused', 'selectable-text', ...] attributes={'placeholder-text': 'Filter…'} interfaces=['Accessible', 'Component'] actions=None"`
   - `3 of 3 runs, inserts on the bus: '"detail1": 1 "text": "l" "detail1": 2 "text": "a" "detail1": 3 "text": "k" "detail1": 4 "text": "e"' (no insert at offset 0 for 'B'; the filter then matched 'Blake', so the B was typed)`
@@ -358,7 +358,7 @@ Multi-line cells are read only up to their first line
   - `pass2 tables-grid-cells: +9162.0 ms ORCA SAYS: 'Onboarded in batch 1.'; FAIL Orca says 'Pending equipment request'`
   - `pass1 tables-ttv-tree orca-debug.out: '16:31:22.592780 - AXObject: find_descendant: found [label: 'README.md'] in 0.0028s' then '16:31:22.609559 - SPEECH OUTPUT: 'README.md.''`
   - `tree-launch: [table cell] '' {selectable} > [label] 'Onboarded in batch 1.', [label] 'Pending equipment request.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/a11y.rs:96-101 (with\_name dead code, no public cell label API); examples/data\_grid/src/main.rs:170-180 and examples/tree\_table\_view/src/main.rs:143-155 compose a cell from several labels
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/a11y.rs:96-101 (with\_name dead code, no public cell label API); examples/data\_grid/src/main.rs:170-180 and examples/tree\_table\_view/src/main.rs:143-155 compose a cell from several labels
 - **Evidence (`261a218f`):**
   - `r2 and r3: 'Orca says 'Pending equipment request'' FAIL; Orca said 'Editor.' | '$35137.' | '● Yes.' | 'Onboarded in batch 1.' (the act was added after v2, so 2 of 2 runs)`
   - `r3 orca-debug.out: '14:08:19.869046 - AXObject: find_descendant: found [label: 'Onboarded in batch 1.'] in 0.0016s' then '14:08:19.878594 - SPEECH OUTPUT: 'Onboarded in batch 1.''`
@@ -387,7 +387,7 @@ A multi-row TableView does not say it is multi-selectable
 - **Evidence (`c198e4d1`):**
   - `pass1 and pass2 tables-grid-headers 'read the headers': FAIL the tree holds [table] '*': found [table] '' but states=['enabled', 'focusable', 'sensitive', 'showing', 'visible'] description=None`
   - `pass1 tabwalk-tree-table-view tree-launch.txt: [tree table] '' {focusable,multiselectable}`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/widget\_impl.rs:1470-1513 (no set\_multiselectable); compare tree\_table\_view/widget\_impl.rs:1539-1557
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/widget\_impl.rs:1470-1513 (no set\_multiselectable); compare tree\_table\_view/widget\_impl.rs:1539-1557
 - **Evidence (`261a218f`):**
   - `3 of 3 runs: 'the tree holds [table] '*'' (state multiselectable) FAIL: 'no such node in the tree after the act'`
   - `data-grid tree: "[table] name='' ... states=['enabled', 'focusable', 'sensitive', 'showing', 'visible']"; tree-table-view: "[tree table] ... states=['enabled', 'focusable', 'focused', 'multiselectable', ...]"`
@@ -418,7 +418,7 @@ Tab is trapped in the grid: Shift+Tab from the table goes into the first cell, T
   - `pass1 and pass2 tabwalk-data-grid: 'Tab 5' object:state-changed:focused 1 [table] '' with nothing spoken, 'Tab 6' ORCA SAYS: 'Avery 0.', then one cell per Tab to 'Tab 40' ORCA SAYS: '6.'`
   - `pass1 and pass2 tabwalk-tree-table-view 'Tab 3': ORCA SAYS: '768 B.'`
   - `pass1 and pass2 verify-tables-entry 'Shift+Tab again at the first cell': FAIL focus lands on [push button] '+ Append row'; ORCA SAYS: '1.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/keyboard.rs:141-151, 438-462; table\_view/column.rs:186-197
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/keyboard.rs:141-151, 438-462; table\_view/column.rs:186-197
 - **Evidence (`261a218f`):**
   - `3 of 3 runs: 'Shift+Tab from the table' check 'focus lands on [push button] '+ Append row'' FAIL: '+135.8 ms object:state-changed:focused 1 [table cell] ''', r3 '14:10:02.767056 - SPEECH OUTPUT: '1.''`
   - `3 of 3 runs: Ctrl+Tab '14:10:10.433570 - SPEECH OUTPUT: 'Theme combo box.''; Ctrl+Shift+Tab '14:10:18.287582 - SPEECH OUTPUT: '+ Append row push button.''`
@@ -451,7 +451,7 @@ Every cursor or selection move replaces the whole visible table on the bus (216-
   - `pass1 and pass2 verify-tables-ttv 'Ctrl+ArrowDown: cursor only': 28 nodes went defunct in the act: {'table cell': 12, 'label': 12, 'table row': 4}`
   - `pass1 and pass2 tables-ttv-tree: 56 defunct on ArrowDown twice, 35 on expand, 51 on ArrowLeft, 58 on collapse`
   - `pass1 and pass2 verify-tables-live 'PageDown': 216 nodes went defunct in the act`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/widget\_impl.rs:120-134 (filter, sort), 136-202 (every model change), 205-224 (selection); table\_view/body\_pane.rs:256-272; tree\_table\_view/body\_pane.rs:246-268 (focused\_cell too)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/widget\_impl.rs:120-134 (filter, sort), 136-202 (every model change), 205-224 (selection); table\_view/body\_pane.rs:256-272; tree\_table\_view/body\_pane.rs:246-268 (focused\_cell too)
 - **Evidence (`261a218f`):**
   - `3 of 3 runs: "405 nodes went defunct in the act: {'label': 193, 'table cell': 175, 'table row': 26, 'column header': 7, 'panel': 1, 'push button': 3}" (first ArrowDown), "216 nodes went defunct in the act: {'<Error>': 213, 'table cell': 1, 'panel': 1, 'table row': 1}" (each later move); '222 events on the bus in the act'`
   - `tables-grid-pace 3 of 3: 'Ctrl+ArrowDown: move the cursor without selecting' 'at most 10 nodes are replaced' pass; 'six ArrowDowns at key-repeat pace' said only '11.' with six 'EVENT MANAGER: Ignoring defunct object' lines, e.g. v2 '13:57:49.596626 EVENT MANAGER: Ignoring defunct object: [DEAD]'; 'Orca does not drop the arriving focus as defunct' pass for the stop row`
@@ -482,7 +482,7 @@ The in-cell editor is an unnamed entry: the reader is not told which field they 
   - `pass1 note: while editing: focused [entry] name='' states=['editable', 'enabled', 'focusable', 'focused', 'selectable-text', 'sensitive', 'showing', 'single-line', 'visible'] attributes=None interfaces=['Accessible', 'Component', 'EditableText', 'Text']`
   - `pass2 tables-grid-edit 'F2 starts editing': FAIL the tree holds [entry] 'Name'; the same note while editing`
   - `pass1 tables-grid-edit 'Escape cancels the edit': ORCA SAYS: 'Avery 0.'`
-- **Where (`c198e4d1`):** examples/data\_grid/src/main.rs:119-121 (TextInput::new(buffer).placeholder(lit!("Name")), no access\_label); framework improvement point crates/teksilo-widgets/src/table\_view/body\_pane.rs (editor mount)
+- **Where (`c198e4d1`):** examples/data\_grid/src/main.rs:119-121 (TextInput::new(buffer).placeholder(lit!("Name")), no access\_label); framework improvement point crates/teksilo-widgets-collections/src/table\_view/body\_pane.rs (editor mount)
 - **Evidence (`261a218f`):**
   - `3 of 3 runs: r3 '14:12:06.128800 - SPEECH OUTPUT: 'entry Avery 0 selected.''; r2/r3 'the tree holds [entry] 'Name'' FAIL`
   - `note while editing: "focused [entry] name='' states=['editable', 'enabled', 'focusable', 'focused', 'selectable-text', 'sensitive', 'showing', 'single-line', 'visible'] attributes=None interfaces=['Accessible', 'Component', 'EditableText', 'Text']"`
@@ -511,7 +511,7 @@ The grid's Selection interface always reports 0 selected children
   - `pass2 tables-grid-selection: the same, selected_children 0 after Ctrl+A`
   - `pass1 and pass2 verify-tables-ttv: the [tree table] has selected_children 0 after 'Space selects the cursor row'`
   - `accesskit_consumer-0.39.1/src/node.rs:920-936 is_item_like has no Row, Cell or GridCell; node.rs:1064-1073 items(); accesskit_atspi_common-0.21.0/src/node.rs:1302-1310 n_selected_children`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/widget\_impl.rs:1470-1490 (comment); upstream accesskit\_consumer-0.39.1/src/node.rs:920-936, 1064-1073; accesskit\_atspi\_common-0.21.0/src/node.rs:1302-1310
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/widget\_impl.rs:1470-1490 (comment); upstream accesskit\_consumer-0.39.1/src/node.rs:920-936, 1064-1073; accesskit\_atspi\_common-0.21.0/src/node.rs:1302-1310
 - **Evidence (`261a218f`):**
   - `3 of 3 runs, the [table] node after each selection act: 'launch selected_children= 0', 'ArrowDown selects row 1 selected_children= 0', ... 'Ctrl+A selects all selected_children= 0'`
   - `accesskit_consumer-0.39.0/src/node.rs:920-936 is_item_like (no Row/Cell/GridCell), node.rs:1064-1073 items(); accesskit_atspi_common-0.20.0/src/node.rs:1268-1276 n_selected_children`
@@ -570,7 +570,7 @@ A live model change the reader did not make re-announces the focused cell and st
   - `pass1 verify-tables-live orca-debug.out: '16:48:49.105005 - NULL SPEECH: stop' then '16:48:49.105203 - SPEECH OUTPUT: '1.''`
   - `pass1 verify-tables-live 'a second live append': +115.9 ms object:state-changed:focused 1 [table cell] ''; ORCA SAYS: '1.'; 216 nodes went defunct`
   - `pass2 verify-tables-live: both appends +199.8 ms and +137.3 ms object:state-changed:focused 1 [table cell] ''; ORCA SAYS: '1.' each time; 216 nodes went defunct each time`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/widget\_impl.rs:136-202
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/widget\_impl.rs:136-202
 - **Evidence (`261a218f`):**
   - `v1 'a live append ...': '14:30:28.568527 object:state-changed:focused 1 [table cell]', 216 defunct; orca-debug.out '14:30:28.676130 - NULL SPEECH: stop' then '14:30:28.676251 - SPEECH OUTPUT: '1.''`
   - `v2: '14:34:37.944202 NULL SPEECH: stop' / ''1.''; v3: '14:36:41.692516 NULL SPEECH: stop' / ''1.'' (and the same for each second append)`
@@ -597,7 +597,7 @@ After a filter is applied or cleared the cursor keeps its index, so the reader l
   - `pass1 verify-tables-filter-cursor orca-debug.out: '16:49:06.944790 - SPEECH OUTPUT: 'Blake 15.'' then, after Clear, '16:49:12.332093 - SPEECH OUTPUT: 'Blake 1.''`
   - `pass2 verify-tables-filter-cursor orca-debug.out: '17:21:53.145866 - SPEECH OUTPUT: 'Blake 15.'' then '17:21:58.546162 - SPEECH OUTPUT: 'Blake 1.''`
   - `pass1 verify-tables-filter-cursor 'Enter applies the filter (with a cursor set before)': the cursor was on 'Avery 0'; ORCA SAYS: 'Blake 1.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/widget\_impl.rs:120-124, 186-196
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/widget\_impl.rs:120-124, 186-196
 - **Evidence (`261a218f`):**
   - `v1: '14:29:43.549707 SPEECH OUTPUT: 'Blake 15.'' then after Clear '14:29:49.014669 SPEECH OUTPUT: 'Blake 1.''`
   - `v2: 'Blake 15.' then '14:33:58.268949: 'Blake 1.''; v3: 'Blake 15.' then '14:38:40.076424: 'Blake 1.''`

@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 FernTech
 
-//! `WidgetCatalog` impls for `teksilo-widgets`.
+//! The preview catalog's tests that look entries up across the widget crates.
 //!
-//! Gated behind the `preview` Cargo feature so production builds and
-//! headless tests don't pull in the catalog data or the `inventory`
-//! submission machinery.
+//! The `WidgetCatalog` impls live with their types, in the `preview_catalog`
+//! module of each `teksilo-widgets-*` crate that has entries (`text` and
+//! `editors` have none), gated behind each crate's `preview` feature so
+//! production builds and headless tests don't pull in the catalog data or
+//! the `inventory` submission machinery.
 //!
-//! Per-widget impls are grouped by file section. Each one declares an
-//! `id`, a `group`, a `display_name`, a `KnobSpec` of tweakable
-//! properties, a `Vec<PreviewVariant>` of canonical scenarios, and a
-//! `build` closure that constructs a fresh widget instance from the
-//! `KnobValues` runtime view. The `register_widget_catalog!` macro
-//! wires each impl into the global `inventory` so the previewer's
-//! navigator surfaces it.
+//! Each impl declares an `id`, a `group`, a `display_name`, a `KnobSpec` of
+//! tweakable properties, a `Vec<PreviewVariant>` of canonical scenarios, and
+//! a `build` closure that constructs a fresh widget instance from the
+//! `KnobValues` runtime view. The `register_widget_catalog!` macro wires each
+//! impl into the global `inventory` so the previewer's navigator surfaces it.
 //!
 //! Coverage in v1:
 //! - Tier A (flat knob surface): Button, Checkbox, RadioButton, Toggle,
@@ -31,11 +31,7 @@
 //!   (intent registry, modal manager, raster resources) the catalog
 //!   does not provide.
 //!
-//! The impls live with their types, in the `preview_catalog` module of each
-//! `teksilo-widgets-*` crate that has an entry: `base`, `controls`, `fields`,
-//! `pickers`, `collections`, `containers` and `dialogs` (`text` and `editors`
-//! have none). This file keeps the tests that look entries up across those
-//! crates; `link_preview_catalog` keeps every crate's entries in a binary.
+//! `link_preview_catalog` keeps every crate's entries in a binary.
 
 #[cfg(all(test, feature = "preview"))]
 mod build_with_children_tests {

@@ -81,7 +81,7 @@ interaction-state mirror:
 `title_bar/controls.rs:203` (the glyph is always painted, `:181-187`) ·
 `split_button.rs:732` (`hover_within` → tint) · `standard_item.rs:722` (the tint half) ·
 `tab_widget/header.rs:660` · every `is_hovered` consumer in
-`crates/teksilo-widgets/src/styles/recipe_*_style.rs` and in
+`crates/teksilo-widgets-*/src/styles/recipe_*_style.rs` and in
 `crates/teksilo-theme-{fluent,kde,macos,material3}/src/styles/*.rs`.
 
 Swept with zero hover-reveal hits: `crates/teksilo-preview-ui/src` (no `on_hover` at

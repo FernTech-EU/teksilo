@@ -18,7 +18,8 @@ shortcuts/intents/actions), see [SUMMARY.md](SUMMARY.md).
 All 42 themable widgets are on the four-tier styling system
 ([docs/styling-system.md](styling-system.md)): each ships a `*Style`
 trait in `teksilo-core::styles::*` plus a default `Recipe*Style` impl in
-`teksilo-widgets/src/styles/*`. The widget builds its parts, hands a
+the `styles` module of the widget's crate (`crates/teksilo-widgets-*/src/styles/`).
+The widget builds its parts, hands a
 `*StyleConfig` to the active style, and uses the returned `WidgetId`
 as its root child, no themable widget self-paints. Style resolution
 is per-call `.style(impl FooStyle)` → theme-wide
@@ -46,7 +47,7 @@ is per-call `.style(impl FooStyle)` → theme-wide
 
 The 17 legacy per-widget dimension structs in `teksilo-tokens::components`
 were deleted; their IntUI constants now live in the matching
-`teksilo-widgets/src/styles/recipe_*_style.rs` modules. The dimension
+`crates/teksilo-widgets-*/src/styles/recipe_*_style.rs` modules. The dimension
 data for non-themable widgets (toolbar, status bar, dialog, accordion,
 badge, progress bar, table, …) lives directly in those same
 `recipe_*_style.rs` modules as `pub const` blocks. Four sibling preset
@@ -60,7 +61,7 @@ End-to-end demo of the slot bag + per-call override: see
 
 ---
 
-## Layout primitives: `crates/teksilo-widgets/src/primitives/`
+## Layout primitives: `crates/teksilo-widgets-base/src/primitives/`
 
 The composable building blocks of every widget tree. See
 [layout-primitives.md](layout-primitives.md) for the layout protocol,
@@ -269,7 +270,7 @@ All three sit on the Tier-3 styling ladder via
 (`.style(...)` / `theme.style_slots.chart`), an all-recipe trait
 distinct from the widget world's `make_*(cfg, ctx) -> WidgetId`
 traits; its default `RecipeChartStyle` lives in `teksilo-charts`
-itself, not `teksilo-widgets/src/styles/*` (see
+itself, not in a widget crate's `styles` module (see
 [styling-system.md](charts.md)).
 Gridlines support dashed/dotted patterns (theme-wide via a custom
 `ChartStyle`, or per-axis via `AxisConfig::gridline_dash`); area and

@@ -49,7 +49,7 @@ The custom-trigger popover ('Show popover') is not a Tab stop and cannot take fo
   - `pass1 fix-popover-trigger-grab-focus 'AT-SPI grab_focus on the popover's trigger': +11.4 ms object:state-changed:focused 1 [push button] 'Show popover' / +61.1 ms ORCA SAYS: 'Show popover push button.' (pass2: +14.5 ms / +80.8 ms)`
   - `pass1 fix-popover-trigger-escape 'Enter opens the popover': +33.9 ms object:state-changed:focused 1 [dialog] 'Show popover' / +123.6 ms ORCA SAYS: 'Show popover dialog Popover Use popovers for compact contextual actions without leaving the current surface. Quick actions Inline help Inspector.' (pass2 the same at +37.3 ms / +181.9 ms)`
   - `pass1 tabwalk-dialogs-and-popovers tree-launch.txt: "[push button] 'Show popover' {focusable}"`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/overlay\_trigger.rs:239-294 (keys and the AT Click go on the focusable trigger node, :289, :293), :334-362 (Role::Button, name and Click on that node); crates/teksilo-widgets/src/popover\_widget.rs:146-175,921-925
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/overlay\_trigger.rs:239-294 (keys and the AT Click go on the focusable trigger node, :289, :293), :334-362 (Role::Button, name and Click on that node); crates/teksilo-widgets-controls/src/popover\_widget.rs:146-175,921-925
 - **Evidence (`261a218f`):**
   - `tree-launch.txt: "[push button] 'Show popover'" has no {focusable} (compare "[push button] 'Show snackbar' {focusable}")`
   - `tabwalk Tab 2: "+12.7 ms object:state-changed:focused 1 [panel] ''" / ORCA SAYS 'panel.'; Tab 3: "object:state-changed:focused 1 [push button] 'Show snackbar'"`
@@ -83,12 +83,12 @@ The custom-trigger Dialog ('Open dialog') puts focus on an unnamed panel: Orca s
   - `pass1 fix-popover-trigger-dialog 'Escape closes it': +13.2 ms object:state-changed:focused 1 [push button] 'Open dialog' / +89.8 ms ORCA SAYS: 'Open dialog push button.' (pass2: +16.2 ms / +114.5 ms)`
   - `pass1 fix-popover-trigger-grab-focus 'AT-SPI grab_focus on the dialog's trigger': +13.8 ms object:state-changed:focused 1 [push button] 'Open dialog' / +67.8 ms ORCA SAYS: 'Open dialog push button.'`
   - `pass1 tabwalk-dialogs-and-popovers: +11.2 ms object:state-changed:focused 1 [push button] 'Open dialog' / +59.8 ms ORCA SAYS: 'Open dialog push button.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/dialog.rs:777-808; crates/teksilo-widgets/src/overlay\_trigger.rs:263-294,334-362
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/dialog.rs:777-808; crates/teksilo-widgets-base/src/overlay\_trigger.rs:263-294,334-362
 - **Evidence (`261a218f`):**
   - `tree-launch.txt: "[push button] 'Open dialog'" (not focusable) > "[panel] '' {focusable}"`
   - `'Tab reaches the Open dialog trigger': "+6.6 ms object:state-changed:focused 1 [panel] ''" / "+61.8 ms ORCA SAYS: 'panel.'" (2 of 2 runs)`
   - `'Escape closes it': "+26.4 ms object:state-changed:focused 1 [panel] ''" / "+213.7 ms ORCA SAYS: 'panel.'"; 'Enter on Cancel closes it': "+29.5 ms object:state-changed:focused 1 [panel] ''" / "ORCA SAYS: 'panel.'"`
-  - `crates/teksilo-widgets-dialogs/src/dialog.rs:783-786: the handler set with .focusable(true) is handed to OverlayTrigger and applied to the child (overlay_trigger.rs:238), while overlay_trigger.rs:292-296 sets Role::Button and the name on the trigger node. Snackbar's custom-trigger path does the same (snackbar.rs:449), but this example does not use it`
+  - `crates/teksilo-widgets-dialogs/src/dialog.rs:783-786: the handler set with .focusable(true) is handed to OverlayTrigger and applied to the child (crates/teksilo-widgets-base/src/overlay_trigger.rs:238), while crates/teksilo-widgets-base/src/overlay_trigger.rs:292-296 sets Role::Button and the name on the trigger node. Snackbar's custom-trigger path does the same (crates/teksilo-widgets-dialogs/src/snackbar.rs:449), but this example does not use it`
   - `The AT-SPI click on [push button] 'Open dialog' does work (dialog opens, Orca reads it), so the problem is focus and naming only`
   - `r1 'Tab reaches the Open dialog trigger': "+8.1 ms object:state-changed:focused 1 [panel] ''" / "+104.2 ms ORCA SAYS: 'panel.'"; r2: "+63.3 ms ORCA SAYS: 'panel.'"`
   - `r1 'Escape closes it': "+12.2 ms object:state-changed:focused 1 [panel] ''" / "+88.0 ms ORCA SAYS: 'panel.'"; 'Enter on Cancel closes it': "+31.0 ms ... [panel] ''" / "+95.8 ms ORCA SAYS: 'panel.'"`
@@ -115,7 +115,7 @@ Opening the popover moves focus to an unnamed role-less node outside an unnamed 
   - `pass1 dialogs-popover 'AT-SPI click on the trigger opens the popover': +31.1 ms object:children-changed:add [panel] '' -> [dialog] 'Show popover' / +32.1 ms object:state-changed:focused 1 [dialog] 'Show popover' / +119.3 ms ORCA SAYS: 'Show popover dialog Popover Use popovers for compact contextual actions without leaving the current surface. Quick actions Inline help Inspector.'`
   - `pass2 dialogs-popover same act: +24.9 ms object:state-changed:focused 1 [dialog] 'Show popover' / +94.9 ms ORCA SAYS: 'Show popover dialog Popover Use popovers ...'`
   - `pass1 verify-dialogs-popover-more 'AT-SPI click opens the popover while focus is on 'Show snackbar'': +28.8 ms object:state-changed:focused 1 [dialog] 'Show popover' / +93.4 ms ORCA SAYS: 'Show popover dialog Popover Use popovers ...' (pass2 +34.2 ms / +139.5 ms)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/popover\_widget.rs:589-665 (the surface is named by its trigger through labelled\_by, :645-649, and made focusable when its content has no control, :650-661), :821 (request\_focus\_into, no fallback to the host); crates/teksilo-widgets/src/popover\_surface.rs:250-274
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/popover\_widget.rs:589-665 (the surface is named by its trigger through labelled\_by, :645-649, and made focusable when its content has no control, :650-661), :821 (request\_focus\_into, no fallback to the host); crates/teksilo-widgets-base/src/popover\_surface.rs:250-274
 - **Evidence (`261a218f`):**
   - `events: "+31.1 ms object:state-changed:focused 1 [unknown] ''"; tree after the act: "[panel] '' > [unknown] '' ['enabled','focusable','focused',...] > [dialog] '' > [label] 'Popover' ..."`
   - `checks: FAIL the popover's dialog has a name - "[dialog] ''"; FAIL focus lands inside the popover's dialog - "path: [application] 'dialogs-and-popovers' > [frame] '' > [panel] '' > [panel] '' > [unknown] ''"; FAIL Orca says 'Use popovers' (2 of 2 runs)`
@@ -149,7 +149,7 @@ Snackbar and popover reuse the same accessibility nodes on every showing, so aft
   - `pass1 dialogs-popover 'AT-SPI click opens it a second time': +18.9 ms object:state-changed:focused 1 [dialog] 'Show popover' / +78.1 ms ORCA SAYS: 'Show popover dialog Popover Use popovers ...'; 'Escape closes it again': +190.9 ms ORCA SAYS: 'Show popover push button.'`
   - `pass1 verify-dialogs-popover-more 'Escape closes opening 2': +24.1 ms object:state-changed:focused 1 [push button] 'Show snackbar' / +116.1 ms ORCA SAYS: 'Show snackbar push button.'; 'opening 3': +98.4 ms ORCA SAYS: 'Show popover dialog ...' (pass2 the same)`
   - `judge remeasure-dialogs-snackbar-reshown-dismiss 'Space shows it again, then Shift+Tab four times to Dismiss': +771.7 ms object:state-changed:focused 1 [push button] 'Dismiss' / +828.5 ms ORCA SAYS (CUT): 'notification Snackbar.' 'Autosave complete' 'Dismiss push button.' (the only 'Ignoring defunct object' line is the focus loss of the removed Dismiss, after the time-out)`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/adapter\_ids.rs:101-430 (a node that comes back is handed a new id), called from crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196; the reused subtrees themselves are unchanged in shape: crates/teksilo-widgets-dialogs/src/snackbar.rs:400-419; crates/teksilo-widgets/src/popover\_widget.rs:589-592,694-696,712-722
+- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/adapter\_ids.rs:101-430 (a node that comes back is handed a new id), called from crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196; the reused subtrees themselves are unchanged in shape: crates/teksilo-widgets-dialogs/src/snackbar.rs:400-419; crates/teksilo-widgets-controls/src/popover\_widget.rs:589-592,694-696,712-722
 - **Evidence (`261a218f`):**
   - `snackbar: 3 of 3 runs, showing 1 spoken ('SPEECH OUTPUT: 'Snackbar''); showings 2 and 3 dropped in 6 of 6 (for example run 130812: "13:08:37.969043 - EVENT MANAGER: Ignoring defunct object: [notification: 'Snackbar']", "13:08:44.147574 - EVENT MANAGER: Ignoring defunct object: [notification: 'Snackbar']")`
   - `events.jsonl run 130424: all three announcements come from one path: "object:announcement" source "/org/a11y/atspi/accessible/0/79228166185166408261744721920" at 13:04:33.499620, 13:04:40.206104, 13:04:46.478610; after each time-out: "object:state-changed:defunct 1 [notification] 'Snackbar'"`
@@ -182,7 +182,7 @@ The snackbar announces only the generic word 'Snackbar', and its message 'Autosa
   - `pass1 dialogs-snackbar 'Space shows the snackbar, showing 1': +26.7 ms object:announcement [notification] 'Snackbar' text='Snackbar' / +35.0 ms ORCA SAYS: 'Snackbar'; FAIL the bus carries an announcement of 'Autosave complete'; FAIL Orca says 'Autosave complete' (showings 2 and 3 the same)`
   - `pass2 dialogs-snackbar 'Space shows the snackbar, showing 1': +33.4 ms object:announcement [notification] 'Snackbar' text='Snackbar' / +39.9 ms ORCA SAYS: 'Snackbar'; FAIL Orca says 'Autosave complete' (all 3 showings)`
   - `pass1 dialogs-snackbar-reach 'AT-SPI click on 'Show snackbar' while focus is on 'Custom buttons'': +20.4 ms object:announcement [notification] 'Snackbar' text='Snackbar' / +32.0 ms ORCA SAYS: 'Snackbar'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/snackbar.rs:226-241; crates/teksilo-widgets/src/styles/recipe\_snackbar\_style.rs:171-188; examples/dialogs\_and\_popovers/src/main.rs:363-365
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/snackbar.rs:226-241; crates/teksilo-widgets-dialogs/src/styles/recipe\_snackbar\_style.rs:171-188; examples/dialogs\_and\_popovers/src/main.rs:363-365
 - **Evidence (`261a218f`):**
   - `every showing: "+36.7 ms object:announcement [notification] 'Snackbar' text='Snackbar'" and "ORCA SAYS: 'Snackbar'"; FAIL the bus carries an announcement of 'Autosave complete'; FAIL Orca says 'Autosave complete' (all 9 showings in 3 runs, plus snackbar-focus and snackbar-reach runs)`
   - `orca-debug.out run 130424: "13:04:33.524141 - SPEECH OUTPUT: 'Snackbar'"`
@@ -303,7 +303,7 @@ The 'Don't show this again' check box in the Welcome MessageBox publishes its ne
   - `pass1 dialogs-welcome 'AT-SPI click unchecks it': +34.5 ms object:state-changed:checked 0 [check box] "Don't show this again" / +42.1 ms ORCA SAYS: 'not checked'`
   - `pass1 dialogs-welcome 'Tab to OK': pass no object:state-changed:checked event; +61.0 ms ORCA SAYS: 'OK push button.'`
   - `pass2 dialogs-welcome: +25.5 ms object:state-changed:checked 1 / +31.0 ms ORCA SAYS: 'checked'; +30.3 ms object:state-changed:checked 0 / +36.8 ms ORCA SAYS: 'not checked'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/checkbox.rs:389-396 (the check state bound at AccessibilityOnly); crates/teksilo-widgets/src/styles/recipe\_checkbox\_style.rs:147
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/checkbox.rs:389-396 (the check state bound at AccessibilityOnly); crates/teksilo-widgets-controls/src/styles/recipe\_checkbox\_style.rs:147
 - **Evidence (`261a218f`):**
   - `'Space checks it': FAIL a object:state-changed:checked event from [check box] - "no object:state-changed:checked event from [check box] '*'"; FAIL Orca says 'checked' (2 of 2 runs)`
   - `'Tab to OK' (run 130728): "+6.8 ms object:state-changed:checked 1 [check box] \"Don't show this again\"" / "+7.0 ms object:state-changed:focused 1 [push button] 'OK'"; orca-debug.out "13:07:51.774699 - SPEECH OUTPUT: 'checked'" then "13:07:51.808672 - NULL SPEECH: stop" and "13:07:51.808750 - SPEECH OUTPUT: 'OK push button.'"`
@@ -335,7 +335,7 @@ Every MessageBox title is spoken twice on opening: the live announcement is cut 
   - `pass1 dialogs-modal-inert 'Space opens 'Save changes?'': +36.5 ms object:announcement [alert] 'Save changes?' text='Save changes?' / +37.9 ms object:state-changed:focused 1 [push button] 'Save' / +46.7 ms ORCA SAYS (CUT): 'Save changes?' / +105.5 ms ORCA SAYS: 'alert Save changes?'`
   - `pass2 dialogs-welcome 'Space opens the information box': +51.5 ms ORCA SAYS (CUT): 'Welcome to Teksilo' / +104.0 ms ORCA SAYS: 'alert Welcome to Teksilo.'`
   - `pass2 verify-dialogs-messagebox-more 'Space opens 'How do I…?', opening 3': +269.6 ms object:announcement [alert] 'How do I…?' / +323.9 ms object:state-changed:focused 1 [push button] 'OK' / +486.2 ms ORCA SAYS: 'How do I…?' / +1654.7 ms ORCA SAYS: 'alert How do I…?'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/message\_box.rs:1115-1124
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/message\_box.rs:1115-1124
 - **Evidence (`261a218f`):**
   - `24 of 24 MessageBox openings in 11 runs: the title announcement is cut and the focus reading 'alert <title>' follows (dialogs-save-changes 3 runs x 3 openings, delete-file, could-not-open x2, welcome x2, custom-buttons, modal-inert x2)`
   - `run 130212, first opening: "+37.7 ms object:announcement [alert] 'Save changes?' text='Save changes?'" / "+39.7 ms object:state-changed:focused 1 [push button] 'Save'" / "+47.9 ms ORCA SAYS (CUT): 'Save changes?'" / "+102.8 ms ORCA SAYS: 'alert Save changes?'"`
@@ -398,7 +398,7 @@ Native-window modals (Windows/macOS) drop ModalRequest::on\_dismiss: the Dialog 
   - `crates/teksilo-core/src/modal.rs:69-73: 'Only fired for in-tree presentations — native-window modals do not have a reliable dismiss callback yet.'`
   - `crates/teksilo-widgets-dialogs/src/dialog.rs:765-775: is_open is reset only by the dismiss callback, 'Only in-tree presentations fire this callback.'`
   - `crates/teksilo-platform/src/window_system.rs:106-116: supports_native_modal_windows() is true outside the Linux/BSD family`
-- **Where (`c198e4d1`):** crates/teksilo-app/src/app.rs:704-795 (NativeWindow arm :727-790); crates/teksilo-core/src/modal.rs:69-73; crates/teksilo-widgets-dialogs/src/dialog.rs:765-775; crates/teksilo-widgets/src/message\_box.rs:799-803,819-850; crates/teksilo-platform/src/window\_system.rs:106-116
+- **Where (`c198e4d1`):** crates/teksilo-app/src/app.rs:704-795 (NativeWindow arm :727-790); crates/teksilo-core/src/modal.rs:69-73; crates/teksilo-widgets-dialogs/src/dialog.rs:765-775; crates/teksilo-widgets-dialogs/src/message\_box.rs:799-803,819-850; crates/teksilo-platform/src/window\_system.rs:106-116
 - **Evidence (`261a218f`):**
   - `crates/teksilo-app/src/app.rs:723-730: 'let ModalRequest { content, title, size, focus_target, close_behavior, .. } = queued.request;' (on_dismiss not read); crates/teksilo-platform/src/window_system.rs:106-118 supports_native_modal_windows() is true outside the Linux/BSD family`
   - `crates/teksilo-widgets-dialogs/src/dialog.rs:764-775: 'The dismiss callback resets it to false ... Only in-tree presentations fire this callback.'`
@@ -483,7 +483,7 @@ Tab out of an open popover throws focus to the first control of the window (the 
   - `pass1 verify-dialogs-popover-more 'Tab from inside the popover': +27.2 ms object:children-changed:remove [panel] '' -> [dialog] 'Show popover' / +27.5 ms object:state-changed:focused 1 [push button] 'Open dialog' / +121.4 ms ORCA SAYS: 'Open dialog push button.' (pass2: +53.3 ms / +198.4 ms)`
   - `pass1 fix-popover-trigger-tab-out 'Tab from inside the popover': +29.3 ms object:state-changed:focused 1 [push button] 'Open dialog' / +132.5 ms ORCA SAYS: 'Open dialog push button.' (pass2: +23.4 ms / +118.9 ms)`
   - `pass1 fix-popover-trigger-shift-tab-out 'Shift+Tab from inside the popover': +33.7 ms object:state-changed:focused 1 [push button] 'Show popover' / +138.0 ms ORCA SAYS: 'Show popover push button.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/popover\_widget.rs:650-661 (the dialog takes focus itself), :821 (request\_focus\_into)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/popover\_widget.rs:650-661 (the dialog takes focus itself), :821 (request\_focus\_into)
 - **Evidence (`261a218f`):**
   - `r2 'Tab from inside the popover': "+10.0 ms object:children-changed:remove [panel] '' -> [unknown] ''" / "+10.2 ms object:state-changed:focused 1 [combo box] 'Theme'" / "+86.2 ms ORCA SAYS: 'Toolbar tool bar'" / "+86.2 ms ORCA SAYS: 'Theme combo box.'"`
   - `r3 same act: "+10.5 ms object:state-changed:focused 1 [combo box] 'Theme'" / "+78.5 ms ORCA SAYS: 'Toolbar tool bar'" / "'Theme combo box.'"`

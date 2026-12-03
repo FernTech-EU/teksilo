@@ -10,7 +10,7 @@
 //! `#[ignore]`d and reports only; run it in release:
 //!
 //! ```text
-//! cargo test -p teksilo-widgets --release a11y_walk_cost -- --ignored --nocapture
+//! cargo test -p teksilo-widgets-editors --release a11y_walk_cost -- --ignored --nocapture
 //! ```
 //!
 //! Decision rule, written before the run: the per-keystroke total (refresh,

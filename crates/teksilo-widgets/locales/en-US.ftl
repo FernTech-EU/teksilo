@@ -3,14 +3,16 @@
 
 # teksilo-widgets framework strings.
 #
-# These are the English source-language messages for framework-internal
-# user-facing strings — accessibility names, descriptions, and similar
-# labels that originate in teksilo-widgets source code rather than in
-# application code.
+# The framework bundle holds the English source-language messages for
+# framework-internal user-facing strings: accessibility names, descriptions,
+# and similar labels that originate in the widgets' source code rather than
+# in application code. Each teksilo-widgets-* crate owns the messages of its
+# widgets, in its own locales/ directory; this file holds the rest, the
+# teksilo-charts keys below. `framework_locales()` joins them all.
 #
 # The proc macro `tr_widget!` (exported from `teksilo-i18n-macros` and
-# re-exported via `teksilo-i18n::tr_widget`) validates every invocation in
-# teksilo-widgets source against this file at compile time.
+# re-exported via `teksilo-i18n::tr_widget`) validates every invocation in a
+# widget crate's source against that crate's en-US.ftl at compile time.
 #
 # At runtime, applications opt into the framework bundle via
 # `I18nConfig::framework_locales(teksilo_widgets::framework_locales())`

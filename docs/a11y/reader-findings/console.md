@@ -58,7 +58,7 @@ CodeEditor and LogView put focus on an unnamed \[unknown\] wrapper; the text liv
   - `pass2 console-log-focus 'Tab to the log': +14.9 ms object:state-changed:focused 1 [document frame] 'Log' / +77.5 ms ORCA SAYS: 'Log document frame [00:00:00.000] WARN net: event 0 handled in 0ms.'`
   - `pass1 fix-editor-focus-log 'Tab into the log': +17.0 ms object:state-changed:focused 1 [document frame] 'Log' / +70.4 ms ORCA SAYS: 'Log document frame [00:00:00.000] WARN net: event 0 handled in 0ms.'`
   - `pass1 and pass2 console-log-focus 'Down in the log': FAIL a object:text-caret-moved event (no event of any kind)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/code\_editor/widget.rs:589 (focusable wrapper), :1015-1027 (the wrapper is a GenericContainer and hands its node to the body through accessibility\_proxy); crates/teksilo-widgets/src/code\_editor/log\_view.rs:366-367, :677-689; crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:128-167 (focus handed to the proxy)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/code\_editor/widget.rs:589 (focusable wrapper), :1015-1027 (the wrapper is a GenericContainer and hands its node to the body through accessibility\_proxy); crates/teksilo-widgets-editors/src/code\_editor/log\_view.rs:366-367, :677-689; crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:128-167 (focus handed to the proxy)
 - **Evidence (`261a218f`):**
   - `console-editor-focus report.txt: '+8.4 ms object:state-changed:focused 1 [unknown] '''`
   - `events.jsonl: {"wall": "14:16:07.287065", "type": "object:state-changed:focused", "detail1": 1, ... "source": {"path": "/org/a11y/atspi/accessible/0/79228162938539451288863637504", "name": "", "role": "unknown"}}`
@@ -105,7 +105,7 @@ CodeEditor is a keyboard trap: Tab, Ctrl+Tab and Escape+Tab all indent, Ctrl+Shi
   - `pass1 fix-code-editor-trap-keys 'Tab in the editor': +32.5 ms object:text-changed:insert [entry] 'Code' text='    ' / pass focus stays in the editor`
   - `pass1 console-editor-focus 'Tab to the editor': +61.1 ms ORCA SAYS: 'Tab indents. Ctrl+Tab moves to the next control, Ctrl+Shift+Tab to the previous one.'`
   - `pass2 fix-code-editor-trap-keys 'Ctrl+Shift+Tab in the editor': pass focus lands on [combo box] 'Theme' / pass no object:text-changed event`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/code\_editor/keyboard.rs:97-106 (Ctrl+Tab and Ctrl+Shift+Tab left unhandled), :177-184 (Tab and Shift+Tab indent and dedent), :421-429 (tab\_escape\_hint); crates/teksilo-widgets/src/code\_editor/a11y.rs:106-110 (the hint in the description)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/code\_editor/keyboard.rs:97-106 (Ctrl+Tab and Ctrl+Shift+Tab left unhandled), :177-184 (Tab and Shift+Tab indent and dedent), :421-429 (tab\_escape\_hint); crates/teksilo-widgets-editors/src/code\_editor/a11y.rs:106-110 (the hint in the description)
 - **Evidence (`261a218f`):**
   - `console-editor-trap act 'Ctrl+Tab in the editor': '+47.6 ms object:text-changed:insert [entry] '' text='    '' ; FAIL focus leaves the editor ; FAIL no object:text-changed event`
   - `act 'Escape then Tab': 'object:text-changed:insert entry '    '' ; FAIL focus leaves the editor`
@@ -286,7 +286,7 @@ The code-completion list is silent from its second opening on: its list box come
   - `pass1 console-editor-completion 'Ctrl+Space on an empty line': +50.9 ms object:state-changed:focused 1 [list item] '' / +135.4 ms ORCA SAYS: 'List with 10 items' / +135.4 ms ORCA SAYS: 'k fn keyword.' / FAIL the editor reports expanded=1`
   - `pass2 console-editor-completion 'Ctrl+Space on an empty line': +509.0 ms ORCA SAYS: 'List with 10 items' / +509.1 ms ORCA SAYS: 'k fn keyword.'`
   - `pass1 console-editor-completion orca-debug.out: '16:04:32.319595 - SCRIPT UTILITIES: Common ancestor of [list item] and [list item] is None' before '16:04:32.373060 - SPEECH OUTPUT: 'Teksilo — CodeEditor''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/code\_editor/widget.rs:820-823 (one panel id kept across openings); crates/teksilo-widgets/src/code\_editor/completion.rs:585-640; crates/teksilo-core/src/accessibility/adapter\_ids.rs:128-212 (a node that comes back gets a new platform id); crates/teksilo-widgets/src/code\_editor/completion.rs:761 (rows rebuilt on each move)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/code\_editor/widget.rs:820-823 (one panel id kept across openings); crates/teksilo-widgets-editors/src/code\_editor/completion.rs:585-640; crates/teksilo-core/src/accessibility/adapter\_ids.rs:128-212 (a node that comes back gets a new platform id); crates/teksilo-widgets-editors/src/code\_editor/completion.rs:761 (rows rebuilt on each move)
 - **Evidence (`261a218f`):**
   - `act 'Ctrl+Space on an empty line': '+45.0 ms object:selection-changed [list box] ''' ; observed 'Orca ignored an event whose source was defunct' / '14:35:16.107266 EVENT MANAGER: Ignoring defunct object: [list box]'`
   - `orca-debug.out: 14:25:39.394482 - EVENT MANAGER: object:selection-changed for [list box] in [application: 'code_editor'] (0, 0, 0) is not obsoleted / 14:25:39.394527 - EVENT MANAGER: Ignoring defunct object: [list box]`
@@ -323,7 +323,7 @@ LogView::announce\_appends(true) cannot announce anything on any adapter
   - `accesskit_windows-0.35.1/src/adapter.rs:314-322 (LiveRegionChanged needs a changed name)`
   - `accesskit_macos-0.27.1/src/event.rs:237-239 and :301 (announcement from a label that appears or changes)`
   - `crates/teksilo-widgets-editors/src/code_editor/tests.rs:642 still only asserts the default is off`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/code\_editor/log\_view.rs:212-222, 876-878
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/code\_editor/log\_view.rs:212-222, 876-878
 - **Evidence (`261a218f`):**
   - ``crates/teksilo-widgets-editors/src/code_editor/log_view.rs:836-840: `if st.announce_appends { builder.inner_mut().set_live(Live::Polite); }` on the nameless Document``
   - ``accesskit_atspi_common-0.20.0/src/node.rs:610-622 (Announcement only when name != old.name()) and adapter.rs:72-77 (on add, only `if let Some(name)`)``
@@ -354,7 +354,7 @@ The code editor and the log have no accessible name, and no API can give their t
   - `pass1 console-editor-focus 'Tab to the editor': +61.1 ms ORCA SAYS: 'Code entry // A little Teksilo widget. Edit me!'`
   - `pass1 console-log-focus 'Tab to the log': +56.4 ms ORCA SAYS: 'Log document frame [00:00:00.000] WARN net: event 0 handled in 0ms.'`
   - `pass1 and pass2 tabwalk-code_editor, tabwalk-log_view: no unnamed-control in the launch audit`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/code\_editor/widget.rs:170-184 (CodeEditor::label), :743-744 (name put on the body), :1155 (PlainTextEditor::label); crates/teksilo-widgets/src/code\_editor/log\_view.rs:140-153, :490-495; examples/code\_editor/src/main.rs:177; examples/log\_view/src/main.rs:119
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/code\_editor/widget.rs:170-184 (CodeEditor::label), :743-744 (name put on the body), :1155 (PlainTextEditor::label); crates/teksilo-widgets-editors/src/code\_editor/log\_view.rs:140-153, :490-495; examples/code\_editor/src/main.rs:177; examples/log\_view/src/main.rs:119
 - **Evidence (`261a218f`):**
   - `tabwalk-code_editor launch audit: 'unnamed-control: [entry] '': a focusable entry with no name (its text is '// A little Teksilo widget. Edit me!...'`
   - `log tree: "[document frame] '' {focusable}"`
@@ -413,7 +413,7 @@ A second caret is invisible to a reader, and typing at two carets is published a
   - `pass1 console-editor-multicaret 'Ctrl+Alt+Down adds a caret below': only +47.8 ms object:property-change:accessible-name [label] 'char 0 · 2 carets'`
   - `pass1 console-editor-multicaret 'type 'X' at both carets': +47.3 ms object:text-changed:delete [entry] 'Code' text='// A little Teksilo widget. Edit me!\n' / +47.4 ms object:text-changed:insert [entry] 'Code' text='X// A little Teksilo widget. Edit me!\nX'`
   - `pass2 console-editor-multicaret 'type 'X' at both carets': +105.8 ms object:text-changed:delete [entry] 'Code' text='// A little Teksilo widget. Edit me!\n' / +106.0 ms object:text-changed:insert [entry] 'Code' text='X// A little Teksilo widget. Edit me!\nX'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/code\_editor/a11y.rs:63-71 (framework); accesskit\_atspi\_common-0.21.0/src/adapter.rs:121-181 (span diff, upstream)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/code\_editor/a11y.rs:63-71 (framework); accesskit\_atspi\_common-0.21.0/src/adapter.rs:121-181 (span diff, upstream)
 - **Evidence (`261a218f`):**
   - `act 'Ctrl+Alt+Down adds a caret below': only '+40.8 ms object:property-change:accessible-name [label] 'char 0 · 2 carets''`
   - `act 'type X at both carets': '+33.6 ms object:text-changed:delete [entry] '' text='// A little Teksilo widget. Edit me!\n'' / '+34.0 ms object:text-changed:insert [entry] '' text='X// A little Teksilo widget. Edit me!\nX''`
@@ -531,7 +531,7 @@ Completion options are read with their kind badge as a letter: 'k while keyword.
   - `pass1 console-editor-completion 'Down': +155.8 ms ORCA SAYS: 'k where keyword.'`
   - `pass2 console-editor-completion 'type 'wh'': +274.1 ms ORCA SAYS: 'k while keyword.'`
   - `pass1 console-editor-completion tree-type--wh-.txt: "[list item] '' {focused,selectable,selected}" / "[label] 'k'" / "[label] 'while'" / "[label] 'keyword'"`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/code\_editor/completion.rs:135-148, 811-826
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/code\_editor/completion.rs:135-148, 811-826
 - **Evidence (`261a218f`):**
   - `orca-debug.out: 14:35:00.072020 - SPEECH OUTPUT: 'k while keyword.' ; 'k where keyword.' on Down`
   - `crates/teksilo-widgets-editors/src/code_editor/completion.rs:135-148 badge(), :811-826 the badge TextWidget is a visible, unhidden label in the row`
@@ -557,7 +557,7 @@ log\_view 'Burst 10k' freezes the debug-build app for about 50 s, with nothing t
   - `pass1 console-log-burst note: burst: the status label read '10030 generated · 10030 retained · paused' 55.1s after the click (app CPU 55.0s)`
   - `pass1 console-log-burst 'Burst 10k through AT-SPI, focus left on the log': first event +53787.2 ms object:text-changed:delete [label] '30 generated · 30 retained · paused'`
   - `pass2 console-log-burst note: burst: the status label read '10030 generated · 10030 retained · paused' 95.7s after the click (app CPU 90.7s)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/code\_editor/log\_stream.rs:282-302 apply\_appends (cause not isolated; possibly text-document)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/code\_editor/log\_stream.rs:282-302 apply\_appends (cause not isolated; possibly text-document)
 - **Evidence (`261a218f`):**
   - `note: burst +50s: label '30 generated · 30 retained · paused', app CPU 45.8s; threads log_view[384575]=46.2s, log_view[384674]=0.3s, ...`
   - `note: burst: the status label read '10030 generated · 10030 retained · paused' 50.1s after the click (app CPU 46.6s)`
@@ -584,7 +584,7 @@ Bracket matching and the current-line band are visual only
 - **Evidence (`c198e4d1`):**
   - `pass1 console-editor-brackets 'type '('': +46.0 ms object:text-changed:insert [entry] 'Code' text='()' / FAIL Orca says '('`
   - `pass2 console-editor-brackets 'type '('': +55.9 ms object:text-changed:insert [entry] 'Code' text='()' / FAIL Orca says '('`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/code\_editor (bracket matching, paint only)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/code\_editor (bracket matching, paint only)
 - **Evidence (`261a218f`):**
   - `console-editor-brackets act 'type (': '+50.3 ms object:text-changed:insert [entry] '' text='()''`
   - `examples/code_editor/src/main.rs:17-18 'the caret's bracket and its partner get a faint wash'`
@@ -693,7 +693,7 @@ The editor's `controls` relation points at the completion panel's deferred wrapp
   - `pass1 console-editor-completion 'type 'wh'' tree: entry controller-for ['/org/a11y/atspi/accessible/0/79228164801660602733528350720'], which is the [unknown] node; [list box] is /org/a11y/atspi/accessible/0/79228166258953384556582928384`
   - `pass1 console-editor-completion 'Ctrl+Space on an empty line' tree: entry controller-for ['/org/a11y/atspi/accessible/0/158456325028528675187087900672'], again the [unknown] node, with the [list box] below it`
   - `pass1 console-editor-completion tree-type--wh-.txt: "[unknown] ''" / "  [list box] '' {vertical}"`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/code\_editor.rs:393-395; crates/teksilo-widgets/src/code\_editor/widget.rs:820
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/code\_editor.rs:393-395; crates/teksilo-widgets-editors/src/code\_editor/widget.rs:820
 - **Evidence (`261a218f`):**
   - `console-editor-completion-20260925-144543-813521 tree after 'wh': entry relations {'controller-for': ['/org/a11y/atspi/accessible/0/79228164801660602733528350720']} ; that path is [unknown] ; [list box] is /org/a11y/atspi/accessible/0/79228166258953384556582928384`
   - `tree-type--wh-.txt: "[unknown] '' {focusable,focused}" / "  [entry] '' ... rel=['controller-for']" / "  [unknown] ''" / "    [list box] '' {vertical}"`
