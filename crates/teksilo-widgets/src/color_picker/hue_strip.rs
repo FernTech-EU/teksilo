@@ -377,7 +377,7 @@ impl Widget for HueStrip {
         kind: teksilo_tokens::PointerKind,
         tokens: &teksilo_tokens::InputTokens,
     ) -> teksilo_canvas::EdgeInsets {
-        crate::button::target_outset(self.cached_bounds.get().size(), kind, tokens)
+        crate::common::interaction::target_outset(self.cached_bounds.get().size(), kind, tokens)
     }
 
     /// The strip paints two things on one canvas: the gradient it is, and the

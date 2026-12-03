@@ -82,7 +82,7 @@ Nothing else in the rows below changes at Compact.
 **One row left this table, and P40 measured why.** `text_input.rs`'s clear button
 was a fourth entry here: 16 dp raised to a 24 dp `MinSize` box. A later touch
 package replaced that with a hit-only mechanism — the slot is
-`crate::button::HitTarget::fixed(16.0, 16.0)` declaring a `Widget::hit_outset`,
+`crate::common::interaction::HitTarget::fixed(16.0, 16.0)` declaring a `Widget::hit_outset`,
 so the paint stays 16 dp at every density and the field's row does not widen.
 `text_input.rs`'s own module doc states the trade ("raising its box would widen
 every field in the workspace at Compact"), and the target-conformance gate
@@ -344,7 +344,7 @@ change marks the tree at `BindingLevel::Rebuild`. It is not a fixed 24 dp.
 | `crates/teksilo-widgets/src/styles/recipe_split_button_style.rs` | 85 | `MinSize::new(total_min_width, SPLIT_BUTTON_HEIGHT)` | 24 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets/src/styles/recipe_text_input_style.rs` | 117 | `MinSize::new(0.0, height)` from `TEXT_FIELD_HEIGHT` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets/src/styles/recipe_text_input_style.rs` | 175 | `MinSize::new(0.0, height)` from `TEXT_FIELD_HEIGHT` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
-| `crates/teksilo-widgets/src/text_input.rs` | `TextInput::build` (was line 746) | `MinSize::new(16.0, 16.0)` (clear button) — **call site removed** | 16 | Target | the `MinSize` is gone: the slot is now `crate::button::HitTarget::fixed(16.0, 16.0)` declaring a `Widget::hit_outset`, so the paint stays 16 dp at every density and the 24 dp target is made up between the pointer and the arena (**corrected by P40** — see [Corrections P40](#corrections-p40-made-to-this-document)) |
+| `crates/teksilo-widgets/src/text_input.rs` | `TextInput::build` (was line 746) | `MinSize::new(16.0, 16.0)` (clear button) — **call site removed** | 16 | Target | the `MinSize` is gone: the slot is now `crate::common::interaction::HitTarget::fixed(16.0, 16.0)` declaring a `Widget::hit_outset`, so the paint stays 16 dp at every density and the 24 dp target is made up between the pointer and the arena (**corrected by P40** — see [Corrections P40](#corrections-p40-made-to-this-document)) |
 | `crates/teksilo-widgets/src/text_input.rs` | 810 | `MinSize::new(min_w, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets/src/tool_box.rs` | 722 | `MinSize::new(TOOL_BOX_HEADER_MIN_HEIGHT, 0.0)` | 28 | Target | scales with `target_size` (rotated header) — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets/src/tool_box.rs` | 724 | `MinSize::new(0.0, TOOL_BOX_HEADER_MIN_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |

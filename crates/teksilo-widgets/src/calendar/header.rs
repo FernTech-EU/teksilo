@@ -471,7 +471,7 @@ impl Widget for NavArrow {
     /// layout for a mouse user too.
     ///
     /// So this is the coarse-pointer top-up and nothing else, and
-    /// [`target_outset`](crate::button::target_outset) — which is zero for a
+    /// [`target_outset`](crate::common::interaction::target_outset) — which is zero for a
     /// precise pointer — says exactly that. Conformance is the box's job, not
     /// this one's: the box is what `a_calendars_nav_arrows_clear_the_
     /// conformance_floor_at_every_density` holds in the macOS preset's tests,
@@ -483,7 +483,7 @@ impl Widget for NavArrow {
         tokens: &teksilo_tokens::InputTokens,
     ) -> teksilo_canvas::EdgeInsets {
         let extent = self.extent.get();
-        crate::button::target_outset(Size::new(extent, extent), kind, tokens)
+        crate::common::interaction::target_outset(Size::new(extent, extent), kind, tokens)
     }
 
     fn children(&self) -> Vec<WidgetId> {

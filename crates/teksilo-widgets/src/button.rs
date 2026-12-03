@@ -93,202 +93,6 @@ use teksilo_i18n::LocalizedString;
 #[doc(inline)]
 pub use crate::common::interaction::InteractionState;
 
-/// Build the interaction handler set shared by every activatable button
-/// (`Button`, `IconButton`, `CommandLinkButton`, and any future sibling).
-///
-/// Centralizes the parts that MUST stay identical across the family and
-/// historically drifted when copy-pasted:
-/// - hover/focus state tracking,
-/// - keyboard `Space`/`Enter` activation with the **lone-KeyUp guard**
-///   (a `KeyUp` with no preceding `KeyDown` — e.g. a shortcut consumed
-///   the `KeyDown` and focus returned here — must NOT activate),
-/// - the AT `Click` action.
-///
-/// `on_activate` runs on tap, keyboard activation, and AT click. Callers
-/// bundle their command action (and any extra side effect, e.g.
-/// `IconButton`'s toggle flip) into this single closure so the guard
-/// gates all activation paths uniformly. `focusable` is the node's
-/// focusability (`Button` is always focusable; `IconButton` exposes it).
-/// A layout-transparent wrapper that lifts its child's **hit** area to the
-/// density's target size at every density, for direct pointers only.
-///
-/// The residue the other three mechanisms cannot serve: a control that is
-/// under 24 dp, is composed out of primitives rather than being its own
-/// `Widget` (so it has no `hit_outset` of its own to implement), and sits
-/// inside something that takes presses (so the miss-only slop pass, which only
-/// re-attributes to a candidate strictly closer than the bubble owner, can
-/// never reach it). The text field's 16 dp clear affordance is the case this
-/// was written for.
-///
-/// Distinct from [`TouchTarget`](crate::primitives::TouchTarget), which is the
-/// wrapper that *moves* things: it reserves layout space and is deliberately
-/// the identity below `TargetDensity::Touch`. This one never moves anything
-/// and is live at every density, because `min_target_conformance` is 24 dp at
-/// every density and is never scaled. The two are candidates for merging into
-/// one wrapper with two modes; they are separate here because `TouchTarget` is
-/// not this package's file.
-pub(crate) struct HitTarget {
-    child: Option<WidgetId>,
-    size: Option<teksilo_canvas::Size>,
-    active: teksilo_core::signal::Prop<bool>,
-    bounds: std::cell::Cell<teksilo_canvas::Size>,
-}
-
-impl HitTarget {
-    pub(crate) fn new() -> Self {
-        Self {
-            child: None,
-            size: None,
-            active: teksilo_core::signal::Prop::Static(true),
-            bounds: std::cell::Cell::new(teksilo_canvas::Size::ZERO),
-        }
-    }
-
-    /// Pin the slot's own size instead of forwarding the child's.
-    ///
-    /// For the shape this exists to serve: the slot has to keep reserving its
-    /// room while the affordance inside it is hidden, so the row does not jump
-    /// when the affordance appears. Without it a dormant child would collapse
-    /// the wrapper to nothing — and, being the wrapper the ring resolves to,
-    /// it would take the outset with it.
-    pub(crate) fn fixed(mut self, width: f32, height: f32) -> Self {
-        self.size = Some(teksilo_canvas::Size::new(width, height));
-        self
-    }
-
-    /// Whether the wrapper currently claims its widened target.
-    ///
-    /// `false` withdraws the outset entirely, because a widened node that then
-    /// refuses the press is a hole punched in whatever is behind it — the same
-    /// rule the splitter handle and the twist arrow apply. Reactive, so a
-    /// clear affordance that comes and goes with the field's contents does not
-    /// need a rebuild.
-    pub(crate) fn active(mut self, active: impl Into<teksilo_core::signal::Prop<bool>>) -> Self {
-        self.active = active.into();
-        self
-    }
-
-    pub(crate) fn child_id(mut self, id: WidgetId) -> Self {
-        self.child = Some(id);
-        self
-    }
-}
-
-impl std::fmt::Debug for HitTarget {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("HitTarget").finish()
-    }
-}
-
-impl Widget for HitTarget {
-    fn build(&mut self, _ctx: &mut BuildContext) -> Vec<WidgetId> {
-        self.child.into_iter().collect()
-    }
-
-    fn layout_response(
-        &self,
-        proposal: SizeProposal,
-        ctx: &LayoutContext,
-    ) -> teksilo_core::widget::LayoutResponse {
-        if let Some(size) = self.size {
-            return size.into();
-        }
-        // Fully transparent: the child's whole response, not just its size, so
-        // a shrinkable or flexible child stays so through the wrapper.
-        self.child
-            .and_then(|id| ctx.child_layout_response(id, proposal))
-            .unwrap_or_else(|| proposal.resolve(0.0, 0.0).into())
-    }
-
-    fn place_children(
-        &self,
-        bounds: Rect,
-        _proposal: SizeProposal,
-        children: &mut [WidgetPlacement],
-        _ctx: &LayoutContext,
-    ) {
-        self.bounds.set(bounds.size());
-        for child in children.iter_mut() {
-            child.origin = bounds.origin();
-            child.size = bounds.size();
-        }
-    }
-
-    fn children(&self) -> Vec<WidgetId> {
-        self.child.into_iter().collect()
-    }
-
-    fn hit_outset(
-        &self,
-        kind: teksilo_tokens::PointerKind,
-        tokens: &teksilo_tokens::InputTokens,
-    ) -> teksilo_canvas::EdgeInsets {
-        if !self.active.get() {
-            return teksilo_canvas::EdgeInsets::ZERO;
-        }
-        target_outset(self.bounds.get(), kind, tokens)
-    }
-}
-
-/// The per-edge hit outset that lifts a control painted at `visual` up to the
-/// density's target size, for the pointer that is asking.
-///
-/// The controls sweep's answer to a control that is genuinely smaller than 24
-/// dp and cannot grow: a 12 dp twist arrow inside a tree row, a 16 dp clear
-/// button inside a text field. The **density rule** forbids routing such a
-/// dimension through [`dp`](teksilo_core::styles::density::dp) at layout time
-/// — that would raise its paint at Compact and break the programme's
-/// Compact-is-unchanged invariant — so the shortfall is made up between the
-/// pointer and the arena instead, which is what [`Widget::hit_outset`] is for
-/// (`docs/density-and-targets.md`).
-///
-/// Zero for a precise pointer, always: a mouse hot-spot is exact and a widened
-/// node would steal clicks from whatever it overlaps. Zero on an axis that is
-/// already at or above the target, so a control that only falls short on one
-/// axis grows only on that one.
-///
-/// Two outset controls close enough for their rings to overlap both claim the
-/// space between them; the arena resolves that by distance to the uninflated
-/// rect, so the boundary lands halfway, which is the answer a user aiming
-/// between them expects.
-///
-/// [`Widget::hit_outset`]: teksilo_core::widget::Widget::hit_outset
-pub(crate) fn target_outset(
-    visual: teksilo_canvas::Size,
-    kind: teksilo_tokens::PointerKind,
-    tokens: &teksilo_tokens::InputTokens,
-) -> teksilo_canvas::EdgeInsets {
-    use teksilo_core::styles::density::dp;
-    use teksilo_tokens::TargetRole;
-
-    if !kind.is_direct() {
-        return teksilo_canvas::EdgeInsets::ZERO;
-    }
-    outset_to(visual, |extent| dp(extent, TargetRole::Target, tokens))
-}
-
-/// Half the shortfall between each of `visual`'s extents and the floor `to`
-/// puts under it, per edge, never negative.
-///
-/// Split out from [`target_outset`] so the shortfall arithmetic is stated once
-/// and a widget that needs a different floor reuses it rather than re-deriving
-/// it. A
-/// non-positive or non-finite extent grows by nothing: there is no meaningful
-/// centre to grow around.
-fn outset_to(
-    visual: teksilo_canvas::Size,
-    floor: impl Fn(f32) -> f32,
-) -> teksilo_canvas::EdgeInsets {
-    let grow = |extent: f32| {
-        if extent > 0.0 && extent.is_finite() {
-            ((floor(extent) - extent) * 0.5).max(0.0)
-        } else {
-            0.0
-        }
-    };
-    teksilo_canvas::EdgeInsets::symmetric(grow(visual.width), grow(visual.height))
-}
-
 /// Drive a button-family control's `Pressed` state from the framework press.
 ///
 /// The family used to keep this itself: `PointerDown` set `Pressed`,
@@ -366,6 +170,22 @@ pub(crate) fn bind_press_interaction(
     });
 }
 
+/// Build the interaction handler set shared by every activatable button
+/// (`Button`, `IconButton`, `CommandLinkButton`, and any future sibling).
+///
+/// Centralizes the parts that MUST stay identical across the family and
+/// historically drifted when copy-pasted:
+/// - hover/focus state tracking,
+/// - keyboard `Space`/`Enter` activation with the **lone-KeyUp guard**
+///   (a `KeyUp` with no preceding `KeyDown` — e.g. a shortcut consumed
+///   the `KeyDown` and focus returned here — must NOT activate),
+/// - the AT `Click` action.
+///
+/// `on_activate` runs on tap, keyboard activation, and AT click. Callers
+/// bundle their command action (and any extra side effect, e.g.
+/// `IconButton`'s toggle flip) into this single closure so the guard
+/// gates all activation paths uniformly. `focusable` is the node's
+/// focusability (`Button` is always focusable; `IconButton` exposes it).
 pub(crate) fn build_interaction_handlers(
     ctx: &mut BuildContext,
     interaction: Signal<InteractionState>,

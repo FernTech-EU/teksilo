@@ -456,7 +456,7 @@ impl Widget for BreadcrumbSegment {
         if !self.navigates.get() {
             return teksilo_canvas::EdgeInsets::ZERO;
         }
-        crate::button::target_outset(self.painted_size.get(), kind, tokens)
+        crate::common::interaction::target_outset(self.painted_size.get(), kind, tokens)
     }
 
     fn paint(&self, bounds: Rect, canvas: &mut Canvas, ctx: &PaintContext) {

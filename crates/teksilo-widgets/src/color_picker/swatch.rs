@@ -304,7 +304,7 @@ impl Widget for ColorSwatch {
             return teksilo_canvas::EdgeInsets::ZERO;
         }
         let size = self.size.unwrap_or(cp::SWATCH_SIZE);
-        crate::button::target_outset(Size::new(size, size), kind, tokens)
+        crate::common::interaction::target_outset(Size::new(size, size), kind, tokens)
     }
 
     fn paint(&self, bounds: Rect, canvas: &mut Canvas, ctx: &PaintContext) {

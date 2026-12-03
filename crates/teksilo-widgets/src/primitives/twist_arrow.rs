@@ -207,7 +207,7 @@ impl Widget for TwistArrow {
         if !self.has_children || self.on_click.is_none() {
             return teksilo_canvas::EdgeInsets::ZERO;
         }
-        crate::button::target_outset(Size::new(self.size, self.size), kind, tokens)
+        crate::common::interaction::target_outset(Size::new(self.size, self.size), kind, tokens)
     }
 
     fn accessibility(&self, builder: &mut AccessNodeBuilder) {

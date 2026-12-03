@@ -965,7 +965,7 @@ impl Widget for Avatar {
             return teksilo_canvas::EdgeInsets::ZERO;
         }
         let side = avatar_pixel_size(self.size);
-        crate::button::target_outset(Size::new(side, side), kind, tokens)
+        crate::common::interaction::target_outset(Size::new(side, side), kind, tokens)
     }
 
     fn accessibility(&self, builder: &mut AccessNodeBuilder) {

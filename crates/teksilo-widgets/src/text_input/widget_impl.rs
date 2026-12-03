@@ -277,7 +277,7 @@ impl Widget for TextInput {
             let glyph_id = ctx.add(crate::primitives::Center::new().child(icon));
             ctx.visible_when(glyph_id, visible.clone());
             let clear_id = ctx.add(
-                crate::button::HitTarget::new()
+                crate::common::interaction::HitTarget::new()
                     .fixed(16.0, 16.0)
                     .active(visible.clone())
                     .child_id(glyph_id)
