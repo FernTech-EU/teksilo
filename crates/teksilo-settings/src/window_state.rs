@@ -722,8 +722,13 @@ mod tests {
     /// F11 fix), which would mask whether the fix under test did anything at
     /// all. Polling `pending_write_stamp` directly exercises exactly the
     /// natural, un-forced debounce path a live geometry drag takes.
+    ///
+    /// The bound only says the write never landed. The worker serves every
+    /// writer of every test in this binary, and a loaded machine has kept a
+    /// write waiting on it for more than three seconds, so the bound is far
+    /// beyond any wait that is not a hang.
     fn wait_for_own_write_to_land(svc: &WindowStateService) {
-        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        let deadline = std::time::Instant::now() + Duration::from_secs(30);
         loop {
             if svc.pending_write_stamp.lock().unwrap().is_some() {
                 return;

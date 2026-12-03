@@ -953,29 +953,35 @@ mod tests {
     /// F13 regression: constructing and dropping a `SettingsFile` must be
     /// cheap. Before the fix, `new_inner` registered a `DebouncedWriter`
     /// with the shared worker pool, whose `Drop` blocks on a synchronous
-    /// ack round-trip through that thread — for a queue that was always
-    /// empty here. A tight loop of construct/drop would pay that
-    /// round-trip cost 1000 times. This is a coarse regression guard: a
-    /// generous wall-clock bound that the old behavior could plausibly
-    /// blow (thread-pool ack round-trips are not free) and the fix
-    /// trivially satisfies (no worker registration happens at all).
+    /// ack round-trip through that thread, for a queue that was always
+    /// empty here. The cost is the registration, so the test counts
+    /// registrations rather than timing the loop (a five-second budget for
+    /// a thousand cycles failed on a loaded Windows VM, where the lock and
+    /// the read alone took longer).
     #[test]
-    fn construct_and_drop_is_cheap_in_a_tight_loop() {
+    fn construct_and_drop_never_registers_with_the_shared_worker() {
         let dir = tempdir().unwrap();
         let path = dir.path().join("drop_timing.toml");
 
-        let start = std::time::Instant::now();
-        for _ in 0..1000 {
+        let before = crate::flush::writers_registered_on_this_thread();
+        for _ in 0..10 {
             let file: SettingsFile<Settings> =
                 SettingsFile::load(path.clone(), Migrator::new()).unwrap();
+            file.mutate(|s| s.font_size += 1.0).unwrap();
+            file.flush_now().unwrap();
             drop(file);
         }
-        let elapsed = start.elapsed();
+        assert_eq!(
+            crate::flush::writers_registered_on_this_thread(),
+            before,
+            "this type must never register with the shared worker pool"
+        );
 
-        assert!(
-            elapsed < std::time::Duration::from_secs(5),
-            "1000 construct/drop cycles took {elapsed:?}; \
-             this type must never register with the shared worker pool"
+        // The count does see a registration, so the assertion above can fail.
+        let _writer = crate::flush::DebouncedWriter::new(path, Duration::ZERO);
+        assert_eq!(
+            crate::flush::writers_registered_on_this_thread(),
+            before + 1
         );
     }
 
