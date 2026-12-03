@@ -1334,6 +1334,23 @@ def extract_impl_target(header: str) -> str:
 # ----------------------------------------------------------------------------
 
 
+def _declared_hidden(text: str, start: int) -> bool:
+    """Whether the declaration at `start` in `text` carries `#[doc(hidden)]`
+    among the attributes, comments and blank lines right above it: an
+    internal shared with other crates of a split (`#[doc(hidden)] pub`),
+    which rustdoc leaves out and so the catalog does too."""
+    attrs: list[str] = []
+    for line in reversed(text[:start].splitlines()):
+        s = line.strip()
+        if not s or s.startswith("//"):
+            continue
+        if s.startswith("#[") or s.startswith("#!["):
+            attrs.append(s)
+            continue
+        break
+    return _is_hidden(attrs)
+
+
 def _is_hidden(attrs: list[str]) -> bool:
     return any(
         re.search(r"#\[\s*doc\s*\(\s*hidden\s*\)\s*\]", a) for a in attrs
@@ -2189,7 +2206,10 @@ def build_registry() -> Registry:
         module_to_file.setdefault(fp.stem.lower(), fp)
         text = fp.read_text(encoding="utf-8")
         elsewhere = _inline_reexports().get(fp.resolve(), set())
-        names = [m.group(1) for m in type_re.finditer(text) if m.group(1) not in elsewhere]
+        names = [
+            m.group(1) for m in type_re.finditer(text)
+            if m.group(1) not in elsewhere and not _declared_hidden(text, m.start())
+        ]
         names += [n for n in _inline_homes(fp) if n not in names]
         type_display[fp] = names
         widget_impls = (
@@ -3482,6 +3502,9 @@ def import_line(path: Path, item: Item) -> "str | None":
     modpath = () if item.kind == "macro" else _definition_module(ident, modpath, name)
     paths = import_paths(ident, modpath, name)
     crate = _imports().roots[ident][0]
+    if crate in dict(_member_crates(SPEC.crate)):
+        # A member of the facade: the crate an app depends on is the facade.
+        crate = SPEC.crate
     if not paths:
         return (
             f"**Import:** none — `{name}` is public in a private module of "
@@ -5351,7 +5374,7 @@ impl Built {
     assert "documented" in md and "(default: `2.0`)" not in md
 
     # The real thing: the example this was written for.
-    real = parse_file(SPEC.src / "primitives" / "hstack.rs", "hstack", [])
+    real = parse_file(build_registry().module_to_file["hstack"], "hstack", [])
     hstack = next(it for it in real.items if it.name == "HStack")
     assert {m.name: m.default for m in hstack.methods if m.default} == {
         "spacing": "0.0",
@@ -5435,7 +5458,7 @@ def _test_inline_reexports() -> None:
     re-export, with its import paths, and nowhere else."""
     reg = _registry_for("widgets")
     button = reg.module_to_file["button"]
-    declared = WIDGETS_SRC / "common" / "interaction.rs"
+    declared = reg.module_to_file["interaction"]
     pf = parse_file(button, button.stem, [])
     found = [it for it in pf.items if it.name == "InteractionState"]
     assert len(found) == 1 and found[0].kind == "enum", "not folded into button.rs"
@@ -5651,6 +5674,67 @@ def _test_facade_members() -> None:
     assert "under crates/teksilo-widgets/src, crates/teksilo-widgets-base/src" in many["list source"]
 
 
+def _test_hidden_types_get_no_page() -> None:
+    """A `#[doc(hidden)] pub` type (an internal a member crate of a split
+    shares with the others) gets no catalog page and no listing, as rustdoc
+    gives it none. And a type public in a private module of a member crate is
+    reported as in the facade, the crate an app depends on."""
+    import subprocess
+    import tempfile
+
+    w = "crates/teksilo-widgets/"
+    base = "crates/teksilo-widgets-base/"
+    files = {
+        w + "Cargo.toml": '[package]\nname = "teksilo-widgets"\n',
+        w + "src/lib.rs": (
+            "//! Widgets.\n#[doc(inline)]\npub use teksilo_widgets_base::{caret, icon, shown};\n"
+            "pub use shown::Shown;\n"
+        ),
+        base + "Cargo.toml": '[package]\nname = "teksilo-widgets-base"\n',
+        base + "src/lib.rs": (
+            "//! Base.\npub mod shown;\npub mod icon;\n// Used by teksilo-widgets.\n"
+            "#[doc(hidden)]\npub mod caret;\n"
+        ),
+        base + "src/shown.rs": (
+            "//! Shown.\n\n/// A widget.\npub struct Shown;\n\nimpl Widget for Shown {}\n\n"
+            "/// An internal one in the same file.\n// Used by teksilo-widgets.\n#[doc(hidden)]\n"
+            "#[derive(Debug)]\npub struct Helper;\n\nimpl Widget for Helper {}\n"
+        ),
+        base + "src/caret.rs": (
+            "//! A caret.\n\n/// The caret.\n// Used by teksilo-widgets.\n#[doc(hidden)]\n"
+            "pub struct DisclosureCaret;\n\nimpl Widget for DisclosureCaret {}\n"
+        ),
+        base + "src/icon.rs": "//! Icons.\n\nmod service;\n",
+        base + "src/icon/service.rs": "//! The service.\n\n/// Themes.\npub struct ThemeService;\n",
+    }
+    tool = Path(__file__).resolve().read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        for rel, body in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(body, encoding="utf-8")
+        (root / "tools").mkdir()
+        (root / "tools" / "extract_widget_api.py").write_text(tool, encoding="utf-8")
+
+        def run(*args: str) -> str:
+            done = subprocess.run(
+                [sys.executable, str(root / "tools" / "extract_widget_api.py"), *args],
+                capture_output=True, text=True, cwd=root,
+            )
+            assert done.returncode == 0, (args, done.stderr)
+            return done.stdout
+
+        run("--md-dir", str(root / "pages"))
+        pages = sorted(p.name for p in (root / "pages").glob("*.md"))
+        assert pages == ["index.md", "shown.md"], pages
+        index = (root / "pages" / "index.md").read_text(encoding="utf-8")
+        assert "DisclosureCaret" not in index and "Helper" not in index, index
+        listing = run("--list")
+        assert "DisclosureCaret" not in listing and "Helper" not in listing, listing
+        lookup = run("ThemeService")
+        assert "a private module of `teksilo-widgets` " in lookup, lookup
+
+
 def run_self_tests() -> int:
     """Smoke tests for the catalog generator (`--test`). stdlib-only, runs
     against the live source tree."""
@@ -5668,6 +5752,7 @@ def run_self_tests() -> int:
     _test_prune()
     _test_density_images()
     _test_hidden_items_on_catalog_pages()
+    _test_hidden_types_get_no_page()
     _test_summary_scope()
     reg = build_registry()
     slider = reg.module_to_file["slider"]
@@ -5710,14 +5795,18 @@ def run_self_tests() -> int:
     # Slug collision fallback.
     # Default base is docs.rs, the form that resolves on GitHub; fix_book_links
     # rewrites it to ../api/ for the book.
-    assert _rustdoc_module_url(None, WIDGETS_SRC / "button.rs") == (
+    # The files are found through the registry, wherever the split put them.
+    def live(*tail: str) -> Path:
+        return next(fp for fp in reg.files if fp.parts[-len(tail):] == tail)
+
+    assert _rustdoc_module_url(None, live("button.rs")) == (
         "https://docs.rs/teksilo-widgets/latest/teksilo_widgets/button/index.html"
-    ), _rustdoc_module_url(None, WIDGETS_SRC / "button.rs")
-    assert _rustdoc_module_url("../api", PRIMITIVES_DIR / "hstack.rs").endswith(
+    ), _rustdoc_module_url(None, live("button.rs"))
+    assert _rustdoc_module_url("../api", live("primitives", "hstack.rs")).endswith(
         "teksilo_widgets/primitives/hstack/index.html"
     ), "rustdoc url for nested module wrong"
     # Nested per-widget submodule -> public parent module.
-    assert _rustdoc_module_url("../api", WIDGETS_SRC / "tab_widget" / "bar.rs").endswith(
+    assert _rustdoc_module_url("../api", live("tab_widget", "bar.rs")).endswith(
         "teksilo_widgets/tab_widget/index.html"
     ), "rustdoc url for private submodule should fall back to parent"
 
