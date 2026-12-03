@@ -51,6 +51,21 @@ Teksilo is built under the following seven rules. They apply to your contributio
 5. Test your changes
 6. Submit a pull request
 
+### Where widget code goes
+
+`teksilo-widgets` is a facade: it re-exports the widgets of nine member crates
+(`teksilo-widgets-base`, `-text`, `-editors`, `-controls`, `-fields`,
+`-pickers`, `-collections`, `-containers`, `-dialogs`) at the paths
+applications use, and defines none itself. A new widget goes into the member
+crate whose widgets it resembles, and the lowest one whose dependencies cover
+what it uses; a member never depends on a crate above it. Its messages go into
+that crate's `locales/`, its tests into that crate, and its public module into
+the facade's `lib.rs` as `#[doc(inline)] pub use`. Run a widget's tests with
+`cargo test -p teksilo-widgets-<crate>`. An internal item another widget crate
+needs becomes `#[doc(hidden)] pub` with a `// Used by` comment, never plain
+`pub`. The details are in `.claude/CLAUDE.md`, Coding Conventions, "Widget
+crates".
+
 ### Running the GPU tests
 
 GPU tests need an adapter and return early without one. CI runs them on
