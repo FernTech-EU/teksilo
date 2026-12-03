@@ -57,7 +57,7 @@ pub fn keystroke_parts(keystroke: KeyStroke) -> Vec<String> {
 /// platform: `("Ctrl", "Alt")` on Windows and Linux, `("⌘", "⌥")` on macOS.
 ///
 /// For a message telling the user which key to add to a chord.
-// Used by teksilo-widgets.
+// Used by teksilo-widgets-dialogs (the shortcut settings table).
 #[doc(hidden)]
 pub fn command_modifier_labels() -> (String, String) {
     #[cfg(target_os = "macos")]
@@ -117,7 +117,9 @@ fn modifier_labels(modifiers: Modifiers) -> Vec<String> {
 
 /// The label of one key, as [`keystroke_parts`] writes it.
 #[cfg(target_os = "macos")]
-pub(crate) fn key_label(key: Key) -> String {
+// Used by teksilo-widgets-dialogs (the shortcut settings table).
+#[doc(hidden)]
+pub fn key_label(key: Key) -> String {
     match key {
         Key::ArrowUp => "\u{2191}".to_string(),
         Key::ArrowDown => "\u{2193}".to_string(),
@@ -135,7 +137,7 @@ pub(crate) fn key_label(key: Key) -> String {
 
 /// The label of one key, as [`keystroke_parts`] writes it.
 #[cfg(not(target_os = "macos"))]
-// Used by teksilo-widgets.
+// Used by teksilo-widgets-dialogs (the shortcut settings table).
 #[doc(hidden)]
 pub fn key_label(key: Key) -> String {
     // Named-key labels come from framework locale bundles
