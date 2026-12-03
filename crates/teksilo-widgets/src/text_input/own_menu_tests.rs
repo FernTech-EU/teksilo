@@ -25,7 +25,7 @@ use teksilo_platform::clipboard::{ClipboardHandle, MemoryClipboard};
 use teksilo_tokens::PointerKind;
 
 use super::TextInput;
-use crate::common::heard_test::Listener;
+use teksilo_widgets_testkit::heard_test::Listener;
 
 /// Which other Tab stops the window holds besides the field.
 #[derive(Clone, Copy, PartialEq)]

@@ -935,9 +935,9 @@ fn a_text_input_does_not_claim_a_windows_initial_focus() {
 /// pointer side: a finger 3 dp beside it still clears the field.
 #[test]
 fn a_finger_just_outside_the_clear_button_still_clears() {
-    use crate::button::press_test_support::{finger, touch};
     use teksilo_canvas::Point;
     use teksilo_core::pointer::PointerPhase;
+    use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
     let text = Signal::new("hello".to_string());
     let row_taps = std::rc::Rc::new(std::cell::Cell::new(0_u32));
@@ -986,9 +986,9 @@ fn a_mouse_just_outside_the_clear_button_does_not_clear() {
 /// affordance never swallows a press meant for the field.
 #[test]
 fn an_empty_fields_clear_slot_reserves_room_but_claims_nothing() {
-    use crate::button::press_test_support::{finger, touch};
     use teksilo_canvas::Point;
     use teksilo_core::pointer::PointerPhase;
+    use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
     let text = Signal::new(String::new());
     let row_taps = std::rc::Rc::new(std::cell::Cell::new(0_u32));
@@ -1029,8 +1029,8 @@ fn an_empty_fields_clear_slot_reserves_room_but_claims_nothing() {
 /// question, not this one: it never reaches the handler at all.
 #[test]
 fn pressing_an_empty_fields_clear_slot_notifies_nobody() {
-    use crate::button::press_test_support::{finger, touch};
     use teksilo_core::pointer::PointerPhase;
+    use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
     let text = Signal::new(String::new());
     let notifications = std::rc::Rc::new(std::cell::Cell::new(0_u32));

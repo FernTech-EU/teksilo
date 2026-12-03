@@ -3091,7 +3091,7 @@ fn keyboard_menu_editor() -> (
     TextDocument,
     teksilo_platform::clipboard::ClipboardHandle,
     super::EditorHandle,
-    crate::common::heard_test::Listener,
+    teksilo_widgets_testkit::heard_test::Listener,
 ) {
     use teksilo_core::event::{Key, Modifiers};
     let doc = TextDocument::new();
@@ -3107,11 +3107,11 @@ fn keyboard_menu_editor() -> (
     tree.press_key(Key::Home, Modifiers::COMMAND);
     tree.layout(SizeProposal::exact(400.0, 300.0));
     let _ = tree.render();
-    let reader = crate::common::heard_test::Listener::attach(&mut tree);
+    let reader = teksilo_widgets_testkit::heard_test::Listener::attach(&mut tree);
     (tree, doc, clipboard, handle, reader)
 }
 
-fn shift_f10(tree: &mut WidgetTree, reader: &mut crate::common::heard_test::Listener) {
+fn shift_f10(tree: &mut WidgetTree, reader: &mut teksilo_widgets_testkit::heard_test::Listener) {
     use teksilo_core::event::{Key, Modifiers};
     tree.press_key(Key::F10, Modifiers::SHIFT);
     tree.layout(SizeProposal::exact(400.0, 300.0));
@@ -6358,8 +6358,8 @@ mod affinity_tests {
     /// day is this one.
     #[test]
     fn a_finger_pans_the_rich_text_editor() {
-        use crate::button::press_test_support::{finger, touch};
         use teksilo_core::pointer::PointerPhase;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let (mut tree, editor_y, outer_y) =
             tall_nested_rich_text_fixture(crate::common::scroll::OverscrollBehavior::Chain);
@@ -11573,7 +11573,7 @@ fn a_forward_only_editor_refuses_its_own_drag_and_takes_another_editors() {
 /// a keyboard user reaches it, and a reader attached.
 fn tabbed_into_rich(
     editor: impl teksilo_core::widget::Widget + 'static,
-) -> (WidgetTree, crate::common::heard_test::Listener) {
+) -> (WidgetTree, teksilo_widgets_testkit::heard_test::Listener) {
     use crate::button::Button;
     use crate::primitives::VStack;
     use teksilo_core::event::{Key, Modifiers};
@@ -11588,7 +11588,7 @@ fn tabbed_into_rich(
     );
     tree.layout(SizeProposal::exact(600.0, 400.0));
     let _ = tree.render();
-    let reader = crate::common::heard_test::Listener::attach(&mut tree);
+    let reader = teksilo_widgets_testkit::heard_test::Listener::attach(&mut tree);
     tree.press_key(Key::Tab, Modifiers::NONE);
     tree.press_key(Key::Tab, Modifiers::NONE);
     tree.layout(SizeProposal::exact(600.0, 400.0));
@@ -11603,7 +11603,7 @@ fn rich_doc(markdown: &str) -> TextDocument {
 
 /// The description a reader gets for the editable rich editor.
 fn rich_hint(
-    reader: &mut crate::common::heard_test::Listener,
+    reader: &mut teksilo_widgets_testkit::heard_test::Listener,
     tree: &mut WidgetTree,
 ) -> Option<String> {
     reader.heard(tree);
@@ -11655,8 +11655,8 @@ fn an_apps_description_replaces_the_rich_editors_hint() {
 /// nothing about leaving, since Tab does it.
 #[test]
 fn move_focus_lets_tab_and_shift_tab_leave_the_rich_editor() {
-    use crate::common::heard_test::Heard;
     use teksilo_core::event::{Key, Modifiers};
+    use teksilo_widgets_testkit::heard_test::Heard;
     let doc = rich_doc("prose");
     let (mut tree, mut reader) = tabbed_into_rich(
         RichTextEditor::editor(doc.clone()).tab_key(super::policy::TabKey::MoveFocus),
@@ -11676,8 +11676,8 @@ fn move_focus_lets_tab_and_shift_tab_leave_the_rich_editor() {
 /// item or move to the next cell.
 #[test]
 fn move_focus_leaves_from_a_list_item_and_a_table_cell() {
-    use crate::common::heard_test::Heard;
     use teksilo_core::event::{Key, Modifiers};
+    use teksilo_widgets_testkit::heard_test::Heard;
     for markdown in ["- one\n- two", "| a | b |\n|---|---|\n| c | d |"] {
         let doc = rich_doc(markdown);
         let editor = RichTextEditor::editor(doc.clone()).tab_key(super::policy::TabKey::MoveFocus);
@@ -11704,8 +11704,8 @@ fn move_focus_leaves_from_a_list_item_and_a_table_cell() {
 /// frame, with no key pressed in between, and the next Tab leaves.
 #[test]
 fn set_tab_key_on_a_mounted_editor_drops_the_hint_and_lets_tab_leave() {
-    use crate::common::heard_test::Heard;
     use teksilo_core::event::{Key, Modifiers};
+    use teksilo_widgets_testkit::heard_test::Heard;
     let editor = RichTextEditor::editor(rich_doc("prose"));
     let handle = editor.handle();
     let (mut tree, mut reader) = tabbed_into_rich(editor);
@@ -11752,7 +11752,7 @@ fn the_rich_editors_hint_comes_before_a_described_by_text() {
     );
     tree.layout(SizeProposal::exact(600.0, 400.0));
     let _ = tree.render();
-    let mut reader = crate::common::heard_test::Listener::attach(&mut tree);
+    let mut reader = teksilo_widgets_testkit::heard_test::Listener::attach(&mut tree);
     tree.press_key(Key::Tab, Modifiers::NONE);
     tree.press_key(Key::Tab, Modifiers::NONE);
     tree.layout(SizeProposal::exact(600.0, 400.0));

@@ -78,11 +78,11 @@ fn build_table(n: u32) -> (WidgetTree, WidgetId, ListModel<Row>) {
 
 #[test]
 fn rows_materialize_during_scrollbar_thumb_drag() {
-    // The reason `BodyPane` exists — see `common::thumb_drag_test`'s module
+    // The reason `BodyPane` exists — see `teksilo_widgets_testkit::thumb_drag_test`'s module
     // docs for the invariant, and for why every virtualized view asserts it.
     use crate::styles::recipe_table_style as cp;
     let (mut tree, table, _) = build_table(500);
-    crate::common::thumb_drag_test::assert_body_survives_thumb_drag(
+    teksilo_widgets_testkit::thumb_drag_test::assert_body_survives_thumb_drag(
         &mut tree,
         table,
         400.0,
@@ -2551,10 +2551,10 @@ fn active_descendant_clears_after_the_focused_cell_scrolls_out_of_realization() 
 /// keyboard on the table.
 #[test]
 fn an_assistive_focus_on_a_cell_makes_it_the_focused_cell() {
-    use crate::common::item_focus::test_support::{
+    use teksilo_core::accessibility::widget_id_to_node_id;
+    use teksilo_widgets_testkit::item_focus_test_support::{
         assistive_focus, platform_focus, reads_as_focusable,
     };
-    use teksilo_core::accessibility::widget_id_to_node_id;
 
     let (mut tree, table, _model) = build_table(10);
     focus_at(&mut tree, table, 1, 1);
@@ -2636,8 +2636,8 @@ fn cell_in_view(tree: &mut WidgetTree, table: WidgetId, pos: (usize, usize)) -> 
 /// and left below the grid.
 #[test]
 fn an_assistive_focus_on_a_cell_below_the_viewport_scrolls_it_into_view() {
-    use crate::common::item_focus::test_support::assistive_focus;
     use teksilo_core::accessibility::widget_id_to_node_id;
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
 
     let (mut tree, table, _model) = build_table(100);
     focus_at(&mut tree, table, 0, 0);
@@ -2875,9 +2875,9 @@ fn header_triggers_keep_the_keys_across_triggers_select_all_and_a_rebuild() {
 /// it.
 #[test]
 fn the_filter_trigger_is_renamed_by_a_locale_switch() {
-    use crate::common::locale_switch_test::speaking;
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
 
-    let (manager, mut tree) = speaking("en-US");
+    let (manager, mut tree) = speaking("en-US", crate::framework_locales());
     tree.add(
         TableView::new(rows(5))
             .add_column(id_col())
@@ -2904,12 +2904,12 @@ fn the_filter_trigger_is_renamed_by_a_locale_switch() {
 /// the grid does not reveal its cursor's row.
 #[test]
 fn a_locale_switch_keeps_focus_on_the_header_trigger() {
-    use crate::common::locale_switch_test::speaking;
     use crate::primitives::VStack;
     use teksilo_core::event::{Key, Modifiers};
     use teksilo_core::widget_builder::WidgetBuilder;
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
 
-    let (manager, mut tree) = speaking("en-US");
+    let (manager, mut tree) = speaking("en-US", crate::framework_locales());
     let table = tree.add(
         TableView::new(rows(1000))
             .add_column(id_col())
@@ -4389,8 +4389,8 @@ fn set_scroll_x(tree: &WidgetTree, table: WidgetId, x: f32) {
 /// viewport scrolls the columns to it, as Ctrl+ArrowRight onto it would.
 #[test]
 fn an_assistive_focus_on_a_cell_right_of_the_viewport_scrolls_the_columns() {
-    use crate::common::item_focus::test_support::assistive_focus;
     use teksilo_core::accessibility::widget_id_to_node_id;
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
     let (mut tree, table) = build_wide_unpinned_table(200.0, 3, 300.0);
     focus_at(&mut tree, table, 0, 0);
     tree.layout(SizeProposal {
@@ -4416,10 +4416,10 @@ fn an_assistive_focus_on_a_cell_right_of_the_viewport_scrolls_the_columns() {
 /// or is taller than it.
 #[test]
 fn an_assistive_focus_on_a_cell_of_a_table_in_a_page_shows_it_there() {
-    use crate::common::item_focus::test_support::assistive_focus;
     use crate::primitives::{FixedSize, VStack};
     use crate::scroll_area::ScrollArea;
     use teksilo_core::accessibility::widget_id_to_node_id;
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
 
     let size = SizeProposal::exact(400.0, 250.0);
     for table_height in [200.0_f32, 500.0] {
@@ -8399,15 +8399,15 @@ fn export_os_handoff_reaches_the_row_export() {
 
 mod selection_rebuild_boundary {
     use super::*;
-    use crate::common::double_click_test::{
-        click, click_held_over_a_frame, double_click_across_a_frame,
-    };
     use crate::data_views::{ActivateOn, DragTransferMode};
     use crate::table_view::column::EditTriggers;
     use std::cell::RefCell;
     use std::rc::Rc;
     use teksilo_canvas::Point;
     use teksilo_core::event::{Key, Modifiers};
+    use teksilo_widgets_testkit::double_click_test::{
+        click, click_held_over_a_frame, double_click_across_a_frame,
+    };
 
     fn size() -> SizeProposal {
         SizeProposal::exact(400.0, 200.0)
@@ -8797,7 +8797,7 @@ mod selection_rebuild_boundary {
                 .and_then(|(_, n)| n.active_descendant())
         };
         let at = b.tree.bounds(cell(&b, 2, 1)).center();
-        crate::common::double_click_test::click(&mut b.tree, at);
+        teksilo_widgets_testkit::double_click_test::click(&mut b.tree, at);
         b.tree.layout(size());
         assert_eq!(active(&mut b), Some(widget_id_to_node_id(cell(&b, 2, 1))));
         b.tree.focus(b.table);

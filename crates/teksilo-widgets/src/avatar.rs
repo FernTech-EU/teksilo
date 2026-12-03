@@ -2112,8 +2112,8 @@ mod tests {
     /// pointer side rather than from the layout.
     #[test]
     fn a_finger_just_outside_a_small_custom_avatar_still_activates_it() {
-        use crate::button::press_test_support::{finger, touch};
         use teksilo_core::pointer::PointerPhase;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let hits = std::rc::Rc::new(std::cell::Cell::new(0_u32));
         let row_taps = std::rc::Rc::new(std::cell::Cell::new(0_u32));

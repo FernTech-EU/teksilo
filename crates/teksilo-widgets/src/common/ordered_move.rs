@@ -604,8 +604,8 @@ mod tests {
     /// English with no translation (no manager, or a language not shipped).
     #[test]
     fn the_move_rows_and_announcements_follow_the_language() {
-        use crate::common::locale_switch_test::speaking;
-        let (mgr, _tree) = speaking("fr-FR");
+        use teksilo_widgets_testkit::locale_switch_test::speaking;
+        let (mgr, _tree) = speaking("fr-FR", crate::framework_locales());
         assert_eq!(
             OrderedMove::Prev.label(MoveAxis::Vertical).resolve_now(),
             "Déplacer vers le haut"

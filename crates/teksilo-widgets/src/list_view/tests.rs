@@ -33,7 +33,7 @@ fn smooth_scroll_survives_a_body_pane_rebuild() {
             .scroll_y_signal()
             .clone()
     };
-    crate::common::thumb_drag_test::assert_fling_survives_pane_rebuild(
+    teksilo_widgets_testkit::thumb_drag_test::assert_fling_survives_pane_rebuild(
         &mut tree,
         400.0,
         200.0,
@@ -46,9 +46,9 @@ fn smooth_scroll_survives_a_body_pane_rebuild() {
 #[test]
 fn rows_materialize_during_scrollbar_thumb_drag() {
     // The reason `ListBodyPane` exists — see
-    // `common::thumb_drag_test`'s module docs for the invariant.
+    // `teksilo_widgets_testkit::thumb_drag_test`'s module docs for the invariant.
     let (mut tree, lv_id, _model) = make_list_view(500, 20.0);
-    crate::common::thumb_drag_test::assert_body_survives_thumb_drag(
+    teksilo_widgets_testkit::thumb_drag_test::assert_body_survives_thumb_drag(
         &mut tree,
         lv_id,
         400.0,
@@ -96,7 +96,7 @@ fn a_row_announces_its_position_out_of_the_whole_model() {
 
     let update = tree.sync_accessibility();
     for (i, &row) in rows.iter().enumerate().take(3) {
-        crate::a11y_set_semantics::assert_announces(
+        teksilo_widgets_testkit::a11y_set_semantics::assert_announces(
             &update,
             teksilo_core::accessibility::widget_id_to_node_id(row),
             i + 1,
@@ -127,7 +127,7 @@ fn a_scrolled_row_announces_its_model_position_not_its_window_position() {
         "some rows must be realized after scrolling"
     );
     let update = tree.sync_accessibility();
-    let (position, size) = crate::a11y_set_semantics::announced_set_position(
+    let (position, size) = teksilo_widgets_testkit::a11y_set_semantics::announced_set_position(
         &update,
         teksilo_core::accessibility::widget_id_to_node_id(rows[0]),
     );
@@ -1951,9 +1951,9 @@ fn alt_arrow_reorders_item() {
 /// raised that way for the reading of the row.
 #[test]
 fn a_keyboard_move_is_heard_after_focus_lands_on_the_moved_row() {
-    use crate::common::heard_test::{Heard, Listener};
     use teksilo_core::event::{Key, Modifiers};
     use teksilo_data::{SelectionMode, SelectionModel};
+    use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
     let model = ListModel::from_vec(vec![10, 20, 30, 40, 50]);
     let selection = SelectionModel::new(SelectionMode::Single);
@@ -3900,7 +3900,7 @@ fn a_header_is_a_heading_read_before_its_rows_and_items_keep_their_model_positio
         ]
     );
     for (i, row) in item_rows(&tree, lv).into_iter().enumerate() {
-        crate::a11y_set_semantics::assert_announces(
+        teksilo_widgets_testkit::a11y_set_semantics::assert_announces(
             &update,
             teksilo_core::accessibility::widget_id_to_node_id(row),
             i + 1,
@@ -4599,11 +4599,13 @@ fn an_eager_move_onto_a_sibling_view_removes_the_rows() {
 
 mod double_click_activation {
     use super::*;
-    use crate::common::double_click_test::{CLICK_GAP, click, double_click_across_a_frame};
     use crate::data_views::ActivateOn;
     use std::cell::RefCell;
     use std::rc::Rc;
     use teksilo_data::{SelectionMode, SelectionModel};
+    use teksilo_widgets_testkit::double_click_test::{
+        CLICK_GAP, click, double_click_across_a_frame,
+    };
 
     fn size() -> SizeProposal {
         SizeProposal::exact(400.0, 300.0)

@@ -1074,7 +1074,7 @@ fn a_commit_closes_the_completion_list_when_nothing_matches() {
 /// keyboard staying in the editor.
 #[test]
 fn an_assistive_focus_on_a_completion_row_highlights_it() {
-    use crate::common::item_focus::test_support::{
+    use teksilo_widgets_testkit::item_focus_test_support::{
         assistive_focus, platform_focus, reads_as_focusable,
     };
     let editor = super::widget::CodeEditor::new(TextDocument::new()).completion_provider(|_cx| {
@@ -2264,9 +2264,9 @@ fn min_lines_gives_intrinsic_height() {
 // are, as they are out of a terminal, a table's cell grid and a rich-text
 // table (WCAG 2.1.2), and the editor says so to a reader.
 
-use crate::common::heard_test::{Heard, Listener};
 use teksilo_core::accesskit::Role;
 use teksilo_core::event::{Key, Modifiers};
+use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
 /// `editor` between a "Before" and an "After" button, with focus Tabbed into
 /// the editor the way a keyboard user reaches it, and a reader attached.

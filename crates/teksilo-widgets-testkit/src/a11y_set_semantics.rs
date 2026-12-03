@@ -19,8 +19,6 @@
 //! these helpers ask through the consumer, which runs the same walk and the
 //! same filter each adapter runs.
 
-#![cfg(test)]
-
 use teksilo_core::accesskit::{NodeId, TreeUpdate};
 
 /// What an adapter would announce for one item: its 1-based position and the
@@ -28,10 +26,7 @@ use teksilo_core::accesskit::{NodeId, TreeUpdate};
 ///
 /// `None` for either half means the adapter has nothing to say for it. A
 /// missing size is the common failure and the reason this helper exists.
-pub(crate) fn announced_set_position(
-    update: &TreeUpdate,
-    item: NodeId,
-) -> (Option<usize>, Option<usize>) {
+pub fn announced_set_position(update: &TreeUpdate, item: NodeId) -> (Option<usize>, Option<usize>) {
     let consumer = accesskit_consumer::Tree::new(update.clone(), false);
     let state = consumer.state();
     // `FullNodeId` is opaque, so the item is located by walking the tree and
@@ -61,7 +56,7 @@ pub(crate) fn announced_set_position(
 /// Assert that `item` announces "position of size", by the adapters' own
 /// resolution rules.
 #[track_caller]
-pub(crate) fn assert_announces(
+pub fn assert_announces(
     update: &TreeUpdate,
     item: NodeId,
     position: usize,

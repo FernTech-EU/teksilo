@@ -223,8 +223,8 @@ mod tests {
     use teksilo_core::widget_tree::WidgetTree;
     use teksilo_tokens::{InputTokens, PointerKind};
 
-    use crate::button::press_test_support::{finger, touch};
     use crate::primitives::{HStack, TextWidget};
+    use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
     /// A 12 dp chevron beside a 200 dp row label, both inside a row that takes
     /// taps of its own: the row is the shape the census names as the reason the

@@ -116,8 +116,8 @@ fn the_value_is_the_two_days_in_full_joined_by_words() {
     // words, not the ISO "2026-05-01/2026-05-10" it used to be. The locale
     // is read in `build()`, so the field is built in English and must speak
     // French after a switch.
-    use crate::common::locale_switch_test::speaking;
-    let (mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (mgr, mut tree) = speaking("en-US", crate::framework_locales());
     let range = Signal::new(Some(DateRange::new(
         Date::constant(2026, 5, 1),
         Date::constant(2026, 5, 10),
@@ -155,7 +155,7 @@ fn the_value_is_the_two_days_in_full_joined_by_words() {
 fn date_range_edit_re_derives_its_pattern_when_the_locale_switches() {
     // Both ends of the range render through the same locale-derived
     // pattern, so both must follow a `set_locale`.
-    use crate::common::locale_switch_test::displayed_texts;
+    use teksilo_widgets_testkit::locale_switch_test::displayed_texts;
 
     let mut tree = light_tree();
     tree.set_locale("en-US".to_string());
@@ -195,8 +195,8 @@ fn the_popover_calendar_speaks_the_users_language() {
     // The popover is the shared `Calendar` in range mode. Opened on a French
     // tree it used to be "Calendar, mai 2026", valued
     // "2026-05-01 (selected: 2026-05-01 to 2026-05-05)".
-    use crate::common::locale_switch_test::{speaking, spoken_grid};
-    let (_mgr, mut tree) = speaking("fr-FR");
+    use teksilo_widgets_testkit::locale_switch_test::{speaking, spoken_grid};
+    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
     let range = Signal::new(Some(DateRange::new(
         Date::constant(2026, 5, 1),
         Date::constant(2026, 5, 5),
@@ -234,10 +234,10 @@ fn the_popover_calendar_speaks_the_users_language() {
 fn the_calendar_opens_on_the_start_the_field_holds() {
     // Up on the start's year, then the calendar: it opened on the start the
     // field held when it was built, not the one it holds.
-    use crate::common::heard_test::{Heard, Listener};
-    use crate::common::locale_switch_test::speaking;
     use teksilo_core::event::{Key, Modifiers};
-    let (_mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::heard_test::{Heard, Listener};
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
     let range = Signal::new(Some(DateRange::new(
         Date::constant(2026, 5, 2),
         Date::constant(2026, 5, 16),
@@ -285,9 +285,9 @@ fn each_half_is_an_entry_named_for_what_it_holds() {
     // See `DateTimeEdit`'s test of the same name: a half re-roled
     // `DateInput` reached Orca as a date editor, read without its text
     // ("End date date editor.").
-    use crate::common::heard_test::Listener;
-    use crate::common::locale_switch_test::speaking;
-    let (_mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::heard_test::Listener;
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
     let id = tree.add(DateRangeEdit::new(Signal::new(Some(DateRange::new(
         Date::constant(2026, 5, 2),
         Date::constant(2026, 5, 5),
@@ -331,9 +331,9 @@ fn a_range_begun_and_abandoned_is_not_finished_by_the_next_opening() {
     // popup before the calendar sees it, so nothing drops that end. The next
     // opening kept it, and one Enter there wrote a range from the abandoned
     // day to the cursor over the field's, and closed the popup.
-    use crate::common::locale_switch_test::speaking;
     use teksilo_core::event::{Key, Modifiers};
-    let (_mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
     let held = DateRange::new(Date::constant(2026, 5, 2), Date::constant(2026, 5, 16));
     let range = Signal::new(Some(held));
     tree.add(DateRangeEdit::new(range.clone()));
@@ -403,9 +403,9 @@ fn a_range_begun_and_abandoned_is_not_finished_by_the_next_opening() {
 
 #[test]
 fn ok_waits_for_the_first_end_and_the_second_end_commits_and_is_said() {
-    use crate::common::locale_switch_test::speaking;
     use teksilo_core::event::{Key, Modifiers};
-    let (_mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
     let held = DateRange::new(Date::constant(2026, 5, 2), Date::constant(2026, 5, 16));
     let range = Signal::new(Some(held));
     let id = tree.add(DateRangeEdit::new(range.clone()));
@@ -474,10 +474,10 @@ fn ok_waits_for_the_first_end_and_the_second_end_commits_and_is_said() {
 
 #[test]
 fn the_range_field_says_it_opens_a_dialog_and_names_it_while_open() {
-    use crate::common::locale_switch_test::speaking;
     use teksilo_core::accesskit::{HasPopup, Role};
     use teksilo_core::event::{Key, Modifiers};
-    let (_mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
     let range = Signal::new(None);
     let id = tree.add(DateRangeEdit::new(range));
     tree.layout(SizeProposal {
@@ -518,11 +518,11 @@ fn the_range_field_says_it_opens_a_dialog_and_names_it_while_open() {
 
 #[test]
 fn in_a_modal_dialog_tab_stays_in_the_range_popup() {
-    use crate::common::locale_switch_test::speaking;
     use crate::primitives::VStack;
     use teksilo_core::event::{Key, Modifiers};
     use teksilo_core::overlay::{DismissBehavior, OverlayPlacement, OverlayRequest};
-    let (_mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
     let opener = tree.add(crate::button::Button::new(teksilo_i18n::lit!("Edit")));
     let id = tree.add(DateRangeEdit::new(Signal::new(None)));
     let modal = tree.add(VStack::new().child(id));

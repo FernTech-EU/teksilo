@@ -97,6 +97,11 @@ unicode-segmentation = { workspace = true }
 teksilo-text = { path = "../teksilo-text", version = "0.30.3", default-features = false }
 
 [dev-dependencies]
+# The helpers the unit tests share (the assistive-technology listener, touch
+# and double-click drivers, `FocusSink`). Path only, no version: the crate is
+# `publish = false`, and cargo strips a versionless path dev-dependency when
+# it packages this one.
+teksilo-widgets-testkit = { workspace = true }
 # Test-only: property-based testing (see the `proptest` entry in the
 # workspace manifest for why proptest rather than cargo-fuzz).
 proptest = { workspace = true }

@@ -687,8 +687,8 @@ mod tests {
         // The switch told no platform when Space or a screen reader's own
         // click turned it: "pressed" came out only with the next unrelated
         // walk of the tree, and was cut by the focus move that caused it.
-        use crate::common::heard_test::{Heard, Listener};
         use teksilo_core::accesskit::Toggled;
+        use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
         let on = Signal::new(false);
         let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
@@ -868,8 +868,8 @@ mod tests {
     /// scrolling is exactly what the framework press exists to prevent.
     #[test]
     fn a_touch_tap_flips_on_release_and_a_slide_off_abandons_it() {
-        use crate::button::press_test_support::{finger, touch};
         use teksilo_core::pointer::PointerPhase;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let (mut tree, t, pressed, on) = probed_toggle();
         let bounds = tree.bounds(t);

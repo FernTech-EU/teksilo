@@ -30,7 +30,7 @@ use teksilo_tokens::PointerKind;
 use super::state::SharedState;
 use super::touch::FieldTouch;
 use super::*;
-use crate::button::press_test_support::{finger, touch};
+use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
 /// The field sits at (20, 120) so every coordinate assertion has to survive the
 /// window→local conversion the router applies. A field at the origin cannot

@@ -42,7 +42,7 @@ fn smooth_scroll_survives_a_body_pane_rebuild() {
             .scroll_y
             .clone()
     };
-    crate::common::thumb_drag_test::assert_fling_survives_pane_rebuild(
+    teksilo_widgets_testkit::thumb_drag_test::assert_fling_survives_pane_rebuild(
         &mut wtree,
         400.0,
         200.0,
@@ -57,13 +57,13 @@ fn smooth_scroll_survives_a_body_pane_rebuild() {
 #[test]
 fn rows_materialize_during_scrollbar_thumb_drag() {
     // The reason `TreeViewBodyPane` exists — see
-    // `common::thumb_drag_test`'s module docs for the invariant.
+    // `teksilo_widgets_testkit::thumb_drag_test`'s module docs for the invariant.
     let model: TreeModel<&'static str> = TreeModel::new();
     for i in 0..500 {
         model.insert_root(i, "row");
     }
     let (mut wtree, tv_id) = make_tree_view(model);
-    crate::common::thumb_drag_test::assert_body_survives_thumb_drag(
+    teksilo_widgets_testkit::thumb_drag_test::assert_body_survives_thumb_drag(
         &mut wtree,
         tv_id,
         400.0,
@@ -4051,13 +4051,13 @@ fn export_os_handoff_reaches_the_row_export() {
 
 mod selection_rebuild_boundary {
     use super::*;
-    use crate::common::double_click_test::{
-        click, click_held_over_a_frame, double_click_across_a_frame,
-    };
     use crate::data_views::{ActivateOn, DragTransferMode};
     use std::cell::RefCell;
     use std::rc::Rc;
     use teksilo_data::{SelectionMode, SelectionModel};
+    use teksilo_widgets_testkit::double_click_test::{
+        click, click_held_over_a_frame, double_click_across_a_frame,
+    };
 
     fn size() -> SizeProposal {
         SizeProposal::exact(400.0, 300.0)

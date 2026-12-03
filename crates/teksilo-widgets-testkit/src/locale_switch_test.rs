@@ -25,11 +25,15 @@ use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_i18n::I18nManager;
 
-/// A tree speaking `tag`: the framework's own strings installed on this
-/// thread the way an application that registers `framework_locales()`
+/// The shape `I18nConfig::framework_locales` takes: per locale, its sources.
+pub type Bundle = &'static [(&'static str, &'static [&'static str])];
+
+/// A tree speaking `tag`: the framework's own strings, `bundle`, installed on
+/// this thread the way an application that registers `framework_locales()`
 /// installs them, and the tree given the same locale, as the app layer gives
-/// it. The caller clears the thread-local when it is done.
-pub(crate) fn speaking(tag: &str) -> (Rc<I18nManager>, WidgetTree) {
+/// it. The caller passes the bundle of the crate under test and of the crates
+/// it builds on, and clears the thread-local when it is done.
+pub fn speaking(tag: &str, bundle: Bundle) -> (Rc<I18nManager>, WidgetTree) {
     use teksilo_i18n::{I18nConfig, thread_local};
     thread_local::clear();
     let cfg = I18nConfig::new()
@@ -39,7 +43,7 @@ pub(crate) fn speaking(tag: &str) -> (Rc<I18nManager>, WidgetTree) {
             "ja-JP".parse().unwrap(),
         ])
         .auto_detect_os_locale(false)
-        .framework_locales(crate::framework_locales());
+        .framework_locales(bundle);
     let mgr = I18nManager::from_config(&cfg);
     mgr.set_locale(tag.parse().unwrap());
     thread_local::install(mgr.clone());
@@ -50,7 +54,7 @@ pub(crate) fn speaking(tag: &str) -> (Rc<I18nManager>, WidgetTree) {
 
 /// Name and value of the one calendar grid published in `tree`, which is
 /// what a screen reader says of it.
-pub(crate) fn spoken_grid(tree: &mut WidgetTree) -> (String, String) {
+pub fn spoken_grid(tree: &mut WidgetTree) -> (String, String) {
     let update = tree.sync_accessibility();
     let grids: Vec<(String, String)> = update
         .nodes
@@ -74,7 +78,7 @@ pub(crate) fn spoken_grid(tree: &mut WidgetTree) -> (String, String) {
 /// pattern shows: as a `TextInput` for a standalone field, or as the
 /// `DateInput` / `TimeInput` sub-fields of a composed one like
 /// `DateTimeEdit`.
-pub(crate) fn displayed_texts(tree: &mut WidgetTree, root: WidgetId) -> Vec<String> {
+pub fn displayed_texts(tree: &mut WidgetTree, root: WidgetId) -> Vec<String> {
     use teksilo_core::accesskit::Role;
 
     fn collect(tree: &WidgetTree, id: WidgetId, out: &mut Vec<WidgetId>) {
@@ -108,6 +112,6 @@ pub(crate) fn displayed_texts(tree: &mut WidgetTree, root: WidgetId) -> Vec<Stri
 }
 
 /// The first entry of [`displayed_texts`], for the single-field widgets.
-pub(crate) fn displayed_text(tree: &mut WidgetTree, root: WidgetId) -> Option<String> {
+pub fn displayed_text(tree: &mut WidgetTree, root: WidgetId) -> Option<String> {
     displayed_texts(tree, root).into_iter().next()
 }

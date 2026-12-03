@@ -18,7 +18,7 @@ use teksilo_core::widget_tree::WidgetTree;
 use teksilo_platform::clipboard::{ClipboardHandle, MemoryClipboard};
 
 use super::TextInputField;
-use crate::common::heard_test::{Listener, TextAnswer};
+use teksilo_widgets_testkit::heard_test::{Listener, TextAnswer};
 
 /// Sixty characters: wider than the field, so its middle, where a menu opened
 /// from the keyboard is anchored, is far from the start.

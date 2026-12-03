@@ -56,7 +56,7 @@ use teksilo_core::widget_tree::WidgetTree;
 
 /// One thing a screen reader is told.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum Heard {
+pub enum Heard {
     /// Focus moved, and this is the name of the node that took it, after
     /// `active_descendant` is followed (`accesskit_consumer` `tree.rs:537-543`).
     /// AT-SPI raises `state-changed:focused` on it (`accesskit_atspi_common`
@@ -118,7 +118,7 @@ fn as_orca_speaks(value: f64) -> String {
 }
 
 /// A screen reader attached to a tree, hearing what each change tells it.
-pub(crate) struct Listener {
+pub struct Listener {
     platform: Tree,
     /// Every id the adapter has removed.
     defunct: HashSet<NodeId>,
@@ -133,7 +133,7 @@ fn delivered(tree: &mut WidgetTree) -> TreeUpdate {
 impl Listener {
     /// Start listening to `tree` as it stands now. Nothing already in it is
     /// heard: a reader attaching to a window is not told what was said before.
-    pub(crate) fn attach(tree: &mut WidgetTree) -> Self {
+    pub fn attach(tree: &mut WidgetTree) -> Self {
         let platform = Tree::new(delivered(tree), true);
         let mut listener = Self {
             platform,
@@ -154,7 +154,7 @@ impl Listener {
     /// moves focus, so a change that moves focus and queues two needs three
     /// syncs to be heard whole, and the fourth shows that nothing is said
     /// again.
-    pub(crate) fn heard(&mut self, tree: &mut WidgetTree) -> Vec<Heard> {
+    pub fn heard(&mut self, tree: &mut WidgetTree) -> Vec<Heard> {
         let mut handler = Handler {
             heard: Vec::new(),
             defunct: &mut self.defunct,
@@ -172,7 +172,7 @@ impl Listener {
     /// The same id before and after a change means the reader's focus node
     /// survived it, and a `selected` that differs is the state change AT-SPI
     /// raises on it (`accesskit_atspi_common` `node.rs:594-607`).
-    pub(crate) fn focus(&self) -> Option<(teksilo_core::accesskit::NodeId, Option<bool>)> {
+    pub fn focus(&self) -> Option<(teksilo_core::accesskit::NodeId, Option<bool>)> {
         let state = self.platform.state();
         state
             .focus()
@@ -184,7 +184,7 @@ impl Listener {
     /// the adapters walk it (`common_filter`). A node that is published only
     /// once it holds focus fails this, and object navigation and flat review
     /// never reach it.
-    pub(crate) fn finds(&self, role: Role, name: &str) -> bool {
+    pub fn finds(&self, role: Role, name: &str) -> bool {
         fn walk(node: NodeRef<'_>, role: Role, name: &str) -> bool {
             (node.role() == role && node.label().as_deref() == Some(name))
                 || node
@@ -198,7 +198,7 @@ impl Listener {
     /// `name`, in the tree as it stood at the last call: what a screen reader
     /// reads when it asks, focused or not. `None` when no such node is
     /// reachable, or when it has no checked state.
-    pub(crate) fn toggled(&self, role: Role, name: &str) -> Option<Toggled> {
+    pub fn toggled(&self, role: Role, name: &str) -> Option<Toggled> {
         fn walk<'a>(node: NodeRef<'a>, role: Role, name: &str) -> Option<NodeRef<'a>> {
             if node.role() == role && node.label().as_deref() == Some(name) {
                 return Some(node);
@@ -212,7 +212,7 @@ impl Listener {
     /// The nodes a reader can reach, walking the tree as it stood at the last
     /// call, under an id the adapter had removed before: dead to Orca, which
     /// drops every event from them. Each as its role and name.
-    pub(crate) fn dead(&self) -> Vec<String> {
+    pub fn dead(&self) -> Vec<String> {
         fn walk(node: NodeRef<'_>, defunct: &HashSet<NodeId>, dead: &mut Vec<String>) {
             if defunct.contains(&node.locate().0) {
                 dead.push(format!(
@@ -236,7 +236,7 @@ impl Listener {
     /// node's own property alone (`node.rs:796-800`), and that is what AT-SPI
     /// `Description`, UIA `FullDescription` and macOS `accessibilityHelp`
     /// read. `None` when no such node is reachable, or it has no description.
-    pub(crate) fn description_of(&self, role: Role) -> Option<String> {
+    pub fn description_of(&self, role: Role) -> Option<String> {
         fn walk(node: NodeRef<'_>, role: Role) -> Option<NodeRef<'_>> {
             if node.role() == role {
                 return Some(node);
@@ -251,7 +251,7 @@ impl Listener {
     /// reads a property no change event carries: a relation, or what AT-SPI's
     /// Selection interface counts (`accesskit_atspi_common` `node.rs`,
     /// `n_selected_children`, over `NodeRef::items`).
-    pub(crate) fn platform(&self) -> &Tree {
+    pub fn platform(&self) -> &Tree {
         &self.platform
     }
 
@@ -260,7 +260,7 @@ impl Listener {
     /// the reader was offered (a menu row, say). Only on a node's first
     /// appearance: one handed to the adapter under a new id, having come back
     /// (`WidgetTree::deliver_accessibility`), does not map back to its widget.
-    pub(crate) fn widget(&self, role: Role, name: &str) -> Option<WidgetId> {
+    pub fn widget(&self, role: Role, name: &str) -> Option<WidgetId> {
         fn walk(node: NodeRef<'_>, role: Role, name: &str) -> Option<WidgetId> {
             if node.role() == role && node.label().as_deref() == Some(name) {
                 return teksilo_core::accessibility::node_id_to_widget_id_maybe(node.locate().0);
@@ -276,7 +276,7 @@ impl Listener {
     /// and the selection, read the way `accesskit_atspi_common` reads them
     /// (`node.rs`, `caret_offset` and `selection`). `None` when no text input
     /// with text is in the tree.
-    pub(crate) fn text_input(&self) -> Option<TextAnswer> {
+    pub fn text_input(&self) -> Option<TextAnswer> {
         fn find<'a>(node: NodeRef<'a>) -> Option<NodeRef<'a>> {
             if node.is_text_input() && node.supports_text_ranges() {
                 return Some(node);
@@ -300,12 +300,12 @@ impl Listener {
 
 /// A text input's caret and selection, as a reader asks for them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct TextAnswer {
+pub struct TextAnswer {
     /// `caret_offset`: where the selection's focus end is, in characters.
-    pub(crate) caret: usize,
+    pub caret: usize,
     /// `selection(0)`: start and end in characters, `None` when nothing is
     /// selected (`n_selections` is then 0).
-    pub(crate) selection: Option<(usize, usize)>,
+    pub selection: Option<(usize, usize)>,
 }
 
 struct Handler<'a> {
@@ -338,10 +338,11 @@ impl Handler<'_> {
 
 impl TreeChangeHandler for Handler<'_> {
     fn node_added(&mut self, node: &NodeRef) {
-        if included(node) && node.live() != teksilo_core::accesskit::Live::Off {
-            if let Some(name) = node.label() {
-                self.tell(node, Heard::Live(name));
-            }
+        if included(node)
+            && node.live() != teksilo_core::accesskit::Live::Off
+            && let Some(name) = node.label()
+        {
+            self.tell(node, Heard::Live(name));
         }
     }
 
@@ -436,7 +437,7 @@ impl TreeChangeHandler for Handler<'_> {
 /// SelectionItem events, a window opened or closed. "Only" in a test about
 /// this record means only among the kinds above.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum Uia {
+pub enum Uia {
     /// `UIA_AutomationFocusChangedEventId` on the node of this role.
     Focus(Role),
     /// `UIA_Text_TextChangedEventId` on the node of this role.
@@ -470,26 +471,26 @@ fn uia_value(node: &NodeRef) -> Option<String> {
 }
 
 /// The Windows adapter attached to a tree, recording what it would raise.
-pub(crate) struct UiaRecorder {
+pub struct UiaRecorder {
     platform: Tree,
 }
 
 impl UiaRecorder {
     /// Attach to `tree` as it stands now; nothing already in it is recorded.
-    pub(crate) fn attach(tree: &mut WidgetTree) -> Self {
+    pub fn attach(tree: &mut WidgetTree) -> Self {
         Self {
             platform: Tree::new(delivered(tree), true),
         }
     }
 
     /// The tree as the adapter held it after the last frame.
-    pub(crate) fn platform(&self) -> &Tree {
+    pub fn platform(&self) -> &Tree {
         &self.platform
     }
 
     /// The events of one frame: one update handed to the adapter, as
     /// `teksilo-app` hands it after the frame's layout.
-    pub(crate) fn frame(&mut self, tree: &mut WidgetTree) -> Vec<Uia> {
+    pub fn frame(&mut self, tree: &mut WidgetTree) -> Vec<Uia> {
         let mut handler = UiaHandler {
             events: Vec::new(),
             text_changed: HashSet::new(),

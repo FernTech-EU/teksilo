@@ -756,7 +756,13 @@ fn a11y_indicators_have_posinset_and_setsize() {
     // whole point — it is what tells the user how much is left.
     for (label, pos) in [("One", 1), ("Two", 2), ("Three", 3)] {
         let id = node_id_by_label(&update, label).unwrap();
-        crate::a11y_set_semantics::assert_announces(&update, id, pos, 3, &format!("step {label}"));
+        teksilo_widgets_testkit::a11y_set_semantics::assert_announces(
+            &update,
+            id,
+            pos,
+            3,
+            &format!("step {label}"),
+        );
     }
 }
 
@@ -1117,7 +1123,8 @@ fn programmatic_moves_and_marker_clicks_say_nothing() {
 
 #[test]
 fn the_step_announcement_is_localized() {
-    let (_mgr, mut t) = crate::common::locale_switch_test::speaking("fr-FR");
+    let (_mgr, mut t) =
+        teksilo_widgets_testkit::locale_switch_test::speaking("fr-FR", crate::framework_locales());
     let ctrl = StepperController::new(3);
     t.add(
         Stepper::new()
@@ -1149,7 +1156,13 @@ fn hidden_steps_are_left_out_of_the_count_in_the_sentence_and_the_markers() {
     layout(&mut t);
     let update = t.sync_accessibility();
     let three = node_id_by_label(&update, "Three").unwrap();
-    crate::a11y_set_semantics::assert_announces(&update, three, 2, 2, "the third declared step");
+    teksilo_widgets_testkit::a11y_set_semantics::assert_announces(
+        &update,
+        three,
+        2,
+        2,
+        "the third declared step",
+    );
 
     let seen = mark(&mut t);
     click_label(&mut t, "Next");
@@ -1307,15 +1320,33 @@ fn a_step_shown_later_joins_the_marker_numbers_and_the_set_size() {
     layout(&mut t);
     let update = t.sync_accessibility();
     let three = node_id_by_label(&update, "Three").unwrap();
-    crate::a11y_set_semantics::assert_announces(&update, three, 2, 2, "Three while Two is hidden");
+    teksilo_widgets_testkit::a11y_set_semantics::assert_announces(
+        &update,
+        three,
+        2,
+        2,
+        "Three while Two is hidden",
+    );
 
     shown.set(true);
     layout(&mut t);
     let update = t.sync_accessibility();
     let three = node_id_by_label(&update, "Three").unwrap();
-    crate::a11y_set_semantics::assert_announces(&update, three, 3, 3, "Three once Two shows");
+    teksilo_widgets_testkit::a11y_set_semantics::assert_announces(
+        &update,
+        three,
+        3,
+        3,
+        "Three once Two shows",
+    );
     let two = node_id_by_label(&update, "Two").unwrap();
-    crate::a11y_set_semantics::assert_announces(&update, two, 2, 3, "Two once shown");
+    teksilo_widgets_testkit::a11y_set_semantics::assert_announces(
+        &update,
+        two,
+        2,
+        3,
+        "Two once shown",
+    );
 }
 
 fn circle_number(t: &mut WidgetTree, label: &str) -> String {

@@ -955,8 +955,8 @@ mod tests {
         // changed the box and told no platform: its state reached the tree only
         // when something unrelated walked it again, most often the next focus
         // move, where Orca's "checked" was cut by the new focus.
-        use crate::common::heard_test::{Heard, Listener};
         use teksilo_core::accesskit::Toggled;
+        use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
         let state = Signal::new(CheckState::Unchecked);
         let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
@@ -1290,8 +1290,8 @@ mod tests {
     /// finger never earned.
     #[test]
     fn a_touch_tap_toggles_on_release() {
-        use crate::button::press_test_support::{finger, touch};
         use teksilo_core::pointer::PointerPhase;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let (mut tree, cb, pressed, checked) = probed_checkbox();
         let at = tree.bounds(cb).center();
@@ -1308,8 +1308,8 @@ mod tests {
     /// restores the visual (WCAG 2.2 SC 2.5.2's abort gesture, reversible).
     #[test]
     fn a_touch_press_disarms_on_slide_off_and_re_arms_on_re_entry() {
-        use crate::button::press_test_support::{finger, touch};
         use teksilo_core::pointer::PointerPhase;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let (mut tree, cb, pressed, checked) = probed_checkbox();
         let bounds = tree.bounds(cb);
@@ -1336,7 +1336,7 @@ mod tests {
     /// signal the chrome tints from.
     #[test]
     fn a_mouse_toggle_rests_hovered_and_a_finger_toggle_rests_idle() {
-        use crate::button::press_test_support::touch_tap;
+        use teksilo_widgets_testkit::press_test_support::touch_tap;
 
         let (mut tree, cb, pressed, hovered, checked) = probed_checkbox_with_hover();
         let at = tree.bounds(cb).center();

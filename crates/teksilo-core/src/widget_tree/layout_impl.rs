@@ -401,8 +401,8 @@ impl WidgetTree {
         // (`ListView`, `TreeView`, `TableView`, `TreeTableView`,
         // `GridView`) hoist their rows into a body pane that is a
         // *sibling* of their scrollbar rather than realizing rows on
-        // the view root — see `common::thumb_drag_test` in
-        // `teksilo-widgets`, which asserts it for each of them.
+        // the view root — see `thumb_drag_test` in
+        // `teksilo-widgets-testkit`, which asserts it for each of them.
         //
         // Once `active_drag` is set, the framework routes PointerMove /
         // PointerUp via `handle_drag_move` / `handle_drag_drop` keyed

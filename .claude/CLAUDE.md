@@ -340,6 +340,10 @@ cargo-teksilo-telemetry-lint  CLI schema-drift linter. Checks expiry, required f
                      `cargo teksilo-telemetry-lint`. CI mode: `--fail-on-warnings`.
 teksilo-widgets         ~100 widget modules + 29 layout primitives (Button, ListView, TreeView, TableView,
                      TreeTableView, MenuBar, Dialog, TextInput, SpinBox, etc.)
+teksilo-widgets-testkit  Test helpers the widget crates' unit tests share (`publish = false`; the
+                     assistive-technology `Listener`, touch and double-click drivers, `FocusSink`, a
+                     minimal focusable leaf). Depends on the framework crates only, never on a widget;
+                     named by path with no version, in `[dev-dependencies]` only.
 teksilo-charts          BarChart, LineChart, PieChart (pie + donut, with center slot). Sits at the same tier
                      as teksilo-widgets — no dep on widgets. Series data is a `ChartModel<T>`
                      (teksilo-data, see above) — `Bar/Line/PieChart::new(model)`, no `Prop<Vec<…>>`

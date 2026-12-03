@@ -11,7 +11,7 @@ use teksilo_core::window::{TeksiloWindowId, WindowState};
 /// calls and answers them with [`committed`](Self::committed); every other
 /// operation is inert.
 #[derive(Default)]
-pub(crate) struct ImeOps {
+pub struct ImeOps {
     /// How many times a field told the platform its composition is over.
     pub finished: usize,
     /// What the input method commits as a field finishes its composition:

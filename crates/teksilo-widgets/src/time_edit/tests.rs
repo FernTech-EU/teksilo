@@ -132,7 +132,7 @@ fn time_edit_re_derives_its_clock_when_the_locale_switches() {
     // Regression, same class as `DateEdit`: the 12-vs-24-hour choice is
     // read from the locale in `build()`, which a `set_locale` relayout
     // never re-runs.
-    use crate::common::locale_switch_test::displayed_text;
+    use teksilo_widgets_testkit::locale_switch_test::displayed_text;
 
     let mut tree = light_tree();
     tree.set_locale("en-US".to_string());
@@ -168,10 +168,10 @@ fn the_field_focus_lands_on_is_named() {
     // were both "entry", their "Time" left on a wrapper Orca does not speak.
     // The field carries the time input's name, default or given, and what
     // an application names the time input with.
-    use crate::common::heard_test::{Heard, Listener};
-    use crate::common::locale_switch_test::speaking;
     use teksilo_core::widget_builder::WidgetBuilder;
     use teksilo_i18n::lit;
+    use teksilo_widgets_testkit::heard_test::{Heard, Listener};
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
     let cases: [(Box<dyn Fn(TimeEdit) -> Box<dyn Widget>>, &str); 3] = [
         (Box::new(|e| Box::new(e)), "Time"),
         (Box::new(|e| Box::new(e.label(lit!("Start")))), "Start"),
@@ -181,7 +181,7 @@ fn the_field_focus_lands_on_is_named() {
         ),
     ];
     for (edit, name) in cases {
-        let (_mgr, mut tree) = speaking("en-US");
+        let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
         let value = Signal::new(Some(Time::new(14, 35, 0, 0).unwrap()));
         let id = tree.add_boxed(edit(TimeEdit::new(value)));
         let lay_out = |tree: &mut WidgetTree| {

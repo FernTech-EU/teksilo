@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+[package]
+name = "teksilo-widgets-testkit"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Test helpers shared by the Teksilo widget crates: an assistive-technology listener, touch and double-click drivers, a focusable stand-in leaf."
+# Not published: it is test scaffolding for this workspace's widget crates, and
+# a published copy would put it on docs.rs as library API. The crates that use
+# it name it by path with no version, so cargo strips the edge when it
+# packages them. Nothing outside a `[dev-dependencies]` table may name it.
+publish = false
+
+[dependencies]
+teksilo-core = { workspace = true }
+teksilo-canvas = { workspace = true }
+teksilo-tokens = { workspace = true }
+teksilo-i18n = { workspace = true }
+accesskit_consumer = { workspace = true }

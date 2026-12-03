@@ -86,8 +86,8 @@ fn space_on_a_row_reaches_the_platform_at_once() {
     // Space checked the row's box and told no platform: the tree the reader
     // walks kept the old state until something unrelated walked it again, so
     // a second Space (clearing it) could leave the reader told "checked".
-    use crate::common::heard_test::Listener;
     use teksilo_core::accesskit::{Role, Toggled};
+    use teksilo_widgets_testkit::heard_test::Listener;
 
     let (mut tree, sel, checks, p) = checked_list();
     sel.select(3);

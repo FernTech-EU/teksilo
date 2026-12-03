@@ -19,7 +19,7 @@ use teksilo_text::text_document::TextDocument;
 
 use super::RichTextEditor;
 use super::state::SharedState;
-use crate::common::ime_ops_test::ImeOps;
+use teksilo_widgets_testkit::ime_ops_test::ImeOps;
 
 /// A short paragraph, where the input method composes, then one that wraps.
 const TEXT: &str = "Showcase\n\

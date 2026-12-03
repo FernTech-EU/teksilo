@@ -251,7 +251,7 @@ fn an_at_click_on_a_focused_row_node_does_not_leave_focus_on_nothing() {
 /// and the keyboard is on the tree.
 #[test]
 fn an_assistive_focus_on_a_row_moves_the_cursor_there() {
-    use crate::common::item_focus::test_support::{assistive_focus, reads_as_focusable};
+    use teksilo_widgets_testkit::item_focus_test_support::{assistive_focus, reads_as_focusable};
     let (view, _first, sel) = make(20, SelectionMode::Multi);
     let handle = view.handle();
     let (mut tree, tv) = mount(view);
@@ -304,7 +304,7 @@ fn row_in_view(tree: &mut WidgetTree, tv: WidgetId, index: usize) -> bool {
 /// screen.
 #[test]
 fn an_assistive_focus_on_a_row_below_the_viewport_scrolls_it_into_view() {
-    use crate::common::item_focus::test_support::assistive_focus;
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
     let (view, _first, sel) = make(60, SelectionMode::Multi);
     let handle = view.handle();
     let (mut tree, tv) = mount(view);

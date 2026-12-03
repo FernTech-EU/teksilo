@@ -50,7 +50,7 @@ use teksilo_core::widget_tree::WidgetTree;
 /// thumb, cross the drag threshold so the recognizer fires `DragStarted` (and
 /// the framework captures), then walk the thumb down the track a step at a
 /// time, laying out between steps exactly as a held drag does.
-pub(crate) fn assert_body_survives_thumb_drag(
+pub fn assert_body_survives_thumb_drag(
     tree: &mut WidgetTree,
     view: WidgetId,
     width: f32,
@@ -144,7 +144,7 @@ pub(crate) fn assert_body_survives_thumb_drag(
 ///
 /// Deterministic on purpose: rather than sleeping through real frames, this
 /// starts an animation and then triggers a pane rebuild directly.
-pub(crate) fn assert_fling_survives_pane_rebuild(
+pub fn assert_fling_survives_pane_rebuild(
     tree: &mut WidgetTree,
     width: f32,
     height: f32,
@@ -198,12 +198,7 @@ fn descendant_ids(tree: &WidgetTree, view: WidgetId) -> Vec<WidgetId> {
 /// descendant of `view` with a row-shaped, non-collapsed rect landing in the
 /// vertical band — which excludes the scrollbar (too narrow) and any row
 /// scrolled fully out of sight.
-pub(crate) fn placed_rows_in_band(
-    tree: &WidgetTree,
-    view: WidgetId,
-    width: f32,
-    height: f32,
-) -> usize {
+pub fn placed_rows_in_band(tree: &WidgetTree, view: WidgetId, width: f32, height: f32) -> usize {
     let mut n = 0;
     let mut walker = vec![view];
     while let Some(id) = walker.pop() {

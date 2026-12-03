@@ -17,12 +17,12 @@ use teksilo_core::event::{Key, Modifiers};
 use teksilo_core::styles::{BannerSeverity, ToastPriority};
 use teksilo_core::widget_tree::WidgetTree;
 
-use crate::common::heard_test::{Heard, Listener};
 use crate::notification::{
     NotificationArchiveModel, NotificationCenterButton, NotificationEntry, NotificationLog,
 };
 use crate::primitives::{FixedSize, Spacer, VStack};
 use crate::toast::ToastRoute;
+use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
 const WINDOW: SizeProposal = SizeProposal {
     width: Some(500.0),

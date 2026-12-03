@@ -742,9 +742,9 @@ mod tests {
         // Space on a radio button, or a screen reader's own click, moved the
         // selection and told no platform: both buttons kept their old state
         // until something unrelated walked the tree again.
-        use crate::common::heard_test::{Heard, Listener};
         use crate::primitives::VStack;
         use teksilo_core::accesskit::{Role, Toggled};
+        use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
         let selected = Signal::new(0_usize);
         let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
@@ -953,7 +953,7 @@ mod tests {
     /// control rather than shared, so it needs its own probe.
     #[test]
     fn a_mouse_selection_rests_hovered_and_a_finger_selection_rests_idle() {
-        use crate::button::press_test_support::touch_tap;
+        use teksilo_widgets_testkit::press_test_support::touch_tap;
 
         let (mut tree, rb, pressed, hovered, selected) = probed_radio_with_hover();
         let at = tree.bounds(rb).center();
@@ -997,8 +997,8 @@ mod tests {
     /// And a finger, with the slide-off abort in the middle.
     #[test]
     fn a_touch_tap_selects_on_release_and_a_slide_off_abandons_it() {
-        use crate::button::press_test_support::{finger, touch};
         use teksilo_core::pointer::PointerPhase;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let (mut tree, rb, pressed, selected) = probed_radio();
         let bounds = tree.bounds(rb);

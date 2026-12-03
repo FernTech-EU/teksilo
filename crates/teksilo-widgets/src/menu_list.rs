@@ -2250,10 +2250,10 @@ mod tests {
     /// keyboard on the menu. A greyed row too: the arrows reach it as well.
     #[test]
     fn an_assistive_focus_on_a_row_highlights_it() {
-        use crate::common::item_focus::test_support::{
+        use teksilo_core::accessibility::widget_id_to_node_id;
+        use teksilo_widgets_testkit::item_focus_test_support::{
             assistive_focus, platform_focus, reads_as_focusable,
         };
-        use teksilo_core::accessibility::widget_id_to_node_id;
         let mut tree = light_tree();
         let menu = MenuList::new()
             .item(MenuItem::new(lit!("Open")))
@@ -2335,8 +2335,8 @@ mod tests {
         // The same reveal End gets, for an assistive `Focus` on a row below
         // the capped panel: the keyboard stays on the menu, so the focus
         // follow cannot show it.
-        use crate::common::item_focus::test_support::assistive_focus;
         use teksilo_core::accessibility::widget_id_to_node_id;
+        use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
         let mut tree = light_tree();
         let mut menu = MenuList::new().max_visible_items(4);
         for i in 0..20 {

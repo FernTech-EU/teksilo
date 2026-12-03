@@ -15,7 +15,7 @@ use teksilo_text::text_document::TextDocument;
 
 use super::CodeEditorHandle;
 use super::widget::CodeEditor;
-use crate::common::ime_ops_test::ImeOps;
+use teksilo_widgets_testkit::ime_ops_test::ImeOps;
 
 struct Editor {
     tree: WidgetTree,

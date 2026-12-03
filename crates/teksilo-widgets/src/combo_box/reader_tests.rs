@@ -14,11 +14,11 @@
 //! only listened to the options.
 
 use super::*;
-use crate::common::heard_test::{Heard, Listener};
 use accesskit_consumer::{NodeRef, common_filter};
 use teksilo_core::accesskit::Role;
 use teksilo_core::event::Modifiers;
 use teksilo_core::widget_tree::WidgetTree;
+use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
 fn light_tree() -> WidgetTree {
     WidgetTree::new().with_theme(teksilo_core::presets::intui::light())
@@ -207,8 +207,8 @@ fn a_long_list_is_one_list_box_of_named_options() {
 /// there, as the arrows would, committing nothing.
 #[test]
 fn an_assistive_focus_on_an_option_highlights_it() {
-    use crate::common::item_focus::test_support::{assistive_focus, reads_as_focusable};
     use teksilo_core::accessibility::widget_id_to_node_id;
+    use teksilo_widgets_testkit::item_focus_test_support::{assistive_focus, reads_as_focusable};
     let mut tree = light_tree();
     let selected = Signal::new(None::<String>);
     let (combo, mut reader) = focused_combo(
@@ -237,8 +237,8 @@ fn an_assistive_focus_on_an_option_highlights_it() {
 /// scrolls it in, as the arrows reaching it do.
 #[test]
 fn an_assistive_focus_on_an_option_below_the_list_scrolls_it_into_view() {
-    use crate::common::item_focus::test_support::assistive_focus;
     use teksilo_core::accessibility::widget_id_to_node_id;
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
     let mut tree = light_tree();
     let selected = Signal::new(None::<String>);
     let (_combo, mut reader) = focused_combo(
@@ -402,8 +402,8 @@ fn only_a_commit_changes_the_value() {
 
 #[test]
 fn the_language_switcher_changes_the_language_only_on_enter() {
-    use crate::common::locale_switch_test::speaking;
-    let (_mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
     tree.add(
         crate::language_switcher::LanguageSwitcher::new().locales(vec![
             "en-US".parse().unwrap(),

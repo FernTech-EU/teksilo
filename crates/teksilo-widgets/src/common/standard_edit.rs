@@ -190,7 +190,7 @@ fn localized_name(command: StandardEdit) -> Option<LocalizedString> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::common::locale_switch_test::speaking;
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
 
     fn shown(registry: &ShortcutRegistry, command: StandardEdit) -> (String, Option<String>) {
         let effective = registry.effective(command.id()).expect("registered");
@@ -202,7 +202,7 @@ mod tests {
 
     #[test]
     fn the_names_follow_the_language_and_the_bindings_survive() {
-        let (mgr, mut tree) = speaking("fr-FR");
+        let (mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
         let undo_too = teksilo_core::shortcut::KeyStroke::new(
             teksilo_core::event::Key::Character('à'),
             teksilo_core::event::Modifiers::CTRL,
@@ -241,7 +241,7 @@ mod tests {
     #[test]
     fn the_region_commands_are_named_in_the_language_and_keep_a_rebind() {
         use teksilo_core::shortcut::{NEXT_REGION, PREVIOUS_REGION};
-        let (_mgr, mut tree) = speaking("fr-FR");
+        let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
         let f7 = teksilo_core::shortcut::KeyStroke::new(
             teksilo_core::event::Key::F7,
             teksilo_core::event::Modifiers::NONE,

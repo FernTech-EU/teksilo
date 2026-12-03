@@ -42,7 +42,7 @@ use teksilo_core::widget_builder::WidgetBuilder as _;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_text::text_document::TextDocument;
 
-use super::heard_test::{Uia, UiaRecorder};
+use teksilo_widgets_testkit::heard_test::{Uia, UiaRecorder};
 
 fn viewport() -> SizeProposal {
     SizeProposal::exact(520.0, 400.0)

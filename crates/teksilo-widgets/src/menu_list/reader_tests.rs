@@ -6,7 +6,7 @@
 //! A reader in a menu hears two things: the menu, named after what opened it,
 //! when focus enters it, and each item as the keyboard highlight reaches it.
 //! Both are read here as a platform adapter reads them, through
-//! `accesskit_consumer` and `common_filter` (see `common::heard_test`).
+//! `accesskit_consumer` and `common_filter` (see `teksilo_widgets_testkit::heard_test`).
 
 use std::time::Duration;
 
@@ -18,9 +18,9 @@ use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_i18n::lit;
 
-use crate::common::heard_test::{Heard, Listener};
 use crate::menu_item::MenuItem;
 use crate::menu_list::MenuList;
+use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
 fn light_tree() -> WidgetTree {
     WidgetTree::new().with_theme(teksilo_core::presets::intui::light())

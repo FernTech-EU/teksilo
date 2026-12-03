@@ -707,10 +707,10 @@ mod tests {
     /// cannot be the focus without being chosen, so it offers none.
     #[test]
     fn the_selected_tile_reads_as_focusable_and_takes_an_assistive_focus() {
-        use crate::common::item_focus::test_support::{
+        use teksilo_core::accessibility::widget_id_to_node_id;
+        use teksilo_widgets_testkit::item_focus_test_support::{
             assistive_focus, platform_focus, reads_as_focusable,
         };
-        use teksilo_core::accessibility::widget_id_to_node_id;
         let selected = Signal::new(1_usize);
         let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
         let g = tree.add(group_with(
@@ -1087,9 +1087,9 @@ mod tests {
         // `Focus` on it, with the group already focused, must reveal it in an
         // enclosing scroll area as an arrow landing on it does. The focus
         // follow cannot: focus does not move.
-        use crate::common::item_focus::test_support::assistive_focus;
         use crate::scroll_area::ScrollArea;
         use teksilo_core::accessibility::widget_id_to_node_id;
+        use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
 
         let selected = Signal::new(0_usize);
         let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());

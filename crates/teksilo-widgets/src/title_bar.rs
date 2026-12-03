@@ -1637,7 +1637,7 @@ mod tests {
         tree.focus(input);
         paint_once(&mut tree);
         let at = tree.bounds(input).center();
-        crate::button::press_test_support::touch_tap(&mut tree, at);
+        teksilo_widgets_testkit::press_test_support::touch_tap(&mut tree, at);
         paint_once(&mut tree);
         assert!(
             !tree.active_overlays().is_empty(),

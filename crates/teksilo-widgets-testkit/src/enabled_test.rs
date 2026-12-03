@@ -13,7 +13,7 @@ use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
 
 /// Every node at or under `root` the arena reports as disabled.
-pub(crate) fn disabled_nodes_under(tree: &WidgetTree, root: WidgetId) -> Vec<WidgetId> {
+pub fn disabled_nodes_under(tree: &WidgetTree, root: WidgetId) -> Vec<WidgetId> {
     fn collect(tree: &WidgetTree, id: WidgetId, out: &mut Vec<WidgetId>) {
         if !tree.is_enabled(id) {
             out.push(id);

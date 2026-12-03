@@ -5,7 +5,7 @@
 //!
 //! Each test mounts a real [`ToastHost`] the way `install_toast` does and
 //! listens to the tree through `accesskit_consumer`, as the platform adapters
-//! do (see `crate::common::heard_test`). The findings they pin came from a
+//! do (see `teksilo_widgets_testkit::heard_test`). The findings they pin came from a
 //! screen-reader sweep of `toast-demo` under Orca: a host that rebuilt every
 //! toast on every queue change re-announced each toast still on screen, and
 //! threw keyboard focus onto the oldest toast whenever the focused control was
@@ -23,9 +23,9 @@ use teksilo_core::widget_tree::WidgetTree;
 use teksilo_i18n::lit;
 
 use crate::button::Button;
-use crate::common::heard_test::{Heard, Listener};
 use crate::primitives::{Expand, ZStack};
 use crate::toast::{Toast, ToastAction, ToastHost, ToastInstallOptions, ToastRegistry};
+use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
 const WINDOW: SizeProposal = SizeProposal {
     width: Some(900.0),

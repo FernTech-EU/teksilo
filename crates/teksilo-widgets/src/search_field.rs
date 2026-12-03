@@ -1468,7 +1468,9 @@ mod tests {
     /// as the arrows would, the keyboard staying in the field.
     #[test]
     fn an_assistive_focus_on_a_suggestion_highlights_it() {
-        use crate::common::item_focus::test_support::{assistive_focus, reads_as_focusable};
+        use teksilo_widgets_testkit::item_focus_test_support::{
+            assistive_focus, reads_as_focusable,
+        };
         let (mut tree, id) =
             mounted(SearchField::new(Signal::new(String::new())).with_suggestions(fruit));
         tree.focus(id);

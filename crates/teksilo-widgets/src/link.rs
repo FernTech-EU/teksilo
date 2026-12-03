@@ -513,7 +513,7 @@ mod tests {
     /// touching it.
     #[test]
     fn a_mouse_follow_rests_hovered_and_a_finger_follow_rests_idle() {
-        use crate::button::press_test_support::touch_tap;
+        use teksilo_widgets_testkit::press_test_support::touch_tap;
 
         let (mut tree, link, pressed, hovered, hits) = probed_link_with_hover();
         let at = tree.bounds(link).center();
@@ -559,8 +559,8 @@ mod tests {
     /// A finger follows the link on the release, and a slide-off abandons it.
     #[test]
     fn a_touch_tap_follows_on_release_and_a_slide_off_abandons_it() {
-        use crate::button::press_test_support::{finger, touch};
         use teksilo_core::pointer::PointerPhase;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let (mut tree, link, pressed, hits) = probed_link();
         let bounds = tree.bounds(link);

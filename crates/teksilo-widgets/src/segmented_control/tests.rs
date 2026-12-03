@@ -935,7 +935,7 @@ fn segments_announce_their_position_over_the_whole_list() {
     // still one of the choices, so the total is 7 even though fewer cells are
     // rendered.
     let update = t.sync_accessibility();
-    crate::a11y_set_semantics::assert_announces(
+    teksilo_widgets_testkit::a11y_set_semantics::assert_announces(
         &update,
         teksilo_core::accessibility::widget_id_to_node_id(cells[0]),
         1,
@@ -973,10 +973,10 @@ fn active_descendant_tracks_the_selection() {
 /// cannot be the focus without being chosen, so it offers none.
 #[test]
 fn the_selected_segment_reads_as_focusable_and_takes_an_assistive_focus() {
-    use crate::common::item_focus::test_support::{
+    use teksilo_core::accessibility::widget_id_to_node_id;
+    use teksilo_widgets_testkit::item_focus_test_support::{
         assistive_focus, platform_focus, reads_as_focusable,
     };
-    use teksilo_core::accessibility::widget_id_to_node_id;
     let selected = Signal::new(Some(B));
     let mut t = measured_tree();
     let control = t.add(abc(selected.clone()));
@@ -1001,10 +1001,10 @@ fn the_selected_segment_reads_as_focusable_and_takes_an_assistive_focus() {
 /// on it does: focus does not move, so the focus follow cannot.
 #[test]
 fn an_assistive_focus_on_the_selected_segment_chases_outer_scroll_area() {
-    use crate::common::item_focus::test_support::assistive_focus;
     use crate::primitives::{FixedSize, VStack};
     use crate::scroll_area::ScrollArea;
     use teksilo_core::accessibility::widget_id_to_node_id;
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
 
     let selected = Signal::new(Some(C));
     let mut t = measured_tree();
@@ -1598,8 +1598,8 @@ fn a_segment_that_overflows_while_hovered_clears_the_hover() {
 /// later change to the cell's handler set is caught.
 #[test]
 fn a_touch_tap_selects_a_segment_on_release() {
-    use crate::button::press_test_support::{finger, touch};
     use teksilo_core::pointer::PointerPhase;
+    use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
     let selected = Signal::new(Some(A));
     let mut tree = measured_tree();
@@ -1620,8 +1620,8 @@ fn a_touch_tap_selects_a_segment_on_release() {
 /// segments sit edge to edge.
 #[test]
 fn a_finger_that_slides_off_a_segment_selects_nothing() {
-    use crate::button::press_test_support::{finger, touch};
     use teksilo_core::pointer::PointerPhase;
+    use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
     let selected = Signal::new(Some(A));
     let mut tree = measured_tree();

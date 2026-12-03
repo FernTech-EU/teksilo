@@ -29,10 +29,10 @@ use teksilo_text::text_document::MoveMode;
 
 use super::state::SharedState;
 use super::{TextFieldHandle, TextInputField};
-use crate::button::press_test_support::{finger, touch};
-use crate::common::ime_ops_test::ImeOps;
 use crate::common::text_nav::{WORD_MODIFIER, by_convention};
 use crate::edit_source::EditSource;
+use teksilo_widgets_testkit::ime_ops_test::ImeOps;
+use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
 fn viewport() -> SizeProposal {
     SizeProposal::exact(400.0, 200.0)

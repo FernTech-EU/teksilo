@@ -53,11 +53,11 @@ fn tiles(tree: &WidgetTree, grid_id: WidgetId) -> Vec<WidgetId> {
 
 #[test]
 fn tiles_materialize_during_scrollbar_thumb_drag() {
-    // The reason `GridBodyPane` exists — see `common::thumb_drag_test`'s
+    // The reason `GridBodyPane` exists — see `teksilo_widgets_testkit::thumb_drag_test`'s
     // module docs for the invariant, and for why every virtualized view
     // asserts it.
     let (mut tree, id, _model) = make_grid(3000);
-    crate::common::thumb_drag_test::assert_body_survives_thumb_drag(
+    teksilo_widgets_testkit::thumb_drag_test::assert_body_survives_thumb_drag(
         &mut tree,
         id,
         400.0,
@@ -718,7 +718,8 @@ fn next_frames(tree: &mut WidgetTree) -> teksilo_core::accesskit::TreeUpdate {
 
 /// A French grid of twelve named tiles over `mode`, laid out and focused.
 fn french_grid(mode: SelectionMode) -> (WidgetTree, WidgetId, SelectionModel) {
-    let (_mgr, mut tree) = crate::common::locale_switch_test::speaking("fr-FR");
+    let (_mgr, mut tree) =
+        teksilo_widgets_testkit::locale_switch_test::speaking("fr-FR", crate::framework_locales());
     let model = ListModel::from_vec((0..12).collect::<Vec<usize>>());
     let selection = SelectionModel::new(mode);
     let id = tree.add(
@@ -848,7 +849,8 @@ fn an_assistive_click_that_selects_a_tile_is_counted_aloud() {
 fn a_marquee_that_selects_tiles_is_counted_aloud() {
     use teksilo_canvas::Point;
     use teksilo_core::event::{Modifiers, PointerButton, WidgetEvent};
-    let (_mgr, mut tree) = crate::common::locale_switch_test::speaking("fr-FR");
+    let (_mgr, mut tree) =
+        teksilo_widgets_testkit::locale_switch_test::speaking("fr-FR", crate::framework_locales());
     // One 100px column in a 150px viewport, so the strip right of the tiles
     // is background, where a press starts a marquee rather than a tile drag.
     let model = ListModel::from_vec((0..12).collect::<Vec<usize>>());
@@ -908,7 +910,8 @@ fn the_grids_value_is_the_count_in_the_users_language() {
 #[test]
 fn space_on_a_tile_scrolled_out_of_the_window_is_counted_once() {
     use teksilo_core::event::{Key, Modifiers};
-    let (_mgr, mut tree) = crate::common::locale_switch_test::speaking("fr-FR");
+    let (_mgr, mut tree) =
+        teksilo_widgets_testkit::locale_switch_test::speaking("fr-FR", crate::framework_locales());
     let model = ListModel::from_vec((0..300).collect::<Vec<usize>>());
     let selection = SelectionModel::new(SelectionMode::Multi);
     let grid = GridView::new(model, |_tc| Box::new(FixedLeaf(100.0, 50.0)))
@@ -945,8 +948,8 @@ fn space_on_a_tile_scrolled_out_of_the_window_is_counted_once() {
 /// was handed the message id to say.
 #[test]
 fn the_count_is_said_in_words_with_no_translations_installed() {
-    use crate::common::heard_test::{Heard, Listener};
     use teksilo_core::event::{Key, Modifiers};
+    use teksilo_widgets_testkit::heard_test::{Heard, Listener};
     teksilo_i18n::thread_local::clear();
     let model = ListModel::from_vec((0..12).collect::<Vec<usize>>());
     let selection = SelectionModel::new(SelectionMode::Multi);
@@ -989,8 +992,8 @@ fn the_count_is_said_in_words_with_no_translations_installed() {
 /// state change, since no node it knew ever changed.
 #[test]
 fn a_selection_change_keeps_the_readers_tile_and_changes_its_state() {
-    use crate::common::heard_test::{Heard, Listener};
     use teksilo_core::event::{Key, Modifiers};
+    use teksilo_widgets_testkit::heard_test::{Heard, Listener};
     let (mut tree, id, selection) = french_grid(SelectionMode::Multi);
     let mut listener = Listener::attach(&mut tree);
     press(&mut tree, Key::ArrowRight, Modifiers::CTRL);
@@ -1034,9 +1037,9 @@ fn a_selection_change_keeps_the_readers_tile_and_changes_its_state() {
 /// left off screen; the grid had the same gap.
 #[test]
 fn an_assistive_focus_on_a_tile_below_the_viewport_scrolls_it_into_view() {
-    use crate::common::item_focus::test_support::assistive_focus;
     use teksilo_core::accessibility::widget_id_to_node_id;
     use teksilo_core::event::{Key, Modifiers};
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
     let viewport = SizeProposal::exact(400.0, 200.0);
     let (mut tree, id, _model) = make_grid(300);
     tree.layout(viewport);
@@ -1093,14 +1096,15 @@ fn an_assistive_focus_on_a_tile_below_the_viewport_scrolls_it_into_view() {
 /// not the one the reader had just been told about.
 #[test]
 fn an_assistive_focus_on_a_tile_moves_the_grids_cursor_there() {
-    use crate::common::heard_test::{Heard, Listener};
-    use crate::common::item_focus::test_support::{assistive_focus, reads_as_focusable};
     use std::cell::Cell;
     use std::rc::Rc;
     use teksilo_core::accessibility::widget_id_to_node_id;
     use teksilo_core::event::{Key, Modifiers};
+    use teksilo_widgets_testkit::heard_test::{Heard, Listener};
+    use teksilo_widgets_testkit::item_focus_test_support::{assistive_focus, reads_as_focusable};
     let activated = Rc::new(Cell::new(None));
-    let (_mgr, mut tree) = crate::common::locale_switch_test::speaking("fr-FR");
+    let (_mgr, mut tree) =
+        teksilo_widgets_testkit::locale_switch_test::speaking("fr-FR", crate::framework_locales());
     let model = ListModel::from_vec((0..12).collect::<Vec<usize>>());
     let selection = SelectionModel::new(SelectionMode::Multi);
     let on_activate = activated.clone();
@@ -4561,9 +4565,9 @@ fn export_os_handoff_reaches_the_row_export() {
 /// clicks; the tile's tap streak has to survive that.
 #[test]
 fn a_double_click_activates_a_tile_the_first_click_selects() {
-    use crate::common::double_click_test::double_click_across_a_frame;
     use std::cell::RefCell;
     use std::rc::Rc;
+    use teksilo_widgets_testkit::double_click_test::double_click_across_a_frame;
 
     let size = SizeProposal::exact(400.0, 300.0);
     for (preselect, exportable) in [(None, false), (Some(2), false), (None, true)] {

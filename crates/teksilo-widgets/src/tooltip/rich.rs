@@ -1057,8 +1057,8 @@ mod tests {
     /// bounce, which is why the tests above, all run that way, never saw it.
     #[test]
     fn tabbing_away_from_a_shown_tooltip_keeps_focus_where_tab_put_it() {
-        use crate::common::heard_test::{Heard, Listener};
         use teksilo_core::event::{Key, Modifiers};
+        use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
         let (mut tree, first, second) = two_buttons_first_with_tooltip_with(false);
         tree.focus(first);
@@ -1088,8 +1088,8 @@ mod tests {
     /// the next Tab goes on to the next control, and focus stays there.
     #[test]
     fn tabbing_out_of_a_sticky_tooltip_keeps_focus_where_tab_put_it() {
-        use crate::common::heard_test::{Heard, Listener};
         use teksilo_core::event::{Key, Modifiers};
+        use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
         let (mut tree, first, second) = two_buttons_first_with_tooltip_with(false);
         tree.focus(first);
@@ -1128,8 +1128,8 @@ mod tests {
     /// a fade never restores focus at all; this one does not.
     #[test]
     fn a_tip_that_fades_out_holding_focus_hands_it_back_to_its_anchor() {
-        use crate::common::heard_test::{Heard, Listener};
         use teksilo_core::event::{Key, Modifiers};
+        use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
         let (mut tree, first, _second) = two_buttons_first_with_tooltip_with(false);
         tree.focus(first);

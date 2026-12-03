@@ -24,8 +24,8 @@ use teksilo_tokens::PointerKind;
 
 use super::state::SharedState;
 use super::{CodeEditor, LogView, PlainTextEditor};
-use crate::button::press_test_support::{finger, touch};
 use crate::rich_text::touch_mount::EditorTouch;
+use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
 fn viewport() -> SizeProposal {
     SizeProposal::exact(520.0, 560.0)
@@ -836,7 +836,7 @@ mod menu {
         let mut h = Harness::code(&text);
         select(&h, 0, 0);
         h.render();
-        let mut reader = crate::common::heard_test::Listener::attach(&mut h.tree);
+        let mut reader = teksilo_widgets_testkit::heard_test::Listener::attach(&mut h.tree);
         assert_eq!(
             reader.text_input().map(|t| t.caret),
             Some(0),

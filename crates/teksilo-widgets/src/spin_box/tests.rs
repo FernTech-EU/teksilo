@@ -1399,9 +1399,9 @@ fn the_value_is_reachable_without_the_step_buttons() {
 /// winning the press left the box stepping for the rest of the session.
 #[test]
 fn a_cancelled_press_stops_the_auto_repeat() {
-    use crate::button::press_test_support::{finger, touch};
     use teksilo_canvas::Point;
     use teksilo_core::pointer::{CancelReason, PointerPhase};
+    use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
     let (mut tree, value, spin) = setup_int(5, 0, 100);
     let buttons = step_buttons(&tree, spin);
@@ -1452,9 +1452,9 @@ fn a_cancelled_press_stops_the_auto_repeat() {
 /// widget lives.
 #[test]
 fn a_release_away_from_the_button_stops_the_auto_repeat() {
-    use crate::button::press_test_support::{finger, touch};
     use teksilo_canvas::Point;
     use teksilo_core::pointer::PointerPhase;
+    use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
     let (mut tree, value, spin) = setup_int(5, 0, 100);
     let buttons = step_buttons(&tree, spin);
@@ -1500,12 +1500,12 @@ fn a_release_away_from_the_button_stops_the_auto_repeat() {
 /// `PanClaim` — so the pan has somewhere legitimate to go. Whether it gets
 /// there is the question each caller asks.
 fn pan_over_a_spin_box(spin: SpinBox<i32>, up: f32) -> std::rc::Rc<std::cell::Cell<u32>> {
-    use crate::button::press_test_support::{finger, touch};
     use teksilo_canvas::Point;
     use teksilo_core::event::EventResponse;
     use teksilo_core::pointer::PointerPhase;
     use teksilo_core::pointer::touch_action::{PanAxes, PanClaim};
     use teksilo_core::widget_builder::WidgetBuilder;
+    use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
     let scrolled = std::rc::Rc::new(std::cell::Cell::new(0_u32));
     let count = scrolled.clone();
@@ -2170,8 +2170,8 @@ fn switch_language(mgr: &teksilo_i18n::I18nManager, tree: &mut WidgetTree, tag: 
 
 #[test]
 fn a_french_decimal_typed_after_a_switch_to_french_is_the_decimal_point() {
-    use crate::common::locale_switch_test::speaking;
-    let (mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (mgr, mut tree) = speaking("en-US", crate::framework_locales());
     let value = Signal::new(440.0_f64);
     let spin = tree.add(SpinBox::new(value.clone(), 0.1, 20_000.0).label(lit!("Frequency")));
     tick(&mut tree);
@@ -2190,9 +2190,9 @@ fn a_french_decimal_typed_after_a_switch_to_french_is_the_decimal_point() {
 
 #[test]
 fn focus_a_step_and_leaving_keep_the_language_switched_to() {
-    use crate::common::heard_test::{Heard, Listener};
-    use crate::common::locale_switch_test::speaking;
-    let (mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::heard_test::{Heard, Listener};
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (mgr, mut tree) = speaking("en-US", crate::framework_locales());
     let gain = Signal::new(0.0_f64);
     let spin = tree.add(
         SpinBox::new(gain, -60.0, 12.0)
@@ -2235,9 +2235,9 @@ fn focus_a_step_and_leaving_keep_the_language_switched_to() {
 
 #[test]
 fn a_grouped_number_stays_french_as_focus_arrives_and_steps() {
-    use crate::common::heard_test::{Heard, Listener};
-    use crate::common::locale_switch_test::speaking;
-    let (mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::heard_test::{Heard, Listener};
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (mgr, mut tree) = speaking("en-US", crate::framework_locales());
     let spin = tree.add(
         SpinBox::new(Signal::new(1_234_567_i64), 0, 99_999_999)
             .use_grouping(true)
@@ -2292,7 +2292,7 @@ fn timeout_box() -> (WidgetTree, Signal<i32>, teksilo_core::widget_id::WidgetId)
 
 #[test]
 fn arriving_at_the_minimum_says_the_special_text() {
-    use crate::common::heard_test::{Heard, Listener};
+    use teksilo_widgets_testkit::heard_test::{Heard, Listener};
     let (mut tree, _value, spin) = timeout_box();
     let mut listener = Listener::attach(&mut tree);
 
@@ -2377,8 +2377,8 @@ fn a_special_value_box_built_off_its_minimum_shows_its_unit() {
 /// enables it, the field takes typing and the step buttons step again.
 #[test]
 fn a_spin_box_built_disabled_works_once_enabled() {
-    use crate::common::enabled_test::disabled_nodes_under;
     use teksilo_core::event::PointerButton;
+    use teksilo_widgets_testkit::enabled_test::disabled_nodes_under;
 
     let enabled = Signal::new(false);
     let value = Signal::new(5_i32);

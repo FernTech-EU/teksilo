@@ -573,12 +573,12 @@ fn tooltip_appears_on_hover() {
 /// `touch_action(NONE)`'s own consumer is the pinch gate, tested below.
 #[test]
 fn a_finger_drag_on_the_hue_strip_inside_a_scroller_sets_the_hue() {
-    use crate::button::press_test_support::{finger, touch};
     use teksilo_canvas::Point;
     use teksilo_core::event::EventResponse;
     use teksilo_core::pointer::PointerPhase;
     use teksilo_core::pointer::touch_action::{PanAxes, PanClaim};
     use teksilo_core::widget_builder::WidgetBuilder;
+    use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
     let hue = Signal::new(0.0_f32);
     let setter: Rc<dyn Fn(f32)> = {
@@ -638,11 +638,11 @@ fn a_finger_drag_on_the_hue_strip_inside_a_scroller_sets_the_hue() {
 /// .allows_pinch()` on the contact itself, before any capture or arbitration
 /// exists. Relax the manipulator to `AUTO` and the pinch starts.
 fn pinch_is_refused_on(subject: Box<dyn teksilo_core::widget::Widget>, size: (f32, f32)) {
-    use crate::button::press_test_support::{finger, touch};
     use teksilo_canvas::Point;
     use teksilo_core::gesture::PinchPhase;
     use teksilo_core::pointer::PointerPhase;
     use teksilo_core::widget_builder::WidgetBuilder;
+    use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
     let started = Rc::new(std::cell::Cell::new(0_u32));
     let n = started.clone();
@@ -756,9 +756,9 @@ fn strip_in_a_tappable_row(
 /// there does not.
 #[test]
 fn a_finger_beside_the_hue_strip_still_adjusts_it() {
-    use crate::button::press_test_support::{finger, touch};
     use teksilo_canvas::Point;
     use teksilo_core::pointer::PointerPhase;
+    use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
     let hue = Signal::new(0.0_f32);
     let setter: Rc<dyn Fn(f32)> = {
@@ -825,9 +825,9 @@ fn a_mouse_beside_the_hue_strip_lands_on_the_row() {
 /// inability to grow, same answer.
 #[test]
 fn a_finger_beside_the_alpha_strip_still_adjusts_it() {
-    use crate::button::press_test_support::{finger, touch};
     use teksilo_canvas::Point;
     use teksilo_core::pointer::PointerPhase;
+    use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
     let color = Signal::new(Color::RED);
     let alpha = Signal::new(1.0_f32);
@@ -992,9 +992,9 @@ fn swatch_pair_in_a_tappable_row(
 /// targets too, so it earns the difference from the pointer side.
 #[test]
 fn a_finger_just_outside_a_swatch_still_picks_it() {
-    use crate::button::press_test_support::{finger, touch};
     use teksilo_canvas::Point;
     use teksilo_core::pointer::PointerPhase;
+    use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
     let picked = Rc::new(std::cell::Cell::new(0_u32));
     let neighbour = Rc::new(std::cell::Cell::new(0_u32));
@@ -1114,7 +1114,7 @@ fn a_negative_focus_ring_offset_draws_the_swatch_ring_on_its_edge() {
 /// enables it, every strip, spinner and footer button takes input again.
 #[test]
 fn a_picker_built_disabled_enables_every_part_once_enabled() {
-    use crate::common::enabled_test::disabled_nodes_under;
+    use teksilo_widgets_testkit::enabled_test::disabled_nodes_under;
 
     let enabled = Signal::new(false);
     let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());

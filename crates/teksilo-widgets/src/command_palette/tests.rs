@@ -495,7 +495,7 @@ fn the_highlight_is_scrolled_into_view() {
 /// follow cannot.
 #[test]
 fn an_assistive_focus_on_a_row_below_the_list_scrolls_it_into_view() {
-    use crate::common::item_focus::test_support::assistive_focus;
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
     let (mut tree, state, root) = mounted(tree_with_many(40), CommandPalette::new());
     let list = state.listbox_id.get().expect("the list is up");
     let last = *options(&tree, root).last().expect("rows are realized");
@@ -976,7 +976,7 @@ fn the_search_field_publishes_the_highlighted_row_as_its_active_descendant() {
 /// keyboard staying in the field.
 #[test]
 fn an_assistive_focus_on_a_row_highlights_it() {
-    use crate::common::item_focus::test_support::{assistive_focus, reads_as_focusable};
+    use teksilo_widgets_testkit::item_focus_test_support::{assistive_focus, reads_as_focusable};
     let (mut tree, state, _root) = mounted(tree_with_commands(), CommandPalette::new());
     let field = tree.focused();
     let first = state

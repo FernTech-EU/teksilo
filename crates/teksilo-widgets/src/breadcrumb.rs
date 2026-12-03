@@ -1371,8 +1371,8 @@ mod tests {
     /// pointer and the arena, so the trail's own geometry never moves.
     #[test]
     fn a_finger_just_outside_a_narrow_crumb_still_navigates() {
-        use crate::button::press_test_support::{finger, touch};
         use teksilo_core::pointer::PointerPhase;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let hits = Rc::new(std::cell::Cell::new(0_u32));
         let bar_taps = Rc::new(std::cell::Cell::new(0_u32));
@@ -1486,8 +1486,8 @@ mod tests {
     /// the sweep.
     #[test]
     fn a_touch_tap_on_a_crumb_navigates_on_release() {
-        use crate::button::press_test_support::{finger, touch};
         use teksilo_core::pointer::PointerPhase;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let hits = std::rc::Rc::new(std::cell::Cell::new(0_u32));
         let count = hits.clone();

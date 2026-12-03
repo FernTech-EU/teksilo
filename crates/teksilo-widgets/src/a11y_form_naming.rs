@@ -24,7 +24,7 @@ use crate::{Checkbox, ComboBox, PasswordField, TextInput};
 
 /// A tree speaking English, so the built-in names resolve to their text.
 fn tree() -> WidgetTree {
-    crate::common::locale_switch_test::speaking("en-US").1
+    teksilo_widgets_testkit::locale_switch_test::speaking("en-US", crate::framework_locales()).1
 }
 
 fn laid_out(tree: &mut WidgetTree) -> TreeUpdate {
@@ -275,15 +275,15 @@ fn row_with(field: WidgetId) -> FormLayout {
 
 #[test]
 fn a_language_switcher_reads_its_default_alone_and_the_row_in_a_form() {
-    use crate::common::locale_switch_test::speaking;
     use crate::language_switcher::LanguageSwitcher;
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
 
-    let (_mgr, mut alone) = speaking("fr-FR");
+    let (_mgr, mut alone) = speaking("fr-FR", crate::framework_locales());
     alone.add(LanguageSwitcher::new());
     let update = laid_out(&mut alone);
     assert_eq!(name_of(&update, Role::ComboBox).as_deref(), Some("Langue"));
 
-    let (_mgr, mut in_row) = speaking("fr-FR");
+    let (_mgr, mut in_row) = speaking("fr-FR", crate::framework_locales());
     in_row.add(row(LanguageSwitcher::new()));
     let update = laid_out(&mut in_row);
     assert_eq!(
@@ -350,9 +350,9 @@ fn the_other_built_in_names_give_way_to_the_row_too() {
 
 #[test]
 fn text_scale_control_alone_reads_its_translated_name() {
-    use crate::common::locale_switch_test::speaking;
     use crate::text_scale_control::TextScaleControl;
-    let (_mgr, mut tree) = speaking("fr-FR");
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
     tree.add(TextScaleControl::new(Signal::new(1.0)));
     let update = laid_out(&mut tree);
     assert_eq!(

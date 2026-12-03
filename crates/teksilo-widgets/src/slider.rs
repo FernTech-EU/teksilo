@@ -1738,7 +1738,7 @@ mod tests {
         // An arrow moved the value and told no platform: the new figure came
         // out only with the next unrelated walk of the tree, most often the
         // next focus move, where Orca's "52" was cut by the new focus.
-        use crate::common::heard_test::{Heard, Listener};
+        use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
         let value = Signal::new(50.0_f32);
         let mut tree = WidgetTree::new();
@@ -1766,7 +1766,7 @@ mod tests {
         // An `f32` widened as it is reads 0.3 as 0.30000001192092896, and Orca
         // speaks every digit of a value under 1 (`ax_value.py`,
         // `get_current_value_text`).
-        use crate::common::heard_test::{Heard, Listener};
+        use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
         let value = Signal::new(0.3_f32);
         let mut tree = WidgetTree::new();
@@ -1809,7 +1809,7 @@ mod tests {
         // to an `f32`, so the value drifts off the step's grid: 0.65 + 0.01 is
         // 0.65999997, the third step up from 0.3 is 0.32999998, and ten steps
         // of 0.01 are 0.099999994. Orca speaks every digit it is given below 1.
-        use crate::common::heard_test::{Heard, Listener};
+        use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
         // No step: the arrows walk 1 % of the range, as the menus example's
         // Opacity slider does from 0.65.
@@ -2288,11 +2288,11 @@ mod tests {
     /// is not contested by a vertical claimant and would prove nothing.
     #[test]
     fn a_finger_drag_on_a_slider_inside_a_scroller_adjusts_the_slider() {
-        use crate::button::press_test_support::{finger, touch};
         use teksilo_core::event::EventResponse;
         use teksilo_core::pointer::PointerPhase;
         use teksilo_core::pointer::touch_action::PanClaim;
         use teksilo_core::widget_builder::WidgetBuilder;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let scrolled = Rc::new(Cell::new(0_u32));
         let count = scrolled.clone();
@@ -2362,10 +2362,10 @@ mod tests {
     /// `AUTO` and the pinch starts.
     #[test]
     fn two_contacts_on_a_slider_pinch_nothing_underneath() {
-        use crate::button::press_test_support::{finger, touch};
         use teksilo_core::gesture::PinchPhase;
         use teksilo_core::pointer::PointerPhase;
         use teksilo_core::widget_builder::WidgetBuilder;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let started = Rc::new(Cell::new(0_u32));
         let n = started.clone();
@@ -3023,7 +3023,7 @@ mod tests {
         assert_eq!(text, "-3.0 dB");
         // The slider's own node carries the text as its value, so the surface
         // must not carry it a second time.
-        let listener = crate::common::heard_test::Listener::attach(&mut tree);
+        let listener = teksilo_widgets_testkit::heard_test::Listener::attach(&mut tree);
         assert!(
             !listener.finds(teksilo_core::accesskit::Role::Tooltip, "-3.0 dB"),
             "the readout is hidden from assistive technology",
@@ -3252,7 +3252,7 @@ mod tests {
 
     #[test]
     fn the_readout_text_is_the_accessible_value() {
-        use crate::common::heard_test::{Heard, Listener};
+        use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
         let value = Signal::new(-3.0_f32);
         let mut tree = WidgetTree::new();
@@ -3456,9 +3456,9 @@ mod tests {
     fn the_reset_action_is_named_in_the_users_language() {
         // From the widget catalogue, and resolved at each walk, so a locale
         // switch renames it.
-        use crate::common::locale_switch_test::speaking;
+        use teksilo_widgets_testkit::locale_switch_test::speaking;
 
-        let (manager, mut tree) = speaking("en-US");
+        let (manager, mut tree) = speaking("en-US", crate::framework_locales());
         let s = tree.add(Slider::new(Signal::new(6.0_f32), -12.0, 12.0).default_value(0.0));
         let p = SizeProposal::exact(200.0, 60.0);
         tree.layout(p);

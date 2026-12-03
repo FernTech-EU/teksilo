@@ -21,8 +21,8 @@ use teksilo_text::text_document::{MoveMode, TextDocument};
 
 use super::state::SharedState;
 use super::{CodeEditor, CodeEditorHandle};
-use crate::button::press_test_support::{finger, touch};
-use crate::common::ime_ops_test::ImeOps;
+use teksilo_widgets_testkit::ime_ops_test::ImeOps;
+use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
 fn viewport() -> SizeProposal {
     SizeProposal::exact(520.0, 400.0)

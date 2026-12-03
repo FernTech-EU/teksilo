@@ -19,16 +19,16 @@ use teksilo_core::widget_tree::WidgetTree;
 
 /// The gap between the two clicks: well inside every profile's double-click
 /// interval.
-pub(crate) const CLICK_GAP: Duration = Duration::from_millis(80);
+pub const CLICK_GAP: Duration = Duration::from_millis(80);
 
 /// One primary click at `at`, press and release.
-pub(crate) fn click(tree: &mut WidgetTree, at: Point) {
+pub fn click(tree: &mut WidgetTree, at: Point) {
     tree.tap_with(teksilo_tokens::PointerKind::Mouse, at);
 }
 
 /// Click, lay out (the frame between the clicks), wait [`CLICK_GAP`], click
 /// again at the same point.
-pub(crate) fn double_click_across_a_frame(tree: &mut WidgetTree, at: Point, size: SizeProposal) {
+pub fn double_click_across_a_frame(tree: &mut WidgetTree, at: Point, size: SizeProposal) {
     click(tree, at);
     tree.layout(size);
     tree.advance_input_time(CLICK_GAP);
@@ -38,7 +38,7 @@ pub(crate) fn double_click_across_a_frame(tree: &mut WidgetTree, at: Point, size
 
 /// Press, lay out while the button is held (the user holds it over a frame),
 /// release, lay out again.
-pub(crate) fn click_held_over_a_frame(tree: &mut WidgetTree, at: Point, size: SizeProposal) {
+pub fn click_held_over_a_frame(tree: &mut WidgetTree, at: Point, size: SizeProposal) {
     // On the simulated clock, as `tap_with` is.
     tree.advance_input_time(Duration::ZERO);
     tree.pointer_down_button(at, PointerButton::Primary);

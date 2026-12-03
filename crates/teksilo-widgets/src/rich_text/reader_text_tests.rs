@@ -325,7 +325,7 @@ fn undoing_a_list_change_is_heard_without_another_key() {
 /// changes (`accesskit_windows` `node.rs`, `enqueue_property_implied_events`).
 #[test]
 fn a_list_change_at_the_caret_raises_a_caret_event() {
-    use crate::common::heard_test::{Uia, UiaRecorder};
+    use teksilo_widgets_testkit::heard_test::{Uia, UiaRecorder};
 
     let mut r = Reader::markdown("Intro\n\n- one two\n");
     let item = "Intro\n".chars().count();
@@ -382,7 +382,7 @@ fn a_list_change_at_the_caret_raises_a_caret_event() {
 /// NVDA rebuilds a braille line that still showed "2.".
 #[test]
 fn a_renumbered_item_at_the_caret_raises_a_caret_event() {
-    use crate::common::heard_test::{Uia, UiaRecorder};
+    use teksilo_widgets_testkit::heard_test::{Uia, UiaRecorder};
 
     let mut r = Reader::markdown("1. one\n2. two\n");
     let two = "one\n".chars().count();
@@ -417,8 +417,8 @@ fn a_renumbered_item_at_the_caret_raises_a_caret_event() {
 /// application ticks it through the document, as a host's own control would.
 #[test]
 fn a_task_ticked_at_the_caret_raises_a_caret_event() {
-    use crate::common::heard_test::{Uia, UiaRecorder};
     use teksilo_text::text_document::{BlockFormat, MarkerType};
+    use teksilo_widgets_testkit::heard_test::{Uia, UiaRecorder};
 
     let mut r = Reader::markdown("- [ ] buy milk\n");
     let inside = "buy ".chars().count();
@@ -449,7 +449,7 @@ fn a_task_ticked_at_the_caret_raises_a_caret_event() {
 /// and undone each move it, as before.
 #[test]
 fn an_edit_that_does_not_move_the_caret_raises_no_caret_event() {
-    use crate::common::heard_test::{Uia, UiaRecorder};
+    use teksilo_widgets_testkit::heard_test::{Uia, UiaRecorder};
 
     let mut r = Reader::markdown("- one\n- two\n");
     r.handle.select_range(1, 1);

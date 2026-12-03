@@ -22,7 +22,7 @@ use teksilo_text::text_document::TextDocument;
 
 use super::state::SharedState;
 use super::{EditorHandle, RichTextEditor};
-use crate::common::ime_ops_test::ImeOps;
+use teksilo_widgets_testkit::ime_ops_test::ImeOps;
 
 const TEXT: &str = "hello world";
 

@@ -18,7 +18,7 @@ use teksilo_text::text_document::{
 use super::FindSession;
 use super::RichTextEditor;
 use super::state::SharedState;
-use crate::common::ime_ops_test::ImeOps;
+use teksilo_widgets_testkit::ime_ops_test::ImeOps;
 
 const MATCH: Color = Color {
     red: 255,

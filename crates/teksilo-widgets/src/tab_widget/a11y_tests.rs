@@ -189,7 +189,7 @@ fn tabs_have_position_and_size_of_set() {
     // walking up to the `Role::TabList` bar. Pinned and regular tabs share one
     // TabList, so they share one set.
     for (i, &tab_id) in tab_ids.iter().enumerate() {
-        crate::a11y_set_semantics::assert_announces(
+        teksilo_widgets_testkit::a11y_set_semantics::assert_announces(
             &update,
             tab_id,
             i + 1,
@@ -412,7 +412,7 @@ fn a_panel_shown_again_is_alive_to_a_screen_reader() {
     // 46.1 dropped the focus on its button ("Ignoring defunct object: [push
     // button: 'Toggle orientation']", 3 of 3 runs): silent, and Space on it
     // silent too.
-    use crate::common::heard_test::{Heard, Listener};
+    use teksilo_widgets_testkit::heard_test::{Heard, Listener};
     let settings = TabId::fresh();
     let doc = TabId::fresh();
     let selected = Signal::new(Some(settings));

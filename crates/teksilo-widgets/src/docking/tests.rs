@@ -1912,7 +1912,7 @@ fn rail_tabs_report_position_and_size_of_set() {
     // Asked the way an adapter asks it: the position off the tab, the size by
     // walking up to the `Role::TabList` wrapper that holds the rail's items.
     for (i, &tab) in tabs.iter().enumerate() {
-        crate::a11y_set_semantics::assert_announces(
+        teksilo_widgets_testkit::a11y_set_semantics::assert_announces(
             &update,
             widget_id_to_node_id(tab),
             i + 1,
@@ -4159,8 +4159,8 @@ fn named_sides(t: &mut WidgetTree, model: DockingModel, layout: DockingLayout) -
 
 #[test]
 fn the_sides_are_named_in_french_for_where_they_are() {
-    use crate::common::locale_switch_test::speaking;
-    let (_mgr, mut t) = speaking("fr-FR");
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (_mgr, mut t) = speaking("fr-FR", crate::framework_locales());
     let model = DockingModel::new();
     let root = named_sides(&mut t, model.clone(), DockingLayout::new(model.clone()));
     assert!(find_role_name(&t, root, Role::Complementary, "Panneau de gauche").is_some());
@@ -4206,8 +4206,8 @@ fn right_to_left_names_the_leading_side_right_and_draws_it_there() {
 
 #[test]
 fn a_locale_switch_renames_the_sides() {
-    use crate::common::locale_switch_test::speaking;
-    let (mgr, mut t) = speaking("en-US");
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (mgr, mut t) = speaking("en-US", crate::framework_locales());
     let model = DockingModel::new();
     // A dock title that is itself translated, as an application's `tr!` is.
     let word = teksilo_core::signal::Signal::new("Explorer".to_string());

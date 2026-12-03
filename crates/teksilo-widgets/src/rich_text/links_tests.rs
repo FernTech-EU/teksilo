@@ -17,7 +17,7 @@ use teksilo_text::text_document::TextDocument;
 
 use super::policy::{CommandFilter, TabKey};
 use super::{EditorHandle, RichTextEditor};
-use crate::common::heard_test::{Heard, Listener};
+use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
 const SEE_BACKUPS: &str = "see [backups](help:backups) for more";
 
@@ -300,7 +300,7 @@ fn a_link_tab_selects_holds_the_readers_focus() {
 /// link, an editor) offers no focus.
 #[test]
 fn an_assistive_focus_on_a_link_makes_it_the_link_stop() {
-    use crate::common::item_focus::test_support::{assistive_focus, reads_as_focusable};
+    use teksilo_widgets_testkit::item_focus_test_support::{assistive_focus, reads_as_focusable};
     let mut m = Mounted::new(viewer(doc(
         "see [backups](help:backups) or [notes](help:notes)",
     )));
@@ -752,7 +752,7 @@ fn a_link_in_a_table_cell_has_a_box() {
 /// ranges, so the platform still carries it.
 #[test]
 fn typing_inside_a_link_still_raises_a_text_change() {
-    use crate::common::heard_test::{Uia, UiaRecorder};
+    use teksilo_widgets_testkit::heard_test::{Uia, UiaRecorder};
     let mut m = Mounted::new(RichTextEditor::editor(doc(SEE_BACKUPS)));
     m.caret_at(6);
     let mut adapter = UiaRecorder::attach(&mut m.tree);
@@ -797,7 +797,9 @@ fn links_cost() {
 
 /// The document's text selection as the Windows adapter holds it, as the
 /// characters it covers.
-fn document_selection(adapter: &crate::common::heard_test::UiaRecorder) -> Option<(usize, usize)> {
+fn document_selection(
+    adapter: &teksilo_widgets_testkit::heard_test::UiaRecorder,
+) -> Option<(usize, usize)> {
     fn find(node: accesskit_consumer::NodeRef<'_>) -> Option<accesskit_consumer::NodeRef<'_>> {
         if node.role() == Role::Document {
             return Some(node);
@@ -822,7 +824,7 @@ fn document_selection(adapter: &crate::common::heard_test::UiaRecorder) -> Optio
 /// and back to the document, the events are as they were.
 #[test]
 fn a_tab_from_the_document_moves_the_readers_focus_before_the_selection() {
-    use crate::common::heard_test::{Uia, UiaRecorder};
+    use teksilo_widgets_testkit::heard_test::{Uia, UiaRecorder};
     let mut m = Mounted::new(viewer(doc(
         "see [backups](help:backups) or [notes](help:notes)",
     )));
@@ -1264,10 +1266,10 @@ fn the_link_node(tree: &mut WidgetTree, handle: &EditorHandle) -> teksilo_core::
 #[test]
 fn an_assistive_focus_on_a_link_outside_the_viewport_scrolls_it_into_view() {
     use crate::button::Button;
-    use crate::common::item_focus::test_support::assistive_focus;
     use crate::primitives::{FixedSize, VStack};
     use teksilo_i18n::lit;
     use teksilo_text::CursorAffinity;
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
 
     let mut markdown = String::new();
     for i in 0..20 {
@@ -1346,7 +1348,7 @@ fn an_assistive_focus_on_a_link_outside_the_viewport_scrolls_it_into_view() {
 /// takes it with the action.
 #[test]
 fn an_assistive_focus_on_a_link_above_the_page_reveals_it_whole() {
-    use crate::common::item_focus::test_support::assistive_focus;
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
     let mut markdown = String::new();
     for i in 0..20 {
         markdown.push_str(&format!("filler paragraph {i}\n\n"));

@@ -28,10 +28,10 @@ use teksilo_text::text_document::{MoveMode, TextDocument};
 
 use super::state::SharedState;
 use super::{EditorHandle, RichTextEditor};
-use crate::button::press_test_support::{finger, touch};
-use crate::common::ime_ops_test::ImeOps;
 use crate::edit_source::EditSource;
 use crate::primitives::TextInputField;
+use teksilo_widgets_testkit::ime_ops_test::ImeOps;
+use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
 fn viewport() -> SizeProposal {
     SizeProposal::exact(480.0, 400.0)

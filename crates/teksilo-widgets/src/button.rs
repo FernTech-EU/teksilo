@@ -309,52 +309,6 @@ pub(crate) fn build_interaction_handlers_with_focus(
         .cursor(CursorIcon::Pointer)
 }
 
-/// Test-only helpers for driving a control with a synthetic contact.
-///
-/// Lives here because the button family is where the framework press first
-/// lands; every other control in the controls sweep reaches it as
-/// `crate::button::press_test_support`.
-#[cfg(test)]
-pub(crate) mod press_test_support {
-    use teksilo_canvas::Point;
-    use teksilo_core::event::Modifiers;
-    use teksilo_core::pointer::{
-        BackendDeviceKey, EventTime, PointerId, PointerIdAllocator, PointerInfo, PointerPhase,
-        PointerSample,
-    };
-    use teksilo_core::widget_tree::WidgetTree;
-
-    /// A brand-new contact id. Every touch press mints one — winit reuses
-    /// `Touch::id`, the allocator does not.
-    pub(crate) fn finger() -> PointerId {
-        use std::sync::atomic::{AtomicU64, Ordering};
-        static NEXT: AtomicU64 = AtomicU64::new(1);
-        PointerIdAllocator::global().begin(
-            BackendDeviceKey::new(0x0B24),
-            NEXT.fetch_add(1, Ordering::Relaxed),
-        )
-    }
-
-    /// One touch sample for `id` at `at`, stamped `ms` into the tree epoch.
-    pub(crate) fn touch(id: PointerId, phase: PointerPhase, at: Point, ms: u64) -> PointerSample {
-        PointerSample {
-            pointer: PointerInfo::touch(id, EventTime::from_millis(ms)),
-            phase,
-            position: at,
-            button: None,
-            modifiers: Modifiers::NONE,
-            coalesced: Vec::new(),
-        }
-    }
-
-    /// Press, then release, at the same point: the whole touch tap.
-    pub(crate) fn touch_tap(tree: &mut WidgetTree, at: Point) {
-        let id = finger();
-        tree.dispatch_pointer(touch(id, PointerPhase::Down, at, 0));
-        tree.dispatch_pointer(touch(id, PointerPhase::Up, at, 30));
-    }
-}
-
 /// Where an optional icon is placed relative to the button label.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum IconLocation {
@@ -2018,8 +1972,8 @@ mod tests {
     /// A finger: the same two steps, with no hover anywhere in them.
     #[test]
     fn a_touch_tap_activates_on_release() {
-        use super::press_test_support::{finger, touch};
         use teksilo_core::pointer::PointerPhase;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let (mut tree, btn, pressed, hits) = probed_button();
         let at = tree.bounds(btn).center();
@@ -2046,8 +2000,8 @@ mod tests {
     /// disagree", which holds for the predicate but not for its latching.
     #[test]
     fn a_touch_press_disarms_on_slide_off_and_re_arms_on_re_entry() {
-        use super::press_test_support::{finger, touch};
         use teksilo_core::pointer::PointerPhase;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let (mut tree, btn, pressed, hits) = probed_button();
         let bounds = tree.bounds(btn);
@@ -2073,8 +2027,8 @@ mod tests {
     /// visual behind.
     #[test]
     fn a_touch_release_off_the_button_activates_nothing() {
-        use super::press_test_support::{finger, touch};
         use teksilo_core::pointer::PointerPhase;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let (mut tree, btn, pressed, hits) = probed_button();
         let bounds = tree.bounds(btn);
@@ -2103,7 +2057,7 @@ mod tests {
     /// the button's private business and the tint is not.
     #[test]
     fn a_mouse_release_rests_hovered_and_a_finger_release_rests_idle() {
-        use super::press_test_support::touch_tap;
+        use teksilo_widgets_testkit::press_test_support::touch_tap;
 
         let (mut tree, btn, pressed, hovered, hits) = probed_button_with_hover();
         let at = tree.bounds(btn).center();
@@ -2148,8 +2102,8 @@ mod tests {
     /// hovered stays lit with nothing touching it.
     #[test]
     fn a_press_taken_away_rests_hovered_under_a_mouse_and_idle_under_a_finger() {
-        use super::press_test_support::{finger, touch};
         use teksilo_core::pointer::{CancelReason, PointerId, PointerPhase};
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         let (mut tree, btn, pressed, hovered, hits) = probed_button_with_hover();
         let at = tree.bounds(btn).center();
@@ -2210,11 +2164,11 @@ mod tests {
     /// the assertion cannot pass on the handles the *first* pass published.
     #[test]
     fn a_rebuild_during_a_press_keeps_the_press_visual_lit() {
-        use super::press_test_support::{finger, touch};
         use teksilo_core::drag_payload::DragPayload;
         use teksilo_core::gesture::DragPhase;
         use teksilo_core::pointer::PointerPhase;
         use teksilo_core::widget::LayoutResponse;
+        use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
         /// `PressProbe`'s counting twin: republishes the config's press signal
         /// on every build, and says how many builds there have been.

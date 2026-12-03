@@ -658,9 +658,9 @@ mod tests {
     #[test]
     fn a_timed_out_snackbar_leaves_focus_where_the_reader_moved_it() {
         use crate::button::Button;
-        use crate::common::heard_test::{Heard, Listener};
         use crate::primitives::VStack;
         use teksilo_core::event::Modifiers;
+        use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
         let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
         tree.add(
@@ -706,8 +706,8 @@ mod tests {
     #[test]
     fn a_snackbar_timing_out_with_focus_inside_hands_it_back_to_its_trigger() {
         use crate::button::Button;
-        use crate::common::heard_test::{Heard, Listener};
         use teksilo_core::event::Modifiers;
+        use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
         let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
         tree.add(

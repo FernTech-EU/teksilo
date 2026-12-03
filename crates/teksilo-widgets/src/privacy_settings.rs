@@ -881,7 +881,6 @@ pub(crate) fn tree_and_telemetry(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::common::heard_test::{Heard, Listener};
     use accesskit_consumer::{NodeRef, Tree, common_filter};
     use teksilo_canvas::SizeProposal;
     use teksilo_core::accesskit::{Role, Toggled};
@@ -890,6 +889,7 @@ mod tests {
         I18nConfig, I18nManager, LanguageIdentifier,
         thread_local::{clear, install},
     };
+    use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
     /// Resolve the accessibility name of the single `Role::Group`
     /// container node the widget emits.

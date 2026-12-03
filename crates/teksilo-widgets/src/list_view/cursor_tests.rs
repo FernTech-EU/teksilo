@@ -170,7 +170,7 @@ fn cursor_signal_notifies_every_move() {
 /// and the keyboard is on the list.
 #[test]
 fn an_assistive_focus_on_a_row_moves_the_cursor_there() {
-    use crate::common::item_focus::test_support::{assistive_focus, reads_as_focusable};
+    use teksilo_widgets_testkit::item_focus_test_support::{assistive_focus, reads_as_focusable};
     let (mut tree, lv, sel, handle) = list(20, SelectionMode::Multi);
     tree.press_key(Key::ArrowDown, Modifiers::NONE);
     assert_eq!(announced_row(&mut tree, lv), Some(0));
@@ -204,7 +204,7 @@ fn an_assistive_focus_on_a_row_moves_the_cursor_there() {
 /// a row: its rows are no options, and the list takes no focus.
 #[test]
 fn a_presentational_list_takes_no_assistive_focus_on_a_row() {
-    use crate::common::item_focus::test_support::assistive_focus;
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
     let model = ListModel::from_vec((0..20).collect::<Vec<usize>>());
     let view = ListView::new(model, |_i, _item, _sel| Box::new(FixedLeaf(100.0, 20.0)))
         .item_height(20.0)
@@ -235,7 +235,7 @@ fn a_presentational_list_takes_no_assistive_focus_on_a_row() {
 /// is reported unhandled.
 #[test]
 fn a_row_of_a_list_in_a_disabled_container_takes_no_assistive_focus() {
-    use crate::common::item_focus::test_support::assistive_focus;
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
     let model = ListModel::from_vec((0..20).collect::<Vec<usize>>());
     let view =
         ListView::new(model, |_i, _item, _sel| Box::new(FixedLeaf(100.0, 20.0))).item_height(20.0);
@@ -315,7 +315,7 @@ fn row_in_view(tree: &mut WidgetTree, lv: WidgetId, index: usize) -> bool {
 /// off screen.
 #[test]
 fn an_assistive_focus_on_a_row_below_the_viewport_scrolls_it_into_view() {
-    use crate::common::item_focus::test_support::assistive_focus;
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
     let (mut tree, lv, sel, handle) = list(60, SelectionMode::Multi);
     tree.press_key(Key::ArrowDown, Modifiers::NONE);
     let below = tree
@@ -364,9 +364,9 @@ fn an_assistive_focus_on_a_row_below_the_viewport_scrolls_it_into_view() {
 /// list fits the page or is taller than it.
 #[test]
 fn an_assistive_focus_on_a_row_of_a_list_in_a_page_shows_it_there() {
-    use crate::common::item_focus::test_support::assistive_focus;
     use crate::primitives::{FixedSize, VStack};
     use crate::scroll_area::ScrollArea;
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
 
     let size = SizeProposal::exact(400.0, 250.0);
     for list_height in [200.0_f32, 500.0] {

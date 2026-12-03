@@ -12,7 +12,7 @@ use teksilo_text::text_document::{MoveMode, TextDocument, TextFormat};
 
 use super::state::SharedState;
 use super::{EditorHandle, RichTextEditor};
-use crate::common::ime_ops_test::ImeOps;
+use teksilo_widgets_testkit::ime_ops_test::ImeOps;
 
 fn viewport() -> SizeProposal {
     SizeProposal::exact(480.0, 300.0)

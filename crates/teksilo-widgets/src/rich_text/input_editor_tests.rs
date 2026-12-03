@@ -175,7 +175,7 @@ fn a_reconversion_composes_over_recorded_text() {
 fn a_written_composition_with_nothing_in_it_is_ended_by_a_passed_key() {
     let mut editor = Editor::with_text("ab");
     editor.edit(|e| e.mark_composition(2..2, &[]).unwrap());
-    let mut ops = crate::common::ime_ops_test::ImeOps::default();
+    let mut ops = teksilo_widgets_testkit::ime_ops_test::ImeOps::default();
     editor.tree.dispatch_event_with_ops(
         teksilo_core::event::WidgetEvent::KeyDown {
             key: Key::ArrowLeft,

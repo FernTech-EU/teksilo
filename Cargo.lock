@@ -12260,6 +12260,7 @@ dependencies = [
  "teksilo-telemetry",
  "teksilo-text",
  "teksilo-tokens",
+ "teksilo-widgets-testkit",
  "tempfile",
  "thiserror 2.0.21",
  "toml 1.1.8+spec-1.1.0",
@@ -12279,6 +12280,17 @@ dependencies = [
  "teksilo-text",
  "teksilo-tokens",
  "teksilo-widgets",
+]
+
+[[package]]
+name = "teksilo-widgets-testkit"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-i18n",
+ "teksilo-tokens",
 ]
 
 [[package]]

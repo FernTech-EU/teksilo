@@ -64,9 +64,9 @@ fn the_value_is_the_day_and_time_in_the_users_language() {
     // ISO "2026-05-02T14:35:07" it used to be. The seconds are written only
     // when the field shows them. The locale is read in `build()`, so the
     // fields are built in English and must speak French after a switch.
-    use crate::common::locale_switch_test::speaking;
     use crate::time_edit::SecondsMode;
-    let (mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (mgr, mut tree) = speaking("en-US", crate::framework_locales());
     let hidden = tree.add(DateTimeEdit::new(Signal::new(Some(make_dt()))));
     let shown =
         tree.add(DateTimeEdit::new(Signal::new(Some(make_dt()))).seconds(SecondsMode::Editable));
@@ -181,7 +181,7 @@ fn date_time_edit_re_derives_pattern_and_clock_when_the_locale_switches() {
     // This widget snapshots *two* locale-derived conventions in `build()`
     // — the date pattern and the 12-vs-24-hour clock — so both must
     // follow a `set_locale`.
-    use crate::common::locale_switch_test::displayed_texts;
+    use teksilo_widgets_testkit::locale_switch_test::displayed_texts;
 
     let mut tree = light_tree();
     tree.set_locale("en-US".to_string());
@@ -222,8 +222,8 @@ fn the_popover_calendar_speaks_the_users_language() {
     // The popover is the shared `Calendar`, seeded with the date half.
     // Opened on a French tree it used to be "Calendar, mai 2026", valued
     // "2026-05-02 (selected: 2026-05-02)".
-    use crate::common::locale_switch_test::{speaking, spoken_grid};
-    let (_mgr, mut tree) = speaking("fr-FR");
+    use teksilo_widgets_testkit::locale_switch_test::{speaking, spoken_grid};
+    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
     tree.add(DateTimeEdit::new(Signal::new(Some(make_dt()))));
     let lay_out = |tree: &mut WidgetTree| {
         tree.layout(SizeProposal {
@@ -256,10 +256,10 @@ fn the_popover_calendar_speaks_the_users_language() {
 fn the_calendar_opens_on_the_date_the_date_part_holds() {
     // Up on the date part, then the calendar: it opened on the day the field
     // held when it was built, and Enter wrote that day back, keeping the time.
-    use crate::common::heard_test::{Heard, Listener};
-    use crate::common::locale_switch_test::speaking;
     use teksilo_core::event::{Key, Modifiers};
-    let (_mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::heard_test::{Heard, Listener};
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
     let value = Signal::new(Some(make_dt()));
     let id = tree.add(DateTimeEdit::new(value.clone()));
     let lay_out = |tree: &mut WidgetTree| {
@@ -310,9 +310,9 @@ fn each_part_is_an_entry_named_for_what_it_holds() {
     // text: "Date date editor." (`formatting.py`, the `default` format). A
     // part is an editable text field, which a reader reads with its text;
     // the date and time semantics stay on the `DateTimeInput` around them.
-    use crate::common::heard_test::Listener;
-    use crate::common::locale_switch_test::speaking;
-    let (_mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::heard_test::Listener;
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
     let id = tree.add(DateTimeEdit::new(Signal::new(Some(make_dt()))));
     let lay_out = |tree: &mut WidgetTree| {
         tree.layout(SizeProposal {
@@ -343,9 +343,9 @@ fn each_part_is_an_entry_named_for_what_it_holds() {
 
 #[test]
 fn ok_sets_the_date_keeps_the_time_and_says_both() {
-    use crate::common::locale_switch_test::speaking;
     use teksilo_core::event::{Key, Modifiers};
-    let (_mgr, mut tree) = speaking("en-US");
+    use teksilo_widgets_testkit::locale_switch_test::speaking;
+    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
     let value = Signal::new(Some(make_dt()));
     let id = tree.add(DateTimeEdit::new(value.clone()));
     let lay_out = |tree: &mut WidgetTree| {

@@ -2005,8 +2005,8 @@ fn a_list_opened_again_is_alive_to_a_screen_reader() {
     // adapter had announced defunct as it closed. Orca 46.1 dropped the list
     // box and every option ("Ignoring defunct object: [list box]", 3 of 3
     // runs): the second opening and every arrow in it were silent.
-    use crate::common::heard_test::Listener;
     use teksilo_core::event::Modifiers;
+    use teksilo_widgets_testkit::heard_test::Listener;
     let mut tree = light_tree();
     let selected = Signal::new(Some("Banana".to_string()));
     let cb = tree.add(ComboBox::new(fruits(), selected.clone()).label(lit!("Fruit")));

@@ -228,6 +228,11 @@ teksilo-theme-kde = { path = "crates/teksilo-theme-kde", version = "0.30.3" }
 # dependant is packaged.
 teksilo-target-conformance = { path = "crates/teksilo-target-conformance" }
 
+# Path only, no `version`, for the same reason: `publish = false`. The widget
+# crates name it in `[dev-dependencies]` only, and cargo strips a versionless
+# path dev-dependency when it packages them.
+teksilo-widgets-testkit = { path = "crates/teksilo-widgets-testkit" }
+
 teksilo-telemetry-codegen = { path = "crates/teksilo-telemetry-codegen", version = "0.30.3" }
 
 

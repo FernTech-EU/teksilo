@@ -1935,7 +1935,7 @@ fn focused_cell_sets_active_descendant_to_the_cell_node() {
 /// with the keyboard on the view, as Ctrl+arrow does.
 #[test]
 fn an_assistive_focus_on_a_cell_makes_it_the_focused_cell() {
-    use crate::common::item_focus::test_support::{
+    use teksilo_widgets_testkit::item_focus_test_support::{
         assistive_focus, platform_focus, reads_as_focusable,
     };
     let proxy = SortFilterTreeModel::new(sample_tree());
@@ -1978,7 +1978,7 @@ fn an_assistive_focus_on_a_cell_makes_it_the_focused_cell() {
 /// left below the grid; this view shares the reveal.
 #[test]
 fn an_assistive_focus_on_a_cell_below_the_viewport_scrolls_it_into_view() {
-    use crate::common::item_focus::test_support::assistive_focus;
+    use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
     let viewport = SizeProposal {
         width: Some(400.0),
         height: Some(200.0),
@@ -3756,7 +3756,7 @@ fn row_spans(tree: &WidgetTree, root: WidgetId) -> Vec<(f32, f32)> {
 
 #[test]
 fn rows_rebuild_during_scrollbar_thumb_drag() {
-    // The reason `TreeBodyPane` exists — see `common::thumb_drag_test`'s
+    // The reason `TreeBodyPane` exists — see `teksilo_widgets_testkit::thumb_drag_test`'s
     // module docs for the invariant, and for why every virtualized view
     // asserts it through the same driver.
     let model = TreeModel::new();
@@ -3770,7 +3770,7 @@ fn rows_rebuild_during_scrollbar_thumb_drag() {
             .add_column(name_col())
             .row_height(20.0),
     );
-    crate::common::thumb_drag_test::assert_body_survives_thumb_drag(
+    teksilo_widgets_testkit::thumb_drag_test::assert_body_survives_thumb_drag(
         &mut tree,
         table,
         400.0,
@@ -6040,7 +6040,7 @@ mod full_width_and_pinned {
     /// view scrolls the columns to it.
     #[test]
     fn an_assistive_focus_on_a_band_keeps_the_column_and_the_horizontal_scroll() {
-        use crate::common::item_focus::test_support::assistive_focus;
+        use teksilo_widgets_testkit::item_focus_test_support::assistive_focus;
         let proxy = library(5);
         let (mut tree, id) = mount(grouped(&proxy), 200.0, 400.0);
         let scroll_x = |tree: &WidgetTree| with_view(tree, id, |v| v.scroll_x_signal().get());
@@ -7260,15 +7260,15 @@ fn export_os_handoff_reaches_the_row_export() {
 
 mod selection_rebuild_boundary {
     use super::*;
-    use crate::common::double_click_test::{
-        click, click_held_over_a_frame, double_click_across_a_frame,
-    };
     use crate::data_views::ActivateOn;
     use crate::table_view::column::EditTriggers;
     use std::cell::RefCell;
     use std::rc::Rc;
     use teksilo_core::event::{Key, Modifiers};
     use teksilo_data::{SelectionMode, SelectionModel};
+    use teksilo_widgets_testkit::double_click_test::{
+        click, click_held_over_a_frame, double_click_across_a_frame,
+    };
 
     fn size() -> SizeProposal {
         SizeProposal::exact(400.0, 200.0)
@@ -7599,7 +7599,7 @@ mod selection_rebuild_boundary {
                 .and_then(|(_, n)| n.active_descendant())
         };
         let at = b.tree.bounds(cell(&b, 2, 1)).center();
-        crate::common::double_click_test::click(&mut b.tree, at);
+        teksilo_widgets_testkit::double_click_test::click(&mut b.tree, at);
         b.tree.layout(size());
         // A row click puts the cursor on the row; the column it keeps is the
         // tree table's business, the row and the node are what matter here.

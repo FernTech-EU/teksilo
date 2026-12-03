@@ -1383,7 +1383,9 @@ mod tests {
         // the flow's own `Role::List` node.
         let mut seen: Vec<(Option<usize>, Option<usize>)> = item_ids
             .iter()
-            .map(|id| crate::a11y_set_semantics::announced_set_position(&update, *id))
+            .map(|id| {
+                teksilo_widgets_testkit::a11y_set_semantics::announced_set_position(&update, *id)
+            })
             .collect();
         seen.sort();
         assert_eq!(

@@ -29,7 +29,7 @@ use teksilo_tokens::PointerKind;
 use super::state::SharedState;
 use super::touch_mount::EditorTouch;
 use super::{EditorHandle, RichTextEditor};
-use crate::button::press_test_support::{finger, touch};
+use teksilo_widgets_testkit::press_test_support::{finger, touch};
 
 /// The editor sits at (20, 120) so every coordinate assertion has to survive the
 /// window→local conversion the router applies. An editor at the origin cannot

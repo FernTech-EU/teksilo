@@ -35,13 +35,13 @@ use teksilo_core::widget_tree::WidgetTree;
 use teksilo_i18n::lit;
 
 use crate::button::Button;
-use crate::common::heard_test::{Heard, Listener};
 use crate::dialog::Dialog;
 use crate::overlay_trigger::OverlayTrigger;
 use crate::panel::Panel;
 use crate::popover_widget::{PopoverButton, PopoverWidget};
 use crate::primitives::{TextWidget, VStack};
 use crate::snackbar::Snackbar;
+use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 
 fn light_tree() -> WidgetTree {
     WidgetTree::new().with_theme(teksilo_core::presets::intui::light())
