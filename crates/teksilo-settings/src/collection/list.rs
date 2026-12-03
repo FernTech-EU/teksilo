@@ -68,13 +68,15 @@
 
 use std::hash::Hash;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime};
+use std::time::Duration;
 
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use teksilo_data::ListModel;
 
-use crate::file::{SettingsFileError, disk_stamp, read_toml_with_retry, recover_from_load_error};
+use crate::file::{
+    DiskFingerprint, SettingsFileError, read_toml_with_retry, recover_from_load_error,
+};
 use crate::flush::{DebouncedWriter, FlushError};
 use crate::lock::FileLock;
 use crate::migration::{Migrator, Versioned};
@@ -173,10 +175,12 @@ where
     /// and re-migrates the on-disk document fresh (a peer might still be
     /// on an older schema), not just the one read at construction.
     migrator: Migrator<ListFile<T>>,
-    /// `(mtime, len)` as of the last time this handle read or wrote the
-    /// file — the cheap staleness / self-write-suppression stamp behind
-    /// [`Reloadable::reload_from_disk`].
-    last_known_stamp: std::cell::Cell<(Option<SystemTime>, Option<u64>)>,
+    /// The fingerprint of the file's bytes as of the last time this handle
+    /// read them into the model: the staleness / self-write suppression
+    /// behind [`Reloadable::reload_from_disk`]. Never taken after one of
+    /// our own writes, which merges a peer's entries the model has not
+    /// taken in yet.
+    last_known_stamp: std::cell::Cell<DiskFingerprint>,
 }
 
 impl<T> PersistedListModel<T>
@@ -198,12 +202,12 @@ where
         migrator: Migrator<ListFile<T>>,
     ) -> Result<Self, SettingsFileError> {
         let lock = FileLock::acquire_exclusive(&path).map_err(SettingsFileError::Io)?;
+        let stamp = DiskFingerprint::read(&path);
         let file = recover_from_load_error(
             &path,
             read_list_or_default(&path, &migrator),
             ListFile::default,
         );
-        let stamp = disk_stamp(&path);
         drop(lock);
 
         let model = ListModel::from_vec(file.items);
@@ -272,8 +276,10 @@ where
     /// that used to let a cleanly-exiting process erase a peer's
     /// newly-added entry.
     pub fn flush_now(&self) -> Result<(), SettingsFileError> {
+        // No fingerprint of the result: our write merged it with whatever a
+        // peer had written, which the model has not taken in. The next
+        // reload reads it and finds only what is new.
         self.writer.flush_now().map_err(SettingsFileError::Flush)?;
-        self.last_known_stamp.set(disk_stamp(self.writer.path()));
         Ok(())
     }
 
@@ -390,17 +396,10 @@ where
         // visibly revert the user's just-performed action until our own
         // debounced write landed moments later on its own.
         //
-        // Deliberately bypasses the public `flush_now()` wrapper: that
-        // wrapper also unconditionally restamps `last_known_stamp` to
-        // "disk state right now", which here would make the staleness
-        // check just below always pass and skip the read this function
-        // exists to perform — silently discarding the very peer write
-        // that triggered the reload. Calling `self.writer.flush_now()`
-        // directly flushes our queue without touching the stamp, so the
-        // existing comparison below runs against the OLD (pre-flush)
-        // stamp, correctly detects the change, and proceeds into a real
-        // read+reconcile that sees peer and ours already merged (the
-        // locked read-merge-write inside the op patch guarantees that).
+        // The flush takes no fingerprint (see `flush_now`), so the
+        // comparison below still runs against the bytes last read into
+        // the model, and the read that follows takes in whatever the
+        // flush merged from a peer.
         if let Err(e) = self.writer.flush_now() {
             eprintln!(
                 "teksilo-settings: pre-reload flush of {} failed: {e}; reloading anyway",
@@ -409,8 +408,8 @@ where
         }
 
         let path = self.writer.path();
-        let current_stamp = disk_stamp(path);
-        if current_stamp == self.last_known_stamp.get() {
+        let current_stamp = DiskFingerprint::read(path);
+        if current_stamp.same_as(self.last_known_stamp.get()) {
             return Ok(false);
         }
 
@@ -766,6 +765,59 @@ mod tests {
     /// snapshot that doesn't yet contain our own queued op. A non-zero
     /// debounce window is required so the op is still pending (not
     /// already auto-flushed) when `reload_from_disk` runs.
+    /// A peer's change that leaves the file's length and modification
+    /// time as they were must still reach the model.
+    #[test]
+    fn a_peer_write_within_one_timestamp_is_seen() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("coarse_list.toml");
+        let seed: PersistedListModel<Item> =
+            PersistedListModel::open(path.clone(), Duration::ZERO, Migrator::new()).unwrap();
+        seed.upsert_front(item("aaaa", 1));
+        seed.flush_now().unwrap();
+        drop(seed);
+        let a: PersistedListModel<Item> =
+            PersistedListModel::open(path.clone(), Duration::from_secs(3600), Migrator::new())
+                .unwrap();
+
+        crate::file::peer_rewrite_within_one_timestamp(&path, "aaaa", "bbbb");
+        assert!(
+            Reloadable::reload_from_disk(&a).unwrap(),
+            "a change the timestamp could not show was missed"
+        );
+        assert_eq!(a.model().with_item(0, |x| x.name.clone()).unwrap(), "bbbb");
+    }
+
+    /// Our own write merges a peer's entries into the file. That write
+    /// must not be taken as something the model already reflects: the
+    /// peer's entry has to reach the model on the next reload, as the
+    /// file watcher's event for the peer's write asks.
+    #[test]
+    fn a_peer_entry_merged_into_our_own_write_still_reaches_the_model() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("merged_list.toml");
+        let a: PersistedListModel<Item> =
+            PersistedListModel::open(path.clone(), Duration::from_secs(3600), Migrator::new())
+                .unwrap();
+        let b: PersistedListModel<Item> =
+            PersistedListModel::open(path.clone(), Duration::from_secs(3600), Migrator::new())
+                .unwrap();
+
+        b.upsert_front(item("peer", 1));
+        b.flush_now().unwrap();
+        a.upsert_front(item("mine", 2));
+        a.flush_now().unwrap();
+
+        assert!(Reloadable::reload_from_disk(&a).unwrap());
+        let names: Vec<String> = (0..a.model().len())
+            .map(|i| a.model().with_item(i, |x| x.name.clone()).unwrap())
+            .collect();
+        assert!(
+            names.contains(&"peer".to_string()),
+            "the peer's entry, merged into our own write, never reached the model: {names:?}"
+        );
+    }
+
     #[test]
     fn reload_from_disk_does_not_revert_a_local_not_yet_flushed_change() {
         let dir = tempdir().unwrap();
@@ -784,6 +836,17 @@ mod tests {
             PersistedListModel::open(path.clone(), Duration::from_secs(3600), Migrator::new())
                 .unwrap();
         assert_eq!(a.model().len(), 1);
+        // The peer: a second handle, writing the way every writer of this
+        // crate does (a merge under the lock, on the writer thread). A hand
+        // written file would neither merge nor lock: it erases `X` when a
+        // `flush_every_writer` from another test of this binary has already
+        // written `a`'s queue, and is overwritten (lost) when that flush
+        // reads the file before it and replaces it after. Opened now, while
+        // `a` has nothing queued, because opening takes the lock on this
+        // thread and such a flush would fail on it.
+        let peer: PersistedListModel<Item> =
+            PersistedListModel::open(path.clone(), Duration::from_secs(3600), Migrator::new())
+                .unwrap();
 
         // Local action: lands in memory immediately, but with an hour-long
         // debounce the write to disk is still pending.
@@ -794,13 +857,9 @@ mod tests {
             "X must be at the front in memory right away"
         );
 
-        // A peer writes a DIFFERENT valid ListFile directly to the same
-        // path, bypassing `a` entirely — it does NOT contain X.
-        let peer_file = ListFile {
-            version: 1,
-            items: vec![item("peer-baseline", 0), item("peer-new", 2)],
-        };
-        fs::write(&path, toml::to_string_pretty(&peer_file).unwrap()).unwrap();
+        // The peer adds an entry; the file it leaves does NOT contain X.
+        peer.upsert_front(item("peer-new", 2));
+        peer.flush_now().unwrap();
 
         // Old (pre-F14) behavior: this reload would read the peer's
         // snapshot (no X in it) and reconcile the live model down to

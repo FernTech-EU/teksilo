@@ -180,10 +180,9 @@ pub fn set_write_failure_sink(sink: WriteFailureSink) {
     let _ = pool().send(PoolMsg::SetFailureSink(sink));
 }
 
-/// The `(mtime, len)` stamp `disk_stamp` computes for a settings file —
-/// named so every `Arc<Mutex<...>>` wrapping it (here and in
-/// `WindowStateService`) reads as one term instead of clippy's
-/// `type_complexity`-tripping nested-generics spelling.
+/// The `(mtime, len)` stamp `disk_stamp` computes for a settings file,
+/// named so an `Arc<Mutex<...>>` wrapping it reads as one term instead of
+/// clippy's `type_complexity`-tripping nested-generics spelling.
 pub type LandedStamp = (Option<SystemTime>, Option<u64>);
 
 /// Invoked on the shared worker thread the instant a `DebouncedWriter`'s
@@ -192,8 +191,13 @@ pub type LandedStamp = (Option<SystemTime>, Option<u64>);
 /// negligible cost). The write-side analogue of `WriteFailureSink`. `Send +
 /// Sync` because it runs off the caller's thread — a consumer that needs to
 /// update `!Send` state (an `Rc<Cell<_>>`) must copy the value out on its
-/// own thread the next time it looks (see
-/// `WindowStateService::reload_from_disk`).
+/// own thread the next time it looks.
+///
+/// The stamp says the write landed. It does not say that the file now holds
+/// what the caller has in memory: the write merged the caller's patches
+/// into whatever a peer had written, so a caller that skipped its next
+/// reload on the strength of this stamp would never take in that peer's
+/// change. This crate's own types do not use it for that reason.
 pub type WriteLandedSink = Arc<dyn Fn(LandedStamp) + Send + Sync + 'static>;
 
 // ---------------------------------------------------------------------------
@@ -487,12 +491,11 @@ fn flush_writer(state: &mut PoolState, id: WriterId) -> Result<(), FlushError> {
     match result {
         Ok(()) => {
             state.pending.remove(&id);
-            // F11: report the fresh post-write stamp to whoever
-            // registered a `WriteLandedSink` for this writer (one extra
-            // `fs::metadata`, computed once, right after the write —
+            // Report the fresh post-write stamp to whoever registered a
+            // `WriteLandedSink` for this writer (one extra
+            // `fs::metadata`, computed once, right after the write,
             // negligible next to the write itself). Consumers that need
-            // to mutate `!Send` state off this thread (e.g.
-            // `WindowStateService`'s `Rc<Cell<_>>`) stash the value and
+            // to mutate `!Send` state off this thread stash the value and
             // pick it up next time they run on their own thread.
             if let Some(sink) = state.landed_sinks.get(&id) {
                 sink(crate::file::disk_stamp(&path));
@@ -665,8 +668,7 @@ impl DebouncedWriter {
     /// its own debounced write, without guessing: `apply()` schedules a
     /// patch and returns before it lands, so only the worker thread — right
     /// after the write actually succeeds — knows the resulting `(mtime,
-    /// len)`. See `WindowStateService::reload_from_disk` for the consumer
-    /// side (F11).
+    /// len)`. See [`WriteLandedSink`] for what the stamp does not say.
     pub fn set_landed_sink(&self, sink: WriteLandedSink) {
         let _ = pool().send(PoolMsg::SetLandedSink { id: self.id, sink });
     }

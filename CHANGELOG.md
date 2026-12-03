@@ -49,6 +49,21 @@ by crate for clarity, not because crates version independently.
   corruption on Windows). teksilo-render now creates its pipelines one at a
   time.
 
+#### Settings
+
+- **A settings file changed by another process is always picked up when it is
+  reloaded.** A reload decided from the file's modification time and length
+  whether anything had changed, so a peer's change of the same length made
+  within one tick of the file system's clock (a few milliseconds on ext4,
+  about 16 on NTFS, a second on HFS+, two on FAT, or a network share's own
+  resolution) was missed until the next change. Reloads now compare the file's
+  contents. Separately, `PersistedListModel::flush_now` and every write of
+  `WindowStateService` marked the file as already known even though the write
+  had merged in a peer's entries, so those entries never reached the model;
+  the next reload now brings them in. A `WindowStateService` reload also
+  writes the geometry still queued first, so it can no longer take a window
+  back to an older place.
+
 ## [0.30.3] - 2026-12-03
 
 ### Added

@@ -71,14 +71,15 @@
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, SystemTime};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use teksilo_core::WindowPlacement;
 
 use crate::DEFAULT_DEBOUNCE;
-use crate::file::{SettingsFileError, disk_stamp, read_toml_with_retry, recover_from_load_error};
+use crate::file::{
+    DiskFingerprint, SettingsFileError, read_toml_with_retry, recover_from_load_error,
+};
 use crate::flush::{DebouncedWriter, FlushError};
 use crate::migration::{MigrationError, Migrator, Versioned};
 use crate::path::AppPaths;
@@ -347,18 +348,11 @@ pub struct WindowStateService {
     current: Rc<RefCell<WindowStateFile>>,
     writer: Rc<DebouncedWriter>,
     migrator: Migrator<WindowStateFile>,
-    /// `(mtime, len)` of the last write *we* made — so the file watcher can tell
-    /// a peer's write from the echo of our own and not reload pointlessly.
-    last_known_stamp: Rc<Cell<(Option<SystemTime>, Option<u64>)>>,
-    /// The REAL post-write `(mtime, len)` stamp of our own most recent
-    /// debounced write, delivered by [`DebouncedWriter`]'s
-    /// [`WriteLandedSink`](crate::flush::WriteLandedSink) the instant it
-    /// lands on the shared worker thread — `Arc<Mutex<_>>`, not `Rc<Cell<_>>`,
-    /// because it is written from that (non-UI) thread. `reload_from_disk`
-    /// drains it (adopting the value into `last_known_stamp`) before doing
-    /// its own `disk_stamp` comparison, so a debounced `apply()` write no
-    /// longer looks like a peer's change and forces a wasted re-parse (F11).
-    pending_write_stamp: Arc<Mutex<Option<crate::flush::LandedStamp>>>,
+    /// The fingerprint of the file's bytes as of the last time `current`
+    /// was read from them: the staleness / self-write suppression behind
+    /// [`Reloadable::reload_from_disk`]. Never taken after one of our own
+    /// writes, which merges a peer's windows `current` has not taken in.
+    last_known_stamp: Rc<Cell<DiskFingerprint>>,
 }
 
 impl WindowStateService {
@@ -379,24 +373,19 @@ impl WindowStateService {
     /// worker's next tick (used by tests).
     pub fn open_at(path: PathBuf, delay: Duration) -> Result<Self, SettingsFileError> {
         let migrator = make_migrator();
+        // The fingerprint comes first: see `DiskFingerprint`.
+        let stamp = DiskFingerprint::read(&path);
         let current = recover_from_load_error(
             &path,
             read_window_state_or_default(&path, &migrator),
             WindowStateFile::default,
         );
-        let stamp = disk_stamp(&path);
         let writer = Rc::new(DebouncedWriter::new(path, delay));
-        let pending_write_stamp = Arc::new(Mutex::new(None));
-        let pending_write_stamp_for_sink = Arc::clone(&pending_write_stamp);
-        writer.set_landed_sink(Arc::new(move |landed| {
-            *pending_write_stamp_for_sink.lock().unwrap() = Some(landed);
-        }));
         Ok(Self {
             current: Rc::new(RefCell::new(current)),
             writer,
             migrator,
             last_known_stamp: Rc::new(Cell::new(stamp)),
-            pending_write_stamp,
         })
     }
 
@@ -458,8 +447,10 @@ impl WindowStateService {
     /// document — dumping the snapshot is exactly how a cleanly-exiting process
     /// would erase a peer's window entry.
     pub fn flush_now(&self) -> Result<(), SettingsFileError> {
+        // No fingerprint of the result: our write merged it with whatever a
+        // peer had written, which `current` has not taken in. The next
+        // reload reads it and finds only what is new.
         self.writer.flush_now().map_err(SettingsFileError::Flush)?;
-        self.last_known_stamp.set(disk_stamp(self.writer.path()));
         Ok(())
     }
 
@@ -478,25 +469,22 @@ impl Reloadable for WindowStateService {
     ///
     /// Merging is trivially safe here: entries are keyed by `label`, and
     /// distinct labels (distinct windows) never conflict — so whatever a peer
-    /// wrote simply appears. The `(mtime, len)` stamp check short-circuits the
-    /// echo of our *own* write, and the content comparison guarantees we never
-    /// touch anything when nothing actually changed.
+    /// wrote simply appears. Our own queued geometry is written first, so the
+    /// file read holds it and a reload can never take a recorded window back
+    /// to an older place. The fingerprint check skips the parse when the
+    /// bytes are the ones last read, and the content comparison guarantees
+    /// we never touch anything when nothing actually changed.
     fn reload_from_disk(&self) -> Result<bool, SettingsFileError> {
-        // Adopt our own debounced write's REAL landed stamp, if one arrived
-        // since we last looked (F11). This is exact, not probabilistic: the
-        // value was produced by an actual `fs::metadata` call taken on the
-        // worker thread immediately after our own write really landed, so
-        // adopting it can never cause a later, genuinely distinct peer write
-        // to be missed — the very next `disk_stamp` call below will differ
-        // from this now-current `last_known_stamp` if anything further
-        // changed on disk.
-        if let Some(landed) = self.pending_write_stamp.lock().unwrap().take() {
-            self.last_known_stamp.set(landed);
+        if let Err(e) = self.writer.flush_now() {
+            eprintln!(
+                "teksilo-settings: pre-reload flush of {} failed: {e}; reloading anyway",
+                self.writer.path().display(),
+            );
         }
 
         let path = self.writer.path();
-        let current_stamp = disk_stamp(path);
-        if current_stamp == self.last_known_stamp.get() {
+        let current_stamp = DiskFingerprint::read(path);
+        if current_stamp.same_as(self.last_known_stamp.get()) {
             return Ok(false);
         }
 
@@ -711,59 +699,23 @@ mod tests {
         assert_eq!(b.state_for("main").unwrap().width, 111);
     }
 
-    /// Wait (bounded) for `svc`'s own debounced write to land on the shared
-    /// worker thread — confirmed by its `WriteLandedSink` callback actually
-    /// firing (`pending_write_stamp` becomes `Some`), not merely by the file
-    /// existing (which can be observed by this thread a hair before the
-    /// worker thread has finished running the sink in the same tick).
-    ///
-    /// Deliberately does **not** use `flush_now()`: that method independently
-    /// sets `last_known_stamp` itself (pre-existing code, unrelated to the
-    /// F11 fix), which would mask whether the fix under test did anything at
-    /// all. Polling `pending_write_stamp` directly exercises exactly the
-    /// natural, un-forced debounce path a live geometry drag takes.
-    ///
-    /// The bound only says the write never landed. The worker serves every
-    /// writer of every test in this binary, and a loaded machine has kept a
-    /// write waiting on it for more than three seconds, so the bound is far
-    /// beyond any wait that is not a hang.
-    fn wait_for_own_write_to_land(svc: &WindowStateService) {
-        let deadline = std::time::Instant::now() + Duration::from_secs(30);
-        loop {
-            if svc.pending_write_stamp.lock().unwrap().is_some() {
-                return;
-            }
-            assert!(
-                std::time::Instant::now() < deadline,
-                "debounced write never landed"
-            );
-            std::thread::sleep(Duration::from_millis(5));
-        }
-    }
-
-    /// THE F11 REGRESSION TEST. Proves `reload_from_disk` adopts our own
-    /// debounced write's REAL landed stamp (via `WriteLandedSink`) into
-    /// `last_known_stamp` *before* doing its disk-stamp staleness check —
-    /// and that the check that follows is driven purely by the `(mtime,
-    /// len)` stamp, never by re-reading content.
-    ///
-    /// We corrupt the on-disk file to invalid TOML but force its `(mtime,
-    /// len)` stamp to exactly match what our own write just produced (same
-    /// byte length, `File::set_modified` restores the exact mtime). Before
-    /// the fix, `last_known_stamp` is never refreshed by `apply()` — it is
-    /// still whatever `open_at` captured before any write happened — so it
-    /// cannot match *any* post-write stamp, forcing `reload_from_disk` to
-    /// attempt `read_window_state_or_default` on the now-corrupted file and
-    /// propagate a parse error. After the fix, the adopted stamp matches the
-    /// (deliberately stamp-preserved) corrupted file exactly, so the method
-    /// short-circuits to `Ok(false)` and the corrupted bytes are never
-    /// parsed at all.
+    /// The echo of our own write, debounced or not, is no change: the
+    /// reload writes what is queued, reads the file and finds `current`.
     #[test]
-    fn reload_from_disk_short_circuits_via_adopted_landed_stamp_not_content() {
+    fn reload_from_disk_reports_no_change_for_our_own_write() {
         let dir = tempdir().unwrap();
         let path = dir.path().join("window_state.toml");
-        let svc = WindowStateService::open_at(path.clone(), Duration::ZERO).unwrap();
-
+        let svc = WindowStateService::open_at(path, Duration::from_secs(3600)).unwrap();
+        svc.record(PerWindowState {
+            label: "log".into(),
+            x: 0,
+            y: 0,
+            width: 400,
+            height: 800,
+            placement: WindowPlacement::Floating,
+        })
+        .unwrap();
+        svc.flush_now().unwrap();
         svc.record(PerWindowState {
             label: "main".into(),
             x: 1,
@@ -773,42 +725,17 @@ mod tests {
             placement: WindowPlacement::Floating,
         })
         .unwrap();
-        wait_for_own_write_to_land(&svc);
 
-        let good_bytes = std::fs::read(&path).unwrap();
-        let good_mtime = std::fs::metadata(&path).unwrap().modified().unwrap();
-
-        // Corrupt the content but preserve the exact (mtime, len) stamp —
-        // proving the short-circuit below is stamp-driven, not content-driven.
-        let mut garbage = vec![b'x'; good_bytes.len()];
-        garbage[0] = b'['; // still not valid TOML syntax
-        assert_eq!(garbage.len(), good_bytes.len(), "must preserve `len`");
-        std::fs::write(&path, &garbage).unwrap();
-        std::fs::OpenOptions::new()
-            .write(true)
-            .open(&path)
-            .unwrap()
-            .set_modified(good_mtime)
-            .unwrap();
-        assert_eq!(
-            disk_stamp(&path),
-            (Some(good_mtime), Some(good_bytes.len() as u64)),
-            "test setup must reproduce the exact landed stamp"
-        );
-        // Sanity: the corrupted bytes really are invalid TOML, so a
-        // read+parse attempt (the pre-fix behavior) would error out.
-        assert!(toml::from_str::<toml::Value>(&String::from_utf8(garbage).unwrap()).is_err());
-
-        let result = Reloadable::reload_from_disk(&svc);
-        assert!(
-            matches!(result, Ok(false)),
-            "expected Ok(false) via the adopted landed-stamp short-circuit \
-             (corrupted content must never be read), got {result:?}"
-        );
+        // Still queued: the reload writes it first rather than reading
+        // `main` away.
+        assert!(!Reloadable::reload_from_disk(&svc).unwrap());
+        assert_eq!(svc.state_for("main").unwrap().width, 111);
+        // And once written, its echo is no change either.
+        assert!(!Reloadable::reload_from_disk(&svc).unwrap());
     }
 
-    /// Correctness guard alongside the test above: the stamp-adoption fast
-    /// path must NOT swallow a genuine peer write that lands *after* our own.
+    /// A peer's write that lands after our own is picked up, and our own
+    /// entry stays.
     #[test]
     fn reload_from_disk_still_detects_a_peer_write_after_our_own_lands() {
         let dir = tempdir().unwrap();
@@ -824,7 +751,7 @@ mod tests {
             placement: WindowPlacement::Floating,
         })
         .unwrap();
-        wait_for_own_write_to_land(&a);
+        a.flush_now().unwrap();
 
         // A second, independent handle over the same file stands in for a
         // peer process recording a *different* window label after `a`'s own
@@ -839,16 +766,79 @@ mod tests {
             placement: WindowPlacement::Floating,
         })
         .unwrap();
-        wait_for_own_write_to_land(&b);
+        b.flush_now().unwrap();
 
-        // `a` never called `reload_from_disk` before now, so its own
-        // (already-drained-on-next-call) landed stamp is still pending — the
-        // fast path must still notice that the *current* on-disk stamp has
-        // moved on past it (because of `b`'s later write) and do a real
-        // reload, not swallow the peer's change.
         assert!(Reloadable::reload_from_disk(&a).unwrap());
         assert_eq!(a.state_for("inspector").unwrap().width, 300);
         // ...and `a`'s own entry is still intact after picking up the peer's.
+        assert_eq!(a.state_for("main").unwrap().width, 111);
+    }
+
+    /// A peer's change that leaves the file's length and modification
+    /// time as they were must still be picked up.
+    #[test]
+    fn a_peer_write_within_one_timestamp_is_seen() {
+        let dir = tempdir().unwrap();
+        let paths = AppPaths::for_testing(dir.path());
+        let b = WindowStateService::open_with_delay(&paths, Duration::from_secs(3600)).unwrap();
+        b.record(PerWindowState {
+            label: "aaaa".into(),
+            x: 1,
+            y: 2,
+            width: 300,
+            height: 400,
+            placement: WindowPlacement::Floating,
+        })
+        .unwrap();
+        b.flush_now().unwrap();
+        let a = WindowStateService::open_with_delay(&paths, Duration::from_secs(3600)).unwrap();
+        assert!(a.state_for("aaaa").is_some());
+
+        crate::file::peer_rewrite_within_one_timestamp(a.path(), "aaaa", "bbbb");
+        assert!(
+            Reloadable::reload_from_disk(&a).unwrap(),
+            "a change the timestamp could not show was missed"
+        );
+        assert!(a.state_for("bbbb").is_some());
+    }
+
+    /// Our own write merges a peer's window into the file. That write must
+    /// not be taken as something `current` already reflects: the peer's
+    /// window has to arrive on the next reload.
+    #[test]
+    fn a_peer_window_merged_into_our_own_write_still_arrives() {
+        let dir = tempdir().unwrap();
+        let paths = AppPaths::for_testing(dir.path());
+        let a = WindowStateService::open_with_delay(&paths, Duration::from_secs(3600)).unwrap();
+        let b = WindowStateService::open_with_delay(&paths, Duration::from_secs(3600)).unwrap();
+
+        b.record(PerWindowState {
+            label: "inspector".into(),
+            x: 9,
+            y: 9,
+            width: 300,
+            height: 400,
+            placement: WindowPlacement::Floating,
+        })
+        .unwrap();
+        b.flush_now().unwrap();
+        a.record(PerWindowState {
+            label: "main".into(),
+            x: 1,
+            y: 2,
+            width: 111,
+            height: 222,
+            placement: WindowPlacement::Floating,
+        })
+        .unwrap();
+        a.flush_now().unwrap();
+
+        assert!(Reloadable::reload_from_disk(&a).unwrap());
+        assert_eq!(
+            a.state_for("inspector").map(|w| w.width),
+            Some(300),
+            "the peer's window, merged into our own write, never arrived"
+        );
         assert_eq!(a.state_for("main").unwrap().width, 111);
     }
 
