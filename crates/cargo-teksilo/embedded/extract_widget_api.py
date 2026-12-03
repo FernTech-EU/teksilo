@@ -3535,7 +3535,10 @@ def _fmt_cfg(cfg: list[str]) -> str:
 
 def format_markdown(pf: ParsedFile) -> str:
     out: list[str] = []
-    rel = pf.file_path.relative_to(REPO_ROOT) if REPO_ROOT in pf.file_path.parents else pf.file_path
+    # A link target: forward slashes on every platform.
+    rel = (
+        pf.file_path.relative_to(REPO_ROOT) if REPO_ROOT in pf.file_path.parents else pf.file_path
+    ).as_posix()
     out.append(f"# `{pf.module_name}.rs`")
     out.append("")
     out.append(f"> Source: [{rel}]({rel})")
@@ -6281,5 +6284,19 @@ def main(argv: list[str]) -> int:
     return 0
 
 
+def _utf8_streams() -> None:
+    """Write UTF-8 whatever the locale says.
+
+    The docs this prints hold arrows, ellipses and non-Latin samples. On
+    Windows a redirected stdout takes the ANSI code page, which cannot encode
+    them, and the caller (`cargo teksilo symbol`, a pipe, a file) reads UTF-8.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8")
+
+
 if __name__ == "__main__":
+    _utf8_streams()
     raise SystemExit(main(sys.argv[1:]))

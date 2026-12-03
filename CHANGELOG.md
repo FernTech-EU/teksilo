@@ -108,6 +108,13 @@ by crate for clarity, not because crates version independently.
 
 ### Fixed
 
+#### `cargo teksilo`
+
+- **`cargo teksilo symbol` on Windows with its output redirected.** A pipe or a
+  file made it stop with a `UnicodeEncodeError` at the first arrow or ellipsis
+  in a widget's documentation; it now writes UTF-8 everywhere. The `Source:`
+  link of an answer uses forward slashes on Windows too.
+
 #### Umbrella crate
 
 - **`teksilo` builds again with `--no-default-features`.** The prelude named
