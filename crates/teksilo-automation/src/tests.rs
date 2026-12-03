@@ -2665,7 +2665,7 @@ impl Widget for InputProbe {
 
 /// A leaf that fills its proposal and installs nothing at all — what a press
 /// lands on in the arbitration fixture. Restated here (rather than reached for)
-/// for the same reason `teksilo-core`'s own `tests/common/mod.rs` restates it:
+/// for the same reason `teksilo-core`'s own `tests/it/common.rs` restates it:
 /// `teksilo_core::test_widgets` is `pub(crate)`, and a seam reachable only by
 /// widening visibility is the wrong seam.
 #[derive(Debug, Default)]
@@ -2876,7 +2876,7 @@ struct DocumentedRow {
 /// Read one row of the matrix out of the documentation.
 ///
 /// **Why the documentation and not the numbers.** The arbitration answer is
-/// `teksilo-core`'s to decide and `crates/teksilo-core/tests/arbitration_matrix.rs`
+/// `teksilo-core`'s to decide and `crates/teksilo-core/tests/it/arbitration_matrix.rs`
 /// is where it is pinned; that file also renders the table below into
 /// `docs/events-and-gestures.md` and fails when the two drift. What is *this*
 /// crate's to prove is that the automation surface reports the decision
@@ -2983,7 +2983,7 @@ fn a_scripted_touch_sequence_reproduces_the_documented_arbitration_row() {
     );
 
     // The fixture the row is written against: `Scenario::ListRow` in
-    // `crates/teksilo-core/tests/arbitration_matrix.rs` — a reorderable row's
+    // `crates/teksilo-core/tests/it/arbitration_matrix.rs` — a reorderable row's
     // own drag inside a vertical scroller's pan claim, restated here the way
     // that file restates a widget's shape, and named the same way so the
     // documented names resolve.

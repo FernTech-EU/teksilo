@@ -70,7 +70,7 @@ declare their own claims directly, because neither scrolls a pixel offset in
 `[0, max]` (a terminal's is a ring position quantised to lines, a scene's is a
 camera).
 
-**Checked by** `crates/teksilo-core/tests/arbitration_matrix.rs` (a claimant's
+**Checked by** `crates/teksilo-core/tests/it/arbitration_matrix.rs` (a claimant's
 axis filter, and the `NONE` rows), and by `spin_box/tests.rs`'s
 `a_finger_pan_over_a_hover_wheel_spin_box_scrolls_its_container` for the
 inference trap.

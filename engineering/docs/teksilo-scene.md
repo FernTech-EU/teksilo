@@ -447,7 +447,7 @@ press handler for that press, which spends no hold. `DragMode::ScrollHandDrag`
 on a toolbar toggle remains available and is read live.
 
 See `docs/events-and-gestures.md` §4.2 and
-`crates/teksilo-core/tests/dual_role_arbitration.rs`.
+`crates/teksilo-core/tests/it/dual_role_arbitration.rs`.
 
 ### The grab tolerances a finger earns
 

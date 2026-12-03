@@ -201,7 +201,7 @@ impl GestureArenaSet {
                     // what the platforms do — a second finger inside a scroll
                     // view scrolls it — and it is asserted by
                     // `a_second_finger_on_a_button_in_a_scroller_pans_the_scroller`
-                    // in `crates/teksilo-core/tests/arbitration_matrix.rs`,
+                    // in `crates/teksilo-core/tests/it/arbitration_matrix.rs`,
                     // beside `two_fingers_on_one_button_fire_one_tap` for the
                     // half this *does* govern.
                     self.refused.push(id);

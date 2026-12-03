@@ -34,13 +34,11 @@
 //! [`PanClaim`]: teksilo_core::pointer::touch_action::PanClaim
 //! [`DragActivation`]: teksilo_tokens::DragActivation
 
-mod common;
-
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
-use common::{Leaf, Stack};
+use crate::common::{Leaf, Stack};
 use teksilo_canvas::{Point, SizeProposal};
 use teksilo_core::event::{EventResponse, PointerButton, WidgetEvent};
 use teksilo_core::gesture::{DragPhase, MemberRole, MemberState};

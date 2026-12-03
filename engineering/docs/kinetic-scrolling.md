@@ -470,7 +470,7 @@ Flutter's side is anchored the same way: `x(1 s) = 431.964`, `dx(1 s) = 135`,
 `x(0.1 s) = end + 30.437` for the overdamped spring released 50 dp out at rest.
 
 Property tests live in
-[`crates/teksilo-core/tests/prop_kinetic.rs`](../../crates/teksilo-core/tests/prop_kinetic.rs)
+[`crates/teksilo-core/tests/it/prop_kinetic.rs`](../../crates/teksilo-core/tests/it/prop_kinetic.rs)
 and follow [property-testing.md](property-testing.md) — including its **safe run
 protocol** (`--no-run`, then the binary under `ulimit -v`) and its rule that
 dependent generator inputs must be coupled with `prop_flat_map`, so an extent of

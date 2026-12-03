@@ -1224,7 +1224,7 @@ impl<T: 'static> RowExport<T> {
 /// arbitration, and the scrollable's `PanClaim` — which needs 36 dp — is never
 /// even evaluated. The view then neither scrolls nor reorders: the drag won and,
 /// for a marquee that declines a press on a tile, did nothing. That is the
-/// `list row · touch` row of `crates/teksilo-core/tests/arbitration_matrix.rs`,
+/// `list row · touch` row of `crates/teksilo-core/tests/it/arbitration_matrix.rs`,
 /// read as a defect rather than as a rule.
 ///
 /// Hanging the drag one level out fixes both halves at once, with no change to

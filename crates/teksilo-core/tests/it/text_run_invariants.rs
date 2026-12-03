@@ -33,15 +33,15 @@
 //! 1024. A deeper one-off run:
 //!
 //! ```text
-//! PROPTEST_CASES=4096 cargo test -p teksilo-core --test text_run_invariants
+//! PROPTEST_CASES=4096 cargo test -p teksilo-core --test it text_run_invariants::
 //! ```
 //!
 //! Build and run separately, with a memory cap, per
 //! `engineering/docs/property-testing.md`:
 //!
 //! ```text
-//! cargo test -p teksilo-core --test text_run_invariants --no-run
-//! bash -c 'ulimit -v 4000000; cargo test -p teksilo-core --test text_run_invariants'
+//! cargo test -p teksilo-core --test it --no-run
+//! bash -c 'ulimit -v 4000000; cargo test -p teksilo-core --test it text_run_invariants::'
 //! ```
 
 use std::collections::{HashMap, HashSet};

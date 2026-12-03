@@ -31,7 +31,7 @@
 //! `tests/`, because every item the suite touches is `pub`: `WidgetTree`, the
 //! A21 touch/pen helpers, `sequence_winner`/`sequence_members`, `MemberRole`,
 //! `MemberState`, `CancelReason`, `PanClaim`, `TouchAction`. The two widget
-//! shapes come from `tests/common/mod.rs` for the reason its module doc gives.
+//! shapes come from `tests/it/common.rs` for the reason its module doc gives.
 //! See `engineering/docs/property-testing.md` for the decision procedure.
 //!
 //! # Not re-litigated here
@@ -48,15 +48,13 @@
 //! # Deeper run
 //!
 //! ```text
-//! PROPTEST_CASES=4096 cargo test -p teksilo-core --test pointer_invariants
+//! PROPTEST_CASES=4096 cargo test -p teksilo-core --test it pointer_invariants::
 //! ```
-
-mod common;
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use common::{Leaf, Stack};
+use crate::common::{Leaf, Stack};
 use proptest::prelude::*;
 use teksilo_canvas::{Point, SizeProposal};
 use teksilo_core::event::{EventResponse, PointerButton, WidgetEvent};

@@ -16,7 +16,7 @@
 //! these properties has one. Deeper run:
 //!
 //! ```text
-//! PROPTEST_CASES=4096 cargo test -p teksilo-core --test prop_kinetic
+//! PROPTEST_CASES=4096 cargo test -p teksilo-core --test it prop_kinetic::
 //! ```
 //!
 //! **Run these under the safe protocol** (`engineering/docs/property-testing.md`, "The safe
@@ -29,10 +29,10 @@
 //! generated pair can put a 1e6 quantity next to a 1e-6 one.
 //!
 //! ```text
-//! cargo test -p teksilo-core --test prop_kinetic --no-run
-//! BIN=$(cargo test -p teksilo-core --test prop_kinetic --no-run --message-format=json 2>/dev/null \
+//! cargo test -p teksilo-core --test it --no-run
+//! BIN=$(cargo test -p teksilo-core --test it --no-run --message-format=json 2>/dev/null \
 //!   | jq -r 'select(.executable != null) | .executable' | tail -1)
-//! ( ulimit -v 6000000 -t 300; "$BIN" --test-threads=1 )
+//! ( ulimit -v 6000000 -t 300; "$BIN" prop_kinetic:: --test-threads=1 )
 //! ```
 
 use std::time::Duration;

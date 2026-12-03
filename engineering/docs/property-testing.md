@@ -143,6 +143,8 @@ shapes, matching the two file-placement shapes above:
   source file to the first directory holding a `main.rs` or `lib.rs`
   (`tests/it/`) and roots the file at its parent, so it is
   `tests/proptest-regressions/prop_x.txt`, e.g.
+  [`crates/teksilo-core/tests/proptest-regressions/pointer_invariants.txt`](../../crates/teksilo-core/tests/proptest-regressions/pointer_invariants.txt)
+  and
   [`crates/teksilo-scene/tests/proptest-regressions/prop_selection_modes.txt`](../../crates/teksilo-scene/tests/proptest-regressions/prop_selection_modes.txt).
   A `.proptest-regressions` file left beside the moved source is not read,
   and nothing says so: move it when the suite moves.
@@ -423,7 +425,7 @@ being wrong.
 
 | Crate | File(s) |
 |---|---|
-| `teksilo-core` | [`tests/pointer_invariants.rs`](../../crates/teksilo-core/tests/pointer_invariants.rs), [`tests/prop_kinetic.rs`](../../crates/teksilo-core/tests/prop_kinetic.rs), [`tests/text_run_invariants.rs`](../../crates/teksilo-core/tests/text_run_invariants.rs) |
+| `teksilo-core` | [`tests/it/pointer_invariants.rs`](../../crates/teksilo-core/tests/it/pointer_invariants.rs), [`tests/it/prop_kinetic.rs`](../../crates/teksilo-core/tests/it/prop_kinetic.rs), [`tests/it/text_run_invariants.rs`](../../crates/teksilo-core/tests/it/text_run_invariants.rs) |
 | `teksilo-tokens` | [`tests/prop_color.rs`](../../crates/teksilo-tokens/tests/prop_color.rs) |
 | `teksilo-kde-scheme` | [`tests/prop_config.rs`](../../crates/teksilo-kde-scheme/tests/prop_config.rs), [`tests/prop_math.rs`](../../crates/teksilo-kde-scheme/tests/prop_math.rs) |
 | `teksilo-theme-kde` | [`tests/contrast.rs`](../../crates/teksilo-theme-kde/tests/contrast.rs) |

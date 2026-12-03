@@ -91,7 +91,7 @@ fn build_app() -> teksilo::app::HeadlessApp {
 /// did.
 ///
 /// The shape is `Scenario::ListRow` in
-/// `crates/teksilo-core/tests/arbitration_matrix.rs`, restated with real
+/// `crates/teksilo-core/tests/it/arbitration_matrix.rs`, restated with real
 /// widgets: a bare leaf inside a node carrying a tap and a drag inside a node
 /// declaring a vertical [`PanClaim`]. Both competitors are named and given a
 /// role so `find_node` can resolve them; the box is 160 dp tall so the row's
