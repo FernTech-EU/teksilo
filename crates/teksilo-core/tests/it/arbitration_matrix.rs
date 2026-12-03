@@ -220,7 +220,7 @@ enum Scenario {
     /// (`common/scrollable.rs:741`).
     ListRow,
     /// **A5 scenario 2 — a slider thumb**, which declares
-    /// `TouchAction::NONE` (`teksilo-widgets/src/slider.rs:534`) inside a
+    /// `TouchAction::NONE` (`teksilo-widgets-controls/src/slider.rs:534`) inside a
     /// scroller.
     Slider,
     /// **A5 scenario 3 — text selection inside a `PAN_Y` scroller.** The

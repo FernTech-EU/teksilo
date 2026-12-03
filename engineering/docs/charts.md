@@ -503,7 +503,7 @@ ancestor.
 All three charts are **proposal-driven**: `layout_response` returns
 whatever the parent proposes, with a 320×200 (line / bar) or 320×220
 (pie) fallback when the proposal is unbounded. This matches
-[`ProgressBar`](../../crates/teksilo-widgets/src/progress_bar.rs) and
+[`ProgressBar`](../../crates/teksilo-widgets-controls/src/progress_bar.rs) and
 [`ScrollArea`](../../crates/teksilo-widgets-base/src/scroll_area.rs) — charts
 fit any container.
 

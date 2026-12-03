@@ -147,7 +147,7 @@ doc_snippet!(
 // Feedback
 // =========================================================================
 
-doc_snippet!("crates/teksilo-widgets/src/banner.rs", {
+doc_snippet!("crates/teksilo-widgets-controls/src/banner.rs", {
     Box::new(
         Banner::warning(lit!("Your trial ends in 3 days"))
             .description(lit!(
@@ -157,7 +157,7 @@ doc_snippet!("crates/teksilo-widgets/src/banner.rs", {
     )
 });
 
-doc_snippet!("crates/teksilo-widgets/src/spinner.rs", {
+doc_snippet!("crates/teksilo-widgets-controls/src/spinner.rs", {
     Box::new(
         HStack::new()
             .spacing(10.0)
@@ -547,20 +547,23 @@ doc_snippet!("crates/teksilo-widgets-base/src/tooltip.rs", {
     Box::new(crate::TooltipWidget::new(lit!("Rebuild the search index")))
 });
 
-doc_snippet!("crates/teksilo-widgets/src/command_link_button.rs", {
-    Box::new(
-        VStack::new()
-            .spacing(8.0)
-            .child(
-                crate::CommandLinkButton::new(lit!("Start a new manuscript"))
-                    .description(lit!("Creates a project with one empty chapter.")),
-            )
-            .child(
-                crate::CommandLinkButton::new(lit!("Import from Markdown"))
-                    .description(lit!("Splits headings into chapters.")),
-            ),
-    )
-});
+doc_snippet!(
+    "crates/teksilo-widgets-controls/src/command_link_button.rs",
+    {
+        Box::new(
+            VStack::new()
+                .spacing(8.0)
+                .child(
+                    crate::CommandLinkButton::new(lit!("Start a new manuscript"))
+                        .description(lit!("Creates a project with one empty chapter.")),
+                )
+                .child(
+                    crate::CommandLinkButton::new(lit!("Import from Markdown"))
+                        .description(lit!("Splits headings into chapters.")),
+                ),
+        )
+    }
+);
 
 /// A palette over a handful of commands, the way `present` mounts it, with a
 /// query typed so the picture shows the matched letters.
@@ -778,7 +781,7 @@ doc_snippet!(
 // =========================================================================
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/drop_zone.rs",
+    "crates/teksilo-widgets-controls/src/drop_zone.rs",
     size = (360.0, 150.0),
     {
         Box::new(
@@ -790,7 +793,7 @@ doc_snippet!(
 );
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/drop_target.rs",
+    "crates/teksilo-widgets-controls/src/drop_target.rs",
     size = (300.0, 120.0),
     {
         Box::new(

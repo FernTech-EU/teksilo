@@ -22,8 +22,6 @@ a11y-splitter-collapsed = 축소됨
 a11y-splitter-expanded = 확장됨
 a11y-breadcrumb-current-page-value = 현재 페이지
 toolbar-more = 더 보기
-segmented-control-more = 추가 옵션
-breadcrumb-overflow = 숨겨진 경로 표시
 a11y-title-bar-name = 창 제목 표시줄
 a11y-window-controls-name = 창 컨트롤
 a11y-window-minimize-name = 최소화
@@ -34,16 +32,6 @@ a11y-stepper-indicator-strip-name = 단계
 a11y-stepper-step-announcement = { $total }단계 중 { $n }단계, { $title }
 a11y-stepper-content-name = 단계 내용
 tab-close-tooltip = 탭 닫기
-a11y-builtin-browse = 찾아보기
-a11y-builtin-expand = 확장
-a11y-builtin-search = 검색
-a11y-builtin-copy = 복사
-a11y-builtin-clear = 지우기
-a11y-builtin-add = 추가
-a11y-builtin-bell = 알림
-a11y-builtin-menu = 메뉴
-a11y-builtin-more = 추가 작업
-a11y-builtin-visibility = 표시/숨기기
 a11y-password-reveal = 암호 표시/숨기기
 a11y-caps-lock-on = Caps Lock이 켜져 있습니다
 notifications-title = 알림
@@ -298,25 +286,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = 기본값으로 재설정
-
-# DropZone — 라이브 영역 안내(화면 낭독기용). 단수/복수는 Fluent가 아니라
-# Rust에서 선택합니다. 전체 맥락은 en-US.ftl 및
-# crates/teksilo-widgets/src/drop_zone.rs 참조.
-drop-zone-hover-file-one = 놓으면 파일 1개가 추가됩니다
-drop-zone-hover-file-many = 놓으면 파일 { $count }개가 추가됩니다
-drop-zone-hover-text = 놓으면 텍스트가 추가됩니다
-drop-zone-hover-link-one = 놓으면 링크 1개가 추가됩니다
-drop-zone-hover-link-many = 놓으면 링크 { $count }개가 추가됩니다
-drop-zone-hover-generic = 여기에 놓기
-drop-zone-hover-reject = 이 항목은 여기에 놓을 수 없습니다
-drop-zone-added-file-one = 파일 1개를 추가했습니다
-drop-zone-added-file-many = 파일 { $count }개를 추가했습니다
-drop-zone-added-text = 텍스트를 추가했습니다
-drop-zone-added-link-one = 링크 1개를 추가했습니다
-drop-zone-added-link-many = 링크 { $count }개를 추가했습니다
-drop-zone-rejected = 항목이 허용되지 않습니다
-
 # ThemeSwitcher 위젯. crates/teksilo-widgets/src/theme_switcher.rs 참조.
 theme-switcher-label = 테마
 theme-switcher-light = 밝게
@@ -481,7 +450,6 @@ dock-drop-here = 여기에 패널을 놓으세요
 dock-missing-content = (내용 없음)
 dock-more-panels = 다른 패널
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = 메뉴 표시
 tab-bar-scroll-left = 탭을 왼쪽으로 스크롤
 tab-bar-scroll-right = 탭을 오른쪽으로 스크롤
 tab-bar-scroll-up = 탭을 위로 스크롤

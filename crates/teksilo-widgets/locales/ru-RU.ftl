@@ -24,8 +24,6 @@ a11y-splitter-collapsed = Свёрнуто
 a11y-splitter-expanded = Развёрнуто
 a11y-breadcrumb-current-page-value = текущая страница
 toolbar-more = Ещё
-segmented-control-more = Другие параметры
-breadcrumb-overflow = Показать скрытый путь
 a11y-title-bar-name = Строка заголовка окна
 a11y-window-controls-name = Элементы управления окном
 a11y-window-minimize-name = Свернуть
@@ -36,16 +34,6 @@ a11y-stepper-indicator-strip-name = Шаги
 a11y-stepper-step-announcement = Шаг { $n } из { $total }, { $title }
 a11y-stepper-content-name = Содержимое шага
 tab-close-tooltip = Закрыть вкладку
-a11y-builtin-browse = Обзор
-a11y-builtin-expand = Развернуть
-a11y-builtin-search = Поиск
-a11y-builtin-copy = Копировать
-a11y-builtin-clear = Очистить
-a11y-builtin-add = Добавить
-a11y-builtin-bell = Уведомления
-a11y-builtin-menu = Меню
-a11y-builtin-more = Другие действия
-a11y-builtin-visibility = Показать или скрыть
 a11y-password-reveal = Показать или скрыть пароль
 a11y-caps-lock-on = Caps Lock включён
 notifications-title = Уведомления
@@ -301,27 +289,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = Сбросить до значения по умолчанию
-
-# DropZone — объявления «живой» области для программ чтения с экрана.
-# Форма единственного/множественного числа выбирается в Rust, а не
-# выражением Fluent, поэтому строки со счётчиком построены так, чтобы
-# оставаться грамматичными при любом значении. См. en-US.ftl для полного
-# контекста и crates/teksilo-widgets/src/drop_zone.rs.
-drop-zone-hover-file-one = Отпустите, чтобы добавить 1 файл
-drop-zone-hover-file-many = Отпустите, чтобы добавить файлы: { $count }
-drop-zone-hover-text = Отпустите, чтобы добавить текст
-drop-zone-hover-link-one = Отпустите, чтобы добавить 1 ссылку
-drop-zone-hover-link-many = Отпустите, чтобы добавить ссылки: { $count }
-drop-zone-hover-generic = Отпустите здесь
-drop-zone-hover-reject = Этот элемент нельзя поместить сюда
-drop-zone-added-file-one = Добавлен 1 файл
-drop-zone-added-file-many = Добавлено файлов: { $count }
-drop-zone-added-text = Текст добавлен
-drop-zone-added-link-one = Добавлена 1 ссылка
-drop-zone-added-link-many = Добавлено ссылок: { $count }
-drop-zone-rejected = Элемент не принят
-
 # Виджет ThemeSwitcher. См. crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = Тема
 theme-switcher-light = Светлая
@@ -493,7 +460,6 @@ dock-drop-here = Перетащите панель сюда
 dock-missing-content = (нет содержимого)
 dock-more-panels = Другие панели
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = Показать меню
 tab-bar-scroll-left = Прокрутить вкладки влево
 tab-bar-scroll-right = Прокрутить вкладки вправо
 tab-bar-scroll-up = Прокрутить вкладки вверх

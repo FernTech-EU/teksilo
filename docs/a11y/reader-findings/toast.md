@@ -348,7 +348,7 @@ The toast's close button is named 'Clear'
 - **Evidence (`261a218f`):**
   - `toast-dismiss (run 20260925-130322): '+6.0 ms object:state-changed:focused 1 [push button] 'Clear'', '+54.1 ms ORCA SAYS: 'Clear push button.''; 'FAIL  Orca says any of ('Close', 'Dismiss')'`
   - `tree: '[push button] 'Clear' desc='Clear' {focusable}' under every toast`
-  - `crates/teksilo-widgets/src/toast/surface.rs:270 uses IconButton::clear(); crates/teksilo-widgets/src/icon_button.rs:505-508 names it tr_widget!(a11y_builtin_clear()) = 'Clear'`
+  - `crates/teksilo-widgets/src/toast/surface.rs:270 uses IconButton::clear(); crates/teksilo-widgets-controls/src/icon_button.rs:505-508 names it tr_widget!(a11y_builtin_clear()) = 'Clear'`
   - `toast-dismiss-20260925-132701-3030915: '+5.3 ms object:state-changed:focused 1 [push button] 'Clear'', '+54.4 ms ORCA SAYS: 'Clear push button.''; 'FAIL  Orca says any of ('Close', 'Dismiss')'`
 - **Reproduced:** 3 of 3 runs (deterministic)
 - **Verification:** confirmed. Reproduced: 3 of 3 (deterministic)
@@ -408,7 +408,7 @@ The bell's popover is an unnamed dialog, which Orca names 'Today' from its first
 - **Evidence (`261a218f`):**
   - `toast-bell (run 20260925-131212), orca-debug.out: '13:12:29.644675 - SPEECH OUTPUT: 'dialog Today'', '13:12:29.644719 - SPEECH OUTPUT: 'Notifications.'', '13:12:29.644735 - SPEECH OUTPUT: 'list.'', '13:12:29.644753 - SPEECH OUTPUT: 'Mark all read push button.''`
   - `tree: '[dialog] '' {active}' > '[list] 'Notifications'' > ... '[label] 'Today''; 'FAIL  the tree holds [dialog] 'Notifications''`
-  - `crates/teksilo-widgets/src/notification/center_button.rs:288-293 builds the PopoverIconButton without .surface_name(...); crates/teksilo-widgets/src/popover_widget.rs:505-512 provides it (empty by default)`
+  - `crates/teksilo-widgets/src/notification/center_button.rs:288-293 builds the PopoverIconButton without .surface_name(...); crates/teksilo-widgets-controls/src/popover_widget.rs:505-512 provides it (empty by default)`
   - `toast-bell-20260925-133334-3406209: '+48.5 ms object:children-changed:add [status bar] 'Status' -> [dialog] ''', '+142.3 ms ORCA SAYS: 'dialog Today''`
 - **Reproduced:** 4 of 4 openings in 3 runs (deterministic)
 - **Verification:** confirmed. Reproduced: Every opening in my runs: toast-bell 2 of 2, toast-bell-escape 2 of 2, verify-toast-popover-toast 3 of 3, verify-toast-popover-mark-read 2 of 2
@@ -539,13 +539,13 @@ A loading toast's spinner is an unnamed progress bar with no value
   - `pass1 fix-toast-job-cancel-keys 'Space on Start background job, Tab x4 to the toast's Cancel, listen 0.7 s, Space': +1148.6 ms ORCA SAYS (CUT): 'progress bar.'`
   - `pass1 toast-job-cancel-keys 'Space on Start background job, Tab x4 to the toast's Cancel, listen 0.7 s, Space': +2560.2 ms ORCA SAYS: 'progress bar.'`
   - `pass1 toast-job 'Space on Start background job, and the job runs to the end': +194.2 ms object:children-changed:add [status bar] 'Background job' -> [progress bar] ''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast.rs:490-494; crates/teksilo-widgets/src/spinner.rs:191-198
+- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast.rs:490-494; crates/teksilo-widgets-controls/src/spinner.rs:191-198
 - **Evidence (`261a218f`):**
   - `toast-job-cancel-keys (run 20260925-130250): '+1121.8 ms ORCA SAYS (CUT): 'Background job statusbar.'', '+1121.8 ms ORCA SAYS (CUT): 'progress bar.'', '+1121.8 ms ORCA SAYS (CUT): '30% · Fetching item 6 of 20.''`
   - `toast-job-cancel-atspi (run 20260925-130308): '+1204.0 ms object:state-changed:defunct 1 [progress bar] '''`
-  - `crates/teksilo-widgets/src/toast.rs:487-491 Toast::loading adds Spinner::new(16.0) with no label; crates/teksilo-widgets/src/spinner.rs:191-198 sets a name only when a label is given`
+  - `crates/teksilo-widgets/src/toast.rs:487-491 Toast::loading adds Spinner::new(16.0) with no label; crates/teksilo-widgets-controls/src/spinner.rs:191-198 sets a name only when a label is given`
   - `toast-job-cancel-keys-20260925-132657-3027627: '+1124.4 ms ORCA SAYS (CUT): 'Background job statusbar.'', '+1124.4 ms ORCA SAYS (CUT): 'progress bar.''`
-  - `crates/teksilo-widgets/src/spinner.rs:195 'builder.set_live(teksilo_core::accesskit::Live::Polite)'`
+  - `crates/teksilo-widgets-controls/src/spinner.rs:195 'builder.set_live(teksilo_core::accesskit::Live::Polite)'`
 - **Reproduced:** every job run that focused the toast (3 of 3 keyboard-cancel runs); deterministic
 - **Verification:** confirmed. Reproduced: 3 of 3 keyboard-cancel runs (deterministic)
 - **Fix idea:** Hide the decorative spinner from AT, or label it ('Loading') and let Toast carry an optional numeric progress exposed as the indicator's value.
@@ -573,7 +573,7 @@ Names repeated as descriptions: bell, toast close button, log rows without a bod
 - **Evidence (`261a218f`):**
   - `tree-toast-demo launch tree: '[push button] 'Notifications' desc='Notifications' {focusable}'`
   - `toast-log-dialog tree: '[unknown] 'Info notice #1' desc='Info notice #1''`
-  - `crates/teksilo-widgets/src/icon_button.rs:505-508 and 519-522 (clear/bell name themselves through a tooltip, which is also exposed as the description); crates/teksilo-widgets/src/notification/log.rs:298-304 (the row's rich tooltip text is the title when there is no body)`
+  - `crates/teksilo-widgets-controls/src/icon_button.rs:505-508 and 519-522 (clear/bell name themselves through a tooltip, which is also exposed as the description); crates/teksilo-widgets/src/notification/log.rs:298-304 (the row's rich tooltip text is the title when there is no body)`
   - `verify-toast-log-clear-all-20260925-133005-3200522 tree: '[push button] 'Notifications' desc='Notifications' {focusable}'`
   - `toast-log-dialog-20260925-133432-3466428 tree: '[unknown] 'Info notice #1' desc='Info notice #1''`
 - **Reproduced:** deterministic, every run

@@ -4,11 +4,11 @@
 # SegmentedControl
 
 A row of mutually exclusive segments, view mode, time period, document
-view. Source: [crates/teksilo-widgets/src/segmented_control.rs](../crates/teksilo-widgets/src/segmented_control.rs).
+view. Source: [crates/teksilo-widgets-controls/src/segmented_control.rs](../crates/teksilo-widgets-controls/src/segmented_control.rs).
 
 Two things distinguish it from the rest of the radio family
-([`RadioButton`](../crates/teksilo-widgets/src/radio_button.rs),
-[`RadioTileGroup`](../crates/teksilo-widgets/src/radio_tile_group.rs)):
+([`RadioButton`](../crates/teksilo-widgets-controls/src/radio_button.rs),
+[`RadioTileGroup`](../crates/teksilo-widgets-controls/src/radio_tile_group.rs)):
 selection is **keyed**, not positional, and the control has a real
 **width story**, segments that do not fit move into a chevron menu
 rather than all of them compressing into ellipsised stubs.
@@ -32,7 +32,7 @@ SegmentedControl::new(view.clone())
 ## Identity
 
 Selection is a `Signal<Option<SegmentId>>`.
-[`SegmentId`](../crates/teksilo-widgets/src/segmented_control/id.rs)
+[`SegmentId`](../crates/teksilo-widgets-controls/src/segmented_control/id.rs)
 mirrors [`TabId`](tab-widget.md): a `NonZeroU64` newtype with
 `fresh()`, `from_raw()` / `raw()`, and a `const fn from_u64()` so an app
 can declare its segments as constants.
@@ -213,7 +213,7 @@ forms its own, smaller radio group with its own "N of M".
 Tier-3 [`SegmentedControlStyle`](../crates/teksilo-core/src/styles/segmented_control_style.rs),
 via `.style(...)` per call or `theme.style_slots.segmented_control`
 theme-wide. Default:
-[`RecipeSegmentedControlStyle`](../crates/teksilo-widgets/src/styles/recipe_segmented_control_style.rs).
+[`RecipeSegmentedControlStyle`](../crates/teksilo-widgets-controls/src/styles/recipe_segmented_control_style.rs).
 
 The chrome paints the frame, hover tint, selected-segment surface,
 overflow divider and focus ring, never text or icons, which stay

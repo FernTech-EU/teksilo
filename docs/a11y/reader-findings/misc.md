@@ -157,7 +157,7 @@ Checking 'Monospace only' (a Checkbox) never reaches the bus until focus moves a
   - `pass2 misc-font-mono-toggle 'AT-SPI click on Monospace only': '+11.0 ms object:state-changed:checked 1 [check box] 'Monospace only'' / 'ORCA SAYS: 'checked''`
   - `pass2 verify-misc-mono-tree 'Space, then read the adapter's tree': '+24.1 ms object:state-changed:checked 1 [check box] 'Monospace only'' / 'pass the tree the adapter holds shows the box checked'; 'Tab to Writing system': no checked event, 'ORCA SAYS: 'Writing system combo box.''`
   - `pass1 misc-font-picker 'Space checks Monospace only': '+24.3 ms object:state-changed:checked 1 [check box] 'Monospace only'' / 'ORCA SAYS: 'checked''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/checkbox.rs:389-396 (the check state bound at BindingLevel::AccessibilityOnly on the check box's own node); accessibility() at 653
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/checkbox.rs:389-396 (the check state bound at BindingLevel::AccessibilityOnly on the check box's own node); accessibility() at 653
 - **Evidence (`261a218f`):**
   - `misc-font-picker-20260925-150305 'Space checks Monospace only' (15:03:47.13-15:03:50.32): 'FAIL a object:state-changed:checked event from [check box] '*' / no object:state-changed:checked event'`
   - `same run events.jsonl: '15:03:51.547505 object:state-changed:checked 1' arrives with the Shift+Tab act (started 15:03:51.526); orca-debug.out '15:03:51.558289 - SPEECH OUTPUT: 'checked'' / '15:03:51.603931 - NULL SPEECH: stop' / '15:03:51.604042 - SPEECH OUTPUT: 'Font family combo box.''`

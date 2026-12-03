@@ -148,18 +148,18 @@ TOLERANCE = 1.0
 #: The widget types, as the automation bridge names them: `std::any::type_name`,
 #: so the crate that defines the type, which is a `teksilo-widgets-*` crate once
 #: the type has moved there.
-BUTTON = "teksilo_widgets::button::Button"
+BUTTON = "teksilo_widgets_controls::button::Button"
 BREEZE_BUTTON_CHROME = "teksilo_theme_kde::styles::chrome::BreezeButtonChrome"
 TEXT_INPUT = "teksilo_widgets::text_input::TextInput"
 FIELD_CHROME = "teksilo_theme_kde::styles::text_input::BreezeFieldChrome"
 COMBO = "teksilo_widgets::combo_box::ComboBox<"
 SPIN = "teksilo_widgets::spin_box::SpinBox<"
-CHECKBOX = "teksilo_widgets::checkbox::Checkbox"
-RADIO = "teksilo_widgets::radio_button::RadioButton"
+CHECKBOX = "teksilo_widgets_controls::checkbox::Checkbox"
+RADIO = "teksilo_widgets_controls::radio_button::RadioButton"
 SWITCH_BODY = "teksilo_theme_kde::styles::toggle::BreezeSwitchBody"
 SLIDER_BODY = "teksilo_theme_kde::styles::slider::BreezeSliderBody"
 PROGRESS_BODY = "teksilo_theme_kde::styles::progress_bar::BreezeProgressBody"
-ICON_BUTTON = "teksilo_widgets::icon_button::IconButton"
+ICON_BUTTON = "teksilo_widgets_controls::icon_button::IconButton"
 TOOLTIP = "teksilo_widgets_base::tooltip::TooltipWidget"
 POPUP_FRAME = "teksilo_theme_kde::styles::popup::BreezePopupFrame"
 TEXT = "teksilo_widgets_base::primitives::text_widget::TextWidget"

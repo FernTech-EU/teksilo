@@ -426,7 +426,7 @@ per-call .style(...)  >  theme.style_slots.button  >  RecipeButtonStyle::default
 ```
 
 Tested end-to-end in
-[`teksilo-widgets/src/button.rs`](../crates/teksilo-widgets/src/button.rs)
+[`teksilo-widgets-controls/src/button.rs`](../crates/teksilo-widgets-controls/src/button.rs)
 under `theme_slot_supplies_button_style_when_no_override` /
 `per_call_style_override_wins_over_theme_slot`.
 

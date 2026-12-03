@@ -487,7 +487,7 @@ mod tests {
     fn bell_label_present() {
         let archive = Rc::new(NotificationArchiveModel::in_memory());
         let tree = tree_with(NotificationCenterButton::new(archive));
-        let bell_label = teksilo_i18n::tr_widget!(a11y_builtin_bell()).resolve_now();
+        let bell_label = crate::icon_button::bell_label().resolve_now();
         assert!(
             tree.find_by_label(&bell_label).is_some(),
             "bell tooltip / label present in the AT tree"

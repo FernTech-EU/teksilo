@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+[package]
+name = "teksilo-widgets-controls"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "The self-contained interactive controls of Teksilo's widgets: buttons, toggles, check and radio, slider, segmented control, link, badge, avatar, progress, drop targets. Use it through teksilo-widgets."
+documentation = "https://docs.rs/teksilo-widgets-controls"
+readme = "README.md"
+keywords = ["gui", "widgets", "button", "controls", "desktop"]
+categories = ["gui"]
+
+[features]
+# Preview catalog impls: the `WidgetCatalog` implementations of this crate's
+# widgets, registered with `inventory` so the `teksilo-preview-ui` previewer
+# finds them at link time, and the sample row of buttons the base's Card entry
+# shows. Off by default; `teksilo-widgets/preview` turns it on.
+preview = ["dep:teksilo-preview", "dep:inventory", "teksilo-widgets-base/preview"]
+
+[dependencies]
+# The base layer: primitives, tooltips, menus, the overlay trigger and the
+# interaction helpers every control is built from.
+teksilo-widgets-base = { workspace = true }
+teksilo-core = { workspace = true }
+teksilo-data = { workspace = true }
+teksilo-tokens = { workspace = true }
+teksilo-canvas = { workspace = true }
+teksilo-i18n = { workspace = true }
+# `DropZone`'s keyboard Browse fallback reaches native file dialogs through
+# `teksilo_platform::file_dialog::EventContextFileDialogExt`. The `file-dialog`
+# feature brings in just the trait surface: no rfd, no async-std.
+teksilo-platform = { workspace = true, features = ["file-dialog"] }
+teksilo-preview = { workspace = true, optional = true }
+# The catalog entries' registrations, and the `SampleActions` the base's Card
+# entry shows, are submitted through `inventory`.
+inventory = { workspace = true, optional = true }
+
+[dev-dependencies]
+# The helpers the unit tests share. Versioned, so the packaged crate keeps the
+# edge and its unit tests still build from crates.io.
+teksilo-widgets-testkit = { workspace = true }
+accesskit_consumer = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true

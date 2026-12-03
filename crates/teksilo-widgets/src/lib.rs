@@ -24,12 +24,19 @@ pub use teksilo_widgets_base::{
 };
 // The base's internal modules the widgets of this crate use, re-imported under
 // their old names (migration scaffolding, see `common`).
-pub(crate) use teksilo_widgets_base::{menu_context, modal, popover_caret, severity_badge};
+pub(crate) use teksilo_widgets_base::{menu_context, modal, severity_badge};
 // `edit_source` of `teksilo-widgets-text`, likewise.
 pub(crate) use teksilo_widgets_text::edit_source;
 // The modules of `teksilo-widgets-editors`, at their paths of before the split.
 #[doc(inline)]
 pub use teksilo_widgets_editors::{code_editor, editor_shortcuts, rich_text};
+// The modules of `teksilo-widgets-controls`, at their paths of before the split.
+#[doc(inline)]
+pub use teksilo_widgets_controls::{
+    avatar, badge, banner, breadcrumb, button, checkbox, command_link_button, drop_target,
+    drop_zone, icon_button, link, popover_widget, progress_bar, radio_button, radio_group,
+    radio_tile, radio_tile_group, segmented_control, slider, spinner, split_button, toggle,
+};
 
 #[cfg(test)]
 pub(crate) mod a11y_container_naming;
@@ -39,17 +46,10 @@ mod a11y_field_errors;
 mod a11y_form_naming;
 pub(crate) mod a11y_label_invariant;
 pub(crate) mod a11y_reachability;
-pub mod avatar;
-pub mod badge;
-pub mod banner;
-pub mod breadcrumb;
-pub mod button;
 pub mod calendar;
-pub mod checkbox;
 pub mod color_edit;
 pub mod color_picker;
 pub mod combo_box;
-pub mod command_link_button;
 pub mod command_palette;
 pub mod common;
 pub(crate) mod data_views;
@@ -65,18 +65,14 @@ pub use teksilo_core::OsHandoff;
 #[doc(hidden)]
 pub use teksilo_widgets_base::common::range_nav::option_blocks_key;
 pub(crate) mod drag_preview;
-pub mod drop_target;
-pub mod drop_zone;
 pub mod file_picker_field;
 pub mod font_picker;
 pub mod grid_view;
 pub mod group_box;
 pub mod group_header;
 pub mod hex_color_input;
-pub mod icon_button;
 pub mod input_dialog;
 pub mod language_switcher;
-pub mod link;
 pub(crate) mod list_item_a11y;
 pub(crate) mod list_source;
 pub mod list_view;
@@ -84,24 +80,14 @@ pub mod menu_bar;
 pub mod message_box;
 pub mod notification;
 pub mod password_field;
-pub mod popover_widget;
 pub mod primitives;
 #[cfg(feature = "telemetry")]
 pub mod privacy_settings;
-pub mod progress_bar;
-pub mod radio_button;
-pub mod radio_group;
-pub mod radio_tile;
-pub mod radio_tile_group;
 pub mod repeater;
 pub mod search_field;
-pub mod segmented_control;
 pub mod shortcut_settings;
-pub mod slider;
 pub mod snackbar;
 pub mod spin_box;
-pub mod spinner;
-pub mod split_button;
 pub mod splitter;
 pub mod standard_item;
 pub mod status_bar;
@@ -115,7 +101,6 @@ pub mod theme_switcher;
 pub mod time_edit;
 pub mod title_bar;
 pub mod toast;
-pub mod toggle;
 pub mod tool_box;
 pub mod toolbar;
 pub(crate) mod tree_source;
@@ -139,13 +124,14 @@ pub fn link_preview_catalog() {
     #[cfg(feature = "preview")]
     {
         teksilo_widgets_base::preview_catalog::__preview_anchor();
+        teksilo_widgets_controls::preview_catalog::__preview_anchor();
         preview_catalog::__preview_anchor();
         doc_snippets::__preview_anchor();
     }
 }
 
 // `doc(no_inline)` on the flat names of items defined in teksilo-widgets-base,
-// teksilo-widgets-text and teksilo-widgets-editors:
+// teksilo-widgets-text, teksilo-widgets-editors and teksilo-widgets-controls:
 // rustdoc would otherwise give each a page of its own here, since it inlines
 // an item of another crate, where before the split they were listed as
 // re-exports of their module's page, which `doc(inline)` above keeps here.
@@ -159,14 +145,23 @@ pub use animations::{
     Blur, Collapse, Crossfade, Cycle, Fade, Pulse, Rotate, Scale, ScaleOrigin, Shake, Slide,
     SlideEdge, SmoothSize, SmoothSizeAxes, Unroll, UnrollFrom,
 };
-pub use avatar::{Avatar, AvatarCorner, AvatarPresence, AvatarShape, AvatarSize};
+#[doc(no_inline)]
+pub use avatar::Avatar;
+pub use avatar::{AvatarCorner, AvatarPresence, AvatarShape, AvatarSize};
+#[doc(no_inline)]
 pub use badge::Badge;
-pub use banner::{Banner, BannerSeverity};
+#[doc(no_inline)]
+pub use banner::Banner;
+pub use banner::BannerSeverity;
+#[doc(no_inline)]
 pub use breadcrumb::{Breadcrumb, BreadcrumbItem};
-pub use button::{Button, ButtonVariant, IconLocation};
+pub use button::ButtonVariant;
+#[doc(no_inline)]
+pub use button::{Button, IconLocation};
 pub use calendar::{Calendar, DateRange, WeekNumberDisplay};
 #[doc(no_inline)]
 pub use card::Card;
+#[doc(no_inline)]
 pub use checkbox::Checkbox;
 #[doc(no_inline)]
 pub use code_editor::{
@@ -176,6 +171,7 @@ pub use code_editor::{
 pub use color_edit::ColorEdit;
 pub use color_picker::{ColorPicker, ColorPickerLayout, ColorSwatch, DEFAULT_SWATCHES};
 pub use combo_box::ComboBox;
+#[doc(no_inline)]
 pub use command_link_button::CommandLinkButton;
 pub use command_palette::{CommandPalette, PaletteCommand};
 pub use common::scroll::OverscrollBehavior;
@@ -203,7 +199,9 @@ pub use docking::{
     DockTabDisplay, DockTabId, DockWidget, DockWidgetId, DockingLayout, DockingModel,
     TabPresentation,
 };
+#[doc(no_inline)]
 pub use drop_target::{DropRegionSpec, DropTarget};
+#[doc(no_inline)]
 pub use drop_zone::DropZone;
 pub use file_picker_field::{FilePickerField, FilePickerKind};
 #[doc(no_inline)]
@@ -229,9 +227,12 @@ pub use grid_view::{
 pub use group_box::GroupBox;
 pub use group_header::GroupHeader;
 pub use hex_color_input::HexColorInput;
-pub use icon_button::{BuiltInIcons, IconButton, IconButtonSize};
+pub use icon_button::IconButtonSize;
+#[doc(no_inline)]
+pub use icon_button::{BuiltInIcons, IconButton};
 pub use input_dialog::InputDialog;
 pub use language_switcher::LanguageSwitcher;
+#[doc(no_inline)]
 pub use link::Link;
 pub use list_view::{ListView, ListViewHandle};
 pub use menu::StandardMenuRole;
@@ -263,6 +264,7 @@ pub use password_field::{AtRevealPolicy, EchoMode};
 pub use password_field::{PasswordField, RevealMode};
 #[doc(no_inline)]
 pub use popover_surface::PopoverSurface;
+#[doc(no_inline)]
 pub use popover_widget::{
     PopoverButton, PopoverCustom, PopoverIconButton, PopoverTrigger, PopoverWidget,
 };
@@ -285,10 +287,15 @@ pub use primitives::{
 pub use primitives::{TextFieldHandle, TextInputField};
 #[cfg(feature = "telemetry")]
 pub use privacy_settings::PrivacySettings;
+#[doc(no_inline)]
 pub use progress_bar::ProgressBar;
+#[doc(no_inline)]
 pub use radio_button::RadioButton;
+#[doc(no_inline)]
 pub use radio_group::RadioGroup;
+#[doc(no_inline)]
 pub use radio_tile::{RadioTile, RadioTileIndicatorSide};
+#[doc(no_inline)]
 pub use radio_tile_group::{RadioTileGroup, TileLayout};
 pub use repeater::Repeater;
 #[doc(no_inline)]
@@ -297,16 +304,20 @@ pub use scroll_area::{ScrollArea, ScrollBarMode, ScrollBarPolicy};
 pub use scroll_bar::ScrollBar;
 pub use scroll_bar::ScrollBarOrientation;
 pub use search_field::SearchField;
+#[doc(no_inline)]
 pub use segmented_control::{
     Segment, SegmentDisplay, SegmentId, SegmentOverflow, SegmentSizing, SegmentedControl,
 };
 pub use shortcut_settings::ShortcutSettings;
+#[doc(no_inline)]
 pub use slider::{Slider, SliderValueTooltipPlacement};
 pub use snackbar::Snackbar;
 pub use spin_box::{
     ButtonLayout as SpinButtonLayout, SpinBox, SpinValue, StepType, WheelMode, WrapMode,
 };
+#[doc(no_inline)]
 pub use spinner::Spinner;
+#[doc(no_inline)]
 pub use split_button::SplitButton;
 pub use splitter::{
     PaneDescriptor, PaneSnapshot, PaneState, Splitter, SplitterModel, SplitterState,
@@ -343,6 +354,7 @@ pub use toast::{
     ToastHandle, ToastHost, ToastInstallOptions, ToastPriority, ToastRegistry, ToastRoute,
     ToastSeverity, ToastSurface,
 };
+#[doc(no_inline)]
 pub use toggle::Toggle;
 pub use tool_box::{ToolBox, ToolBoxItem, ToolBoxOrientation};
 pub use toolbar::{Toolbar, ToolbarAction, ToolbarItem, ToolbarOrientation, ToolbarOverflow};
@@ -387,6 +399,7 @@ macro_rules! locale_sources {
             &[
                 member_source(teksilo_widgets_base::LOCALES, $tag),
                 member_source(teksilo_widgets_editors::LOCALES, $tag),
+                member_source(teksilo_widgets_controls::LOCALES, $tag),
                 include_str!(concat!("../locales/", $tag, ".ftl")),
             ],
         )

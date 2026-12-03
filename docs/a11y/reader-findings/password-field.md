@@ -325,13 +325,13 @@ The disabled Sign in button reads as enabled and sensitive on AT-SPI, and a read
   - `pass1 verify-password-stale-confirm 'make Password 'abcdefgX' (now equal to Confirm)': +403.1 ms object:state-changed:enabled 1 [push button] 'Sign in' / +403.2 ms object:state-changed:sensitive 1 [push button] 'Sign in' (pass2 the same)`
   - `pass2 password-validation 'fix Confirm (Backspace, 'h'), Tab to its toggle': +385.5 ms object:state-changed:enabled 1 [push button] 'Sign in'`
   - `accesskit_atspi_common-0.21.0/src/node.rs:376-382: Enabled|Sensitive is now inserted only when !state.is_disabled()`
-- **Where (`c198e4d1`):** root cause fixed upstream at accesskit\_atspi\_common-0.21.0/src/node.rs:376-382; Teksilo's share crates/teksilo-core/src/widget\_tree/pointer\_router.rs:1175-1220 (an AT Focus is serviced with no enabled check) and crates/teksilo-widgets/src/button.rs:1301-1302 (Focus advertised unconditionally)
+- **Where (`c198e4d1`):** root cause fixed upstream at accesskit\_atspi\_common-0.21.0/src/node.rs:376-382; Teksilo's share crates/teksilo-core/src/widget\_tree/pointer\_router.rs:1175-1220 (an AT Focus is serviced with no enabled check) and crates/teksilo-widgets-controls/src/button.rs:1301-1302 (Focus advertised unconditionally)
 - **Evidence (`261a218f`):**
   - `password-sign-in-20260925-141101-98166: FAIL [push button] 'Sign in' has no state enabled / [push button] 'Sign in' interfaces=['Accessible', 'Action', 'Component'] states=['enabled', 'focusable', 'sensitive', 'showing', 'visible'] ... actions=[{'name': 'click', ...}]`
   - `act "a reader's own focus request on the disabled Sign in": +21.5 ms object:state-changed:focused 1 [push button] 'Sign in' / +43.6 ms ORCA SAYS: 'Sign in push button.'`
   - `tabwalk-password-field-20260925-141235-179040: Tab 4 [toggle button] (Confirm's), then Tab 5 [password text] 'Masked' (Tab skips the disabled Sign in)`
   - ``accesskit_atspi_common-0.20.0 node.rs:376-380: `if state.is_read_only_supported() && state.is_read_only_or_disabled() { ReadOnly } else { Enabled | Sensitive }`; accesskit_consumer-0.39.0 node.rs:861-879: Role::Button is not read-only-supported``
-  - `crates/teksilo-widgets/src/button.rs:1301-1302: add_action(Click); add_action(Focus) unconditionally`
+  - `crates/teksilo-widgets-controls/src/button.rs:1301-1302: add_action(Click); add_action(Focus) unconditionally`
   - `password-sign-in-20260925-142927-410320: FAIL [push button] 'Sign in' has no state enabled / no state sensitive (states ['enabled','focusable','sensitive','showing','visible']); act "a reader's own focus request on the disabled Sign in": ORCA SAYS: 'Sign in push button.'`
   - `verify-password-stale-confirm-20260925-142628-410320, act "make Password 'abcdefgX' (now equal to Confirm)" (can_submit turns true): pass no event from 'Sign in'; two acts later Tab reaches it: ORCA SAYS: 'Sign in push button.'`
 - **Reproduced:** 2 of 2 runs (13:58:23, 14:11:01); structural.

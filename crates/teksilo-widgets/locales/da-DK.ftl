@@ -24,8 +24,6 @@ a11y-splitter-collapsed = Sammenfoldet
 a11y-splitter-expanded = Udvidet
 a11y-breadcrumb-current-page-value = aktuel side
 toolbar-more = Mere
-segmented-control-more = Flere valgmuligheder
-breadcrumb-overflow = Vis skjult sti
 a11y-title-bar-name = Vinduets titellinje
 a11y-window-controls-name = Vinduesknapper
 a11y-window-minimize-name = Minimer
@@ -36,16 +34,6 @@ a11y-stepper-indicator-strip-name = Trin
 a11y-stepper-step-announcement = Trin { $n } af { $total }, { $title }
 a11y-stepper-content-name = Trinindhold
 tab-close-tooltip = Luk fane
-a11y-builtin-browse = Gennemse
-a11y-builtin-expand = Udvid
-a11y-builtin-search = Søg
-a11y-builtin-copy = Kopiér
-a11y-builtin-clear = Ryd
-a11y-builtin-add = Tilføj
-a11y-builtin-bell = Notifikationer
-a11y-builtin-menu = Menu
-a11y-builtin-more = Flere handlinger
-a11y-builtin-visibility = Vis eller skjul
 a11y-password-reveal = Vis eller skjul adgangskode
 a11y-caps-lock-on = Caps Lock er slået til
 notifications-title = Notifikationer
@@ -300,23 +288,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = Nulstil til standardværdi
-
-# DropZone — oplæste statusbeskeder til skærmlæsere (live-område).
-drop-zone-hover-file-one = Slip for at tilføje 1 fil
-drop-zone-hover-file-many = Slip for at tilføje { $count } filer
-drop-zone-hover-text = Slip for at tilføje tekst
-drop-zone-hover-link-one = Slip for at tilføje 1 link
-drop-zone-hover-link-many = Slip for at tilføje { $count } links
-drop-zone-hover-generic = Slip her
-drop-zone-hover-reject = Dette element kan ikke slippes her
-drop-zone-added-file-one = 1 fil tilføjet
-drop-zone-added-file-many = { $count } filer tilføjet
-drop-zone-added-text = Tekst tilføjet
-drop-zone-added-link-one = 1 link tilføjet
-drop-zone-added-link-many = { $count } links tilføjet
-drop-zone-rejected = Elementet blev ikke accepteret
-
 # ThemeSwitcher-widget. Se crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = Tema
 theme-switcher-light = Lys
@@ -481,7 +452,6 @@ dock-drop-here = Slip et panel her
 dock-missing-content = (indhold mangler)
 dock-more-panels = Andre paneler
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = Vis menuen
 tab-bar-scroll-left = Rul fanerne til venstre
 tab-bar-scroll-right = Rul fanerne til højre
 tab-bar-scroll-up = Rul fanerne op

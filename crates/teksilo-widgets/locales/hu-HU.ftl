@@ -24,8 +24,6 @@ a11y-splitter-collapsed = Összecsukva
 a11y-splitter-expanded = Kibontva
 a11y-breadcrumb-current-page-value = aktuális oldal
 toolbar-more = Továbbiak
-segmented-control-more = További lehetőségek
-breadcrumb-overflow = Rejtett útvonal megjelenítése
 a11y-title-bar-name = Ablak címsora
 a11y-window-controls-name = Ablakvezérlők
 a11y-window-minimize-name = Minimalizálás
@@ -36,16 +34,6 @@ a11y-stepper-indicator-strip-name = Lépések
 a11y-stepper-step-announcement = { $n }. lépés, összesen { $total }, { $title }
 a11y-stepper-content-name = Lépés tartalma
 tab-close-tooltip = Lap bezárása
-a11y-builtin-browse = Tallózás
-a11y-builtin-expand = Kibontás
-a11y-builtin-search = Keresés
-a11y-builtin-copy = Másolás
-a11y-builtin-clear = Törlés
-a11y-builtin-add = Hozzáadás
-a11y-builtin-bell = Értesítések
-a11y-builtin-menu = Menü
-a11y-builtin-more = További műveletek
-a11y-builtin-visibility = Megjelenítés vagy elrejtés
 a11y-password-reveal = Jelszó megjelenítése vagy elrejtése
 a11y-caps-lock-on = A Caps Lock be van kapcsolva
 notifications-title = Értesítések
@@ -300,26 +288,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = Alapértelmezett érték visszaállítása
-
-# DropZone — élő régió bejelentései képernyőolvasóknak. Az egyes és a
-# többes számú alakot a Rust oldal választja ki, nem Fluent. Lásd
-# en-US.ftl a teljes kontextusért és
-# crates/teksilo-widgets/src/drop_zone.rs.
-drop-zone-hover-file-one = Ejtse ide 1 fájl hozzáadásához
-drop-zone-hover-file-many = Ejtse ide { $count } fájl hozzáadásához
-drop-zone-hover-text = Ejtse ide szöveg hozzáadásához
-drop-zone-hover-link-one = Ejtse ide 1 hivatkozás hozzáadásához
-drop-zone-hover-link-many = Ejtse ide { $count } hivatkozás hozzáadásához
-drop-zone-hover-generic = Ejtse ide
-drop-zone-hover-reject = Ez az elem nem ejthető ide
-drop-zone-added-file-one = 1 fájl hozzáadva
-drop-zone-added-file-many = { $count } fájl hozzáadva
-drop-zone-added-text = Szöveg hozzáadva
-drop-zone-added-link-one = 1 hivatkozás hozzáadva
-drop-zone-added-link-many = { $count } hivatkozás hozzáadva
-drop-zone-rejected = Az elem nem fogadható el
-
 # ThemeSwitcher widget. Lásd crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = Téma
 theme-switcher-light = Világos
@@ -485,7 +453,6 @@ dock-drop-here = Ejtsen ide egy panelt
 dock-missing-content = (hiányzó tartalom)
 dock-more-panels = Egyéb panelek
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = Menü megjelenítése
 tab-bar-scroll-left = Lapfülek görgetése balra
 tab-bar-scroll-right = Lapfülek görgetése jobbra
 tab-bar-scroll-up = Lapfülek görgetése felfelé

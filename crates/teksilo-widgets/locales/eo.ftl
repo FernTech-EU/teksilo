@@ -13,8 +13,6 @@ a11y-splitter-collapsed = Faldita
 a11y-splitter-expanded = Malfaldita
 a11y-breadcrumb-current-page-value = nuna paĝo
 toolbar-more = Pli
-segmented-control-more = Pliaj opcioj
-breadcrumb-overflow = Montri kaŝitan vojon
 a11y-title-bar-name = Fenestra titolbreto
 a11y-window-controls-name = Fenestraj regiloj
 a11y-window-minimize-name = Minimumigi
@@ -25,16 +23,6 @@ a11y-stepper-indicator-strip-name = Paŝoj
 a11y-stepper-step-announcement = Paŝo { $n } el { $total }, { $title }
 a11y-stepper-content-name = Enhavo de la paŝo
 tab-close-tooltip = Fermi langeton
-a11y-builtin-browse = Foliumi
-a11y-builtin-expand = Malfaldi
-a11y-builtin-search = Serĉi
-a11y-builtin-copy = Kopii
-a11y-builtin-clear = Viŝi
-a11y-builtin-add = Aldoni
-a11y-builtin-bell = Sciigoj
-a11y-builtin-menu = Menuo
-a11y-builtin-more = Pliaj agoj
-a11y-builtin-visibility = Ŝalti videblecon
 a11y-password-reveal = Ŝalti videblecon de la pasvorto
 a11y-caps-lock-on = Majuskla reĝimo estas ŝaltita
 notifications-title = Sciigoj
@@ -285,23 +273,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = Restarigi la defaŭltan valoron
-
-# DropZone announcements.
-drop-zone-hover-file-one = Faligu por aldoni 1 dosieron
-drop-zone-hover-file-many = Faligu por aldoni { $count } dosierojn
-drop-zone-hover-text = Faligu por aldoni tekston
-drop-zone-hover-link-one = Faligu por aldoni 1 ligilon
-drop-zone-hover-link-many = Faligu por aldoni { $count } ligilojn
-drop-zone-hover-generic = Faligu ĉi tien
-drop-zone-hover-reject = Ĉi tiu ero ne povas esti faligita ĉi tien
-drop-zone-added-file-one = Aldonis 1 dosieron
-drop-zone-added-file-many = Aldonis { $count } dosierojn
-drop-zone-added-text = Aldonis tekston
-drop-zone-added-link-one = Aldonis 1 ligilon
-drop-zone-added-link-many = Aldonis { $count } ligilojn
-drop-zone-rejected = Ero ne akceptita
-
 # ThemeSwitcher / FontPicker.
 theme-switcher-label = Etoso
 theme-switcher-light = Hela
@@ -453,7 +424,6 @@ dock-drop-here = Demetu panelon ĉi tie
 dock-missing-content = (enhavo mankas)
 dock-more-panels = Aliaj paneloj
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = Montri la menuon
 tab-bar-scroll-left = Rulumi langetojn maldekstren
 tab-bar-scroll-right = Rulumi langetojn dekstren
 tab-bar-scroll-up = Rulumi langetojn supren

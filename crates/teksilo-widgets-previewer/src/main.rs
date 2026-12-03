@@ -8,7 +8,7 @@
 //! ```text
 //! cargo run -p teksilo-widgets-previewer
 //! cargo run -p teksilo-widgets-previewer -- --widget=button --variant=disabled
-//! cargo run -p teksilo-widgets-previewer -- --file=crates/teksilo-widgets/src/button.rs
+//! cargo run -p teksilo-widgets-previewer -- --file=crates/teksilo-widgets-controls/src/button.rs
 //! cargo run -p teksilo-widgets-previewer -- --density=touch
 //! cargo run -p teksilo-widgets-previewer -- --list
 //! cargo run -p teksilo-widgets-previewer -- --export-docs
@@ -222,16 +222,21 @@ mod tests {
         for snippet in teksilo_preview::iter_doc_snippets() {
             *snippets.entry(crate_of(snippet.source_file)).or_default() += 1;
         }
-        let expected_entries =
-            BTreeMap::from([("teksilo-widgets", 40), ("teksilo-widgets-base", 17)]);
+        let expected_entries = BTreeMap::from([
+            ("teksilo-widgets", 24),
+            ("teksilo-widgets-base", 17),
+            ("teksilo-widgets-controls", 16),
+        ]);
         // teksilo-widgets-text owns no catalog entry: its one documented
         // widget, the validation strip, is shown with a TextInput, which is
         // above it, so the facade submits that snippet under its path. The
         // editors own no catalog entry either; their three snippets (rich
-        // text, code editor, log view) are the facade's, under their paths.
+        // text, code editor, log view) are the facade's, under their paths,
+        // as are the controls' five, whose crate owns their catalog entries.
         let expected_snippets = BTreeMap::from([
-            ("teksilo-widgets", 29),
+            ("teksilo-widgets", 24),
             ("teksilo-widgets-base", 16),
+            ("teksilo-widgets-controls", 5),
             ("teksilo-widgets-editors", 3),
             ("teksilo-widgets-text", 1),
         ]);

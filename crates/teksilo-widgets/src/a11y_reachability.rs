@@ -568,7 +568,7 @@ mod shells {
             NotificationArchiveModel::in_memory(),
         )));
         let update = laid_out(&mut tree);
-        let bell = teksilo_i18n::tr_widget!(a11y_builtin_bell()).resolve_now();
+        let bell = crate::icon_button::bell_label().resolve_now();
         assert_reaches(
             "a NotificationCenterButton",
             &reached(&update),

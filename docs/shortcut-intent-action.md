@@ -712,7 +712,7 @@ once the intent has walked on to the page, and never for a key pressed there
 - A **global shortcut** with no widget focused starts at the window's root; a
   scoped action deep in the tree won't be on that walk.
 - A command whose handler belongs to a widget off to the side, such as a
-  popover's [`open_action`](../crates/teksilo-widgets/src/popover_widget.rs),
+  popover's [`open_action`](../crates/teksilo-widgets-controls/src/popover_widget.rs),
   fired from a menu row or a shortcut.
 
 A **menu bar** needs neither. A `MenuModel` entry chosen in the window sends its

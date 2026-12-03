@@ -59,7 +59,7 @@ A banner dismissed through its Collapse stays in the reader's tree and Tab order
   - `banner-dismiss-at, Shift+Tab again: focus path ... > [status bar] 'Disk almost full' ext=[24, 198, 0, 53] > [push button] 'Clear' ext=[47, 213, 24, 24]. Orca: '13:23:47.330183 - SPEECH OUTPUT: 'Disk almost full statusbar'' and '13:23:47.330199 - SPEECH OUTPUT: 'Clear push button.''`
   - `Activate Restore banners through AT-SPI: 'FAIL  the bus carries an announcement of 'Unsaved changes' / no object:announcement in the act'`
   - `crates/teksilo-widgets-base/src/animations/collapse.rs:135-166: layout_response only scales the height (width snaps to 0 below progress 0.005). collapse.rs:197-203: accessibility() is empty on purpose. Nothing in build() (100-133) marks the child dormant or hidden, or moves focus out of it`
-  - `crates/teksilo-widgets/src/banner.rs:106-108 documents on_dismiss as expecting the host to remove the banner 'typically by toggling a Signal<bool> driving a Switcher'. The example's Collapse (main.rs:86-92) is Collapse's own advertised use: 'animates between hidden and natural size'`
+  - `crates/teksilo-widgets-controls/src/banner.rs:106-108 documents on_dismiss as expecting the host to remove the banner 'typically by toggling a Signal<bool> driving a Switcher'. The example's Collapse (main.rs:86-92) is Collapse's own advertised use: 'animates between hidden and natural size'`
   - `verify-newkit-banner-invisible run 134030-3750307: after Space dismissed 'Unsaved changes', 'Shift+Tab twice, back into the dismissed banner': '+240.3 ms object:state-changed:focused 1 [push button] 'Save now'', Orca '+274.7 ms ORCA SAYS: 'Save now push button.''; then Space on it: app.log line 'Save now clicked'`
   - `run 133231-3321571 'Space on the dismiss button': events Counter({'object:bounds-changed': 268}); tree: status bar 'Unsaved changes' ['enabled','sensitive','showing','visible'] [24,137,0,53]; push button 'Clear' ['enabled','focusable','focused',...] [144,151,24,24]; the next banner 'Disk almost full' moved to [24,145,672,53], overlapping the invisible buttons`
   - `collapse.rs:160-165: width snaps to 0 below progress 0.005 and height = natural*progress; place_children (181-185) still lays the child at full natural size; nothing else reacts to expanded`
@@ -186,11 +186,11 @@ A banner's dismiss button is announced as 'Clear' (IconButton::clear), not as di
 - **Evidence (`c198e4d1`):**
   - `pass1 newkit-banner-dismiss-keys 'Shift+Tab three times to the Unsaved changes dismiss button': 'FAIL  the focused control's name says one of ['dismiss', 'close'] / [push button] 'Clear' ext=[660, 151, 24, 24] desc='Clear''; '+522.9 ms ORCA SAYS: 'Unsaved changes statusbar'', '+522.9 ms ORCA SAYS: 'Clear push button.''`
   - `pass2 tabwalk-new-widgets-kit 'Tab 8': '+69.2 ms ORCA SAYS: 'Clear push button.''; 'Tab 9': '+104.2 ms ORCA SAYS: 'Disk almost full statusbar'', '+104.2 ms ORCA SAYS: 'Clear push button.''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/banner.rs:172-182
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/banner.rs:172-182
 - **Evidence (`261a218f`):**
   - `FAIL  the focused control's name says one of ['dismiss', 'close'] / [push button] 'Clear' ext=[660, 151, 24, 24] desc='Clear'`
   - `Orca (run 132256-2943801): '13:23:04.827559 - SPEECH OUTPUT: 'Unsaved changes statusbar'' and '13:23:04.827591 - SPEECH OUTPUT: 'Clear push button.''`
-  - `crates/teksilo-widgets/src/banner.rs:173-181 uses IconButton::clear().embedded(), explaining it as 'adequate for a banner dismiss button without inventing a new i18n key'. icon_button.rs:505-508: clear() gets its tooltip from tr_widget!(a11y_builtin_clear())`
+  - `crates/teksilo-widgets-controls/src/banner.rs:173-181 uses IconButton::clear().embedded(), explaining it as 'adequate for a banner dismiss button without inventing a new i18n key'. icon_button.rs:505-508: clear() gets its tooltip from tr_widget!(a11y_builtin_clear())`
   - `tabwalk 134545-3921245 Tab 8: 'ORCA SAYS: 'Clear push button.'', Tab 9: 'Disk almost full statusbar' 'Clear push button.'`
 - **Reproduced:** 3 of 3 runs, plus the tabwalk; deterministic
 - **Verification:** confirmed. Reproduced: 3 of 3 runs of newkit-banner-dismiss-keys plus my tabwalk; deterministic
@@ -277,10 +277,10 @@ The text field's visible clear (X) button has no accessibility node and cannot b
 - **Evidence (`c198e4d1`):**
   - `pass1 newkit-search-escape 'Escape closes the list': 'FAIL  the SearchField's clear button is in the tree, inside the field / [entry] '' ext=[24, 331, 672, 32] / [entry] '' ext=[54, 336, 618, 18] / [status bar] '' ext=[24, 363, 0, 0]'`
   - `pass2 newkit-search-escape 'Escape closes the list': the same FAIL`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/text\_input/widget\_impl.rs:205-243 (HitTarget clear affordance); crates/teksilo-widgets/src/button.rs:128-230 HitTarget has no accessibility() and no focusable
+- **Where (`c198e4d1`):** crates/teksilo-widgets/src/text\_input/widget\_impl.rs:205-243 (HitTarget clear affordance); crates/teksilo-widgets-controls/src/button.rs:128-230 HitTarget has no accessibility() and no focusable
 - **Evidence (`261a218f`):**
   - `FAIL  the SearchField's clear button is in the tree, inside the field / [entry] '' ext=[24, 331, 672, 32] / [entry] '' ext=[54, 336, 618, 18] / [status bar] '' ext=[24, 363, 0, 0]`
-  - `crates/teksilo-widgets/src/text_input/widget_impl.rs:205-243: the clear affordance is a HitTarget with only .on_tap(...). HitTarget (crates/teksilo-widgets/src/button.rs:128-230) implements no accessibility() and is not focusable`
+  - `crates/teksilo-widgets/src/text_input/widget_impl.rs:205-243: the clear affordance is a HitTarget with only .on_tap(...). HitTarget (crates/teksilo-widgets-controls/src/button.rs:128-230) implements no accessibility() and is not focusable`
 - **Reproduced:** 3 of 3 runs; deterministic
 - **Verification:** confirmed. Reproduced: 3 of 3 runs; deterministic
 - **Fix idea:** Publish the clear affordance as a named Role::Button (the 'Clear' built-in string) that is hidden while the field is empty, or add a named custom action on the field, and consider Escape-to-clear on an empty popup for SearchField.
@@ -356,10 +356,10 @@ A banner's body text is never spoken when a reader tabs into the banner's contro
 - **Evidence (`c198e4d1`):**
   - `pass2 tabwalk-new-widgets-kit 'Tab 7': '+68.9 ms ORCA SAYS: 'Unsaved changes statusbar'', '+68.9 ms ORCA SAYS: 'Save now push button.''`
   - `pass2 tabwalk-new-widgets-kit 'Tab 9': '+104.2 ms ORCA SAYS: 'Disk almost full statusbar'', '+104.2 ms ORCA SAYS: 'Clear push button.''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/banner.rs:256-265
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/banner.rs:256-265
 - **Evidence (`261a218f`):**
   - `tabwalk Tab 7: 'ORCA SAYS: 'Unsaved changes statusbar'', 'ORCA SAYS: 'Save now push button.''. Tab 9: 'ORCA SAYS: 'Disk almost full statusbar'', 'ORCA SAYS: 'Clear push button.''`
-  - `crates/teksilo-widgets/src/banner.rs:262-264: 'Use the title alone as the AT name; the description is read by descending into the body text widget'`
+  - `crates/teksilo-widgets-controls/src/banner.rs:262-264: 'Use the title alone as the AT name; the description is read by descending into the body text widget'`
 - **Reproduced:** 1 tabwalk plus 3 runs of newkit-banner-dismiss-keys (same context speech); deterministic
 - **Verification:** confirmed. Reproduced: my tabwalk and 3 of 3 banner-dismiss-keys runs; deterministic
 - **Fix idea:** Tie the controls to the body text, e.g. give the action and dismiss buttons described\_by pointing at the description label, which Teksilo already writes into the description (heard on focus). Or set the banner node's description to the body text.
@@ -384,7 +384,7 @@ CommandLinkButton folds its description into its name, frozen at build
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/command\_link\_button.rs:427-436
 - **Evidence (`261a218f`):**
   - `tabwalk Tab 4: 'ORCA SAYS: 'Create new project — Start with a blank workspace. push button.''`
-  - `crates/teksilo-widgets/src/command_link_button.rs:427-436: format!("{} — {}", self.title.resolve_now(), desc.resolve_now()) in set_name`
+  - `crates/teksilo-widgets-controls/src/command_link_button.rs:427-436: format!("{} — {}", self.title.resolve_now(), desc.resolve_now()) in set_name`
   - `tabwalk 134545-3921245 Tab 4: 'ORCA SAYS: 'Create new project — Start with a blank workspace. push button.''`
 - **Reproduced:** tabwalk; deterministic
 - **Verification:** corrected by the verifier. Reproduced: my tabwalk (Tab 4 and 5); deterministic The name folding is real: 'Create new project — Start with a blank workspace. push button.' The 'frozen at build, does not follow a locale change' part is wrong. The format!/resolve\_now() sits in fn accessibility (command\_link\_button.rs:427), not in build(), and runs on every AT walk, and sync\_accessibility forces a re-walk on every locale switch (widget\_tree/accessibility\_impl.rs:59-63). The name therefore re-resolves in the new locale, as Banner's and AccordionRegion's do. What remains is low: the description is folded into the name instead of set as a description, and voice control gets a long name.

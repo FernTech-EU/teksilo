@@ -64,5 +64,9 @@ fn no_message_is_defined_by_two_widget_crates() {
         ("teksilo-widgets", &own),
         ("teksilo-widgets-base", teksilo_widgets_base::LOCALES),
         ("teksilo-widgets-editors", teksilo_widgets_editors::LOCALES),
+        (
+            "teksilo-widgets-controls",
+            teksilo_widgets_controls::LOCALES,
+        ),
     ]);
 }

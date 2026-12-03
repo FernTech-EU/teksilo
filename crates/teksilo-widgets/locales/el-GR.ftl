@@ -25,8 +25,6 @@ a11y-splitter-collapsed = Συμπτυγμένο
 a11y-splitter-expanded = Αναπτυγμένο
 a11y-breadcrumb-current-page-value = τρέχουσα σελίδα
 toolbar-more = Περισσότερα
-segmented-control-more = Περισσότερες επιλογές
-breadcrumb-overflow = Εμφάνιση κρυφής διαδρομής
 a11y-title-bar-name = Γραμμή τίτλου παραθύρου
 a11y-window-controls-name = Στοιχεία ελέγχου παραθύρου
 a11y-window-minimize-name = Ελαχιστοποίηση
@@ -37,16 +35,6 @@ a11y-stepper-indicator-strip-name = Βήματα
 a11y-stepper-step-announcement = Βήμα { $n } από { $total }, { $title }
 a11y-stepper-content-name = Περιεχόμενο βήματος
 tab-close-tooltip = Κλείσιμο καρτέλας
-a11y-builtin-browse = Περιήγηση
-a11y-builtin-expand = Μεγέθυνση
-a11y-builtin-search = Αναζήτηση
-a11y-builtin-copy = Αντιγραφή
-a11y-builtin-clear = Απαλοιφή
-a11y-builtin-add = Προσθήκη
-a11y-builtin-bell = Ειδοποιήσεις
-a11y-builtin-menu = Μενού
-a11y-builtin-more = Περισσότερες ενέργειες
-a11y-builtin-visibility = Εμφάνιση/απόκρυψη
 a11y-password-reveal = Εμφάνιση ή απόκρυψη κωδικού πρόσβασης
 a11y-caps-lock-on = Το Caps Lock είναι ενεργό
 notifications-title = Ειδοποιήσεις
@@ -303,26 +291,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = Επαναφορά στην προεπιλεγμένη τιμή
-
-# DropZone — ανακοινώσεις ζωντανής περιοχής για αναγνώστες οθόνης. Ο
-# ενικός και ο πληθυντικός επιλέγονται στη Rust και όχι με έκφραση
-# select του Fluent. Βλ. en-US.ftl για το πλήρες πλαίσιο και
-# crates/teksilo-widgets/src/drop_zone.rs.
-drop-zone-hover-file-one = Αποθέστε για να προσθέσετε 1 αρχείο
-drop-zone-hover-file-many = Αποθέστε για να προσθέσετε { $count } αρχεία
-drop-zone-hover-text = Αποθέστε για να προσθέσετε κείμενο
-drop-zone-hover-link-one = Αποθέστε για να προσθέσετε 1 σύνδεσμο
-drop-zone-hover-link-many = Αποθέστε για να προσθέσετε { $count } συνδέσμους
-drop-zone-hover-generic = Αποθέστε εδώ
-drop-zone-hover-reject = Αυτό το στοιχείο δεν μπορεί να αποτεθεί εδώ
-drop-zone-added-file-one = Προστέθηκε 1 αρχείο
-drop-zone-added-file-many = Προστέθηκαν { $count } αρχεία
-drop-zone-added-text = Προστέθηκε κείμενο
-drop-zone-added-link-one = Προστέθηκε 1 σύνδεσμος
-drop-zone-added-link-many = Προστέθηκαν { $count } σύνδεσμοι
-drop-zone-rejected = Το στοιχείο δεν έγινε δεκτό
-
 # Widget ThemeSwitcher. Βλ. crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = Θέμα
 theme-switcher-light = Ανοιχτό
@@ -488,7 +456,6 @@ dock-drop-here = Αποθέστε ένα πλαίσιο εδώ
 dock-missing-content = (λείπει περιεχόμενο)
 dock-more-panels = Άλλα πλαίσια
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = Εμφάνιση μενού
 tab-bar-scroll-left = Κύλιση καρτελών αριστερά
 tab-bar-scroll-right = Κύλιση καρτελών δεξιά
 tab-bar-scroll-up = Κύλιση καρτελών επάνω

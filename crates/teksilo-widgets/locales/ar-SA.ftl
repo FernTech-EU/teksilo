@@ -23,8 +23,6 @@ a11y-splitter-collapsed = مطوي
 a11y-splitter-expanded = موسّع
 a11y-breadcrumb-current-page-value = الصفحة الحالية
 toolbar-more = المزيد
-segmented-control-more = مزيد من الخيارات
-breadcrumb-overflow = إظهار المسار المخفي
 a11y-title-bar-name = شريط عنوان النافذة
 a11y-window-controls-name = عناصر التحكم بالنافذة
 a11y-window-minimize-name = تصغير
@@ -35,16 +33,6 @@ a11y-stepper-indicator-strip-name = الخطوات
 a11y-stepper-step-announcement = الخطوة { $n } من { $total }، { $title }
 a11y-stepper-content-name = محتوى الخطوة
 tab-close-tooltip = إغلاق علامة التبويب
-a11y-builtin-browse = استعراض
-a11y-builtin-expand = توسيع
-a11y-builtin-search = بحث
-a11y-builtin-copy = نسخ
-a11y-builtin-clear = مسح
-a11y-builtin-add = إضافة
-a11y-builtin-bell = الإشعارات
-a11y-builtin-menu = قائمة
-a11y-builtin-more = مزيد من الإجراءات
-a11y-builtin-visibility = تبديل الرؤية
 a11y-password-reveal = إظهار كلمة المرور أو إخفاؤها
 a11y-caps-lock-on = مفتاح Caps Lock مفعَّل
 notifications-title = الإشعارات
@@ -302,26 +290,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = إعادة التعيين إلى القيمة الافتراضية
-
-# DropZone — إعلانات المنطقة الحيّة لقارئات الشاشة. يُختار المفرد أو الجمع
-# في كود Rust وليس عبر تعبير select في Fluent، لذا صيغت هذه السلاسل بحيث
-# تصح مع كل الأعداد (العدد بين قوسين بعد الاسم). انظر en-US.ftl للسياق
-# الكامل و crates/teksilo-widgets/src/drop_zone.rs.
-drop-zone-hover-file-one = أفلِت لإضافة ملف واحد
-drop-zone-hover-file-many = أفلِت لإضافة ملفات ({ $count })
-drop-zone-hover-text = أفلِت لإضافة نص
-drop-zone-hover-link-one = أفلِت لإضافة رابط واحد
-drop-zone-hover-link-many = أفلِت لإضافة روابط ({ $count })
-drop-zone-hover-generic = أفلِت هنا
-drop-zone-hover-reject = لا يمكن إفلات هذا العنصر هنا
-drop-zone-added-file-one = تمت إضافة ملف واحد
-drop-zone-added-file-many = تمت إضافة ملفات ({ $count })
-drop-zone-added-text = تمت إضافة نص
-drop-zone-added-link-one = تمت إضافة رابط واحد
-drop-zone-added-link-many = تمت إضافة روابط ({ $count })
-drop-zone-rejected = العنصر غير مقبول
-
 # الودجة ThemeSwitcher. انظر crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = السمة
 theme-switcher-light = فاتحة
@@ -502,7 +470,6 @@ dock-drop-here = أفلت لوحة هنا
 dock-missing-content = (المحتوى مفقود)
 dock-more-panels = لوحات أخرى
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = إظهار القائمة
 tab-bar-scroll-left = تمرير علامات التبويب إلى اليسار
 tab-bar-scroll-right = تمرير علامات التبويب إلى اليمين
 tab-bar-scroll-up = تمرير علامات التبويب إلى الأعلى

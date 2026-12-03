@@ -23,8 +23,6 @@ a11y-splitter-collapsed = מכווץ
 a11y-splitter-expanded = מורחב
 a11y-breadcrumb-current-page-value = העמוד הנוכחי
 toolbar-more = עוד
-segmented-control-more = אפשרויות נוספות
-breadcrumb-overflow = הצגת הנתיב המוסתר
 a11y-title-bar-name = שורת הכותרת של החלון
 a11y-window-controls-name = פקדי החלון
 a11y-window-minimize-name = מזעור
@@ -35,16 +33,6 @@ a11y-stepper-indicator-strip-name = שלבים
 a11y-stepper-step-announcement = שלב { $n } מתוך { $total }, { $title }
 a11y-stepper-content-name = תוכן השלב
 tab-close-tooltip = סגירת הלשונית
-a11y-builtin-browse = עיון
-a11y-builtin-expand = הגדלה
-a11y-builtin-search = חיפוש
-a11y-builtin-copy = העתקה
-a11y-builtin-clear = ניקוי
-a11y-builtin-add = הוספה
-a11y-builtin-bell = התראות
-a11y-builtin-menu = תפריט
-a11y-builtin-more = פעולות נוספות
-a11y-builtin-visibility = הצגה או הסתרה
 a11y-password-reveal = הצגה או הסתרה של הסיסמה
 a11y-caps-lock-on = מקש Caps Lock פעיל
 notifications-title = התראות
@@ -300,25 +288,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = איפוס לערך ברירת המחדל
-
-# DropZone — הכרזות אזור "live" (קוראי מסך). היחיד מול הרבים נבחר בקוד
-# Rust ולא בביטוי select של Fluent. ראו en-US.ftl להקשר המלא ואת
-# crates/teksilo-widgets/src/drop_zone.rs.
-drop-zone-hover-file-one = יש לשחרר כדי להוסיף קובץ אחד
-drop-zone-hover-file-many = יש לשחרר כדי להוסיף { $count } קבצים
-drop-zone-hover-text = יש לשחרר כדי להוסיף טקסט
-drop-zone-hover-link-one = יש לשחרר כדי להוסיף קישור אחד
-drop-zone-hover-link-many = יש לשחרר כדי להוסיף { $count } קישורים
-drop-zone-hover-generic = יש לשחרר כאן
-drop-zone-hover-reject = לא ניתן לשחרר כאן את הפריט הזה
-drop-zone-added-file-one = נוסף קובץ אחד
-drop-zone-added-file-many = נוספו { $count } קבצים
-drop-zone-added-text = נוסף טקסט
-drop-zone-added-link-one = נוסף קישור אחד
-drop-zone-added-link-many = נוספו { $count } קישורים
-drop-zone-rejected = הפריט לא התקבל
-
 # הווידג'ט ThemeSwitcher. ראו crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = ערכת נושא
 theme-switcher-light = בהיר
@@ -488,7 +457,6 @@ dock-drop-here = שחררו כאן לוח
 dock-missing-content = (התוכן חסר)
 dock-more-panels = לוחות אחרים
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = הצגת התפריט
 tab-bar-scroll-left = גלילת הכרטיסיות שמאלה
 tab-bar-scroll-right = גלילת הכרטיסיות ימינה
 tab-bar-scroll-up = גלילת הכרטיסיות למעלה

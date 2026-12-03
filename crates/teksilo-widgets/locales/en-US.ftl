@@ -37,8 +37,6 @@ a11y-splitter-collapsed = Collapsed
 a11y-splitter-expanded = Expanded
 a11y-breadcrumb-current-page-value = current page
 toolbar-more = More
-segmented-control-more = More options
-breadcrumb-overflow = Show hidden path
 a11y-title-bar-name = Window title bar
 a11y-window-controls-name = Window controls
 a11y-window-minimize-name = Minimize
@@ -49,16 +47,6 @@ a11y-stepper-indicator-strip-name = Steps
 a11y-stepper-step-announcement = Step { $n } of { $total }, { $title }
 a11y-stepper-content-name = Step content
 tab-close-tooltip = Close tab
-a11y-builtin-browse = Browse
-a11y-builtin-expand = Expand
-a11y-builtin-search = Search
-a11y-builtin-copy = Copy
-a11y-builtin-clear = Clear
-a11y-builtin-add = Add
-a11y-builtin-bell = Notifications
-a11y-builtin-menu = Menu
-a11y-builtin-more = More actions
-a11y-builtin-visibility = Toggle visibility
 a11y-password-reveal = Toggle password visibility
 a11y-caps-lock-on = Caps Lock is on
 notifications-title = Notifications
@@ -328,31 +316,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-# Slider: the assistive-technology action that puts the value back to the
-# default the application declared, as a double-click on the slider does.
-# See `Slider::default_value` in crates/teksilo-widgets/src/slider.rs.
-slider-reset-to-default = Reset to default
-
-# DropZone live-region announcements. An OS drag-drop has no AT verb, so
-# a Live::Polite status line narrates hover / drop for screen readers.
-# Singular vs plural is selected in Rust (not a Fluent select expression)
-# so the `tr_widget!` compile-time English fallback works for apps that
-# don't register the framework bundle. Consumed by
-# crates/teksilo-widgets/src/drop_zone.rs.
-drop-zone-hover-file-one = Drop to add 1 file
-drop-zone-hover-file-many = Drop to add { $count } files
-drop-zone-hover-text = Drop to add text
-drop-zone-hover-link-one = Drop to add 1 link
-drop-zone-hover-link-many = Drop to add { $count } links
-drop-zone-hover-generic = Drop here
-drop-zone-hover-reject = This item can't be dropped here
-drop-zone-added-file-one = Added 1 file
-drop-zone-added-file-many = Added { $count } files
-drop-zone-added-text = Added text
-drop-zone-added-link-one = Added 1 link
-drop-zone-added-link-many = Added { $count } links
-drop-zone-rejected = Item not accepted
-
 # ThemeSwitcher widget. See crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = Theme
 theme-switcher-light = Light
@@ -554,7 +517,6 @@ dock-drop-here = Drop a panel here
 dock-missing-content = (missing content)
 dock-more-panels = More panels
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = Show dropdown menu
 tab-bar-scroll-left = Scroll tabs left
 tab-bar-scroll-right = Scroll tabs right
 tab-bar-scroll-up = Scroll tabs up

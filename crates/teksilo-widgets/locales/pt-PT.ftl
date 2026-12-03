@@ -24,8 +24,6 @@ a11y-splitter-collapsed = Recolhido
 a11y-splitter-expanded = Expandido
 a11y-breadcrumb-current-page-value = página atual
 toolbar-more = Mais
-segmented-control-more = Mais opções
-breadcrumb-overflow = Mostrar caminho oculto
 a11y-title-bar-name = Barra de título da janela
 a11y-window-controls-name = Controlos da janela
 a11y-window-minimize-name = Minimizar
@@ -36,16 +34,6 @@ a11y-stepper-indicator-strip-name = Passos
 a11y-stepper-step-announcement = Passo { $n } de { $total }, { $title }
 a11y-stepper-content-name = Conteúdo do passo
 tab-close-tooltip = Fechar separador
-a11y-builtin-browse = Procurar
-a11y-builtin-expand = Expandir
-a11y-builtin-search = Pesquisar
-a11y-builtin-copy = Copiar
-a11y-builtin-clear = Limpar
-a11y-builtin-add = Adicionar
-a11y-builtin-bell = Notificações
-a11y-builtin-menu = Menu
-a11y-builtin-more = Mais ações
-a11y-builtin-visibility = Mostrar/ocultar
 a11y-password-reveal = Mostrar ou ocultar a palavra-passe
 a11y-caps-lock-on = Caps Lock ativado
 notifications-title = Notificações
@@ -308,26 +296,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = Repor o valor predefinido
-
-# DropZone — anúncios da região «live» (leitores de ecrã). O singular e o
-# plural são escolhidos em Rust, não por uma expressão de seleção Fluent.
-# Ver en-US.ftl para o contexto completo e
-# crates/teksilo-widgets/src/drop_zone.rs.
-drop-zone-hover-file-one = Largar para adicionar 1 ficheiro
-drop-zone-hover-file-many = Largar para adicionar { $count } ficheiros
-drop-zone-hover-text = Largar para adicionar texto
-drop-zone-hover-link-one = Largar para adicionar 1 ligação
-drop-zone-hover-link-many = Largar para adicionar { $count } ligações
-drop-zone-hover-generic = Largar aqui
-drop-zone-hover-reject = Não é possível largar este item aqui
-drop-zone-added-file-one = 1 ficheiro adicionado
-drop-zone-added-file-many = { $count } ficheiros adicionados
-drop-zone-added-text = Texto adicionado
-drop-zone-added-link-one = 1 ligação adicionada
-drop-zone-added-link-many = { $count } ligações adicionadas
-drop-zone-rejected = Item não aceite
-
 # Widget ThemeSwitcher. Ver crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = Tema
 theme-switcher-light = Claro
@@ -498,7 +466,6 @@ dock-drop-here = Largue um painel aqui
 dock-missing-content = (conteúdo em falta)
 dock-more-panels = Outros painéis
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = Mostrar o menu
 tab-bar-scroll-left = Deslocar os separadores para a esquerda
 tab-bar-scroll-right = Deslocar os separadores para a direita
 tab-bar-scroll-up = Deslocar os separadores para cima

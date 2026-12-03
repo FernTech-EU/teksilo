@@ -446,12 +446,12 @@ ProgressBar and Spinner announce their labels whenever their page opens, ahead o
   - `pass1 catalog-b-indicators-open 'Down to Indicators, visit 4': '+58.2 ms ORCA SAYS (CUT): '60 %'', '+65.5 ms ORCA SAYS (CUT): 'Loading…'', '+117.1 ms ORCA SAYS: 'Indicators page tab.''`
   - `pass2 catalog-b-indicators-open visits 1 to 4: both labels cut on every visit, e.g. visit 2 '+85.8 ms ORCA SAYS (CUT): 'Loading…'', '+95.0 ms ORCA SAYS (CUT): '60 %''`
   - `pass1 catalog-b-text 'Down back to the Text tab': '+43.6 ms object:announcement [status bar] 'Use at least 8 characters'', '+80.9 ms ORCA SAYS (CUT): 'Use at least 8 characters''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/progress\_bar.rs:296-315; crates/teksilo-widgets/src/spinner.rs:191-199
+- **Where (`c198e4d1`):** crates/teksilo-widgets/src/progress\_bar.rs:296-315; crates/teksilo-widgets-controls/src/spinner.rs:191-199
 - **Evidence (`261a218f`):**
   - `indicators-open 'Down to Indicators, visit 1': '+85.2 ms object:announcement [progress bar] 'Loading…' text='Loading…'', '+96.0 ms object:announcement [progress bar] '60 %' text='60 %'', '+99.5 ms object:state-changed:focused 1 [page tab] 'Indicators''; Orca: ''Loading…' was cut by a stop 144 ms in (estimated)'`
   - `visits 2-4: '12:58:19.000324 EVENT MANAGER: Ignoring defunct object: [progress bar: 'Loading…']', '12:58:19.015176 EVENT MANAGER: Ignoring defunct object: [progress bar: '60 %']'`
   - `text census 'Down back to the Text tab': ann=['Use at least 8 characters'] with obs announced-from-defunct / orca-dropped-defunct`
-  - `crates/teksilo-widgets/src/progress_bar.rs:296-315 set_live(Live::Polite) in both states; crates/teksilo-widgets/src/spinner.rs:191-199 set_live(Live::Polite)`
+  - `crates/teksilo-widgets-controls/src/progress_bar.rs:296-315 set_live(Live::Polite) in both states; crates/teksilo-widgets-controls/src/spinner.rs:191-199 set_live(Live::Polite)`
   - `accesskit_atspi_common-0.20.0/src/adapter.rs:72-77; accesskit_windows-0.35.0/src/adapter.rs:255-262; accesskit_macos-0.27.0/src/event.rs:236-241`
   - `a1/catalog-b-indicators-open-20260925-132609-2993228 visit 1: '+56.6 ms object:announcement [progress bar] '60 %'', '+62.6 ms object:announcement [progress bar] 'Loading…'', '+63.5 ms object:state-changed:focused 1 [page tab] 'Indicators''; both cut`
   - `a2/catalog-b-indicators-open-20260925-132804-3085818: '13:28:22.037205 - EVENT MANAGER: Ignoring defunct object: [progress bar: 'Loading…']', '13:28:22.040191 - … [progress bar: '60 %']'`
@@ -753,7 +753,7 @@ ColorEdit's popover is an unnamed dialog, and opening it replays the ColorPicker
   - `same run orca-debug.out: '13:35:29.483073 - SPEECH OUTPUT: 'Cancel'', '13:35:29.602196 - NULL SPEECH: stop', '13:35:29.602274 - SPEECH OUTPUT: 'dialog'', '13:35:29.602305 - SPEECH OUTPUT: 'Color picker panel.''`
   - `tree-Space-opens-its-popover.txt: '[dialog] '' {active}' > '[panel] 'Color picker' {focusable}' > … '[push button] 'Cancel'', '[push button] 'Done''`
   - `v2 (…-134223-3836388) '13:42:39.616147 - SPEECH OUTPUT: 'dialog''; v3 (…-134316-3864100) '13:43:32.569075 - SPEECH OUTPUT: 'dialog''`
-  - `crates/teksilo-widgets/src/color_edit.rs:475-478 PopoverButton::new(trigger).content(picker).placement(..).dismiss_behavior(..) with no surface_name; crates/teksilo-widgets/src/popover_widget.rs:305-307 and 505-512 (surface_name 'Empty by default')`
+  - `crates/teksilo-widgets/src/color_edit.rs:475-478 PopoverButton::new(trigger).content(picker).placement(..).dismiss_behavior(..) with no surface_name; crates/teksilo-widgets-controls/src/popover_widget.rs:305-307 and 505-512 (surface_name 'Empty by default')`
 - **Reproduced:** 3 of 3 runs (v1, v2, v3)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Have ColorEdit pass its label (or 'Color picker') as the popover's surface\_name, or have PopoverButton label its dialog by the trigger (labelled\_by) whenever no name is given. Removing the live flag from the ColorPicker root (catalog-b-06) removes the flood here too.

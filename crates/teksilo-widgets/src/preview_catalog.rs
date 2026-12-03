@@ -42,7 +42,6 @@
 use teksilo_widgets_base::preview_catalog as base;
 mod collections;
 mod containers;
-mod controls;
 mod dialogs;
 mod fields;
 mod pickers;
@@ -53,7 +52,6 @@ mod pickers;
 pub(crate) fn __preview_anchor() {
     collections::__preview_anchor();
     containers::__preview_anchor();
-    controls::__preview_anchor();
     dialogs::__preview_anchor();
     fields::__preview_anchor();
     pickers::__preview_anchor();

@@ -661,7 +661,7 @@ impl<T: Clone + PartialEq + 'static> Widget for DropdownPanel<T> {
             };
             let search_input = crate::text_input::TextInput::new(query.clone())
                 .label(self.search_label.clone())
-                .placeholder(teksilo_i18n::tr_widget!(a11y_builtin_search()))
+                .placeholder(crate::icon_button::search_label())
                 .show_clear_button(true)
                 .active_descendant(self.highlight.node.clone())
                 .controls(self.list_box.clone())

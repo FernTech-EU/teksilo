@@ -50,6 +50,17 @@ by crate for clarity, not because crates version independently.
   `debug-traces` feature still turns the editors' traces on, so an application
   changes nothing. Its `#[doc(hidden)]` items are shared with the other widget
   crates and are not an API.
+- **`teksilo-widgets-controls`, the fourth crate split out of
+  `teksilo-widgets`.** It holds the self-contained interactive controls:
+  `Button`, `IconButton`, `CommandLinkButton`, `SplitButton`, the popover
+  buttons, `Checkbox`, `RadioButton`, `RadioGroup`, `RadioTile`,
+  `RadioTileGroup`, `Toggle`, `Slider`, `SegmentedControl`, `Link`, `Badge`,
+  `Avatar`, `ProgressBar`, `Spinner`, `Breadcrumb`, `Banner`, `DropZone` and
+  `DropTarget`, with their styles. `teksilo-widgets` re-exports it at the same
+  paths (`teksilo_widgets::button::Button`, `teksilo_widgets::Toggle`,
+  `teksilo_widgets::styles::RecipeButtonStyle`), so an application changes
+  nothing. Its `#[doc(hidden)]` items are shared with the other widget crates
+  and are not an API.
 
 ### Changed
 
@@ -63,6 +74,13 @@ by crate for clarity, not because crates version independently.
   enables `teksilo-widgets`' `telemetry` feature as well. The umbrella's
   `teksilo/telemetry` turns on both, as before.
 
+#### Themes
+
+- **`teksilo-theme-material3` depends on `teksilo-widgets-base` and
+  `teksilo-widgets-controls` instead of `teksilo-widgets`**: the card and
+  button styles it builds on are theirs, so an edit to another widget no
+  longer rebuilds it.
+
 #### Automation
 
 - **The type name of a widget of `teksilo-widgets-base` starts with
@@ -75,7 +93,10 @@ by crate for clarity, not because crates version independently.
   `teksilo_widgets_text::primitives::text_input_field::TextInputField`, and
   for `teksilo-widgets-editors`: a `RichTextEditor` is
   `teksilo_widgets_editors::rich_text::RichTextEditor`, a `CodeEditor`
-  `teksilo_widgets_editors::code_editor::widget::CodeEditor`.
+  `teksilo_widgets_editors::code_editor::widget::CodeEditor`, and for
+  `teksilo-widgets-controls`: a `Button` is
+  `teksilo_widgets_controls::button::Button`, a `Checkbox`
+  `teksilo_widgets_controls::checkbox::Checkbox`.
 
 #### Internationalization
 

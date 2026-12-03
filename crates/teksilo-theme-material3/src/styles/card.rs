@@ -14,7 +14,7 @@ use teksilo_core::build_context::BuildContext;
 use teksilo_core::signal::Prop;
 use teksilo_core::styles::{CardStyle, CardStyleConfig};
 use teksilo_core::widget_id::WidgetId;
-use teksilo_widgets::styles::RecipeCardStyle;
+use teksilo_widgets_base::styles::RecipeCardStyle;
 
 /// M3 medium corner radius for cards (dp).
 const M3_CARD_RADIUS: f32 = 12.0;

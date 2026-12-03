@@ -573,7 +573,7 @@ capture the drag depends on goes with them.
 
 When `Column::filterable(true)`, the header cell paints a small funnel
 glyph at the trailing end (just before the resize zone). Tapping it
-opens a [`Popover`](../crates/teksilo-widgets/src/popover_widget.rs) anchored to
+opens a [`Popover`](../crates/teksilo-widgets-controls/src/popover_widget.rs) anchored to
 the glyph; the popover content is a `TextInput` with a trailing clear
 `IconButton` that write the `filters_signal[col_id]` slot.
 

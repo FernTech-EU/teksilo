@@ -24,8 +24,6 @@ a11y-splitter-collapsed = Sbaleno
 a11y-splitter-expanded = Rozbaleno
 a11y-breadcrumb-current-page-value = aktuální stránka
 toolbar-more = Více
-segmented-control-more = Další možnosti
-breadcrumb-overflow = Zobrazit skrytou cestu
 a11y-title-bar-name = Záhlaví okna
 a11y-window-controls-name = Ovládací prvky okna
 a11y-window-minimize-name = Minimalizovat
@@ -36,16 +34,6 @@ a11y-stepper-indicator-strip-name = Kroky
 a11y-stepper-step-announcement = Krok { $n } z { $total }, { $title }
 a11y-stepper-content-name = Obsah kroku
 tab-close-tooltip = Zavřít kartu
-a11y-builtin-browse = Procházet
-a11y-builtin-expand = Zvětšit
-a11y-builtin-search = Hledat
-a11y-builtin-copy = Kopírovat
-a11y-builtin-clear = Vymazat
-a11y-builtin-add = Přidat
-a11y-builtin-bell = Oznámení
-a11y-builtin-menu = Nabídka
-a11y-builtin-more = Další akce
-a11y-builtin-visibility = Zobrazit nebo skrýt
 a11y-password-reveal = Zobrazit nebo skrýt heslo
 a11y-caps-lock-on = Caps Lock je zapnutý
 notifications-title = Oznámení
@@ -302,26 +290,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = Obnovit výchozí hodnotu
-
-# DropZone — hlášení oblasti „live“ pro čtečky obrazovky. Jednotné a množné
-# číslo vybírá Rust, nikoli Fluent, takže tvary s počtem jsou přeformulovány
-# tak, aby byly správné pro libovolný počet. Viz en-US.ftl pro úplný kontext
-# a crates/teksilo-widgets/src/drop_zone.rs.
-drop-zone-hover-file-one = Přetažením přidáte 1 soubor
-drop-zone-hover-file-many = Přetažením přidáte soubory (počet: { $count })
-drop-zone-hover-text = Přetažením přidáte text
-drop-zone-hover-link-one = Přetažením přidáte 1 odkaz
-drop-zone-hover-link-many = Přetažením přidáte odkazy (počet: { $count })
-drop-zone-hover-generic = Přetáhněte sem
-drop-zone-hover-reject = Tuto položku sem nelze přetáhnout
-drop-zone-added-file-one = Přidán 1 soubor
-drop-zone-added-file-many = Přidány soubory (počet: { $count })
-drop-zone-added-text = Přidán text
-drop-zone-added-link-one = Přidán 1 odkaz
-drop-zone-added-link-many = Přidány odkazy (počet: { $count })
-drop-zone-rejected = Položka nebyla přijata
-
 # Widget ThemeSwitcher. Viz crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = Motiv
 theme-switcher-light = Světlý
@@ -492,7 +460,6 @@ dock-drop-here = Sem přetáhněte panel
 dock-missing-content = (chybí obsah)
 dock-more-panels = Další panely
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = Zobrazit nabídku
 tab-bar-scroll-left = Posunout karty doleva
 tab-bar-scroll-right = Posunout karty doprava
 tab-bar-scroll-up = Posunout karty nahoru

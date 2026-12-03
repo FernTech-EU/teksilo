@@ -499,12 +499,12 @@ The Opacity slider inside the View options menu ignores the arrow keys, and is r
   - `pass2 menus-rich-menu 'End on the slider': +82.8 ms object:property-change:accessible-value [slider] 'Opacity' / +171.2 ms ORCA SAYS: '1'`
   - `pass1 verify-menus-rich-keys 'Page_Up on the slider': +18.4 ms object:property-change:accessible-value [slider] 'Opacity' / +25.6 ms ORCA SAYS: '0.77'`
   - `pass1 verify-menus-rich-keys 'Home on the slider': +22.4 ms ORCA SAYS: '0'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/slider.rs:350-356 (value bound at AccessibilityOnly), 800 and 844-860 (the published value is put on the step's grid)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/slider.rs:350-356 (value bound at AccessibilityOnly), 800 and 844-860 (the published value is put on the step's grid)
 - **Evidence (`261a218f`):**
   - `menus-rich-menu '== Tab 10 inside the menu': '+11.4 ms object:state-changed:focused 1 [slider] 'Opacity'', '+81.0 ms ORCA SAYS: 'Opacity horizontal slider 0.6499999761581421.''`
   - `'== Right on the slider (focus reached by Tab)': 'FAIL  a object:property-change:accessible-value event from [slider] '*'' / 'no object:property-change:accessible-value event from [slider] '*''; the act carried 0 events (3 of 3 Tab-route runs; the AT-SPI-focus route 4 of 4)`
   - `note (bridge, after the acts, r3 and r4): 'with the menu still open, the application holds the Opacity slider at 0.6499999761581421 (node: {... 'focused': True, ... 'numeric_value': 0.6499999761581421, 'role': 'Slider'})'`
-  - `crates/teksilo-widgets/src/slider.rs:592-618 (on_key), :445-452 (adjust_by_step), :791 (set_numeric_value(self.value.get() as f64))`
+  - `crates/teksilo-widgets-controls/src/slider.rs:592-618 (on_key), :445-452 (adjust_by_step), :791 (set_numeric_value(self.value.get() as f64))`
   - `verify-menus-rich-keys-20260925-133535-3547351 report, 'Tab to the embedded Theme combo box': '+10.1 ms object:property-change:accessible-value [slider] 'Opacity'', '+23.5 ms ORCA SAYS (CUT): '0''; orca-debug.out '13:36:43.475433 - SPEECH OUTPUT: '0''`
   - `same run: 'Enter on the embedded Previous button' pass 'the example ran 'Prev''; 'Space on the Pin toggle' '+30.8 ms object:state-changed:pressed 1 [toggle button] 'Pin (bistate)'', 'ORCA SAYS: 'pressed''`
   - `bridge note after the acts: "'label': 'Opacity', 'numeric_value': 0.0, 'role': 'Slider'"`

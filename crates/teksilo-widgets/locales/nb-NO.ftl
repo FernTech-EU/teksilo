@@ -24,8 +24,6 @@ a11y-splitter-collapsed = Skjult
 a11y-splitter-expanded = Utvidet
 a11y-breadcrumb-current-page-value = gjeldende side
 toolbar-more = Mer
-segmented-control-more = Flere alternativer
-breadcrumb-overflow = Vis skjult bane
 a11y-title-bar-name = Tittellinje for vinduet
 a11y-window-controls-name = Vinduskontroller
 a11y-window-minimize-name = Minimer
@@ -36,16 +34,6 @@ a11y-stepper-indicator-strip-name = Trinn
 a11y-stepper-step-announcement = Trinn { $n } av { $total }, { $title }
 a11y-stepper-content-name = Trinninnhold
 tab-close-tooltip = Lukk fane
-a11y-builtin-browse = Bla gjennom
-a11y-builtin-expand = Utvid
-a11y-builtin-search = Søk
-a11y-builtin-copy = Kopier
-a11y-builtin-clear = Tøm
-a11y-builtin-add = Legg til
-a11y-builtin-bell = Varsler
-a11y-builtin-menu = Meny
-a11y-builtin-more = Flere handlinger
-a11y-builtin-visibility = Vis eller skjul
 a11y-password-reveal = Vis eller skjul passord
 a11y-caps-lock-on = Caps Lock er på
 notifications-title = Varsler
@@ -303,26 +291,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = Tilbakestill til standardverdi
-
-# DropZone — meldinger i «live»-området for skjermlesere. Entall og
-# flertall velges i Rust, ikke med et Fluent select-uttrykk. Se
-# en-US.ftl for fullstendig kontekst og
-# crates/teksilo-widgets/src/drop_zone.rs.
-drop-zone-hover-file-one = Slipp for å legge til 1 fil
-drop-zone-hover-file-many = Slipp for å legge til { $count } filer
-drop-zone-hover-text = Slipp for å legge til tekst
-drop-zone-hover-link-one = Slipp for å legge til 1 lenke
-drop-zone-hover-link-many = Slipp for å legge til { $count } lenker
-drop-zone-hover-generic = Slipp her
-drop-zone-hover-reject = Dette elementet kan ikke slippes her
-drop-zone-added-file-one = 1 fil lagt til
-drop-zone-added-file-many = { $count } filer lagt til
-drop-zone-added-text = Tekst lagt til
-drop-zone-added-link-one = 1 lenke lagt til
-drop-zone-added-link-many = { $count } lenker lagt til
-drop-zone-rejected = Elementet ble ikke godtatt
-
 # Widgeten ThemeSwitcher. Se crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = Tema
 theme-switcher-light = Lyst
@@ -497,7 +465,6 @@ dock-drop-here = Slipp et panel her
 dock-missing-content = (innhold mangler)
 dock-more-panels = Andre paneler
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = Vis menyen
 tab-bar-scroll-left = Rull fanene til venstre
 tab-bar-scroll-right = Rull fanene til høyre
 tab-bar-scroll-up = Rull fanene opp

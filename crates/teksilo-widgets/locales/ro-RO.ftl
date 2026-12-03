@@ -24,8 +24,6 @@ a11y-splitter-collapsed = Restrâns
 a11y-splitter-expanded = Extins
 a11y-breadcrumb-current-page-value = pagina curentă
 toolbar-more = Mai multe
-segmented-control-more = Mai multe opțiuni
-breadcrumb-overflow = Afișare cale ascunsă
 a11y-title-bar-name = Bara de titlu a ferestrei
 a11y-window-controls-name = Controale fereastră
 a11y-window-minimize-name = Minimizare
@@ -36,16 +34,6 @@ a11y-stepper-indicator-strip-name = Pași
 a11y-stepper-step-announcement = Pasul { $n } din { $total }, { $title }
 a11y-stepper-content-name = Conținutul pasului
 tab-close-tooltip = Închidere filă
-a11y-builtin-browse = Răsfoire
-a11y-builtin-expand = Extindere
-a11y-builtin-search = Căutare
-a11y-builtin-copy = Copiere
-a11y-builtin-clear = Golire
-a11y-builtin-add = Adăugare
-a11y-builtin-bell = Notificări
-a11y-builtin-menu = Meniu
-a11y-builtin-more = Mai multe acțiuni
-a11y-builtin-visibility = Comutare vizibilitate
 a11y-password-reveal = Afișare sau ascundere parolă
 a11y-caps-lock-on = Caps Lock este activat
 notifications-title = Notificări
@@ -301,27 +289,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = Resetează la valoarea implicită
-
-# DropZone — anunțuri ale regiunii „live” pentru cititoarele de ecran.
-# Singularul și pluralul sunt alese în Rust, nu printr-o expresie de
-# selecție Fluent, așa că formele „many” sunt formulate ca număr după
-# substantiv, corect pentru orice valoare. Vezi en-US.ftl pentru contextul
-# complet și crates/teksilo-widgets/src/drop_zone.rs.
-drop-zone-hover-file-one = Plasați pentru a adăuga un fișier
-drop-zone-hover-file-many = Plasați pentru a adăuga fișiere ({ $count })
-drop-zone-hover-text = Plasați pentru a adăuga text
-drop-zone-hover-link-one = Plasați pentru a adăuga un link
-drop-zone-hover-link-many = Plasați pentru a adăuga linkuri ({ $count })
-drop-zone-hover-generic = Plasați aici
-drop-zone-hover-reject = Acest element nu poate fi plasat aici
-drop-zone-added-file-one = Un fișier adăugat
-drop-zone-added-file-many = Fișiere adăugate: { $count }
-drop-zone-added-text = Text adăugat
-drop-zone-added-link-one = Un link adăugat
-drop-zone-added-link-many = Linkuri adăugate: { $count }
-drop-zone-rejected = Element neacceptat
-
 # Widgetul ThemeSwitcher. Vezi crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = Temă
 theme-switcher-light = Luminoasă
@@ -497,7 +464,6 @@ dock-drop-here = Plasați un panou aici
 dock-missing-content = (conținut lipsă)
 dock-more-panels = Alte panouri
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = Afișează meniul
 tab-bar-scroll-left = Derulează filele spre stânga
 tab-bar-scroll-right = Derulează filele spre dreapta
 tab-bar-scroll-up = Derulează filele în sus

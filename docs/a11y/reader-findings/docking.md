@@ -301,7 +301,7 @@ Every dock's options button is announced as just 'More actions': the dock name s
   - `tree: '            [unknown] 'More actions: Explorer'' '              [push button] 'More actions' desc='More actions' {focusable}'`
   - `tree audit: 'unknown-role: [unknown] 'More actions: Explorer': a node whose role the adapter could not map' (also Search, Properties, Terminal, Problems, and 'More' x2)`
   - `docking-options-menu (3 of 3 runs): '       FAIL  Orca says one of ('Explorer',)' '             Orca said: 'More actions push button.''`
-  - ``source: crates/teksilo-widgets/src/docking/panel.rs:926-933 `PopoverIconButton::new(IconButton::more()...).access_label(lit!(format!("More actions: {}", ...)))`; crates/teksilo-widgets/src/popover_widget.rs:946-951 PopoverWidget::accessibility is empty ('No AT presence of our own'); crates/teksilo-widgets/src/toolbar.rs:335-339 same pattern for dropdown actions``
+  - ``source: crates/teksilo-widgets/src/docking/panel.rs:926-933 `PopoverIconButton::new(IconButton::more()...).access_label(lit!(format!("More actions: {}", ...)))`; crates/teksilo-widgets-controls/src/popover_widget.rs:946-951 PopoverWidget::accessibility is empty ('No AT presence of our own'); crates/teksilo-widgets/src/toolbar.rs:335-339 same pattern for dropdown actions``
   - `V/tabwalk-docking-20260925-144956-1025820: Tab 11 '+179.4 ms ORCA SAYS: 'More actions push button.'' (same at 14, 20, 25, 28)`
   - `V/tree-docking-20260925-144935-1016128 audit: 'unknown-role: [unknown] 'More actions: Explorer'' (and Search, Properties, Terminal, Problems, 'More' x2)`
 - **Reproduced:** deterministic (tabwalk plus 3 of 3 options-menu runs)
@@ -589,7 +589,7 @@ A dock's options menu (and a submenu) is silent on every opening after the first
   - `V/verify-docking-menu-reopen-20260925-145320-1078635 and -145444-1078635: time 1 spoken ('+188.9 ms ORCA SAYS: 'menu.'', '+157.8 ms ORCA SAYS: 'menu.''), times 2 and 3 'FAIL  Orca says 'menu'' and 'FAIL  Orca says 'More actions''`
   - `control: the same runs, 'Shift+F10: rail context menu, time 2' '+167.3 ms ORCA SAYS: 'menu.'' (3 of 3 spoken)`
   - `V/verify-docking-submenu-routes-20260925-144653-932995: 'AT-SPI click on the Move to side row' '+50.6 ms object:state-changed:focused 1 [menu] ''' '14:47:18.892664 EVENT MANAGER: Ignoring defunct object: [menu]' (also in -145103: 14:51:29.426789)`
-  - `source: crates/teksilo-widgets/src/popover_widget.rs:672 ctx.add_deferred(...) once, :686 ctx.set_dormant(content_id), :695 ctx.visible_when(content_id, self.popover_open.clone())`
+  - `source: crates/teksilo-widgets-controls/src/popover_widget.rs:672 ctx.add_deferred(...) once, :686 ctx.set_dormant(content_id), :695 ctx.visible_when(content_id, self.popover_open.clone())`
 - **Reproduced:** 3 of 3 runs (options menu, openings 2 and 3 silent every time); reopened submenu dropped in 2 of 3 submenu-routes runs by Orca's log
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Same as docking-01: nodes of a subtree that goes dormant and comes back need AccessKit ids they have never had (a per-activation generation in the node id). Otherwise rebuild the popover content on every open, as the context menu already does.

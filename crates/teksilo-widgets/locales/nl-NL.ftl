@@ -24,8 +24,6 @@ a11y-splitter-collapsed = Samengevouwen
 a11y-splitter-expanded = Uitgevouwen
 a11y-breadcrumb-current-page-value = huidige pagina
 toolbar-more = Meer
-segmented-control-more = Meer opties
-breadcrumb-overflow = Verborgen pad tonen
 a11y-title-bar-name = Titelbalk van het venster
 a11y-window-controls-name = Vensterknoppen
 a11y-window-minimize-name = Minimaliseren
@@ -36,16 +34,6 @@ a11y-stepper-indicator-strip-name = Stappen
 a11y-stepper-step-announcement = Stap { $n } van { $total }, { $title }
 a11y-stepper-content-name = Inhoud van de stap
 tab-close-tooltip = Tabblad sluiten
-a11y-builtin-browse = Bladeren
-a11y-builtin-expand = Vergroten
-a11y-builtin-search = Zoeken
-a11y-builtin-copy = Kopiëren
-a11y-builtin-clear = Wissen
-a11y-builtin-add = Toevoegen
-a11y-builtin-bell = Meldingen
-a11y-builtin-menu = Menu
-a11y-builtin-more = Meer acties
-a11y-builtin-visibility = Zichtbaarheid in- of uitschakelen
 a11y-password-reveal = Wachtwoord tonen of verbergen
 a11y-caps-lock-on = Caps Lock staat aan
 notifications-title = Meldingen
@@ -308,24 +296,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = Standaardwaarde herstellen
-
-# DropZone — aankondigingen in de live-regio (schermlezers). Zie en-US.ftl
-# voor de volledige context en crates/teksilo-widgets/src/drop_zone.rs.
-drop-zone-hover-file-one = Neerzetten om 1 bestand toe te voegen
-drop-zone-hover-file-many = Neerzetten om { $count } bestanden toe te voegen
-drop-zone-hover-text = Neerzetten om tekst toe te voegen
-drop-zone-hover-link-one = Neerzetten om 1 koppeling toe te voegen
-drop-zone-hover-link-many = Neerzetten om { $count } koppelingen toe te voegen
-drop-zone-hover-generic = Hier neerzetten
-drop-zone-hover-reject = Dit item kan hier niet worden neergezet
-drop-zone-added-file-one = 1 bestand toegevoegd
-drop-zone-added-file-many = { $count } bestanden toegevoegd
-drop-zone-added-text = Tekst toegevoegd
-drop-zone-added-link-one = 1 koppeling toegevoegd
-drop-zone-added-link-many = { $count } koppelingen toegevoegd
-drop-zone-rejected = Item niet geaccepteerd
-
 # Widget ThemeSwitcher. Zie crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = Thema
 theme-switcher-light = Licht
@@ -491,7 +461,6 @@ dock-drop-here = Zet hier een paneel neer
 dock-missing-content = (inhoud ontbreekt)
 dock-more-panels = Andere panelen
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = Menu tonen
 tab-bar-scroll-left = Tabbladen naar links schuiven
 tab-bar-scroll-right = Tabbladen naar rechts schuiven
 tab-bar-scroll-up = Tabbladen omhoog schuiven

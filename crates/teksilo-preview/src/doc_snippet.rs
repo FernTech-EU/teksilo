@@ -14,7 +14,7 @@
 //! ```ignore
 //! use teksilo_preview::doc_snippet;
 //!
-//! doc_snippet!("crates/teksilo-widgets/src/banner.rs", {
+//! doc_snippet!("crates/teksilo-widgets-controls/src/banner.rs", {
 //!     Box::new(Banner::info(lit!("Your trial ends in 3 days.")))
 //! });
 //! ```
@@ -64,7 +64,7 @@ pub fn iter_doc_snippets() -> impl Iterator<Item = &'static DocSnippet> {
 /// Register a documentation image subject for a widget source file.
 ///
 /// ```ignore
-/// doc_snippet!("crates/teksilo-widgets/src/banner.rs", { Box::new(Banner::info(lit!("Hi"))) });
+/// doc_snippet!("crates/teksilo-widgets-controls/src/banner.rs", { Box::new(Banner::info(lit!("Hi"))) });
 /// doc_snippet!("crates/teksilo-widgets/src/log_view.rs", size = (620.0, 220.0), { Box::new(v) });
 /// ```
 #[macro_export]

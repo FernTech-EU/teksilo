@@ -27,8 +27,8 @@ debug-traces = ["teksilo-widgets-editors/debug-traces"]
 # enabled. Standard production builds and headless tests ignore it.
 preview = [
     "dep:teksilo-preview",
-    "dep:inventory",
     "teksilo-widgets-base/preview",
+    "teksilo-widgets-controls/preview",
 ]
 # Telemetry support. Gates the `PrivacySettings` widget (the only
 # widget that binds to `teksilo-telemetry` types) and its `serde_json`
@@ -45,6 +45,9 @@ teksilo-widgets-text = { workspace = true }
 # The multi-line document editors. Their public modules are re-exported at
 # their paths of before the split.
 teksilo-widgets-editors = { workspace = true }
+# The self-contained interactive controls. Their public modules are
+# re-exported at their paths of before the split.
+teksilo-widgets-controls = { workspace = true }
 teksilo-core = { workspace = true }
 teksilo-data = { workspace = true }
 # `notification::archive` uses `PersistedListModel` for the persistent
@@ -76,9 +79,6 @@ serde_json = { workspace = true, optional = true }
 # behind it are macOS-target-only, so non-macOS builds pay nothing.
 teksilo-platform = { workspace = true, features = ["file-dialog", "native-menu"] }
 teksilo-preview = { workspace = true, optional = true }
-# The `SampleActions` the base's Card catalog entry shows are submitted from
-# `preview_catalog/controls.rs`.
-inventory = { workspace = true, optional = true }
 # `open` powers rich-tooltip links that point at real URLs
 # (http, https, mailto, file paths, …). Small, pure-Rust, no deps
 # on GUI toolkits — just spawns the OS default handler.

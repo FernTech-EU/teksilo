@@ -72,13 +72,13 @@ The Settings tab crashes the app in every debug build: a PrivacySettings Toggle 
   - `pass2 catalog-c-settings-open 'Down arrow from Touch to Settings': +182.4 ms object:state-changed:focused 1 [page tab] 'Settings' / +234.3 ms ORCA SAYS: 'Settings page tab.' / pass the application is still running`
   - `pass1 fix-settings-crash-consent 'Tab to the first consent switch': +72.7 ms object:state-changed:focused 1 [toggle button] 'Anonymous usage metrics' / +276.0 ms ORCA SAYS: 'Anonymous usage metrics toggle button not pressed.' / pass the tree holds [toggle button] 'Crash reports' / pass the tree holds [toggle button] 'Feature flags'`
   - `pass2 fix-settings-crash-consent 'Tab to the first consent switch': +100.7 ms object:state-changed:focused 1 [toggle button] 'Anonymous usage metrics' / +466.6 ms ORCA SAYS: 'Anonymous usage metrics toggle button not pressed.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/privacy\_settings.rs:438-439; crates/teksilo-widgets/src/toggle.rs:445-450
+- **Where (`c198e4d1`):** crates/teksilo-widgets/src/privacy\_settings.rs:438-439; crates/teksilo-widgets-controls/src/toggle.rs:445-450
 - **Evidence (`261a218f`):**
-  - `app.log: thread 'main' (2545233) panicked at crates/teksilo-widgets/src/toggle.rs:449:9:`
+  - `app.log: thread 'main' (2545233) panicked at crates/teksilo-widgets-controls/src/toggle.rs:449:9:`
   - `app.log: Toggle is missing an accessible label, screen readers will announce "switch" with no context. Call .label(...) when constructing the widget.`
   - `launch: +2990.3 ms object:children-changed:remove [application] 'widget-catalog' -> [frame] ''`
   - `launch: +3021.5 ms object:state-changed:defunct 1 [frame] ''`
-  - `settings-open, act 'Down arrow from Touch to Settings': COULD NOT RUN:  the application exited (101); app.log: thread 'main' (2845691) panicked at crates/teksilo-widgets/src/toggle.rs:449:9:`
+  - `settings-open, act 'Down arrow from Touch to Settings': COULD NOT RUN:  the application exited (101); app.log: thread 'main' (2845691) panicked at crates/teksilo-widgets-controls/src/toggle.rs:449:9:`
   - `crates/teksilo-widgets/src/privacy_settings.rs:436-437: let toggle_id = ctx.add(Toggle::new(signal).enabled(enabled)); ctx.access_labelled_by(toggle_id, label_id); (no .labelled_externally(), which toggle.rs:139-160 documents for exactly this case)`
   - `git log -S 'access_labelled_by(toggle_id': introduced by 3a1d372a feat(a11y): text ranges on every label`
   - `catalog-c-settings-launch-20260925-132927-3163104/report.txt: +2391.5 ms object:children-changed:remove [application] 'widget-catalog' -> [frame] ''; +2425.0 ms object:state-changed:defunct 1 [frame] ''`
@@ -282,7 +282,7 @@ A popover with no focusable content takes focus on an unnamed, role-less wrapper
   - `orca-debug.out 13:13:13.664324 - FOCUS MANAGER: Changing locus of focus from [push button: 'Anchor'] to [unknown]. Notify: True`
   - `orca-debug.out 13:13:13.705399 - SPEECH GENERATOR: Results for [unknown] are pauses only`
   - `tree: [unknown] '' {focusable,focused} > [dialog] '' > [label] 'Popover content' / [label] 'Click outside to dismiss.'`
-  - `crates/teksilo-widgets/src/popover_widget.rs:683-684 (let focus_id = content_id;) and 569-651 (PopoverBody, no accessibility())`
+  - `crates/teksilo-widgets-controls/src/popover_widget.rs:683-684 (let focus_id = content_id;) and 569-651 (PopoverBody, no accessibility())`
   - `catalog-c-overlays-dialogs-20260925-133059-3247045: +79.8 ms object:children-changed:add [panel] '' -> [unknown] '' / +81.3 ms object:state-changed:focused 1 [unknown] '' (no ORCA SAYS)`
   - `orca-debug.out 13:31:10.156759 - SPEECH GENERATOR: Results for [unknown] are pauses only`
   - `tree-Space-on-Anchor--popover-.txt: [unknown] '' {focusable,focused} > [dialog] '' > [label] 'Popover content' / [label] 'Click outside to dismiss.'`
@@ -413,7 +413,7 @@ Snackbar with a custom Button trigger: a screen reader's activation of the focus
   - `act 'AT-SPI click on the focused Show snackbar': == harness:action click [push button] 'Show snackbar' / FAIL some announcement reaches the bus: no object:announcement in the act`
   - `launch tree: [push button] 'File saved successfully' (states enabled, sensitive, no focusable; actions click) > [push button] 'Show snackbar' {focusable}`
   - `earlier run: AT-SPI click on [push button] 'File saved successfully' -> +67.5 ms object:announcement [notification] 'Snackbar'`
-  - `crates/teksilo-widgets/src/button.rs:454-464 (Click -> act_access -> Handled); crates/teksilo-widgets/src/snackbar.rs:475-500 (on_access_activate on the OverlayTrigger's own node, .name(label))`
+  - `crates/teksilo-widgets-controls/src/button.rs:454-464 (Click -> act_access -> Handled); crates/teksilo-widgets/src/snackbar.rs:475-500 (on_access_activate on the OverlayTrigger's own node, .name(label))`
   - `verify-catalog-c-notices-20260925-133807-3691376: 'AT-SPI click on the focused inner Show snackbar button': no announcement / 'AT-SPI click on the outer trigger node': +69.1 ms object:announcement [notification] 'Snackbar' / +78.8 ms ORCA SAYS: 'Snackbar'`
   - `tree-launch.txt: [push button] 'File saved successfully' > [push button] 'Show snackbar' {focusable}`
 - **Reproduced:** 5 of 5 runs; deterministic
@@ -828,11 +828,11 @@ Slider value changes from the keyboard are not published until some other event 
 - **Evidence (`c198e4d1`):**
   - `pass1 catalog-c-touch 'Right on the slider': +45.0 ms object:property-change:accessible-value [slider] 'Value' / +65.1 ms ORCA SAYS: '41'`
   - `pass2 catalog-c-touch 'Right on the slider': +39.5 ms object:property-change:accessible-value [slider] 'Value' / +48.1 ms ORCA SAYS: '41'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/slider.rs:342-360 (the value bound at BindingLevel::AccessibilityOnly), 794
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/slider.rs:342-360 (the value bound at BindingLevel::AccessibilityOnly), 794
 - **Evidence (`261a218f`):**
   - `act 'Right on the slider': FAIL the slider's new value reaches the bus: no accessible-value change on a slider in the act / FAIL Orca says '41'`
   - `act 'Tab to the splitter handle': +50.5 ms object:property-change:accessible-value [slider] 'Value' / +60.6 ms object:state-changed:focused 1 [separator] 'Splitter divider' / +72.8 ms ORCA SAYS (CUT): '41'`
-  - `crates/teksilo-widgets/src/slider.rs:786-799 (accessibility reads self.value.get()); grep 'AccessibilityOnly' finds no binding in slider.rs`
+  - `crates/teksilo-widgets-controls/src/slider.rs:786-799 (accessibility reads self.value.get()); grep 'AccessibilityOnly' finds no binding in slider.rs`
   - `catalog-c-touch-20260925-132932-3164675 'Right on the slider': FAIL no accessible-value change on a slider / 'Tab to the splitter handle': +43.8 ms object:property-change:accessible-value [slider] 'Value' / +48.8 ms focused 1 [separator] / +85.5 ms ORCA SAYS (CUT): '41'`
 - **Reproduced:** 4 of 4 runs (3 current touch runs plus 1 earlier with two Right presses, both unpublished)
 - **Verification:** confirmed. Reproduced: 3 of 3 touch runs
@@ -979,7 +979,7 @@ Each DropZone's empty live status label emits an empty announcement at launch
 - **Evidence (`261a218f`):**
   - `13:10:41.920283 object:announcement [label] '' text='' path /org/a11y/atspi/accessible/0/79228404074377982820122361856`
   - `13:10:41.932532 object:announcement [label] '' text='' path /org/a11y/atspi/accessible/0/79228403742336589493350432768`
-  - `crates/teksilo-widgets/src/drop_zone.rs:385-392 (TextWidget::new(lit!(String::new())).access_live(Live::Polite))`
+  - `crates/teksilo-widgets-controls/src/drop_zone.rs:385-392 (TextWidget::new(lit!(String::new())).access_live(Live::Polite))`
   - `catalog-c-dragdrop-20260925-133326-3402266: FAIL no empty announcement reached the bus; launch observed announced-before-focus x2`
 - **Reproduced:** 3 of 3 launches on the tab (tree, dragdrop, dragdrop-tabwalk)
 - **Verification:** confirmed. Reproduced: 2 of 2 dragdrop runs + 1 of 1 walk

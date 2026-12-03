@@ -403,7 +403,7 @@ impl Widget for SearchField {
         let placeholder = self
             .placeholder
             .clone()
-            .unwrap_or_else(|| teksilo_i18n::tr_widget!(a11y_builtin_search()));
+            .unwrap_or_else(crate::icon_button::search_label);
         let on_submit = self.on_submit.clone();
         let on_select = self.on_select.clone();
         let text_signal = self.text.clone();

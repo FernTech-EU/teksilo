@@ -96,7 +96,7 @@ Toggling a row's Checkbox (Space, or a screen reader's own AT-SPI click) never r
   - `pass1 collections-tree-nav 'Space: check the leaf': +15.0 ms object:state-changed:checked 1 [check box] 'Teksilo', +15.1 ms object:state-changed:indeterminate 1 [check box] 'Projects'`
   - `pass2 collections-tree-nav 'Space: check the leaf': +15.6 ms object:state-changed:checked 1 [check box] 'Teksilo'`
   - `pass1 verify-collections-tree-levels 'Space on Pictures (a branch with a tristate box)': +12.4 ms object:state-changed:checked 1 [check box] 'Pictures'; 'nothing pressed, 3 s later': pass the [check box] 'Pictures' in the tree is checked`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/checkbox.rs:389-396 (check state bound at AccessibilityOnly), :653-676 (accessibility reads check\_state at walk time)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/checkbox.rs:389-396 (check state bound at AccessibilityOnly), :653-676 (accessibility reads check\_state at walk time)
 - **Evidence (`261a218f`):**
   - `run collections-listview-checkbox-20260925-131012-2411115: '== Space: check row 2' -> 'FAIL  a object:state-changed:checked event from [check box] 'Item 2'' / 'no object:state-changed:checked event from [check box] 'Item 2''`
   - `same run '== nothing pressed, 3 s later' -> 'FAIL  the [check box] 'Item 2' in the tree is checked' / '[check box] 'Item 2' desc=None states=['checkable', 'enabled', 'focusable', 'sensitive', 'showing', 'visible']'`
@@ -104,9 +104,9 @@ Toggling a row's Checkbox (Space, or a screen reader's own AT-SPI click) never r
   - `same run, next act '== Down: the next update after the AT-SPI click': '+42.0 ms object:state-changed:checked 1 [check box] 'Item 4''`
   - `pass-1 run ...130316-2120779 tree after 'Up and Space again: uncheck row 2': '[check box] 'Item 2' {checkable,checked,focusable}' (model already unchecked)`
   - `run collections-tree-nav-20260925-131115-2411115 '== Space: check the leaf': events: [] ; 'FAIL  the [check box] 'Teksilo' in the tree is checked'`
-  - `crates/teksilo-widgets/src/checkbox.rs:644-667 accessibility() reads self.check_state() at walk time; checkbox.rs binds nothing at BindingLevel::AccessibilityOnly (the check state feeds only the style body's repaint via style_state, checkbox.rs:383)`
+  - `crates/teksilo-widgets-controls/src/checkbox.rs:644-667 accessibility() reads self.check_state() at walk time; checkbox.rs binds nothing at BindingLevel::AccessibilityOnly (the check state feeds only the style body's repaint via style_state, checkbox.rs:383)`
   - `toggle paths that only set the signal: checkbox.rs:566-579 (AccessAction Click), checkbox.rs:600-612 (set_keyboard_toggle, used by the data views' Space)`
-  - `contrast crates/teksilo-widgets/src/icon_button.rs:656 toggled.bind_to(self_id, registry, BindingLevel::AccessibilityOnly)`
+  - `contrast crates/teksilo-widgets-controls/src/icon_button.rs:656 toggled.bind_to(self_id, registry, BindingLevel::AccessibilityOnly)`
   - `collections-listview-checkbox-20260925-133312-3310470: tree-Space--check-row-2.txt line 26 '[check box] 'Item 2' {checkable,focusable}'; tree-Down--the-next-update.txt line 26 '[check box] 'Item 2' {checkable,checked,focusable}' with no checked event in that act (row rebuilt, 'defunct 1 [check box] 'Item 2'')`
   - `same run tree-Up-and-Space-again--uncheck-row-2.txt '[check box] 'Item 2' {checkable,checked,focusable}' after Space unchecked it`
   - `same run 'Down: the next update after the AT-SPI click': '+35.0 ms object:state-changed:checked 1 [check box] 'Item 4''`
@@ -541,7 +541,7 @@ Row internals clutter the exported tree: a nameful 'unknown'-role node per row, 
   - `pass2 collections-listview-arrows 'Down: second row (a checkbox row)': grandchild [check box] 'Item 2' desc=None states=['checkable', 'enabled', 'focusable', 'sensitive', 'showing', 'visible'] attrs={'setsize': '200'}`
   - `pass1 collections-feed audit at 'Tab into the feed': unknown-role [unknown] '#1' ... 'a node whose role the adapter could not map'`
   - `pass1 collections-listview-cursor 'Tab out of the list': focus goes to [combo box] 'Theme', not into a row's check box`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/standard\_item.rs:916-935 (no role; AccessNodeBuilder defaults to Role::Unknown, crates/teksilo-core/src/accessibility.rs:476); crates/teksilo-widgets/src/checkbox.rs:592 .focusable(true); accesskit\_atspi\_common-0.21.0/src/node.rs:399-403 size\_of\_set() walks up from any node
+- **Where (`c198e4d1`):** crates/teksilo-widgets/src/standard\_item.rs:916-935 (no role; AccessNodeBuilder defaults to Role::Unknown, crates/teksilo-core/src/accessibility.rs:476); crates/teksilo-widgets-controls/src/checkbox.rs:592 .focusable(true); accesskit\_atspi\_common-0.21.0/src/node.rs:399-403 size\_of\_set() walks up from any node
 - **Evidence (`261a218f`):**
   - `'child [unknown] 'Item 1' desc='Item #1 · category' states=['enabled', 'sensitive', 'showing', 'visible'] attrs={'setsize': '200'}'`
   - `'grandchild [check box] 'Item 2' desc=None states=['checkable', 'enabled', 'focusable', 'sensitive', 'showing', 'visible'] attrs={'setsize': '200'}'`

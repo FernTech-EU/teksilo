@@ -308,7 +308,7 @@ The ChartStyle and chart-kind toggles say the selected option is 'not selected'
   - `tabwalk-chart-demo-20260925-135407-4053592/report.txt 'Tab 3': 'object:state-changed:focused 1 [radio button] 'Default'', 'ORCA SAYS: 'Default.'', 'ORCA SAYS: 'not selected radio button''`
   - `charts-style-toggle-20260925-141053-145354 'Right: Gradient theme': 'object:state-changed:selected 1 [radio button] 'Gradient theme'', 'SAYS: 'Gradient theme.'', 'SAYS: 'not selected radio button''`
   - `tree-launch.txt: '[radio button] 'Default' {selectable,selected}' (no checked)`
-  - `crates/teksilo-widgets/src/segmented_control/cell.rs:285-287 builder.set_role(RadioButton); builder.set_selected(self.selected.get() == self.index) with no set_toggled`
+  - `crates/teksilo-widgets-controls/src/segmented_control/cell.rs:285-287 builder.set_role(RadioButton); builder.set_selected(self.selected.get() == self.index) with no set_toggled`
   - `verify-charts-quiet-bar-20260925-144821-978687 'Right: Paused': 'ORCA SAYS: 'Paused.'' then 'not selected radio button'; tree-launch.txt '[radio button] 'Bars' {selectable,selected}', '[radio button] 'Default' {selectable,selected}'`
   - `verify-charts-reshown-visited-20260925-145257-1104833 'Shift+Tab to the style toggle, Right: Gradient theme': 'Gradient theme.', 'not selected radio button'`
 - **Reproduced:** deterministic: every run (16)
@@ -454,7 +454,7 @@ The example's segmented controls have no group name; 'Feed', 'Rollup bucket' and
 - **Evidence (`261a218f`):**
   - `tree-launch.txt: '[panel] '' {focusable}' parent of each radio-button set; '[label] 'Feed'', '[label] 'Rollup bucket'', '[label] 'fn'' as siblings`
   - `examples/chart_demo/src/main.rs:535-553 and 804-810 SegmentedControl::indexed(...).segments(...) with no .label(...) / .access_label(...)`
-  - `crates/teksilo-widgets/src/segmented_control.rs:1360-1363 names the RadioGroup from its label when one is given`
+  - `crates/teksilo-widgets-controls/src/segmented_control.rs:1360-1363 names the RadioGroup from its label when one is given`
 - **Reproduced:** deterministic
 - **Verification:** confirmed. Reproduced: deterministic (tree)
 - **Fix idea:** Give each SegmentedControl a label (SegmentedControl's label / .access\_label(tr!(...))).

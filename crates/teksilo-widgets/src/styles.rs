@@ -13,9 +13,8 @@
 //! any themable widget.
 
 // The recipes of `teksilo-widgets-base`, at their paths of before the split:
-// the modules rendered here, the flat names listed as re-exports of them (see
-// `primitives`), and the base's shared palette helper for this crate's recipes.
-pub(crate) use teksilo_widgets_base::styles::window_resolution_colors;
+// the modules rendered here and the flat names listed as re-exports of them
+// (see `primitives`).
 #[doc(no_inline)]
 pub use teksilo_widgets_base::styles::{
     CardRecipe, DialogRecipe, MenuItemRecipe, PanelRecipe, PopoverRecipe, RecipeCardStyle,
@@ -39,67 +38,53 @@ pub use teksilo_widgets_text::styles::{recipe_text_input_style, recipe_text_sele
 pub use teksilo_widgets_editors::styles::RecipeRichTextEditorStyle;
 #[doc(inline)]
 pub use teksilo_widgets_editors::styles::recipe_rich_text_editor_style;
+// The recipes of `teksilo-widgets-controls`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_controls::styles::{
+    AvatarRecipe, BadgeRecipe, BannerRecipe, CheckboxRecipe, DropTargetRecipe, DropZoneRecipe,
+    IconButtonRecipe, LinkRecipe, ProgressBarRecipe, RADIO_TILE_CORNER_RADIUS,
+    RADIO_TILE_VERTICAL_ROW_HEIGHT, RadioRecipe, RadioTileRecipe, RecipeAvatarStyle,
+    RecipeBadgeStyle, RecipeBannerStyle, RecipeButtonStyle, RecipeCheckboxStyle,
+    RecipeDropTargetStyle, RecipeDropZoneStyle, RecipeIconButtonStyle, RecipeLinkStyle,
+    RecipeProgressBarStyle, RecipeRadioStyle, RecipeRadioTileStyle, RecipeSegmentedControlStyle,
+    RecipeSliderStyle, RecipeSplitButtonStyle, RecipeToggleStyle, SegmentedControlRecipe,
+    SliderRecipe, ToggleRecipe,
+};
+#[doc(inline)]
+pub use teksilo_widgets_controls::styles::{
+    recipe_avatar_style, recipe_badge_style, recipe_banner_style, recipe_button_style,
+    recipe_checkbox_style, recipe_drop_target_style, recipe_drop_zone_style,
+    recipe_icon_button_style, recipe_link_style, recipe_progress_bar_style, recipe_radio_style,
+    recipe_radio_tile_style, recipe_segmented_control_style, recipe_slider_style,
+    recipe_split_button_style, recipe_toggle_style,
+};
 
-pub mod recipe_avatar_style;
-pub mod recipe_badge_style;
-pub mod recipe_banner_style;
-pub mod recipe_button_style;
 pub mod recipe_calendar_style;
-pub mod recipe_checkbox_style;
 pub mod recipe_color_picker_style;
 pub mod recipe_combo_box_style;
 pub mod recipe_date_edit_style;
-pub mod recipe_drop_target_style;
-pub mod recipe_drop_zone_style;
 pub mod recipe_grid_view_style;
-pub mod recipe_icon_button_style;
-pub mod recipe_link_style;
 pub mod recipe_list_container_style;
-pub mod recipe_progress_bar_style;
-pub mod recipe_radio_style;
-pub mod recipe_radio_tile_style;
 pub mod recipe_search_field_style;
-pub mod recipe_segmented_control_style;
-pub mod recipe_slider_style;
 pub mod recipe_snackbar_style;
 pub mod recipe_spin_box_style;
-pub mod recipe_split_button_style;
 pub mod recipe_splitter_style;
 pub mod recipe_standard_item_style;
 pub mod recipe_tab_style;
 pub mod recipe_table_style;
 pub mod recipe_toast_style;
-pub mod recipe_toggle_style;
 
-pub use recipe_avatar_style::{AvatarRecipe, RecipeAvatarStyle};
-pub use recipe_badge_style::{BadgeRecipe, RecipeBadgeStyle};
-pub use recipe_banner_style::{BannerRecipe, RecipeBannerStyle};
-pub use recipe_button_style::RecipeButtonStyle;
 pub use recipe_calendar_style::{CalendarRecipe, RecipeCalendarStyle};
-pub use recipe_checkbox_style::{CheckboxRecipe, RecipeCheckboxStyle};
 pub use recipe_color_picker_style::{ColorPickerRecipe, RecipeColorPickerStyle};
 pub use recipe_combo_box_style::{ComboBoxRecipe, RecipeComboBoxStyle};
 pub use recipe_date_edit_style::{DateEditRecipe, RecipeDateEditStyle};
-pub use recipe_drop_target_style::{DropTargetRecipe, RecipeDropTargetStyle};
-pub use recipe_drop_zone_style::{DropZoneRecipe, RecipeDropZoneStyle};
 pub use recipe_grid_view_style::RecipeGridViewStyle;
-pub use recipe_icon_button_style::{IconButtonRecipe, RecipeIconButtonStyle};
-pub use recipe_link_style::{LinkRecipe, RecipeLinkStyle};
 pub use recipe_list_container_style::RecipeListContainerStyle;
-pub use recipe_progress_bar_style::{ProgressBarRecipe, RecipeProgressBarStyle};
-pub use recipe_radio_style::{RadioRecipe, RecipeRadioStyle};
-pub use recipe_radio_tile_style::{
-    RADIO_TILE_CORNER_RADIUS, RADIO_TILE_VERTICAL_ROW_HEIGHT, RadioTileRecipe, RecipeRadioTileStyle,
-};
 pub use recipe_search_field_style::{RecipeSearchFieldStyle, SearchFieldRecipe};
-pub use recipe_segmented_control_style::{RecipeSegmentedControlStyle, SegmentedControlRecipe};
-pub use recipe_slider_style::{RecipeSliderStyle, SliderRecipe};
 pub use recipe_snackbar_style::{RecipeSnackbarStyle, SnackbarRecipe};
 pub use recipe_spin_box_style::RecipeSpinBoxStyle;
-pub use recipe_split_button_style::RecipeSplitButtonStyle;
 pub use recipe_splitter_style::{RecipeSplitterStyle, SplitterRecipe};
 pub use recipe_standard_item_style::{RecipeStandardItemStyle, StandardItemRecipe};
 pub use recipe_tab_style::{RecipeTabStyle, TabRecipe};
 pub use recipe_table_style::{RecipeTableStyle, TableRecipe};
 pub use recipe_toast_style::{RecipeToastStyle, ToastRecipe};
-pub use recipe_toggle_style::{RecipeToggleStyle, ToggleRecipe};

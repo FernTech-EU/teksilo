@@ -1324,7 +1324,7 @@ rot within a couple of packages while the verdicts stay true.
 | [`password_field.rs`](../../crates/teksilo-widgets/src/password_field.rs) | starts a hold-to-reveal | The gesture *is* "while held". There is nothing to defer. |
 | [`grid_view/body_pane.rs`](../../crates/teksilo-widgets/src/grid_view/body_pane.rs), [`list_view/body_pane.rs`](../../crates/teksilo-widgets/src/list_view/body_pane.rs), [`tree_view/body_pane.rs`](../../crates/teksilo-widgets/src/tree_view/body_pane.rs), [`table_view/body_pane.rs`](../../crates/teksilo-widgets/src/table_view/body_pane.rs), [`tree_table_view/body_pane.rs`](../../crates/teksilo-widgets/src/tree_table_view/body_pane.rs) | Ctrl- and Shift-modified row selection, **for a precise pointer only** | The mouse's accelerator-click extends a selection whose anchor is the press, and a Shift-drag range needs the press to anchor from. Its one deferral is the unmodified press on an already-selected row, so grabbing a multi-selection drags the whole set. A **direct** pointer defers all three decisions to the release, because a finger has no Ctrl, no Shift, and its press is the opening sample of a possible scroll — see the conversion table below. |
 | [`grid_view.rs`](../../crates/teksilo-widgets/src/grid_view.rs) | records the modifiers the marquee will use | Not an actuation. It reads the press so the drag that may follow knows whether it is additive; the marquee itself starts from `DragPhase::Started`. |
-| [`button.rs`](../../crates/teksilo-widgets/src/button.rs) | sets `InteractionState::Pressed` | Not an actuation — a press *visual*, which is what §7.1 governs, and it is no longer the widget's own bookkeeping: `bind_press_interaction` mirrors the framework's `ctx.pressed_signal()` onto the button's `InteractionState`, so the router decides when the visual is up (including withholding it for the feedback delay inside a pan claimant). The remaining `set(Pressed)` calls in that file are the keyboard path, where Space and Enter have no pointer to ask about. |
+| [`button.rs`](../../crates/teksilo-widgets-controls/src/button.rs) | sets `InteractionState::Pressed` | Not an actuation — a press *visual*, which is what §7.1 governs, and it is no longer the widget's own bookkeeping: `bind_press_interaction` mirrors the framework's `ctx.pressed_signal()` onto the button's `InteractionState`, so the router decides when the visual is up (including withholding it for the feedback delay inside a pan claimant). The remaining `set(Pressed)` calls in that file are the keyboard path, where Space and Enter have no pointer to ask about. |
 
 #### Converted, and what each became
 
@@ -1347,7 +1347,7 @@ release or the drag already, and need no conversion:
   ([`scroll_bar.rs`](../../crates/teksilo-widgets-base/src/scroll_bar.rs)) and a
   track click is an `on_tap` (`scroll_bar.rs`);
 * the **Slider** — likewise, `DragPhase::Started` at
-  [`slider.rs`](../../crates/teksilo-widgets/src/slider.rs) and `on_tap` at
+  [`slider.rs`](../../crates/teksilo-widgets-controls/src/slider.rs) and `on_tap` at
   `slider.rs`;
 * **menu triggers, submenu opening and tab activation** — all `on_tap` or
   `on_hover` ([`menu_bar/trigger.rs`](../../crates/teksilo-widgets/src/menu_bar/trigger.rs),

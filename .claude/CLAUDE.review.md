@@ -288,7 +288,7 @@ Core:
 - Drag-and-drop core: `crates/teksilo-core/src/drag_payload.rs`, `drag_state.rs`, `widget_tree/drag_drop_impl.rs`
 
 Widgets / primitives:
-- Reference widget (Button): `crates/teksilo-widgets/src/button.rs`
+- Reference widget (Button): `crates/teksilo-widgets-controls/src/button.rs`
 - Layout primitives: `crates/teksilo-widgets/src/primitives/`
 - Data models: `crates/teksilo-data/src/` (`list_model.rs`, `tree_model.rs`, `tree_slice.rs`, `selection_model.rs`, `sort_filter_*.rs`, `checked_model.rs`, `tree_checked_model.rs`, `check_state.rs`)
 - Standard row items: `crates/teksilo-widgets/src/standard_item.rs`

@@ -889,7 +889,7 @@ impl<T: Clone + PartialEq + 'static> Widget for ComboBox<T> {
             search_label: self
                 .label
                 .clone()
-                .unwrap_or_else(|| teksilo_i18n::tr_widget!(a11y_builtin_search())),
+                .unwrap_or_else(crate::icon_button::search_label),
             item_label: self.item_label.clone(),
             render_item: self.render_item.clone(),
             item_language: self.item_language.clone(),

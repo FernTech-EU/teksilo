@@ -12196,7 +12196,8 @@ dependencies = [
  "teksilo-core",
  "teksilo-text",
  "teksilo-tokens",
- "teksilo-widgets",
+ "teksilo-widgets-base",
+ "teksilo-widgets-controls",
 ]
 
 [[package]]
@@ -12244,7 +12245,6 @@ name = "teksilo-widgets"
 version = "0.30.3"
 dependencies = [
  "accesskit_consumer",
- "inventory",
  "jiff",
  "open",
  "proptest",
@@ -12262,6 +12262,7 @@ dependencies = [
  "teksilo-text",
  "teksilo-tokens",
  "teksilo-widgets-base",
+ "teksilo-widgets-controls",
  "teksilo-widgets-editors",
  "teksilo-widgets-testkit",
  "teksilo-widgets-text",
@@ -12286,6 +12287,23 @@ dependencies = [
  "teksilo-preview",
  "teksilo-text",
  "teksilo-tokens",
+ "teksilo-widgets-testkit",
+]
+
+[[package]]
+name = "teksilo-widgets-controls"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "inventory",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-data",
+ "teksilo-i18n",
+ "teksilo-platform",
+ "teksilo-preview",
+ "teksilo-tokens",
+ "teksilo-widgets-base",
  "teksilo-widgets-testkit",
 ]
 

@@ -25,8 +25,6 @@ a11y-splitter-collapsed = Eingeklappt
 a11y-splitter-expanded = Ausgeklappt
 a11y-breadcrumb-current-page-value = aktuelle Seite
 toolbar-more = Mehr
-segmented-control-more = Weitere Optionen
-breadcrumb-overflow = Ausgeblendeten Pfad anzeigen
 a11y-title-bar-name = Titelleiste des Fensters
 a11y-window-controls-name = Fenstersteuerelemente
 a11y-window-minimize-name = Minimieren
@@ -37,16 +35,6 @@ a11y-stepper-indicator-strip-name = Schritte
 a11y-stepper-step-announcement = Schritt { $n } von { $total }, { $title }
 a11y-stepper-content-name = Schrittinhalt
 tab-close-tooltip = Registerkarte schließen
-a11y-builtin-browse = Durchsuchen
-a11y-builtin-expand = Vergrößern
-a11y-builtin-search = Suchen
-a11y-builtin-copy = Kopieren
-a11y-builtin-clear = Löschen
-a11y-builtin-add = Hinzufügen
-a11y-builtin-bell = Benachrichtigungen
-a11y-builtin-menu = Menü
-a11y-builtin-more = Weitere Aktionen
-a11y-builtin-visibility = Ein-/ausblenden
 a11y-password-reveal = Kennwort ein-/ausblenden
 a11y-caps-lock-on = Feststelltaste ist aktiviert
 notifications-title = Benachrichtigungen
@@ -301,26 +289,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = Auf Standardwert zurücksetzen
-
-# DropZone — Ansagen des Live-Bereichs (Bildschirmleseprogramme). Singular
-# und Plural werden in Rust ausgewählt, nicht per Fluent-Select. Siehe
-# en-US.ftl für den vollständigen Kontext und
-# crates/teksilo-widgets/src/drop_zone.rs.
-drop-zone-hover-file-one = Ablegen, um 1 Datei hinzuzufügen
-drop-zone-hover-file-many = Ablegen, um { $count } Dateien hinzuzufügen
-drop-zone-hover-text = Ablegen, um Text hinzuzufügen
-drop-zone-hover-link-one = Ablegen, um 1 Link hinzuzufügen
-drop-zone-hover-link-many = Ablegen, um { $count } Links hinzuzufügen
-drop-zone-hover-generic = Hier ablegen
-drop-zone-hover-reject = Dieses Element kann hier nicht abgelegt werden
-drop-zone-added-file-one = 1 Datei hinzugefügt
-drop-zone-added-file-many = { $count } Dateien hinzugefügt
-drop-zone-added-text = Text hinzugefügt
-drop-zone-added-link-one = 1 Link hinzugefügt
-drop-zone-added-link-many = { $count } Links hinzugefügt
-drop-zone-rejected = Element nicht akzeptiert
-
 # Widget ThemeSwitcher. Siehe crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = Design
 theme-switcher-light = Hell
@@ -486,7 +454,6 @@ dock-drop-here = Bereich hier ablegen
 dock-missing-content = (Inhalt fehlt)
 dock-more-panels = Weitere Bereiche
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = Menü anzeigen
 tab-bar-scroll-left = Registerkarten nach links blättern
 tab-bar-scroll-right = Registerkarten nach rechts blättern
 tab-bar-scroll-up = Registerkarten nach oben blättern

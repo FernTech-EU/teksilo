@@ -414,12 +414,12 @@ A Toggle's new state reaches the bus only at the next unrelated update: Space is
   - `pass2 sceneetc-theme-styles 'Space on the Notifications toggle': +103.9 ms object:state-changed:pressed 1 [toggle button] 'Notifications' / ORCA SAYS: 'pressed'`
   - `pass1 verify-sceneetc-toggle-tree 'Space, then read the adapter's tree': pass the adapter's tree shows Notifications pressed; 'Space again (turn it off), with no other update': +33.5 ms object:state-changed:pressed 0 [toggle button] 'Notifications' / ORCA SAYS: 'not pressed'`
   - `pass2 verify-sceneetc-toggle-tree: the same`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toggle.rs:237-248 (the AccessibilityOnly binding), 445-460
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/toggle.rs:237-248 (the AccessibilityOnly binding), 445-460
 - **Evidence (`261a218f`):**
   - `Space on the Notifications toggle (15:04:33.717 -> 15:04:37.905): no event; FAIL a object:state-changed:pressed event`
   - `15:04:39.114523 object:state-changed:pressed 1 [toggle button] 'Notifications'  (the Tab 5.4 s later)`
   - `ORCA 15:04:39.123650 SPEECH OUTPUT: 'pressed'  / 15:04:39.159688 NULL SPEECH: stop  / 15:04:39.159823 SPEECH OUTPUT: 'Dark mode toggle button pressed.'`
-  - ``crates/teksilo-widgets/src/toggle.rs:459: accessibility() reads self.on.get(), but build() (245-320) binds `on` only for the style; nothing requests an AT re-walk when it changes (catalog-a sees the same on 'Enable feature')``
+  - ``crates/teksilo-widgets-controls/src/toggle.rs:459: accessibility() reads self.on.get(), but build() (245-320) binds `on` only for the style; nothing requests an AT re-walk when it changes (catalog-a sees the same on 'Enable feature')``
   - `sceneetc-theme-styles-20260925-154229-1585894: Space act 15:42:40.94-15:42:45.13 no event; Tab act 15:42:46.337861 object:state-changed:pressed 1 [toggle button] 'Notifications' / ORCA 15:42:46.348942 'pressed' / 15:42:46.393759 NULL SPEECH: stop / 15:42:46.393883 'Dark mode toggle button pressed.'`
   - `verify-sceneetc-toggle-tree-20260925-154100-1580081: 'the adapter's tree shows Notifications pressed' FAIL after Space and after 6 s; after Space x2 the Tab act carries only 15:41:30.248246 focused 1 [toggle button] 'Dark mode', no pressed event`
 - **Reproduced:** 3 of 3 runs
@@ -450,7 +450,7 @@ SegmentedControl's current segment is read as 'not selected radio button'
   - `15:06:03.487573 object:state-changed:focused 1 [radio button] 'Compact'`
   - `ORCA 15:06:03.546392 SPEECH OUTPUT: 'Compact.'  / 15:06:03.546416 SPEECH OUTPUT: 'not selected radio button'`
   - `tree: [radio button] 'Compact' {selectable,selected} attrs={'posinset': '1', 'setsize': '3'}`
-  - `crates/teksilo-widgets/src/segmented_control/cell.rs:287: builder.set_selected(...) and no set_toggled`
+  - `crates/teksilo-widgets-controls/src/segmented_control/cell.rs:287: builder.set_selected(...) and no set_toggled`
   - `accesskit_atspi_common-0.20.0/src/node.rs:345-350 (selected -> State::Selected), 366-372 (toggled -> State::Checked)`
   - `accesskit_windows-0.35.0/src/node.rs:654-656, 669-674 (RadioButton SelectionItem from toggled)`
   - `accesskit_macos-0.27.0/src/node.rs:344-352 (value from toggled)`
@@ -571,12 +571,12 @@ A live progress bar is announced again every time it scrolls into view
   - `pass1 sceneetc-animkit 'Tab from Toggle Fade to the next control (scrolls the Loading bar in)': +35.0 ms object:announcement [progress bar] 'Loading' text='Loading' / +46.2 ms object:state-changed:focused 1 [push button] 'Hover or hold me' / ORCA SAYS (CUT): 'Loading'`
   - `pass1 same act: observed Orca's 'Loading' was cut by a stop 76 ms in (estimated)`
   - `pass2 same act: +38.8 ms object:announcement [progress bar] 'Loading' text='Loading' / +40.8 ms object:state-changed:focused 1 [push button] 'Hover or hold me' / ORCA SAYS (CUT): 'Loading' / observed Orca's 'Loading' was cut by a stop 70 ms in (estimated)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/progress\_bar.rs:296-309; crates/teksilo-widgets/src/spinner.rs:191-197; accesskit\_atspi\_common-0.21.0/src/adapter.rs:72-78; accesskit\_windows-0.35.1/src/adapter.rs:313-323
+- **Where (`c198e4d1`):** crates/teksilo-widgets/src/progress\_bar.rs:296-309; crates/teksilo-widgets-controls/src/spinner.rs:191-197; accesskit\_atspi\_common-0.21.0/src/adapter.rs:72-78; accesskit\_windows-0.35.1/src/adapter.rs:313-323
 - **Evidence (`261a218f`):**
   - `+30.6 ms object:announcement [progress bar] 'Loading' text='Loading'`
   - `+31.2 ms object:state-changed:focused 1 [push button] 'Hover or hold me'`
   - `ORCA 15:06:50.375980 SPEECH OUTPUT: 'Loading' (cut 64 ms in by NULL SPEECH: stop)`
-  - `crates/teksilo-widgets/src/progress_bar.rs:296-309 (Live::Polite always); spinner.rs:192-195`
+  - `crates/teksilo-widgets-controls/src/progress_bar.rs:296-309 (Live::Polite always); spinner.rs:192-195`
   - `accesskit_atspi_common adapter.rs:71-77 (announce a live node on add); accesskit_consumer filters.rs:64-86 (clip filter adds/removes it as it scrolls)`
   - `sceneetc-animkit-20260925-154345-1585895: 'Loading' reached the bus 0.3 ms before the act's focus change; Orca's 'Loading' cut`
 - **Reproduced:** 4 of 4 runs

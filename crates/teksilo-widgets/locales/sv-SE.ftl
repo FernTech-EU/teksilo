@@ -24,8 +24,6 @@ a11y-splitter-collapsed = Komprimerad
 a11y-splitter-expanded = Expanderad
 a11y-breadcrumb-current-page-value = aktuell sida
 toolbar-more = Mer
-segmented-control-more = Fler alternativ
-breadcrumb-overflow = Visa dold sökväg
 a11y-title-bar-name = Fönstrets namnlist
 a11y-window-controls-name = Fönsterkontroller
 a11y-window-minimize-name = Minimera
@@ -36,16 +34,6 @@ a11y-stepper-indicator-strip-name = Steg
 a11y-stepper-step-announcement = Steg { $n } av { $total }, { $title }
 a11y-stepper-content-name = Stegets innehåll
 tab-close-tooltip = Stäng fliken
-a11y-builtin-browse = Bläddra
-a11y-builtin-expand = Förstora
-a11y-builtin-search = Sök
-a11y-builtin-copy = Kopiera
-a11y-builtin-clear = Rensa
-a11y-builtin-add = Lägg till
-a11y-builtin-bell = Aviseringar
-a11y-builtin-menu = Meny
-a11y-builtin-more = Fler åtgärder
-a11y-builtin-visibility = Visa eller dölj
 a11y-password-reveal = Visa eller dölj lösenordet
 a11y-caps-lock-on = Caps Lock är aktiverat
 notifications-title = Aviseringar
@@ -300,25 +288,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = Återställ till standardvärde
-
-# DropZone — meddelanden i live-området (skärmläsare). Singular och plural
-# väljs i Rust, inte av Fluent. Se en-US.ftl för fullständig kontext och
-# crates/teksilo-widgets/src/drop_zone.rs.
-drop-zone-hover-file-one = Släpp för att lägga till 1 fil
-drop-zone-hover-file-many = Släpp för att lägga till { $count } filer
-drop-zone-hover-text = Släpp för att lägga till text
-drop-zone-hover-link-one = Släpp för att lägga till 1 länk
-drop-zone-hover-link-many = Släpp för att lägga till { $count } länkar
-drop-zone-hover-generic = Släpp här
-drop-zone-hover-reject = Det här objektet kan inte släppas här
-drop-zone-added-file-one = 1 fil lades till
-drop-zone-added-file-many = { $count } filer lades till
-drop-zone-added-text = Text lades till
-drop-zone-added-link-one = 1 länk lades till
-drop-zone-added-link-many = { $count } länkar lades till
-drop-zone-rejected = Objektet accepterades inte
-
 # Widgeten ThemeSwitcher. Se crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = Tema
 theme-switcher-light = Ljust
@@ -483,7 +452,6 @@ dock-drop-here = Släpp en panel här
 dock-missing-content = (innehåll saknas)
 dock-more-panels = Andra paneler
 # SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = Visa menyn
 tab-bar-scroll-left = Rulla flikarna åt vänster
 tab-bar-scroll-right = Rulla flikarna åt höger
 tab-bar-scroll-up = Rulla flikarna uppåt

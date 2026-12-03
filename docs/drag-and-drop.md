@@ -515,7 +515,7 @@ reachable.
 
 ### 11.4 The `DropZone` widget
 
-[`DropZone`](../crates/teksilo-widgets/src/drop_zone.rs) is the ready-made
+[`DropZone`](../crates/teksilo-widgets-controls/src/drop_zone.rs) is the ready-made
 "drop files here" target: hover accept/reject highlight, `accept_extensions`
 filter, `allow_multiple` policy, `on_files_dropped` / `on_text_dropped` /
 `on_urls_dropped` callbacks, and a keyboard-operable **Browse…** button (the
@@ -696,7 +696,7 @@ come first.
 
 ### 11.6 The `DropTarget` widget
 
-[`DropTarget`](../crates/teksilo-widgets/src/drop_target.rs) is the *wrapping*
+[`DropTarget`](../crates/teksilo-widgets-controls/src/drop_target.rs) is the *wrapping*
 counterpart to `DropZone`: instead of being a standalone "drop here" placeholder,
 it turns **any existing widget subtree** into a drop target without replacing its
 look. The wrapped child fills the bounds and stays fully visible; the highlight is
@@ -917,6 +917,6 @@ subtree). See the integration tests in
 - [shortcut-intent-action.md](shortcut-intent-action.md), when a drop should fire a typed `Intent` instead of mutating a model directly.
 - [crates/teksilo-core/src/drag_payload.rs](../crates/teksilo-core/src/drag_payload.rs), [drag_state.rs](../crates/teksilo-core/src/drag_state.rs), the framework types.
 - [crates/teksilo-widgets/src/list_view.rs](../crates/teksilo-widgets/src/list_view.rs), [tree_view.rs](../crates/teksilo-widgets/src/tree_view.rs), [drag_preview.rs](../crates/teksilo-widgets/src/drag_preview.rs), the canonical widget integrations.
-- [crates/teksilo-platform/src/external_dnd.rs](../crates/teksilo-platform/src/external_dnd.rs), the external (OS) drag backend trait (`ExternalDndGuard::begin_drag` for outbound, `set_drop_accepted` for the inbound verdict), `TouchSerialSource`, the handle, and the no-op / memory backends; [external_dnd/macos.rs](../crates/teksilo-platform/src/external_dnd/macos.rs) (`NSDraggingSource`), [external_dnd/wayland.rs](../crates/teksilo-platform/src/external_dnd/wayland.rs) (`wl_data_source`), [external_dnd/windows.rs](../crates/teksilo-platform/src/external_dnd/windows.rs) (OLE), [external_dnd/x11.rs](../crates/teksilo-platform/src/external_dnd/x11.rs) (XDND); [drop_zone.rs](../crates/teksilo-widgets/src/drop_zone.rs), the standalone `DropZone` widget; [drop_target.rs](../crates/teksilo-widgets/src/drop_target.rs), the wrapping `DropTarget` widget (§11.6).
+- [crates/teksilo-platform/src/external_dnd.rs](../crates/teksilo-platform/src/external_dnd.rs), the external (OS) drag backend trait (`ExternalDndGuard::begin_drag` for outbound, `set_drop_accepted` for the inbound verdict), `TouchSerialSource`, the handle, and the no-op / memory backends; [external_dnd/macos.rs](../crates/teksilo-platform/src/external_dnd/macos.rs) (`NSDraggingSource`), [external_dnd/wayland.rs](../crates/teksilo-platform/src/external_dnd/wayland.rs) (`wl_data_source`), [external_dnd/windows.rs](../crates/teksilo-platform/src/external_dnd/windows.rs) (OLE), [external_dnd/x11.rs](../crates/teksilo-platform/src/external_dnd/x11.rs) (XDND); [drop_zone.rs](../crates/teksilo-widgets-controls/src/drop_zone.rs), the standalone `DropZone` widget; [drop_target.rs](../crates/teksilo-widgets-controls/src/drop_target.rs), the wrapping `DropTarget` widget (§11.6).
 - Outbound escalation + typed re-entry live in [crates/teksilo-core/src/widget_tree/drag_drop_impl.rs](../crates/teksilo-core/src/widget_tree/drag_drop_impl.rs) (`try_escalate_to_os_drag`, `handle_os_drag_ended`, the global typed-payload stash); `DropOutcome` / `OutboundDragData` / `DragImageData` / `DragPayload::{to_outbound,is_os_exportable,enrich_external_from_mime}` in [drag_payload.rs](../crates/teksilo-core/src/drag_payload.rs); `WindowOps::begin_os_drag` / `set_drop_accepted` in [window/ops.rs](../crates/teksilo-core/src/window/ops.rs); the shared auto-scroll band in [common/drag_autoscroll.rs](../crates/teksilo-widgets-base/src/common/drag_autoscroll.rs).
 - [examples/drag_and_drop](../examples/drag_and_drop/), runnable in-app DnD demo; [examples/file_drop](../examples/file_drop/), external (OS) drop demo.

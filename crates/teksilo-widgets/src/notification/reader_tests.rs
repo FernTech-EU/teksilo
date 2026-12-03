@@ -57,7 +57,7 @@ fn job_step(step: u32) -> NotificationEntry {
 }
 
 fn bell_label() -> String {
-    teksilo_i18n::tr_widget!(a11y_builtin_bell()).resolve_now()
+    crate::icon_button::bell_label().resolve_now()
 }
 
 /// A status bar with the bell at the bottom of the window.

@@ -24,8 +24,6 @@ a11y-splitter-collapsed = Réduit
 a11y-splitter-expanded = Déployé
 a11y-breadcrumb-current-page-value = page actuelle
 toolbar-more = Plus
-segmented-control-more = Plus d'options
-breadcrumb-overflow = Afficher le chemin masqué
 a11y-title-bar-name = Barre de titre de la fenêtre
 a11y-window-controls-name = Contrôles de la fenêtre
 a11y-window-minimize-name = Réduire
@@ -36,16 +34,6 @@ a11y-stepper-indicator-strip-name = Étapes
 a11y-stepper-step-announcement = Étape { $n } sur { $total }, { $title }
 a11y-stepper-content-name = Contenu de l'étape
 tab-close-tooltip = Fermer l'onglet
-a11y-builtin-browse = Parcourir
-a11y-builtin-expand = Agrandir
-a11y-builtin-search = Rechercher
-a11y-builtin-copy = Copier
-a11y-builtin-clear = Effacer
-a11y-builtin-add = Ajouter
-a11y-builtin-bell = Notifications
-a11y-builtin-menu = Menu
-a11y-builtin-more = Plus d’actions
-a11y-builtin-visibility = Afficher/masquer
 a11y-password-reveal = Afficher ou masquer le mot de passe
 a11y-caps-lock-on = Verrouillage des majuscules activé
 notifications-title = Notifications
@@ -300,23 +288,6 @@ hex-color-input-placeholder = #RRGGBB
 hex-color-input-placeholder-with-alpha = #RRGGBBAA
 color-edit-trigger-empty-placeholder = —
 
-slider-reset-to-default = Rétablir la valeur par défaut
-
-# DropZone — annonces de la zone « live » (lecteurs d'écran).
-drop-zone-hover-file-one = Déposer pour ajouter 1 fichier
-drop-zone-hover-file-many = Déposer pour ajouter { $count } fichiers
-drop-zone-hover-text = Déposer pour ajouter du texte
-drop-zone-hover-link-one = Déposer pour ajouter 1 lien
-drop-zone-hover-link-many = Déposer pour ajouter { $count } liens
-drop-zone-hover-generic = Déposer ici
-drop-zone-hover-reject = Cet élément ne peut pas être déposé ici
-drop-zone-added-file-one = 1 fichier ajouté
-drop-zone-added-file-many = { $count } fichiers ajoutés
-drop-zone-added-text = Texte ajouté
-drop-zone-added-link-one = 1 lien ajouté
-drop-zone-added-link-many = { $count } liens ajoutés
-drop-zone-rejected = Élément non accepté
-
 # ThemeSwitcher widget. Voir crates/teksilo-widgets/src/theme_switcher.rs.
 theme-switcher-label = Thème
 theme-switcher-light = Clair
@@ -481,7 +452,6 @@ dock-drop-here = Déposez un panneau ici
 dock-missing-content = (contenu absent)
 dock-more-panels = Autres panneaux
 # SplitButton et TabBar (split_button.rs, tab_widget/bar.rs).
-split-button-show-menu = Afficher le menu
 tab-bar-scroll-left = Faire défiler les onglets vers la gauche
 tab-bar-scroll-right = Faire défiler les onglets vers la droite
 tab-bar-scroll-up = Faire défiler les onglets vers le haut
