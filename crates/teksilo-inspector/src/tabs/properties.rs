@@ -26,8 +26,9 @@ use teksilo_core::widget_builder::HandlerSet;
 use teksilo_core::widget_id::WidgetId;
 use teksilo_platform::ClipboardHandle;
 use teksilo_tokens::TextRole;
-use teksilo_widgets::primitives::{HStack, Padding, VStack};
-use teksilo_widgets::{Button, MenuItem, MenuList};
+use teksilo_widgets_base::primitives::{HStack, Padding, VStack};
+use teksilo_widgets_base::{menu_item::MenuItem, menu_list::MenuList};
+use teksilo_widgets_controls::button::Button;
 
 use crate::state::InspectorState;
 use crate::tabs::{ROW_HEIGHT, ROW_PADDING_X, last_segment, row_height};

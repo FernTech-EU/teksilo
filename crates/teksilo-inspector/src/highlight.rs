@@ -15,7 +15,7 @@ use teksilo_tokens::Color;
 use crate::state::{InspectorState, OverlayMode};
 
 /// `Widget::type_name()` returns the fully-qualified path. Layout
-/// primitives all live under `teksilo_widgets::primitives::`, so a
+/// primitives all live under `teksilo_widgets_base::primitives::`, so a
 /// substring match is the cheapest reliable classifier.
 pub(crate) fn is_layout_primitive(type_name: &str) -> bool {
     type_name.contains("::primitives::")
@@ -763,7 +763,7 @@ mod overflow_tests {
     use std::cell::RefCell;
     use std::rc::Rc;
     use teksilo_core::widget_tree::WidgetTree;
-    use teksilo_widgets::HStack;
+    use teksilo_widgets_base::primitives::HStack;
 
     #[derive(Debug)]
     struct FixedLeaf(f32, f32);

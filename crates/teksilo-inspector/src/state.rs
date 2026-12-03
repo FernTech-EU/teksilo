@@ -155,20 +155,20 @@ pub struct InspectorState {
     /// Locale / Focus / Shortcuts / Overlays / Models / Pointers — slots
     /// `0..NUM_TABS`).
     pub active_tab: Signal<usize>,
-    /// Stable [`TabId`](teksilo_widgets::TabId) for each of the
+    /// Stable [`TabId`](teksilo_widgets_containers::tab_widget::TabId) for each of the
     /// `NUM_TABS` panel tabs, allocated once at construction. The
     /// `TabWidget` selection signal speaks in `Option<TabId>`; this
     /// vector is the index ↔ id translation table for keyboard
     /// navigation, persistence, and the `active_tab` ↔
     /// `active_tab_id` bridge.
-    pub tab_ids: Vec<teksilo_widgets::TabId>,
+    pub tab_ids: Vec<teksilo_widgets_containers::tab_widget::TabId>,
     /// `TabWidget`-shaped projection of [`active_tab`](Self::active_tab).
     /// Bridged to `active_tab` by paired observers installed in
     /// `InspectorState::new`; reads / writes flow either way and
     /// the bridge stays alive for the lifetime of the
     /// [`InspectorState`] (the observer handles are stored in
     /// `_active_tab_bridge`).
-    pub active_tab_id: Signal<Option<teksilo_widgets::TabId>>,
+    pub active_tab_id: Signal<Option<teksilo_widgets_containers::tab_widget::TabId>>,
     /// Lifetime anchor for the `active_tab` ↔ `active_tab_id`
     /// observers. Wrapped in `Rc<Vec<...>>` so [`InspectorState`]
     /// stays `Clone` (the inspector duplicates the state across the
@@ -281,10 +281,11 @@ pub(crate) const MAX_PANEL_HEIGHT: f32 = 720.0;
 impl InspectorState {
     pub(crate) fn new(initial_open: bool) -> Self {
         let active_tab: Signal<usize> = Signal::new(0);
-        let tab_ids: Vec<teksilo_widgets::TabId> = (0..NUM_TABS)
-            .map(|_| teksilo_widgets::TabId::fresh())
+        let tab_ids: Vec<teksilo_widgets_containers::tab_widget::TabId> = (0..NUM_TABS)
+            .map(|_| teksilo_widgets_containers::tab_widget::TabId::fresh())
             .collect();
-        let active_tab_id: Signal<Option<teksilo_widgets::TabId>> = Signal::new(Some(tab_ids[0]));
+        let active_tab_id: Signal<Option<teksilo_widgets_containers::tab_widget::TabId>> =
+            Signal::new(Some(tab_ids[0]));
 
         // Index → id observer: when the index signal changes (keyboard
         // nav / persistence load), update the id signal so the

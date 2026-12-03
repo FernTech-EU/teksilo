@@ -35,8 +35,14 @@ use teksilo_core::widget::{LayoutContext, LayoutResponse, Widget, WidgetPlacemen
 use teksilo_core::widget_builder::WidgetBuilder;
 use teksilo_core::widget_id::WidgetId;
 use teksilo_i18n::lit;
-use teksilo_widgets::primitives::{Expand, FixedSize, HStack, Padding, VStack, ZStack};
-use teksilo_widgets::{Button, Panel, Segment, SegmentId, SegmentedControl, Slider, TabWidget};
+use teksilo_widgets_base::panel::Panel;
+use teksilo_widgets_base::primitives::{Expand, FixedSize, HStack, Padding, VStack, ZStack};
+use teksilo_widgets_containers::tab_widget::TabWidget;
+use teksilo_widgets_controls::{
+    button::Button,
+    segmented_control::{Segment, SegmentId, SegmentedControl},
+    slider::Slider,
+};
 
 use crate::grip::InspectorGrip;
 use crate::highlight::{BoundsTracker, HighlightLayer};
@@ -188,7 +194,7 @@ impl Widget for InspectorShell {
         let panel_block = VStack::new()
             .child(
                 Expand::horizontal().flex(0.0).child(
-                    teksilo_widgets::primitives::TouchTarget::new()
+                    teksilo_widgets_base::primitives::TouchTarget::new()
                         .child(ResizeHandle::new(state.clone())),
                 ),
             )
@@ -202,7 +208,7 @@ impl Widget for InspectorShell {
         let panel_index = state.open.map(|open| if *open { 1usize } else { 0 });
         let panel_switcher = PanelShortcutHost::new(
             state.clone(),
-            teksilo_widgets::primitives::Switcher::new(panel_index)
+            teksilo_widgets_base::primitives::Switcher::new(panel_index)
                 .child(empty_filler())
                 .child(panel_block),
         );
@@ -296,7 +302,7 @@ fn empty_filler() -> impl Widget + 'static {
 /// Build the inspector panel's content. Toolbar above a `TabWidget`
 /// with [`NUM_TABS`](crate::state::NUM_TABS) tabs, all inside a `Panel`.
 fn build_panel(state: InspectorState) -> impl Widget + 'static {
-    use teksilo_widgets::TabInfo;
+    use teksilo_widgets_containers::tab_widget::TabInfo;
     fn ti(label: &'static str) -> TabInfo {
         TabInfo::new().title(lit!(label))
     }
@@ -497,7 +503,7 @@ fn segment_to_overlay_mode(id: SegmentId) -> OverlayMode {
 /// Wrap a tab leaf widget in a `ScrollArea` so long content scrolls
 /// instead of overflowing the panel.
 fn scrollable_tab(content: impl Widget + 'static) -> impl Widget + 'static {
-    teksilo_widgets::ScrollArea::new().child(content)
+    teksilo_widgets_base::scroll_area::ScrollArea::new().child(content)
 }
 
 /// Wrap a tab content widget so it claims the full proposed width
