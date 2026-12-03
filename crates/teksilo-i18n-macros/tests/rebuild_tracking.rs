@@ -12,8 +12,10 @@
 //! on this workspace's `teksilo-i18n` and a directory of two `.ftl` files,
 //! and drives cargo on it:
 //!
-//! 1. a clean build of the fixture lists both files in the dep-info of the
-//!    library and of the binary, and the rlib holds no copy of them;
+//! 1. a clean build of the fixture, whose crate roots forbid `dead_code`
+//!    and `unused` and deny warnings, draws no diagnostic, lists both files
+//!    in the dep-info of the library and of the binary, and the rlib holds
+//!    no copy of them;
 //! 2. a build with no change is fresh;
 //! 3. an edit to a `.rs` file without a `tr!` call (an incremental rebuild)
 //!    still lists both files, so the macros were expanded again;
@@ -85,20 +87,27 @@ impl Fixture {
         std::fs::write(dir.join("locales/en-US/nested/b.ftl"), "farewell = Bye\n").unwrap();
         std::fs::write(
             dir.join("src/lib.rs"),
-            "mod plain;\n\
+            "#![forbid(dead_code, unused)]\n\
+             #![deny(warnings)]\n\
+             mod plain;\n\
              pub fn texts() -> Vec<teksilo_i18n::LocalizedString> {\n\
              \x20   vec![\n\
              \x20       teksilo_i18n::tr!(greeting()),\n\
              \x20       teksilo_i18n::tr!(farewell()),\n\
              \x20       teksilo_i18n::tr_widget!(greeting()),\n\
              \x20   ]\n\
+             }\n\
+             pub fn reactive() -> teksilo_i18n::Signal<String> {\n\
+             \x20   teksilo_i18n::tr_signal!(greeting())\n\
              }\n",
         )
         .unwrap();
         std::fs::write(dir.join("src/plain.rs"), "// No `tr!` call here.\n").unwrap();
         std::fs::write(
             dir.join("src/main.rs"),
-            "fn main() {\n    let _ = teksilo_i18n::tr!(farewell());\n}\n",
+            "#![forbid(dead_code, unused)]\n\
+             #![deny(warnings)]\n\
+             fn main() {\n    let _ = teksilo_i18n::tr!(farewell());\n}\n",
         )
         .unwrap();
         let fixture = Self { dir, target };
@@ -153,6 +162,18 @@ impl Fixture {
             out.status.success(),
             "cargo build failed:\n{}\n{stdout}",
             String::from_utf8_lossy(&out.stderr)
+        );
+        // The fixture forbids `dead_code` and `unused` and denies every
+        // warning, the strictest a consumer can be: the expansion must not
+        // draw a single diagnostic from it.
+        let diagnostics: Vec<&str> = stdout
+            .lines()
+            .filter(|l| l.contains("\"reason\":\"compiler-message\"") && l.contains(PACKAGE))
+            .collect();
+        assert!(
+            diagnostics.is_empty(),
+            "the expansion draws diagnostics in the fixture:\n{}",
+            diagnostics.join("\n")
         );
         let fresh = |kind: &str| -> bool {
             let line = stdout

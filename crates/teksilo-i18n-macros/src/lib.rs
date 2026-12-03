@@ -46,7 +46,6 @@
 //! compiled emits a tracking item for it:
 //!
 //! ```ignore
-//! #[allow(dead_code)]
 //! fn __teksilo_i18n_track_ftl_files() {
 //!     let _ = ::core::include_bytes!("/abs/path/locales/en-US.ftl");
 //! }
@@ -980,8 +979,10 @@ fn tr_impl(input: TokenStream, kind: SourceKind, signal: bool) -> TokenStream {
             let lit = proc_macro2::Literal::string(&p.to_string_lossy());
             quote! { let _ = ::core::include_bytes!(#lit); }
         });
+        // No `#[allow(dead_code)]`: rustc's dead-code lint skips a name
+        // that starts with an underscore, and the attribute would itself
+        // be rejected (E0453) by a crate that forbids `dead_code`.
         quote! {
-            #[allow(dead_code)]
             fn __teksilo_i18n_track_ftl_files() {
                 #(#includes)*
             }
