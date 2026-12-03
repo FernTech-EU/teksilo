@@ -81,6 +81,7 @@ pub(crate) mod menu_context;
 pub mod menu_item;
 pub mod menu_list;
 pub mod message_box;
+pub(crate) mod modal;
 pub mod notification;
 pub mod overlay_trigger;
 pub mod panel;
