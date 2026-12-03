@@ -495,17 +495,17 @@ over webviews).
 `MemoryWebViewBackend` records every backend op (`open` / `set_bounds` /
 `set_visible` / `load_url` / …) into a shared `MemoryWebViewRecords`, with no
 GPU / window / engine. The headless suite
-([tests/basic_lifecycle.rs](../crates/teksilo-webview/tests/basic_lifecycle.rs))
+([tests/it/basic_lifecycle.rs](../crates/teksilo-webview/tests/it/basic_lifecycle.rs))
 covers open/teardown, bounds tracking, the headline dormancy assertion, a
 `WebView` parked in a real `Switcher` issues `set_visible(false)` on tab-away
 and `set_visible(true)` on tab-back, plus two-way `url_signal` navigation,
 download-event delivery to the callbacks, and the runtime devtools toggle.
-[tests/input_and_clip.rs](../crates/teksilo-webview/tests/input_and_clip.rs)
+[tests/it/input_and_clip.rs](../crates/teksilo-webview/tests/it/input_and_clip.rs)
 covers the input model (both modes, by mouse and by finger, against a fixture
 with a tappable ancestor over the page, the only shape in which the two modes
 give different answers), the pointer teardown, the clip chain, the overlay yield
 and the engine-focus hand-off.
-[tests/surface.rs](../crates/teksilo-webview/tests/surface.rs) covers surface
+[tests/it/surface.rs](../crates/teksilo-webview/tests/it/surface.rs) covers surface
 mode on `MemoryWebViewBackend::surface()`: the picture, input forwarded at the
 page pixel, the keyboard shared with the app, a clipped and a scrolled-out
 page, overlays, the cursor, and where the page's dialogs go. All three run on
