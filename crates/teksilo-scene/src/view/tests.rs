@@ -3870,7 +3870,7 @@ fn an_item_node_carries_a_scene_rect_and_the_camera_that_places_it() {
     // The construction the whole scene subtree rests on: the rectangle written
     // onto a node is the item's *scene* rect, and the view transform is
     // declared beside it as an AccessKit node transform. A consumer composes
-    // the two — `screen_rect` in `crates/teksilo-scene/tests/at_bounds.rs`
+    // the two — `screen_rect` in `crates/teksilo-scene/tests/it/at_bounds.rs`
     // checks the composed answer; this checks the two halves are what they are
     // said to be, which a composed assertion alone cannot distinguish from a
     // pre-projected rect with no transform.

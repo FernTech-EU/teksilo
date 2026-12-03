@@ -18,7 +18,7 @@
 //! mechanics — ordering, re-entrancy, termination, unwind safety — are pinned
 //! in `deferred_change_fanout.rs`; this file pins the promise the docs make.
 //!
-//! Run with: cargo test -p teksilo-scene --test observer_reentrancy_probe
+//! Run with: cargo test -p teksilo-scene --test it observer_reentrancy_probe::
 
 use std::cell::RefCell;
 use std::rc::Rc;

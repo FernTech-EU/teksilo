@@ -1740,7 +1740,7 @@ recompute runs this once (plus one
 does the item-drag group and the keyboard nudge — so a quadratic form
 here is a frozen window on a large selection rather than a slow one.
 `selection_roots_is_linear_in_the_selection`, in
-`tests/selection_roots_scaling_probe.rs`, pins it: 7.03 ms against
+`tests/perf/selection_roots_scaling_probe.rs`, pins it: 7.03 ms against
 36.3 µs for a 1 000-item selection, measured.
 
 <a id="scene-transformable_roots"></a>

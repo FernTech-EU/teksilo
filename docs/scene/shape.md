@@ -664,7 +664,7 @@ test. That is a real behaviour difference, not a rounding one — and it is
 an *implication*, in both directions. A shape lies inside its own box, so
 a shape the region meets its box meets too, and a box the region contains
 drags its shape in with it. Both are pinned by
-`tests/prop_selection_modes.rs`, and holding them is what decides how a
+`tests/it/prop_selection_modes.rs`, and holding them is what decides how a
 band may be mapped.
 
 ```rust

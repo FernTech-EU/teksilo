@@ -445,7 +445,7 @@ teksilo-scene           Pannable/zoomable scene viewport (Qt QGraphicsScene equi
                      the constrained frame), so a constrained gesture is still one reversible
                      step and a cancelled one has nothing to roll back. `selection_roots` prunes
                      a selection to its roots in one pass over the ids (it was O(n²·depth) and
-                     runs on the free hover path — `tests/selection_roots_scaling_probe.rs`
+                     runs on the free hover path — `tests/perf/selection_roots_scaling_probe.rs`
                      gates it at <25× for 10× the items).
                      **Cards** (`scene_card.rs`): `SceneCard` is the container a heavyweight item
                      usually wants — surface, grab handle, selection ring, three `CardMode`s

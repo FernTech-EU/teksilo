@@ -1136,7 +1136,7 @@ impl Outline<'_> {
 /// an *implication*, in both directions. A shape lies inside its own box, so
 /// a shape the region meets its box meets too, and a box the region contains
 /// drags its shape in with it. Both are pinned by
-/// `tests/prop_selection_modes.rs`, and holding them is what decides how a
+/// `tests/it/prop_selection_modes.rs`, and holding them is what decides how a
 /// band may be mapped.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ItemSelectionMode {

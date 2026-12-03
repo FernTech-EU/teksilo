@@ -310,7 +310,7 @@ candidate to be *strictly closer* than the row, which a mere near-miss is not.
 **Checked by** `crates/teksilo-core/src/widget_tree/hit_targeting_tests.rs`, and
 by three fixture-driven gates: the stock widget catalog's in
 `teksilo-target-conformance`, plus `tests/target_conformance.rs` in
-`teksilo-charts` and `teksilo-scene`. Note the boundary: those three lists exist
+`teksilo-charts` and `tests/it/target_conformance.rs` in `teksilo-scene`. Note the boundary: those three lists exist
 and four crates that own targets have none (`teksilo-inspector`,
 `teksilo-terminal`, `teksilo-preview-ui`, `teksilo-webview`). The widget list
 sweeps all four shipped presets; charts and scene sweep Int UI alone. A green

@@ -10,7 +10,7 @@
 //!
 //! Walker-end-to-end coverage — the same data reaching real AccessKit
 //! nodes — lives alongside, in `view/tests/text_runs.rs` and
-//! `tests/at_bounds.rs`, which walk a real `SceneView` in a
+//! `tests/it/at_bounds.rs`, which walk a real `SceneView` in a
 //! `WidgetTree`.
 //!
 //! Added in Unit 9 to close the audit-flagged a11y coverage gap

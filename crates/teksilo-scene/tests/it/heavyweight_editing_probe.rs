@@ -31,7 +31,7 @@
 //! `WidgetTree::focus` does not check focusability, so only
 //! `tab_stops_within` answers the reachability question honestly.
 //!
-//! Run with: cargo test -p teksilo-scene --test heavyweight_editing_probe
+//! Run with: cargo test -p teksilo-scene --test it heavyweight_editing_probe::
 
 use teksilo_canvas::{Rect, SizeProposal};
 use teksilo_core::signal::Signal;

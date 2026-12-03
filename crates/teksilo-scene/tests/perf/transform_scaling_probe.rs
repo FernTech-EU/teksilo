@@ -22,7 +22,7 @@
 //! cost arriving.
 //!
 //! Run with:
-//!   cargo test -p teksilo-scene --test transform_scaling_probe --release -- --nocapture
+//!   cargo test -p teksilo-scene --release --test perf transform_scaling_probe:: -- --nocapture
 
 use std::time::Instant;
 

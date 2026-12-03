@@ -21,7 +21,7 @@
 //! Refusing that restore would refuse one that works, and would refuse the
 //! whole entry (geometry, magnets, accessibility) over a widget instance.
 //!
-//! Run with: cargo test -p teksilo-scene --test salvage_heavyweight
+//! Run with: cargo test -p teksilo-scene --test it salvage_heavyweight::
 
 use teksilo_canvas::{Point, Rect, SizeProposal};
 use teksilo_core::signal::Signal;

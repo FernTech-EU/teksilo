@@ -21,7 +21,7 @@
 //! a pan over 50 000 items does not measurably exceed it.
 //!
 //! Run with:
-//!   cargo test -p teksilo-scene --test pan_scaling_probe --release -- --nocapture
+//!   cargo test -p teksilo-scene --release --test perf pan_scaling_probe:: -- --nocapture
 
 use std::time::Instant;
 

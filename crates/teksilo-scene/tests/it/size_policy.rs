@@ -21,7 +21,7 @@
 //!    otherwise a note page buys an undo step, an AccessKit re-walk and a full
 //!    `SceneView::build()` per line break.
 //!
-//! Run with: `cargo test -p teksilo-scene --test size_policy`
+//! Run with: `cargo test -p teksilo-scene --test it size_policy::`
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

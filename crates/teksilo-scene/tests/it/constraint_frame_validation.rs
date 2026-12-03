@@ -19,6 +19,8 @@
 //! `cargo test` and `cargo test --release` each prove their own.
 
 use teksilo_canvas::{Point, Rect, Vec2};
+
+use crate::common::quiet_panics;
 use teksilo_scene::{ChangeVerdict, ItemId, RectItem, SceneModel, TransformOp, TransformSource};
 
 fn one_square() -> (SceneModel, ItemId) {
@@ -30,14 +32,10 @@ fn one_square() -> (SceneModel, ItemId) {
     (model, id)
 }
 
-/// Run `f`, returning the panic message when it panicked, with the default
-/// hook muted so a deliberate panic does not litter the test output.
+/// Run `f`, returning the panic message when it panicked, with the panic
+/// muted so a deliberate panic does not litter the test output.
 fn caught(f: impl FnOnce()) -> Option<String> {
-    let hook = std::panic::take_hook();
-    std::panic::set_hook(Box::new(|_| {}));
-    let out = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f));
-    std::panic::set_hook(hook);
-    match out {
+    match quiet_panics(f) {
         Ok(()) => None,
         Err(payload) => Some(
             payload

@@ -24,7 +24,7 @@
 //! tail is the single independent variable.
 //!
 //! Run with:
-//!   cargo test -p teksilo-scene --test heavyweight_retention_probe --release -- --nocapture
+//!   cargo test -p teksilo-scene --release --test perf heavyweight_retention_probe:: -- --nocapture
 
 use std::time::Instant;
 

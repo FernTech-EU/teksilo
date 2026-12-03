@@ -315,7 +315,8 @@ Chapter 5 applies to all ICT including software and is not subsumed by either.
 
 The SC 2.5.8 row above rests on three fixture-driven gates — the stock widget
 catalog's, in `crates/teksilo-target-conformance/tests/conformance.rs`, plus
-`tests/target_conformance.rs` in `teksilo-charts` and in `teksilo-scene` — and a
+`tests/target_conformance.rs` in `teksilo-charts` and `tests/it/target_conformance.rs` in
+`teksilo-scene` — and a
 reader is entitled to know the shape of their coverage rather than infer it from
 the word "gate". **Three fixture lists exist**, one per gate. A green gate says
 *those three lists' fixtures conform at all three densities, except the written

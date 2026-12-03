@@ -28,7 +28,7 @@
 //! here.
 //!
 //! Run with:
-//!   cargo test -p teksilo-scene --test layout_scaling_probe --release -- --nocapture
+//!   cargo test -p teksilo-scene --release --test perf layout_scaling_probe:: -- --nocapture
 
 use std::time::Instant;
 

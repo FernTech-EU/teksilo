@@ -1015,7 +1015,7 @@ model.set_geometry_constraint(move |c| {
 ```
 
 `clear_geometry_constraint()` releases the closure and whatever it captured, so
-an app that got it wrong has a way out. `tests/constraint_lifetime.rs` pins all
+an app that got it wrong has a way out. `tests/it/constraint_lifetime.rs` pins all
 three shapes with a `Drop` sentinel.
 
 #### What it may hand back
@@ -1437,7 +1437,7 @@ box against an axis-aligned band, and outline-vs-outline algebra for everything
 else. They used to disagree about edges, so a rounded tile was picked by a band
 its square twin was not, and `IntersectsItemShape` could report a hit where
 `IntersectsItemBoundingRect` reported none — impossible for a shape that lies
-inside its own bounding rect. `crates/teksilo-scene/tests/prop_selection_modes.rs`
+inside its own bounding rect. `crates/teksilo-scene/tests/it/prop_selection_modes.rs`
 is what keeps them together: it sweeps arbitrary items, transforms and regions
 and asserts `IntersectsItemShape ⊆ IntersectsItemBoundingRect`,
 `ContainsItemBoundingRect ⊆ ContainsItemShape`, and `Contains… ⊆ Intersects…` in
@@ -1836,7 +1836,7 @@ contract rather than left as an implementation detail.
 
 **A pan costs what an empty scene costs.** Measured on a scene whose visible
 population is held at 540 items while the off-screen tail varies (release,
-`cargo test -p teksilo-scene --test pan_scaling_probe --release -- --nocapture`):
+`cargo test -p teksilo-scene --release --test perf pan_scaling_probe:: -- --nocapture`):
 
 | total items | pan sample | vs. an empty scene |
 | ---: | ---: | ---: |
@@ -1875,7 +1875,7 @@ factor of five of a `set_z` on the same leaf (0.08 µs; it changes no geometry
 and re-buckets nothing).
 
 Both numbers have a hard gate beside the measurement
-(`tests/pan_scaling_probe.rs`, `tests/mutation_scaling_probe.rs`), stated as a
+(`tests/perf/pan_scaling_probe.rs`, `tests/perf/mutation_scaling_probe.rs`), stated as a
 ratio rather than a duration; the exact, timing-free half — "a pan reuses the
 snapshots" asserted in branches taken — is in
 `view::tests::hit_snapshot_cache`.
@@ -1952,7 +1952,7 @@ runs when it changes even though nothing moved and nothing resized
 `culls_children` ancestors so a tree without one forces no pass).
 
 **What it is worth**, on a scene holding 24 cards on screen (`cargo test -p
-teksilo-scene --test heavyweight_retention_probe --release -- --nocapture`):
+teksilo-scene --release --test perf heavyweight_retention_probe:: -- --nocapture`):
 
 | off-screen cards | AT nodes | Tab stops | AT walk | before: nodes / stops / walk |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2985,7 +2985,7 @@ guarantee.
 The clip is set **after** the canvas is translated to `bounds.origin`, and is
 given the widget-*local* area, so it lands on the widget wherever the parent
 placed it. At the root of a tree that translation is the identity and the
-ordering is unobservable — which is why `minimap_clip.rs` runs the load-bearing
+ordering is unobservable — which is why `tests/it/minimap_clip.rs` runs the load-bearing
 cases inside a `Padding` as well.
 
 It is also the **only** mechanism available. `Widget::clips_children` does not

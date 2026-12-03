@@ -19,7 +19,7 @@
 //! `applied_scroll` back-channel has to carry so an outer scroll container is
 //! not asked to scroll to where the target used to be.
 //!
-//! Run with: `cargo test -p teksilo-scene --test scene_card_reveal`
+//! Run with: `cargo test -p teksilo-scene --test it scene_card_reveal::`
 
 use std::cell::RefCell;
 use std::rc::Rc;

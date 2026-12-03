@@ -32,7 +32,7 @@
 //! is most of a second at 5 000 selected, against 0.7 ms now.
 //!
 //! Run with:
-//!   cargo test -p teksilo-scene --test selection_roots_scaling_probe --release -- --nocapture
+//!   cargo test -p teksilo-scene --release --test perf selection_roots_scaling_probe:: -- --nocapture
 
 use std::time::Instant;
 

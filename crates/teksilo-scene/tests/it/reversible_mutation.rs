@@ -1030,12 +1030,9 @@ fn an_unconverging_sink_panics_instead_of_freezing_the_thread() {
         writer.set_local_pos(id, Point::new(step.get(), 0.0));
     });
 
-    let hook = std::panic::take_hook();
-    std::panic::set_hook(Box::new(|_| {}));
-    let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+    let outcome = crate::common::quiet_panics(|| {
         model.set_local_pos(id, Point::new(0.5, 0.0));
-    }));
-    std::panic::set_hook(hook);
+    });
 
     let err = outcome.expect_err("an unconverging sink must be stopped");
     let message = err

@@ -138,6 +138,14 @@ shapes, matching the two file-placement shapes above:
 
 - `tests/*.rs` suites: the regressions file sits next to the test file,
   e.g. [`crates/teksilo-data/tests/prop_sort_filter.proptest-regressions`](../../crates/teksilo-data/tests/prop_sort_filter.proptest-regressions).
+- Suites that are modules of a merged `tests/it/` binary (`tests/it/main.rs`
+  declares `mod prop_x;` for `tests/it/prop_x.rs`): proptest walks up from the
+  source file to the first directory holding a `main.rs` or `lib.rs`
+  (`tests/it/`) and roots the file at its parent, so it is
+  `tests/proptest-regressions/prop_x.txt`, e.g.
+  [`crates/teksilo-scene/tests/proptest-regressions/prop_selection_modes.txt`](../../crates/teksilo-scene/tests/proptest-regressions/prop_selection_modes.txt).
+  A `.proptest-regressions` file left beside the moved source is not read,
+  and nothing says so: move it when the suite moves.
 - Inline `mod proptests` suites: proptest names the file after the module
   path and roots it at the crate, e.g.
   [`crates/teksilo-widgets/proptest-regressions/splitter/distribute.txt`](../../crates/teksilo-widgets/proptest-regressions/splitter/distribute.txt)
@@ -273,6 +281,12 @@ BIN=$(cargo test -p <crate> --lib --no-run --message-format=json 2>/dev/null \
   | jq -r 'select(.executable != null) | .executable' | tail -1)
 ( ulimit -v 6000000 -t 300; "$BIN" <filter> --test-threads=1 )
 ```
+
+For a suite that is a module of a merged integration binary, build that
+binary with `--test it` instead of `--lib` and filter to the module, so the
+cap covers the suite and not the whole binary, e.g.
+`( ulimit -v 6000000 -t 300; "$BIN" prop_selection_modes:: --test-threads=1 )`
+for `teksilo-scene`.
 
 - `--no-run` builds the test binary without executing anything, so a
   pathological generator can't run before you've had a chance to cap it.
@@ -414,7 +428,7 @@ being wrong.
 | `teksilo-kde-scheme` | [`tests/prop_config.rs`](../../crates/teksilo-kde-scheme/tests/prop_config.rs), [`tests/prop_math.rs`](../../crates/teksilo-kde-scheme/tests/prop_math.rs) |
 | `teksilo-theme-kde` | [`tests/contrast.rs`](../../crates/teksilo-theme-kde/tests/contrast.rs) |
 | `teksilo-data` | [`tests/prop_list_and_selection.rs`](../../crates/teksilo-data/tests/prop_list_and_selection.rs), [`tests/prop_tree_slice.rs`](../../crates/teksilo-data/tests/prop_tree_slice.rs), [`tests/prop_tree_checked.rs`](../../crates/teksilo-data/tests/prop_tree_checked.rs), [`tests/prop_sort_filter.rs`](../../crates/teksilo-data/tests/prop_sort_filter.rs) |
-| `teksilo-scene` | [`src/index.rs`](../../crates/teksilo-scene/src/index.rs) (`mod proptests`, inline), [`tests/prop_selection_modes.rs`](../../crates/teksilo-scene/tests/prop_selection_modes.rs) |
+| `teksilo-scene` | [`src/index.rs`](../../crates/teksilo-scene/src/index.rs) (`mod proptests`, inline), [`tests/it/prop_selection_modes.rs`](../../crates/teksilo-scene/tests/it/prop_selection_modes.rs) |
 | `teksilo-widgets` | [`src/common/row_offsets.rs`](../../crates/teksilo-widgets/src/common/row_offsets.rs), [`src/common/row_metrics.rs`](../../crates/teksilo-widgets/src/common/row_metrics.rs), [`src/primitives/column_flow.rs`](../../crates/teksilo-widgets/src/primitives/column_flow.rs), [`src/common/column_geometry.rs`](../../crates/teksilo-widgets/src/common/column_geometry.rs), [`src/splitter/distribute.rs`](../../crates/teksilo-widgets/src/splitter/distribute.rs) (all `mod proptests`, inline) |
 
 Each file's own module doc states its case-count defaults, its

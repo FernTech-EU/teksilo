@@ -11,7 +11,7 @@
 //! (`|old - z| < f32::EPSILON`), and near zero the absolute guard swallows
 //! millions of distinct floats the relative test is happy to hand out.
 //!
-//! Run with: cargo test -p teksilo-scene --test z_order_contract
+//! Run with: cargo test -p teksilo-scene --test it z_order_contract::
 
 use std::cell::RefCell;
 use std::rc::Rc;

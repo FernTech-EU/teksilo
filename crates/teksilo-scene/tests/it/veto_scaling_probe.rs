@@ -22,7 +22,7 @@
 //! to a hundred (2.2x wall clock). It still looked exactly like a working memo.
 //!
 //! Run with:
-//!   cargo test -p teksilo-scene --test veto_scaling_probe --release -- --nocapture
+//!   cargo test -p teksilo-scene --release --test it veto_scaling_probe:: -- --nocapture
 
 use std::time::Instant;
 

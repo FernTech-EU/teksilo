@@ -74,8 +74,8 @@ It does now, and through the arena rather than through the walker: a card
 outside the region is **parked dormant**, which takes it out of paint, the
 layout recursion, the accessibility tree and the Tab ring in one move, and keeps
 its focus, text and animation state for when the camera brings it back. Measured
-on a scene holding 24 cards on screen (`cargo test -p teksilo-scene --test
-heavyweight_retention_probe --release -- --nocapture`):
+on a scene holding 24 cards on screen (`cargo test -p teksilo-scene --release --test
+perf heavyweight_retention_probe:: -- --nocapture`):
 
 | off-screen cards | AT nodes | Tab stops | AT walk |
 | ---: | ---: | ---: | ---: |
@@ -866,7 +866,7 @@ the dead stop the ARIA practices warn about. An app that wants it in the Tab
 order anyway says `.focusable(true)` through the framework's ordinary
 `WidgetBuilder` chain — the default is an opinion, not a refusal.
 
-Pinned by [`crates/teksilo-scene/tests/minimap_a11y.rs`](../../crates/teksilo-scene/tests/minimap_a11y.rs),
+Pinned by [`crates/teksilo-scene/tests/it/minimap_a11y.rs`](../../crates/teksilo-scene/tests/it/minimap_a11y.rs),
 which asserts reachability with `test_api::tab_stops_within` rather than by
 focusing the node: `WidgetTree::focus(id)` does not check `focusable`, so
 focusing proves the handlers run and nothing about a keyboard user getting

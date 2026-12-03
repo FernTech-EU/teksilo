@@ -70,7 +70,7 @@ and then reports `DragStarted` at the **press** position, so the samples that
 crossed the slop, the first few millimetres of the stroke, where its taper and
 pressure ramp live, are never delivered at all. Pinned by
 `the_drag_recognizer_swallows_the_start_of_a_stroke` in
-`crates/teksilo-scene/tests/ink_layer.rs`.
+`crates/teksilo-scene/tests/it/ink_layer.rs`.
 
 ---
 

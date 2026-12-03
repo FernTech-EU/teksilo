@@ -36,10 +36,14 @@
 //! shape genuinely does leave its box (see `ItemShape::bounding_rect`). At 1x
 //! the containment the modes depend on holds for every item.
 //!
-//! Run deeper: `PROPTEST_CASES=4096 cargo test -p teksilo-scene --test prop_selection_modes`.
-//! Per [engineering/docs/property-testing.md](../../../engineering/docs/property-testing.md), build
-//! with `--no-run` and run the binary under `ulimit -v`/`-t` rather than
-//! executing a suite directly.
+//! Run deeper: `PROPTEST_CASES=4096 cargo test -p teksilo-scene --test it prop_selection_modes::`.
+//! Per [engineering/docs/property-testing.md](../../../../engineering/docs/property-testing.md), build
+//! with `--no-run` and run the binary under `ulimit -v`/`-t`, filtered to
+//! `prop_selection_modes::`, rather than executing a suite directly.
+//!
+//! The regression seeds live in `tests/proptest-regressions/prop_selection_modes.txt`:
+//! with `tests/it/main.rs` beside this file, that is where proptest's default
+//! persistence looks, and a file left anywhere else is silently not replayed.
 
 use std::collections::BTreeSet;
 

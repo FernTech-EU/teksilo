@@ -9,7 +9,7 @@
 //! rather than by a recognizer race. So they are asserted by outcome: the card
 //! moved, or the canvas marqueed, or neither.
 //!
-//! Run with: `cargo test -p teksilo-scene --test scene_card`
+//! Run with: `cargo test -p teksilo-scene --test it scene_card::`
 
 use std::cell::RefCell;
 use std::rc::Rc;

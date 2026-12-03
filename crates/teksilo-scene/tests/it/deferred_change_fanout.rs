@@ -26,10 +26,9 @@
 //! door), re-entrant queueing, coalescing, what a "round" is, and what happens
 //! to a queue whose scene is dropped.
 //!
-//! Run with: cargo test -p teksilo-scene --test deferred_change_fanout
+//! Run with: cargo test -p teksilo-scene --test it deferred_change_fanout::
 
 use std::cell::{Cell, RefCell};
-use std::panic::{self, AssertUnwindSafe};
 use std::rc::Rc;
 
 use accesskit::{NodeId, Role, TreeUpdate};
@@ -115,14 +114,10 @@ fn record(model: &SceneModel) -> (Log, [ObserverHandle; 2]) {
     (log, [h_item, h_a11y])
 }
 
-/// Run `f` with the panic hook silenced, so a deliberately-panicking test does
+/// Run `f` with its panic muted, so a deliberately-panicking test does
 /// not spray a backtrace over the suite's output.
 fn hushed<R>(f: impl FnOnce() -> R) -> std::thread::Result<R> {
-    let previous = panic::take_hook();
-    panic::set_hook(Box::new(|_| {}));
-    let outcome = panic::catch_unwind(AssertUnwindSafe(f));
-    panic::set_hook(previous);
-    outcome
+    crate::common::quiet_panics(f)
 }
 
 fn panic_message(err: &(dyn std::any::Any + Send)) -> String {

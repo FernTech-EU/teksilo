@@ -15,7 +15,7 @@
 //! to move one leaf.
 //!
 //! Run with:
-//!   cargo test -p teksilo-scene --test mutation_scaling_probe --release -- --nocapture
+//!   cargo test -p teksilo-scene --release --test perf mutation_scaling_probe:: -- --nocapture
 
 use std::time::Instant;
 

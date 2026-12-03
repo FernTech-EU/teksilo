@@ -17,7 +17,7 @@
 //!    told, and the assertions go through `sync_accessibility` — the cached
 //!    door a platform adapter is handed — rather than the uncached snapshot.
 //!
-//! Run with: cargo test -p teksilo-scene --test ink_layer
+//! Run with: cargo test -p teksilo-scene --test it ink_layer::
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
