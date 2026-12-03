@@ -792,6 +792,42 @@ fn owners_followed_through_the_window_manager(
     })
 }
 
+/// Wait until the window system reports each of `windows` minimised, or
+/// each of them not, as the window manager has it: a request to minimise
+/// or restore a window goes to the window manager, which answers in its own
+/// process, so the X server can still report the old state for a while
+/// after the request has been sent. Fails the test after
+/// [`PRELUDE_TIMEOUT`].
+fn wait_for_window_manager(
+    app: &mut TeksiloAppHandler,
+    windows: &[crate::TeksiloWindowId],
+    minimised: bool,
+) {
+    let deadline = Instant::now() + PRELUDE_TIMEOUT;
+    loop {
+        let states: Vec<Option<bool>> = windows
+            .iter()
+            .map(|id| {
+                app.wm
+                    .get_by_teksilo_mut(*id)
+                    .expect("the window is open")
+                    .platform_window
+                    .window()
+                    .is_minimized()
+            })
+            .collect();
+        if states.iter().all(|state| *state == Some(minimised)) {
+            return;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "the window manager did not {} {windows:?}: the window system reports {states:?}",
+            if minimised { "minimise" } else { "restore" }
+        );
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
 /// The one managed window's winit id, when there is exactly one.
 fn only_window(app: &TeksiloAppHandler) -> WindowId {
     let ids: Vec<WindowId> = app.wm.windows_map().keys().copied().collect();
@@ -2649,10 +2685,20 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
         // The dialog follows its owner, from what the manager knows of the
         // owner (the window-state watch keeps it, see the prelude's claim):
         // asked to minimise with it, but not counted minimised, so still
-        // drawn, until its own state says the window manager did (none runs
-        // here); restored and raised with it. Deleting `about_to_wait`'s
-        // `follow_owners` raises nothing; marking the dialog minimised as
-        // it is asked fails the first assertion.
+        // drawn, until its own state says the window manager did (the
+        // watch's wake is not handled inside this step); restored and raised
+        // with it. Deleting `about_to_wait`'s `follow_owners` raises nothing;
+        // marking the dialog minimised as it is asked fails the first
+        // assertion.
+        //
+        // The requests are real, so where a window manager runs (openbox in
+        // CI) it answers them, in its own process and in its own time, and
+        // openbox iconifies a transient from the top of its chain: the
+        // owner goes with the dialog. Leaving the block before it has
+        // answered both let the restore land after the `Resized` below,
+        // which then read the owner as minimised and kept its size (CI, the
+        // v0.28.1 and v0.29.0 tag runs). So the block waits for each answer;
+        // with no window manager there is none to wait for.
         {
             use crate::window_manager::activation_log::{self, Activation};
             let dialog_winit = app.wm.winit_id_for_teksilo(modal_child).expect("open");
@@ -2675,10 +2721,18 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
                 "a dialog asked to minimise with its owner counts as minimised only once \
              the window manager says it is"
             );
+            let wm_runs = teksilo_platform::x11::ewmh::capabilities().ewmh_wm_present;
+            if wm_runs {
+                wait_for_window_manager(app, &[modal_child], true);
+            }
             activation_log::take();
             set_owner_minimised(app, false);
             app.about_to_wait(event_loop);
             assert!(!dialog_minimised(app));
+            if wm_runs {
+                let owner = app.wm.teksilo_id_for_winit(window).expect("the owner");
+                wait_for_window_manager(app, &[modal_child, owner], false);
+            }
             assert_eq!(
                 activation_log::take(),
                 [(dialog_winit, Activation::Raised)],
