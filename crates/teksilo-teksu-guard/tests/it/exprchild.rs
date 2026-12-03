@@ -130,7 +130,9 @@ fn keyword_path_call_is_a_bare_child() {
 #[test]
 fn a_keyword_rooted_head_is_a_bare_child() {
     assert_eq!(
-        count(|ctx| teksu!(ctx => Probe { self::section("a")  crate::section("b")  Leaf })),
+        count(
+            |ctx| teksu!(ctx => Probe { self::section("a")  crate::exprchild::section("b")  Leaf })
+        ),
         3
     );
 }
