@@ -90,8 +90,9 @@ TOP = {
         title_bar tool_box toolbar""",
     "dialogs": """command_palette dialog input_dialog language_switcher message_box notification
         privacy_settings shortcut_settings snackbar stepper theme_switcher toast""",
-    # `preview_catalog.rs` is split by crate in step 0f; until then it is the
-    # facade's. Its `icons.rs` goes to the base (design section 3.5).
+    # `preview_catalog.rs` is the facade's: the module list and the tests that
+    # look entries up across groups. The entries themselves are one file per
+    # crate under `preview_catalog/` (see PREVIEW_GROUP_CRATES).
     "facade": """lib doc_snippets preview_catalog a11y_container_naming a11y_field_errors
         a11y_form_naming a11y_label_invariant a11y_reachability""",
 }
@@ -136,6 +137,15 @@ TESTKIT_MOVED = {
     "common/thumb_drag_test.rs": "thumb_drag_test.rs",
 }
 
+# `preview_catalog/<crate>.rs` holds the `WidgetCatalog` impls of the types that
+# crate owns (design sections 3.4 and 4.4: the trait is foreign, so an impl sits
+# with its type). In the crate it becomes that crate's own `preview_catalog.rs`;
+# the base's `preview_catalog/base/icons.rs` becomes `preview_catalog/icons.rs`
+# beside it.
+PREVIEW_GROUP_CRATES = (
+    "base", "collections", "containers", "controls", "dialogs", "fields", "pickers",
+)
+
 # Files whose path inside their crate changes. The rich text paint pass and
 # its image cache are shared with the field engine, so they leave `rich_text`
 # for the text crate's `text_paint` module (design section 3.3), keeping
@@ -162,7 +172,9 @@ def crate_of(rel: str) -> str:
         name = parts[1].removeprefix("recipe_").removesuffix("_style")
         return crate_of(RECIPE_WIDGET.get(name, name) + ".rs")
     if top == "preview_catalog" and len(parts) > 1:
-        return "base"
+        if parts[1] in PREVIEW_GROUP_CRATES:
+            return parts[1]
+        raise KeyError(f"{rel}: not a file of a preview_catalog group (add it to PREVIEW_GROUP_CRATES)")
     if top not in TOP_CRATE:
         raise KeyError(f"no crate for {rel}: add its module to TOP in {Path(__file__).name}")
     return TOP_CRATE[top]
@@ -178,6 +190,9 @@ def new_path(old: str) -> str:
     crate = crate_of(rel)
     if crate == "testkit":
         rel = TESTKIT_MOVED[rel]
+    parts = rel[: -len(".rs")].split("/")
+    if parts[0] == "preview_catalog" and len(parts) > 1:
+        rel = "preview_catalog.rs" if len(parts) == 2 else "/".join(["preview_catalog"] + parts[2:]) + ".rs"
     rel = RENAMED.get(rel, rel)
     return f"{crate_dir(crate)}/src/{rel}"
 
@@ -350,7 +365,12 @@ def _self_test() -> int:
     assert crate_of("styles/recipe_radio_style.rs") == "controls"
     assert crate_of("styles/recipe_dialog_style.rs") == "base"
     assert crate_of("styles/recipe_text_input_style.rs") == "text"
-    assert crate_of("preview_catalog/icons.rs") == "base"
+    assert crate_of("preview_catalog/base/icons.rs") == "base"
+    assert crate_of("preview_catalog/controls.rs") == "controls"
+    assert crate_of("preview_catalog.rs") == "facade"
+    assert new_path(OLD_SRC + "preview_catalog.rs") == OLD_SRC + "preview_catalog.rs"
+    assert new_path(OLD_SRC + "preview_catalog/base/icons.rs") == FACADE + "-base/src/preview_catalog/icons.rs"
+    assert new_path(OLD_SRC + "preview_catalog/pickers.rs") == FACADE + "-pickers/src/preview_catalog.rs"
     assert new_path(OLD_SRC + "rich_text/paint.rs") == FACADE + "-text/src/text_paint/paint.rs"
     assert new_path(OLD_SRC + "lib.rs") == OLD_SRC + "lib.rs"
     assert new_path(OLD_SRC + "common/heard_test.rs") == FACADE + "-testkit/src/heard_test.rs"

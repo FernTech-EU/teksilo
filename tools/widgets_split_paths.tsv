@@ -249,7 +249,14 @@ crates/teksilo-widgets/src/popover_surface.rs	crates/teksilo-widgets-base/src/po
 crates/teksilo-widgets/src/popover_widget.rs	crates/teksilo-widgets-controls/src/popover_widget.rs
 crates/teksilo-widgets/src/popover_widget/overlay_trigger_pointer_tests.rs	crates/teksilo-widgets-controls/src/popover_widget/overlay_trigger_pointer_tests.rs
 crates/teksilo-widgets/src/preview_catalog.rs	crates/teksilo-widgets/src/preview_catalog.rs
-crates/teksilo-widgets/src/preview_catalog/icons.rs	crates/teksilo-widgets-base/src/preview_catalog/icons.rs
+crates/teksilo-widgets/src/preview_catalog/base.rs	crates/teksilo-widgets-base/src/preview_catalog.rs
+crates/teksilo-widgets/src/preview_catalog/base/icons.rs	crates/teksilo-widgets-base/src/preview_catalog/icons.rs
+crates/teksilo-widgets/src/preview_catalog/collections.rs	crates/teksilo-widgets-collections/src/preview_catalog.rs
+crates/teksilo-widgets/src/preview_catalog/containers.rs	crates/teksilo-widgets-containers/src/preview_catalog.rs
+crates/teksilo-widgets/src/preview_catalog/controls.rs	crates/teksilo-widgets-controls/src/preview_catalog.rs
+crates/teksilo-widgets/src/preview_catalog/dialogs.rs	crates/teksilo-widgets-dialogs/src/preview_catalog.rs
+crates/teksilo-widgets/src/preview_catalog/fields.rs	crates/teksilo-widgets-fields/src/preview_catalog.rs
+crates/teksilo-widgets/src/preview_catalog/pickers.rs	crates/teksilo-widgets-pickers/src/preview_catalog.rs
 crates/teksilo-widgets/src/primitives.rs	crates/teksilo-widgets-base/src/primitives.rs
 crates/teksilo-widgets/src/primitives/aspect_ratio.rs	crates/teksilo-widgets-base/src/primitives/aspect_ratio.rs
 crates/teksilo-widgets/src/primitives/center.rs	crates/teksilo-widgets-base/src/primitives/center.rs

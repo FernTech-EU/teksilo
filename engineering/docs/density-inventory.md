@@ -199,7 +199,7 @@ at Compact.
 The §2 and §3b row counts are one below their grep counts (233 and 113): each table
 drops a single-letter local alias declared inside a function body —
 `recipe_tab_style.rs:484` (`const T: f32 = TAB_UNDERLINE_ACTIVE;`) and
-`preview_catalog/icons.rs:22` (`const SZ: f32 = 16.0;`). Neither is a dimension
+`preview_catalog/base/icons.rs:22` (`const SZ: f32 = 16.0;`). Neither is a dimension
 definition.
 
 "Not a dimension" rows are ratios, alphas, shadow densities, epsilons and durations
