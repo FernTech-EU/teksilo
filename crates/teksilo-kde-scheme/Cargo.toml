@@ -16,21 +16,19 @@ keywords = ["kde", "plasma", "breeze", "color-scheme", "kconfig"]
 categories = ["gui", "config", "parser-implementations"]
 # The stock Breeze `.colors` files are LGPL-2.0-or-later test fixtures,
 # vendored verbatim so the tests can compare against them. They are not part
-# of the published crate, and neither are `tests/breeze_files.rs` and
-# `tests/golden_accent.rs`, the two test targets that read them: left in,
-# they would not compile from the package and `cargo test` there would
-# fail. The same holds for the tests that read the golden vectors under
-# `tools/kde_golden` (`tests/golden_accent.rs` among them) and the
-# clean-room vocabulary scan, which reads the repository's source tree.
+# of the published crate, and neither is the `repo` test binary in
+# `tests/repo/`: `tests/repo/breeze_files.rs` and
+# `tests/repo/golden_accent.rs`, the two test files that read the fixtures,
+# are modules of it, and left in, they would not compile from the package
+# and `cargo test` there would fail. The same holds for the other modules of
+# that binary, which read the golden vectors under `tools/kde_golden` or, for
+# the clean-room vocabulary scan, the repository's source tree. The `it`
+# binary in `tests/it/` reads nothing outside the package and is published.
 # NOTICE section 1.5 names the same two fixture readers, and a test in
-# `tests/breeze_files.rs` checks both records against the test sources.
+# `tests/repo/breeze_files.rs` checks both records against the test sources.
 exclude = [
     "tests/fixtures/**",
-    "tests/breeze_files.rs",
-    "tests/golden_math.rs",
-    "tests/golden_resolve.rs",
-    "tests/golden_accent.rs",
-    "tests/clean_room_vocabulary.rs",
+    "tests/repo/**",
 ]
 
 [dependencies]
@@ -38,7 +36,7 @@ teksilo-tokens = { workspace = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]
-# Property-based testing: `tests/prop_config.rs` checks that the parser never
+# Property-based testing: `tests/it/prop_config.rs` checks that the parser never
 # panics on arbitrary bytes. `cargo-fuzz` needs a nightly toolchain, which is
 # not a guaranteed CI dependency; proptest gives the same coverage plus
 # shrinking on stable (see the workspace `Cargo.toml`).

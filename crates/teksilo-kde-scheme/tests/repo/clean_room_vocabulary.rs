@@ -127,7 +127,8 @@ fn collect_files(dir: &Path, root: &Path, out: &mut Vec<PathBuf>) {
 #[test]
 fn no_upstream_identifier_appears_in_the_kde_crates() {
     let root = repository_root();
-    let this_file = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/clean_room_vocabulary.rs");
+    let this_file =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/repo/clean_room_vocabulary.rs");
     let mut files = Vec::new();
     for dir in SCANNED {
         let path = root.join(dir);

@@ -4,7 +4,7 @@
 //! The colour-scheme model: compiled defaults, the Header fallback, the
 //! `[Inactive]` replacement, the stock Breeze constants and the text round
 //! trip. The comparisons against the vendored breeze 6.8.0 files are in
-//! `breeze_files.rs`, which is not published with the crate.
+//! `tests/repo/breeze_files.rs`, which is not published with the crate.
 
 use teksilo_kde_scheme::{
     ColorEffect, ColorRole, ColorSet, ContrastEffect, IntensityEffect, KdeColor, KdeColorScheme,

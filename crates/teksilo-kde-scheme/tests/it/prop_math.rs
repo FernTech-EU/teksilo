@@ -9,15 +9,15 @@
 //! colours, and this suite covers the rest of the space. Each case is a
 //! handful of floating-point operations, so 1024 cases per property cost
 //! well under a second. Manual override knob: `PROPTEST_CASES=N cargo test
-//! -p teksilo-kde-scheme --test prop_math`.
+//! -p teksilo-kde-scheme --test it prop_math::`.
 //!
 //! Safe run (engineering/docs/property-testing.md):
 //!
 //! ```text
-//! cargo test -p teksilo-kde-scheme --test prop_math --no-run
-//! BIN=$(cargo test -p teksilo-kde-scheme --test prop_math --no-run --message-format=json 2>/dev/null \
+//! cargo test -p teksilo-kde-scheme --test it --no-run
+//! BIN=$(cargo test -p teksilo-kde-scheme --test it --no-run --message-format=json 2>/dev/null \
 //!   | jq -r 'select(.executable != null) | .executable' | tail -1)
-//! ( ulimit -v 6000000 -t 300; "$BIN" --test-threads=1 )
+//! ( ulimit -v 6000000 -t 300; "$BIN" prop_math:: --test-threads=1 )
 //! ```
 
 use proptest::prelude::*;

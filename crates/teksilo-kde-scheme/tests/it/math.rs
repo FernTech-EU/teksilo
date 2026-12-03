@@ -6,7 +6,7 @@
 //! and Teksilo's own WCAG lifts, [`lift_luma_until`] and
 //! [`lift_luma_toward`].
 //!
-//! `tests/golden_math.rs` checks the same functions against every measured
+//! `tests/repo/golden_math.rs` checks the same functions against every measured
 //! record; this file needs no vector and is published with the crate.
 
 use teksilo_kde_scheme::KdeColor;

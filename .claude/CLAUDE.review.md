@@ -88,7 +88,7 @@ These are the explicit rules the codebase is meant to follow. Flag deviations.
   `Display` / `std::error::Error` / `From`.
 - **Clean-room KDE code:** `teksilo-kde-scheme` is written from
   `engineering/docs/kde-breeze-spec.md` only, never from KDE or Qt source.
-  `crates/teksilo-kde-scheme/tests/clean_room_vocabulary.rs` fails on upstream identifiers in
+  `crates/teksilo-kde-scheme/tests/repo/clean_room_vocabulary.rs` fails on upstream identifiers in
   the scanned directories; flag a new KDE crate missing from its `SCANNED` list, a word removed
   from its list, and code whose structure mirrors upstream rather than the specification.
 

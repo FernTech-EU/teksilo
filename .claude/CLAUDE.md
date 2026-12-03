@@ -220,7 +220,7 @@ teksilo-kde-scheme      KDE Plasma's colour model and desktop settings, with no 
                      `KdeDesktop` (scheme + the user's accent + fonts + animation speed +
                      `widgetStyle` + `breezerc`). Depends on teksilo-tokens alone. Clean-room: written
                      from `engineering/docs/kde-breeze-spec.md`, never from KDE or Qt source
-                     (`tests/clean_room_vocabulary.rs` guards it).
+                     (`tests/repo/clean_room_vocabulary.rs` guards it).
 teksilo-canvas          Canvas API, RenderFrame, Path, Paint, geometry, TextBackend trait. Also `wake`
                      (RedrawWaker/WakeKind: wake one window from any thread), `image_geometry`
                      (ImageFit/ImageOrientation/ImageGeometry/PixelRect: placement, device-pixel

@@ -5,11 +5,12 @@
 //! files, and the source a parsed file keeps.
 //!
 //! The fixtures are LGPL-2.0-or-later and are left out of the published
-//! crate, and so is this file (the `exclude` list in `Cargo.toml`): a test
-//! target that reads them could not compile from the package. Every test
-//! that needs no fixture lives in `scheme.rs`, which is published. The
-//! last test checks that every test target reading the fixtures is
-//! excluded and named in NOTICE section 1.5 and in the `exclude` comment.
+//! crate, and so is this file, a module of the `tests/repo/` binary that
+//! the `exclude` list in `Cargo.toml` leaves out: a test target that reads
+//! them could not compile from the package. Every test that needs no
+//! fixture lives in `tests/it/scheme.rs`, which is published. The last test
+//! checks that every test file reading the fixtures is excluded and named
+//! in NOTICE section 1.5 and in the `exclude` comment.
 
 use teksilo_kde_scheme::KdeColorScheme;
 
@@ -68,28 +69,47 @@ fn a_parsed_scheme_keeps_its_source_and_equality_ignores_it() {
 
 // ---- Licensing record -----------------------------------------------------
 
-/// The test targets of this crate that read the vendored fixtures: every
-/// `tests/*.rs` whose text names the fixtures directory.
+/// The test files of this crate that read the vendored fixtures: every
+/// `.rs` file under `tests/`, at any depth, whose text names the fixtures
+/// directory, as a path relative to the crate root (`tests/repo/...`).
 fn fixture_readers() -> Vec<String> {
-    let tests = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
-    let mut readers: Vec<String> = std::fs::read_dir(&tests)
-        .expect("tests/ lists")
-        .map(|entry| entry.expect("tests/ entry").path())
-        .filter(|path| path.extension().is_some_and(|ext| ext == "rs"))
-        .filter(|path| {
-            std::fs::read_to_string(path)
-                .expect("test file reads")
-                .contains("tests/fixtures/breeze-v6.8.0/")
-        })
-        .map(|path| {
-            format!(
-                "tests/{}",
-                path.file_name().unwrap().to_str().expect("UTF-8 name")
-            )
-        })
-        .collect();
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut readers = Vec::new();
+    let mut stack = vec![root.join("tests")];
+    while let Some(dir) = stack.pop() {
+        for entry in std::fs::read_dir(&dir).expect("a tests directory lists") {
+            let path = entry.expect("a tests directory entry").path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if path.extension().is_some_and(|ext| ext == "rs")
+                && std::fs::read_to_string(&path)
+                    .expect("test file reads")
+                    .contains("tests/fixtures/breeze-v6.8.0/")
+            {
+                let relative = path.strip_prefix(root).expect("under the crate root");
+                let parts: Vec<&str> = relative
+                    .components()
+                    .map(|part| part.as_os_str().to_str().expect("UTF-8 name"))
+                    .collect();
+                readers.push(parts.join("/"));
+            }
+        }
+    }
     readers.sort();
     readers
+}
+
+/// Whether an `exclude` list leaves `file` out of the package: it names
+/// the file itself, or a `dir/**` pattern over a directory holding it.
+fn excluded(exclude_list: &str, file: &str) -> bool {
+    exclude_list
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .any(|pattern| match pattern.strip_suffix("/**") {
+            Some(dir) => file.starts_with(&format!("{dir}/")),
+            None => pattern == file,
+        })
 }
 
 /// `text` with every run of whitespace collapsed to one space, so a path
@@ -98,7 +118,7 @@ fn collapse_whitespace(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// Every test target that reads the LGPL fixtures is excluded from the
+/// Every test file that reads the LGPL fixtures is excluded from the
 /// published crate, and is named both in the comment above that `exclude`
 /// list and in NOTICE section 1.5, the licensing record of where the
 /// fixtures are used.
@@ -106,7 +126,7 @@ fn collapse_whitespace(text: &str) -> String {
 fn the_licensing_record_names_every_test_that_reads_the_fixtures() {
     let readers = fixture_readers();
     assert!(
-        readers.contains(&"tests/breeze_files.rs".to_owned()),
+        readers.contains(&"tests/repo/breeze_files.rs".to_owned()),
         "the scan finds this file: {readers:?}"
     );
 
@@ -138,7 +158,7 @@ fn the_licensing_record_names_every_test_that_reads_the_fixtures() {
 
     for reader in &readers {
         assert!(
-            exclude_list.contains(&format!("\"{reader}\"")),
+            excluded(exclude_list, reader),
             "{reader} reads the LGPL fixtures but is not in the exclude list"
         );
         assert!(

@@ -4,8 +4,8 @@
 //! State effects, the resolved palette, the dark predicate and the colour
 //! report, on the stock Breeze schemes and on schemes built to exercise one
 //! rule each. The expected 8-bit values are the specification's worked
-//! examples (sections e.4, f.1 and d.10); `golden_resolve.rs` checks every
-//! colour against the measured vectors.
+//! examples (sections e.4, f.1 and d.10); `tests/repo/golden_resolve.rs`
+//! checks every colour against the measured vectors.
 
 use teksilo_kde_scheme::effects::{
     SELECTION_TINT_AMOUNT, apply_state_effect, background_chain, foreground_chain,
