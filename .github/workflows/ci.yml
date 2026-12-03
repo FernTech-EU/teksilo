@@ -332,13 +332,20 @@ jobs:
         with:
           shared-key: ${{ matrix.name }}
 
-      # This job runs the trybuild fixtures, so it grows a `target/tests` that
-      # trips an un-awaited probe in rust-cache's post step; see the action.
+      # The trybuild fixtures run on Linux only (see `teksi_trybuild.rs`), but a
+      # cache restored from a run that still had them carries a `target/tests`,
+      # which trips an un-awaited probe in rust-cache's post step; see the action.
       - name: Rust-cache nested-target probe dir
         uses: ./.github/actions/rust-cache-probe-dir
 
+      # `cargo test --no-run`, as in test-linux and for the reasons given
+      # there. It also has to be the same command as the Test step: with
+      # `cargo build --all-targets` here, the Test step compiled every
+      # workspace crate a second time before its first test (10 minutes on
+      # each OS, run 46886210589). The bench targets this no longer builds
+      # are covered by the `check (debug)` and `check (release)` jobs.
       - name: Build
-        run: cargo build --workspace --all-targets
+        run: cargo test --workspace --no-run
 
       - name: Test
         run: cargo test --workspace
