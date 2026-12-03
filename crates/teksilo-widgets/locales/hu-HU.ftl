@@ -21,7 +21,6 @@ a11y-splitter-divider-name = Elválasztó
 a11y-splitter-pane = Ablaktábla
 a11y-splitter-collapsed = Összecsukva
 a11y-splitter-expanded = Kibontva
-a11y-breadcrumb-current-page-value = aktuális oldal
 toolbar-more = Továbbiak
 a11y-title-bar-name = Ablak címsora
 a11y-window-controls-name = Ablakvezérlők

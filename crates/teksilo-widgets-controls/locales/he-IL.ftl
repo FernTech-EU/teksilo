@@ -8,6 +8,7 @@
 
 segmented-control-more = אפשרויות נוספות
 breadcrumb-overflow = הצגת הנתיב המוסתר
+a11y-breadcrumb-current-page-value = העמוד הנוכחי
 a11y-builtin-browse = עיון
 a11y-builtin-expand = הגדלה
 a11y-builtin-search = חיפוש

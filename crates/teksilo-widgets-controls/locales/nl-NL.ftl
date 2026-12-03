@@ -8,6 +8,7 @@
 
 segmented-control-more = Meer opties
 breadcrumb-overflow = Verborgen pad tonen
+a11y-breadcrumb-current-page-value = huidige pagina
 a11y-builtin-browse = Bladeren
 a11y-builtin-expand = Vergroten
 a11y-builtin-search = Zoeken

@@ -8,6 +8,7 @@
 
 segmented-control-more = Lisää vaihtoehtoja
 breadcrumb-overflow = Näytä piilotettu polku
+a11y-breadcrumb-current-page-value = nykyinen sivu
 a11y-builtin-browse = Selaa
 a11y-builtin-expand = Suurenna
 a11y-builtin-search = Hae

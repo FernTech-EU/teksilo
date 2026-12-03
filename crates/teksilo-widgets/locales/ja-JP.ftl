@@ -21,7 +21,6 @@ a11y-splitter-divider-name = 分割バー
 a11y-splitter-pane = ペイン
 a11y-splitter-collapsed = 折りたたみ済み
 a11y-splitter-expanded = 展開済み
-a11y-breadcrumb-current-page-value = 現在のページ
 toolbar-more = その他
 a11y-title-bar-name = ウィンドウのタイトルバー
 a11y-window-controls-name = ウィンドウコントロール

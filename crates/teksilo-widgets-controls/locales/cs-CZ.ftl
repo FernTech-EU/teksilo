@@ -8,6 +8,7 @@
 
 segmented-control-more = Další možnosti
 breadcrumb-overflow = Zobrazit skrytou cestu
+a11y-breadcrumb-current-page-value = aktuální stránka
 a11y-builtin-browse = Procházet
 a11y-builtin-expand = Zvětšit
 a11y-builtin-search = Hledat

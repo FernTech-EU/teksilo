@@ -21,7 +21,6 @@ a11y-splitter-divider-name = Rozdělovač
 a11y-splitter-pane = Podokno
 a11y-splitter-collapsed = Sbaleno
 a11y-splitter-expanded = Rozbaleno
-a11y-breadcrumb-current-page-value = aktuální stránka
 toolbar-more = Více
 a11y-title-bar-name = Záhlaví okna
 a11y-window-controls-name = Ovládací prvky okna

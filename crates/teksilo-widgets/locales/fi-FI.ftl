@@ -20,7 +20,6 @@ a11y-splitter-divider-name = Jakaja
 a11y-splitter-pane = Ruutu
 a11y-splitter-collapsed = Kutistettu
 a11y-splitter-expanded = Laajennettu
-a11y-breadcrumb-current-page-value = nykyinen sivu
 toolbar-more = Lisää toimintoja
 a11y-title-bar-name = Ikkunan otsikkorivi
 a11y-window-controls-name = Ikkunan hallintapainikkeet

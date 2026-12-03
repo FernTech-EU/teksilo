@@ -8,6 +8,7 @@
 
 segmented-control-more = Fler alternativ
 breadcrumb-overflow = Visa dold sökväg
+a11y-breadcrumb-current-page-value = aktuell sida
 a11y-builtin-browse = Bläddra
 a11y-builtin-expand = Förstora
 a11y-builtin-search = Sök

@@ -21,7 +21,6 @@ a11y-splitter-divider-name = Разделитель
 a11y-splitter-pane = Область
 a11y-splitter-collapsed = Свёрнуто
 a11y-splitter-expanded = Развёрнуто
-a11y-breadcrumb-current-page-value = текущая страница
 toolbar-more = Ещё
 a11y-title-bar-name = Строка заголовка окна
 a11y-window-controls-name = Элементы управления окном

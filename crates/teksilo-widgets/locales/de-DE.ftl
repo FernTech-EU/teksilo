@@ -22,7 +22,6 @@ a11y-splitter-divider-name = Trennleiste
 a11y-splitter-pane = Bereich
 a11y-splitter-collapsed = Eingeklappt
 a11y-splitter-expanded = Ausgeklappt
-a11y-breadcrumb-current-page-value = aktuelle Seite
 toolbar-more = Mehr
 a11y-title-bar-name = Titelleiste des Fensters
 a11y-window-controls-name = Fenstersteuerelemente

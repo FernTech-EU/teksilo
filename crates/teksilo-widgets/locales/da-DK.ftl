@@ -21,7 +21,6 @@ a11y-splitter-divider-name = Skillelinje
 a11y-splitter-pane = Rude
 a11y-splitter-collapsed = Sammenfoldet
 a11y-splitter-expanded = Udvidet
-a11y-breadcrumb-current-page-value = aktuel side
 toolbar-more = Mere
 a11y-title-bar-name = Vinduets titellinje
 a11y-window-controls-name = Vinduesknapper

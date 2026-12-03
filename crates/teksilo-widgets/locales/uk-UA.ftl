@@ -21,7 +21,6 @@ a11y-splitter-divider-name = Роздільник
 a11y-splitter-pane = Панель
 a11y-splitter-collapsed = Згорнуто
 a11y-splitter-expanded = Розгорнуто
-a11y-breadcrumb-current-page-value = поточна сторінка
 toolbar-more = Більше
 a11y-title-bar-name = Рядок заголовка вікна
 a11y-window-controls-name = Елементи керування вікном

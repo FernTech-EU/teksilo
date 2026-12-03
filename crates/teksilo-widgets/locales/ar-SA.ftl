@@ -20,7 +20,6 @@ a11y-splitter-divider-name = فاصل التقسيم
 a11y-splitter-pane = جزء
 a11y-splitter-collapsed = مطوي
 a11y-splitter-expanded = موسّع
-a11y-breadcrumb-current-page-value = الصفحة الحالية
 toolbar-more = المزيد
 a11y-title-bar-name = شريط عنوان النافذة
 a11y-window-controls-name = عناصر التحكم بالنافذة

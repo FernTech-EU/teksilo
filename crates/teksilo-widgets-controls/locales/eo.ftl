@@ -8,6 +8,7 @@
 
 segmented-control-more = Pliaj opcioj
 breadcrumb-overflow = Montri kaŝitan vojon
+a11y-breadcrumb-current-page-value = nuna paĝo
 a11y-builtin-browse = Foliumi
 a11y-builtin-expand = Malfaldi
 a11y-builtin-search = Serĉi

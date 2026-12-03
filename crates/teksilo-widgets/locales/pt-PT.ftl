@@ -21,7 +21,6 @@ a11y-splitter-divider-name = Divisória de painéis
 a11y-splitter-pane = Painel
 a11y-splitter-collapsed = Recolhido
 a11y-splitter-expanded = Expandido
-a11y-breadcrumb-current-page-value = página atual
 toolbar-more = Mais
 a11y-title-bar-name = Barra de título da janela
 a11y-window-controls-name = Controlos da janela

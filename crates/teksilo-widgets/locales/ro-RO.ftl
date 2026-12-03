@@ -21,7 +21,6 @@ a11y-splitter-divider-name = Separator de panouri
 a11y-splitter-pane = Panou
 a11y-splitter-collapsed = Restrâns
 a11y-splitter-expanded = Extins
-a11y-breadcrumb-current-page-value = pagina curentă
 toolbar-more = Mai multe
 a11y-title-bar-name = Bara de titlu a ferestrei
 a11y-window-controls-name = Controale fereastră

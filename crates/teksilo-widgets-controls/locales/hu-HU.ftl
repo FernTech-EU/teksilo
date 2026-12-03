@@ -8,6 +8,7 @@
 
 segmented-control-more = További lehetőségek
 breadcrumb-overflow = Rejtett útvonal megjelenítése
+a11y-breadcrumb-current-page-value = aktuális oldal
 a11y-builtin-browse = Tallózás
 a11y-builtin-expand = Kibontás
 a11y-builtin-search = Keresés

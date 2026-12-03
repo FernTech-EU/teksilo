@@ -8,6 +8,7 @@
 
 segmented-control-more = More options
 breadcrumb-overflow = Show hidden path
+a11y-breadcrumb-current-page-value = current page
 a11y-builtin-browse = Browse
 a11y-builtin-expand = Expand
 a11y-builtin-search = Search

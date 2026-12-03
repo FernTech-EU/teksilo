@@ -19,7 +19,6 @@ a11y-splitter-divider-name = 분할 구분선
 a11y-splitter-pane = 창
 a11y-splitter-collapsed = 축소됨
 a11y-splitter-expanded = 확장됨
-a11y-breadcrumb-current-page-value = 현재 페이지
 toolbar-more = 더 보기
 a11y-title-bar-name = 창 제목 표시줄
 a11y-window-controls-name = 창 컨트롤

@@ -20,7 +20,6 @@ a11y-splitter-divider-name = מפריד חלוניות
 a11y-splitter-pane = חלונית
 a11y-splitter-collapsed = מכווץ
 a11y-splitter-expanded = מורחב
-a11y-breadcrumb-current-page-value = העמוד הנוכחי
 toolbar-more = עוד
 a11y-title-bar-name = שורת הכותרת של החלון
 a11y-window-controls-name = פקדי החלון

@@ -34,7 +34,6 @@ a11y-splitter-divider-name = Splitter divider
 a11y-splitter-pane = Pane
 a11y-splitter-collapsed = Collapsed
 a11y-splitter-expanded = Expanded
-a11y-breadcrumb-current-page-value = current page
 toolbar-more = More
 a11y-title-bar-name = Window title bar
 a11y-window-controls-name = Window controls

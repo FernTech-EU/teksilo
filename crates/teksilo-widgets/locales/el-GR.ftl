@@ -22,7 +22,6 @@ a11y-splitter-divider-name = Διαχωριστικό
 a11y-splitter-pane = Τμήμα
 a11y-splitter-collapsed = Συμπτυγμένο
 a11y-splitter-expanded = Αναπτυγμένο
-a11y-breadcrumb-current-page-value = τρέχουσα σελίδα
 toolbar-more = Περισσότερα
 a11y-title-bar-name = Γραμμή τίτλου παραθύρου
 a11y-window-controls-name = Στοιχεία ελέγχου παραθύρου

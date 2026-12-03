@@ -10,7 +10,6 @@ a11y-splitter-divider-name = Panela dividilo
 a11y-splitter-pane = Panelo
 a11y-splitter-collapsed = Faldita
 a11y-splitter-expanded = Malfaldita
-a11y-breadcrumb-current-page-value = nuna paĝo
 toolbar-more = Pli
 a11y-title-bar-name = Fenestra titolbreto
 a11y-window-controls-name = Fenestraj regiloj

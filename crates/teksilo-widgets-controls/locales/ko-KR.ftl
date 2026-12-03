@@ -8,6 +8,7 @@
 
 segmented-control-more = 추가 옵션
 breadcrumb-overflow = 숨겨진 경로 표시
+a11y-breadcrumb-current-page-value = 현재 페이지
 a11y-builtin-browse = 찾아보기
 a11y-builtin-expand = 확장
 a11y-builtin-search = 검색

@@ -8,6 +8,7 @@
 
 segmented-control-more = Diğer seçenekler
 breadcrumb-overflow = Gizli yolu göster
+a11y-breadcrumb-current-page-value = geçerli sayfa
 a11y-builtin-browse = Gözat
 a11y-builtin-expand = Genişlet
 a11y-builtin-search = Ara

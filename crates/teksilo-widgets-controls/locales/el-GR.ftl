@@ -8,6 +8,7 @@
 
 segmented-control-more = Περισσότερες επιλογές
 breadcrumb-overflow = Εμφάνιση κρυφής διαδρομής
+a11y-breadcrumb-current-page-value = τρέχουσα σελίδα
 a11y-builtin-browse = Περιήγηση
 a11y-builtin-expand = Μεγέθυνση
 a11y-builtin-search = Αναζήτηση

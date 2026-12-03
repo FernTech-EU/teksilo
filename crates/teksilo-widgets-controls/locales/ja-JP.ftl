@@ -8,6 +8,7 @@
 
 segmented-control-more = その他のオプション
 breadcrumb-overflow = 非表示のパスを表示
+a11y-breadcrumb-current-page-value = 現在のページ
 a11y-builtin-browse = 参照
 a11y-builtin-expand = 拡大
 a11y-builtin-search = 検索

@@ -21,7 +21,6 @@ a11y-splitter-divider-name = Avdelare
 a11y-splitter-pane = Ruta
 a11y-splitter-collapsed = Komprimerad
 a11y-splitter-expanded = Expanderad
-a11y-breadcrumb-current-page-value = aktuell sida
 toolbar-more = Mer
 a11y-title-bar-name = Fönstrets namnlist
 a11y-window-controls-name = Fönsterkontroller

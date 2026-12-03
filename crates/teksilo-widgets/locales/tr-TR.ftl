@@ -21,7 +21,6 @@ a11y-splitter-divider-name = Bölme ayırıcısı
 a11y-splitter-pane = Bölme
 a11y-splitter-collapsed = Daraltılmış
 a11y-splitter-expanded = Genişletilmiş
-a11y-breadcrumb-current-page-value = geçerli sayfa
 toolbar-more = Daha fazla
 a11y-title-bar-name = Pencere başlık çubuğu
 a11y-window-controls-name = Pencere denetimleri

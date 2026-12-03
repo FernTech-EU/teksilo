@@ -21,7 +21,6 @@ a11y-splitter-divider-name = Splitsbalk
 a11y-splitter-pane = Deelvenster
 a11y-splitter-collapsed = Samengevouwen
 a11y-splitter-expanded = Uitgevouwen
-a11y-breadcrumb-current-page-value = huidige pagina
 toolbar-more = Meer
 a11y-title-bar-name = Titelbalk van het venster
 a11y-window-controls-name = Vensterknoppen

@@ -8,6 +8,7 @@
 
 segmented-control-more = Flere valgmuligheder
 breadcrumb-overflow = Vis skjult sti
+a11y-breadcrumb-current-page-value = aktuel side
 a11y-builtin-browse = Gennemse
 a11y-builtin-expand = Udvid
 a11y-builtin-search = Søg
