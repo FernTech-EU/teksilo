@@ -656,7 +656,7 @@ on the surfaces, the secondary text 7:1, and both selection fills (`surface_sele
 and the `surface_selected_inactive` a row keeps in an unfocused view or an inactive
 window) 1.5:1 off the content surface under primary text at 7:1. Measured before the fix: black text on macOS Aqua's accent
 3.87:1, on Fluent light's 3.70:1, a ring 4.21:1 on Aqua's window; every dark preset
-painted IntUI's teal. `tests/high_contrast.rs` in the macOS, Fluent and Material 3 crates
+painted IntUI's teal. `tests/it/high_contrast.rs` in the macOS and Fluent crates and `tests/high_contrast.rs` in the Material 3 one
 measures each pair for both appearances, active and inactive, and `prop_color.rs`
 checks the rule over random accents.
 
