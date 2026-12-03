@@ -133,7 +133,8 @@ Locally:
 
 ```bash
 cargo install cargo-semver-checks --locked
-cargo semver-checks --workspace --default-features --release-type minor
+tools/semver-check.sh                    # every published crate, about half an hour
+tools/semver-check.sh -p teksilo-core    # one crate
 ```
 
 ## Developer Certificate of Origin

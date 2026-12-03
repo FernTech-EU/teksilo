@@ -41,7 +41,7 @@ env:
 jobs:
   ci:
     name: CI
-    needs: [test-linux, test-x11, test-cross, test-automation, check, rustfmt, clippy, loom, docs, spdx, lockfile]
+    needs: [test-linux, test-x11, test-cross, test-automation, check, rustfmt, clippy, loom, docs, spdx, lockfile, semver]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -57,7 +57,8 @@ jobs:
              [[ "${{ needs.loom.result }}" != "success" ]] || \
              [[ "${{ needs.docs.result }}" != "success" ]] || \
              [[ "${{ needs.spdx.result }}" != "success" ]] || \
-             [[ "${{ needs.lockfile.result }}" != "success" ]]; then
+             [[ "${{ needs.lockfile.result }}" != "success" ]] || \
+             [[ "${{ needs.semver.result }}" != "success" ]]; then
             echo "One or more jobs failed"
             exit 1
           fi
@@ -1028,6 +1029,49 @@ jobs:
 
       - name: Check SPDX headers
         run: python3 tools/check_spdx_headers.py --check
+
+  # The versioning rule (CONTRIBUTING.md, "Versions and releases"): a release
+  # that breaks the public API of any published crate moves the minor number.
+  # `tools/semver-check.sh` compares each crate's API with its last release on
+  # crates.io. Between releases a breaking change is a notice (it is allowed,
+  # and tells the maintainer what the next release has to be); on a tag, where
+  # the manifests carry the version being published, the same finding fails.
+  #
+  # Three shards because the tool builds rustdoc JSON for each crate twice
+  # (this checkout and the published baseline): 28 minutes for the 38 crates
+  # in one process on a 24-core machine (2026-12-03). The script splits the
+  # sorted crate list itself, so a new crate needs no edit here.
+  semver:
+    name: Semver (${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Free disk space
+        uses: ./.github/actions/free-disk-space
+
+      - name: Install Linux system dependencies
+        uses: ./.github/actions/install-linux-deps
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-semver-checks
+        uses: taiki-e/install-action@cargo-semver-checks
+
+      - name: Compare the public API with the last release
+        run: |
+          mode=()
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            mode=(--release)
+          fi
+          tools/semver-check.sh --shard "${{ matrix.shard }}/3" "${mode[@]}"
 
   # A developer's gitignored `.cargo/config.toml` patches text-document and
   # text-typeset to the sibling checkouts, and a build with that patch active
