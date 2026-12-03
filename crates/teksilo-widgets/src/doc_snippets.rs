@@ -517,7 +517,7 @@ doc_snippet!(
     }
 );
 
-doc_snippet!("crates/teksilo-widgets/src/menu_bar.rs", {
+doc_snippet!("crates/teksilo-widgets-containers/src/menu_bar.rs", {
     Box::new(
         crate::MenuBar::new()
             .no_dispatcher_install()
@@ -1064,7 +1064,7 @@ doc_snippet!(
 // =========================================================================
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/docking.rs",
+    "crates/teksilo-widgets-containers/src/docking.rs",
     size = (800.0, 380.0),
     {
         use crate::docking::{

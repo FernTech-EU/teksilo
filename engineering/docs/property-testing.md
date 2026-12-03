@@ -40,7 +40,7 @@ never by convenience:
   `pub(crate)` or otherwise unreachable from `tests/`. The module doc must
   say *why* it lives inline rather than assume the reader can tell. Three
   worked examples, each stating a different reason:
-  - [`crates/teksilo-widgets/src/splitter/distribute.rs`](../../crates/teksilo-widgets/src/splitter/distribute.rs):
+  - [`crates/teksilo-widgets-containers/src/splitter/distribute.rs`](../../crates/teksilo-widgets-containers/src/splitter/distribute.rs):
     `distribute` is `pub fn`, but its declaring module (`mod distribute;` in
     `splitter.rs`) is private and not re-exported, so the function is
     unreachable from an external test crate even though the fn signature
@@ -155,7 +155,7 @@ shapes, matching the two file-placement shapes above:
   and nothing says so: move it when the suite moves.
 - Inline `mod proptests` suites: proptest names the file after the module
   path and roots it at the crate, e.g.
-  [`crates/teksilo-widgets/proptest-regressions/splitter/distribute.txt`](../../crates/teksilo-widgets/proptest-regressions/splitter/distribute.txt)
+  [`crates/teksilo-widgets-containers/proptest-regressions/splitter/distribute.txt`](../../crates/teksilo-widgets-containers/proptest-regressions/splitter/distribute.txt)
   and `.../proptest-regressions/common/row_offsets.txt`.
 
 A suite with no regressions file (`prop_tree_slice.rs`, `column_flow.rs`,
@@ -222,7 +222,7 @@ record that reasoning in a comment next to it. Every generator in this
 workspace carries one; see the cost comment on `arb_list_op` in
 [`prop_list_and_selection.rs`](../../crates/teksilo-data/tests/it/prop_list_and_selection.rs)
 or on `arb_pane_with_wild_bounds` in
-[`distribute.rs`](../../crates/teksilo-widgets/src/splitter/distribute.rs) —
+[`distribute.rs`](../../crates/teksilo-widgets-containers/src/splitter/distribute.rs) —
 each states the worst-case element count and the worst-case per-op cost
 before the strategy is defined, not after a failure.
 
@@ -436,7 +436,7 @@ being wrong.
 | `teksilo-theme-kde` | [`tests/repo/contrast.rs`](../../crates/teksilo-theme-kde/tests/repo/contrast.rs) |
 | `teksilo-data` | [`tests/it/prop_list_and_selection.rs`](../../crates/teksilo-data/tests/it/prop_list_and_selection.rs), [`tests/it/prop_tree_slice.rs`](../../crates/teksilo-data/tests/it/prop_tree_slice.rs), [`tests/it/prop_tree_checked.rs`](../../crates/teksilo-data/tests/it/prop_tree_checked.rs), [`tests/it/prop_sort_filter.rs`](../../crates/teksilo-data/tests/it/prop_sort_filter.rs) |
 | `teksilo-scene` | [`src/index.rs`](../../crates/teksilo-scene/src/index.rs) (`mod proptests`, inline), [`tests/it/prop_selection_modes.rs`](../../crates/teksilo-scene/tests/it/prop_selection_modes.rs) |
-| `teksilo-widgets` | [`src/common/row_offsets.rs`](../../crates/teksilo-widgets-collections/src/common/row_offsets.rs), [`src/common/row_metrics.rs`](../../crates/teksilo-widgets-collections/src/common/row_metrics.rs), [`src/primitives/column_flow.rs`](../../crates/teksilo-widgets-base/src/primitives/column_flow.rs), [`src/common/column_geometry.rs`](../../crates/teksilo-widgets-base/src/common/column_geometry.rs), [`src/splitter/distribute.rs`](../../crates/teksilo-widgets/src/splitter/distribute.rs) (all `mod proptests`, inline) |
+| `teksilo-widgets` | [`src/common/row_offsets.rs`](../../crates/teksilo-widgets-collections/src/common/row_offsets.rs), [`src/common/row_metrics.rs`](../../crates/teksilo-widgets-collections/src/common/row_metrics.rs), [`src/primitives/column_flow.rs`](../../crates/teksilo-widgets-base/src/primitives/column_flow.rs), [`src/common/column_geometry.rs`](../../crates/teksilo-widgets-base/src/common/column_geometry.rs), [`src/splitter/distribute.rs`](../../crates/teksilo-widgets-containers/src/splitter/distribute.rs) (all `mod proptests`, inline) |
 
 Each file's own module doc states its case-count defaults, its
 `PROPTEST_CASES` override invocation, and — where relevant — the specific

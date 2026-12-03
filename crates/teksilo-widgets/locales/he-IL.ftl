@@ -13,24 +13,11 @@
 # `FluentBundle` נבנה עם לוקאל יחיד בשרשרת שלו, והחיפוש הרב-לשוני
 # מתבצע בשכבת `I18nManager`.
 
-a11y-status-bar-name = מצב
 a11y-snackbar-name = התראה
 a11y-language-switcher-name = שפה
-a11y-splitter-divider-name = מפריד חלוניות
-a11y-splitter-pane = חלונית
-a11y-splitter-collapsed = מכווץ
-a11y-splitter-expanded = מורחב
-toolbar-more = עוד
-a11y-title-bar-name = שורת הכותרת של החלון
-a11y-window-controls-name = פקדי החלון
-a11y-window-minimize-name = מזעור
-a11y-window-maximize-name = הגדלה
-a11y-window-restore-name = שחזור
-a11y-window-close-name = סגירה
 a11y-stepper-indicator-strip-name = שלבים
 a11y-stepper-step-announcement = שלב { $n } מתוך { $total }, { $title }
 a11y-stepper-content-name = תוכן השלב
-tab-close-tooltip = סגירת הלשונית
 notifications-title = התראות
 notifications-empty = אין התראות
 notifications-mark-all-read = סימון הכול כנקרא
@@ -134,14 +121,6 @@ theme-switcher-system = מערכת
 settings-write-failed-toast-title = לא ניתן לשמור את ההגדרות
 settings-write-failed-toast-body = שמירת { $file } נכשלה. מספר הניסיונות: { $attempts }. שינויים בהמתנה שנזנחו: { $dropped }. { $message }
 
-# תפריט חלון חלופי, הנפתח בלחיצה ימנית על TitleBar מותאמת אישית במערכות
-# שאין בהן תפריט חלון של מערכת ההפעלה (X11). ראו en-US.ftl להקשר המלא
-# ואת crates/teksilo-widgets/src/title_bar/window_menu.rs.
-window-menu-restore = שחזור
-window-menu-maximize = הגדלה
-window-menu-minimize = מזעור
-window-menu-close = סגירה
-
 # גילוי גוף ההתראה הצפה. ראו en-US.ftl להקשר המלא ואת
 # crates/teksilo-widgets/src/toast/body.rs.
 toast-show-more = הצגת עוד
@@ -206,78 +185,6 @@ a11y-shortcut-settings-find-result =
        *[other] { $count } מקשי קיצור משתמשים ב־{ $chord }.
     }
 
-# DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
-# named for where the side is on screen, mirrored in right-to-left.
-dock-side-left = לוח שמאלי
-dock-side-right = לוח ימני
-dock-side-top = לוח עליון
-dock-side-bottom = לוח תחתון
-dock-centre = אזור ראשי
-dock-rail-left = סרגל פעילות שמאלי
-dock-rail-right = סרגל פעילות ימני
-dock-rail-top = סרגל פעילות עליון
-dock-rail-bottom = סרגל פעילות תחתון
-dock-rail-actions-left =
-    { $placement ->
-        [start] סרגל פעילות שמאלי: פעולות (למעלה)
-        [pinned] סרגל פעילות שמאלי: פעולות (למטה)
-       *[end] סרגל פעילות שמאלי: פעולות
-    }
-dock-rail-actions-right =
-    { $placement ->
-        [start] סרגל פעילות ימני: פעולות (למעלה)
-        [pinned] סרגל פעילות ימני: פעולות (למטה)
-       *[end] סרגל פעילות ימני: פעולות
-    }
-dock-rail-actions-top =
-    { $placement ->
-        [start] סרגל פעילות עליון: פעולות (למעלה)
-        [pinned] סרגל פעילות עליון: פעולות (למטה)
-       *[end] סרגל פעילות עליון: פעולות
-    }
-dock-rail-actions-bottom =
-    { $placement ->
-        [start] סרגל פעילות תחתון: פעולות (למעלה)
-        [pinned] סרגל פעילות תחתון: פעולות (למטה)
-       *[end] סרגל פעילות תחתון: פעולות
-    }
-dock-rail-named = סרגל הפעילות „{ $label }”
-dock-rail-actions-named =
-    { $placement ->
-        [start] סרגל הפעילות „{ $label }”: פעולות (למעלה)
-        [pinned] סרגל הפעילות „{ $label }”: פעולות (למטה)
-       *[end] סרגל הפעילות „{ $label }”: פעולות
-    }
-# DockingLayout menus and dock headers (docking/context_menu.rs, panel.rs, activity_bar.rs).
-dock-move-left = שמאלה
-dock-move-right = ימינה
-dock-move-top = למעלה
-dock-move-bottom = למטה
-dock-actions-name = פעולות: { $title }
-dock-more-actions-name = פעולות נוספות: { $title }
-dock-hide-activity = הסתרת „{ $name }”
-dock-move-to = העברה אל
-dock-move-to-new-activity = העברה לפעילות חדשה
-dock-move-to-side = העברה לצד
-dock-activity-bar-size = גודל סרגל הפעילות
-dock-tab-size = גודל הכרטיסיות
-dock-size-default = ברירת מחדל
-dock-size-compact = דחוס
-dock-size-icon-label = סמל ותווית
-dock-display-text = טקסט
-dock-display-icon = סמל
-dock-display-icon-text = סמל וטקסט
-dock-fallback-title = לוח
-dock-hidden-activities = פעילויות מוסתרות
-dock-drop-here = שחררו כאן לוח
-dock-missing-content = (התוכן חסר)
-dock-more-panels = לוחות אחרים
-# SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-tab-bar-scroll-left = גלילת הכרטיסיות שמאלה
-tab-bar-scroll-right = גלילת הכרטיסיות ימינה
-tab-bar-scroll-up = גלילת הכרטיסיות למעלה
-tab-bar-scroll-down = גלילת הכרטיסיות למטה
-tab-bar-show-all = הצגת כל הכרטיסיות
 # teksilo-charts: BarChart, LineChart, PieChart, ChartLegend. These keys
 # are also in crates/teksilo-charts/locales/en-US.ftl, which must match.
 chart-bar-summary =

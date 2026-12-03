@@ -759,9 +759,9 @@ Exceptions and extras worth knowing:
 | Widget(s) | Difference |
 |-----------|------------|
 | [`SplitButton`](../crates/teksilo-widgets-controls/src/split_button.rs) | Mirrors all four onto its chevron with a parallel `chevron_tooltip` / `chevron_rich_tooltip` / `chevron_rich_tooltip_content` / `chevron_composite_tooltip` matrix. |
-| [`SegmentedControl`](../crates/teksilo-widgets-controls/src/segmented_control.rs) (per-`Segment`), [`ToolbarAction`](../crates/teksilo-widgets/src/toolbar.rs) | `Clone` value types: `.composite_tooltip(...)` takes a **factory** `impl Fn() -> Box<dyn Widget>` (not an `impl Widget` instance), since `Box<dyn Widget>` isn't `Clone`. |
+| [`SegmentedControl`](../crates/teksilo-widgets-controls/src/segmented_control.rs) (per-`Segment`), [`ToolbarAction`](../crates/teksilo-widgets-containers/src/toolbar.rs) | `Clone` value types: `.composite_tooltip(...)` takes a **factory** `impl Fn() -> Box<dyn Widget>` (not an `impl Widget` instance), since `Box<dyn Widget>` isn't `Clone`. |
 | [`TextInput`](../crates/teksilo-widgets-fields/src/text_input.rs), [`PasswordField`](../crates/teksilo-widgets-fields/src/password_field.rs) | Also keep a legacy `rich_tooltip_key(key)` alias predating the canonical `rich_tooltip(key)`; prefer the canonical name. |
-| [`TabDelegate`](../crates/teksilo-widgets/src/tab_widget/delegate.rs) | Closure-driven per-tab delegate, `rich_tooltip_key` / `rich_tooltip_content_with` / `composite_tooltip_with` take `Fn(&T) -> …` closures rather than fixed values. |
+| [`TabDelegate`](../crates/teksilo-widgets-containers/src/tab_widget/delegate.rs) | Closure-driven per-tab delegate, `rich_tooltip_key` / `rich_tooltip_content_with` / `composite_tooltip_with` take `Fn(&T) -> …` closures rather than fixed values. |
 | [`ThemeSwitcher`](../crates/teksilo-widgets/src/theme_switcher.rs), [`LanguageSwitcher`](../crates/teksilo-widgets/src/language_switcher.rs) | Thin `ComboBox` presets; the four setters **forward** onto the inner `ComboBox`. |
 | [`Toast`](../crates/teksilo-widgets/src/toast.rs) | Not applicable, a request builder, not a `Widget`; tooltip is data rendered by `toast/surface.rs`. |
 

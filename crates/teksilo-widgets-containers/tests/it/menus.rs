@@ -22,9 +22,9 @@ use teksilo_core::widget_tree::WidgetTree;
 use teksilo_core::window::state::WindowStateInit;
 use teksilo_core::window::{TeksiloWindowId, WindowPlacement, WindowState};
 use teksilo_i18n::lit;
-use teksilo_widgets::menu_bar::MenuBar;
-use teksilo_widgets::menu_item::MenuItem;
-use teksilo_widgets::menu_list::MenuList;
+use teksilo_widgets_base::menu_item::MenuItem;
+use teksilo_widgets_base::menu_list::MenuList;
+use teksilo_widgets_containers::menu_bar::MenuBar;
 
 fn fresh_tree() -> WidgetTree {
     let mut t = WidgetTree::new().with_theme(intui::light());

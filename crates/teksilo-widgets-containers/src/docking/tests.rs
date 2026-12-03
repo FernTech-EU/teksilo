@@ -4160,7 +4160,7 @@ fn named_sides(t: &mut WidgetTree, model: DockingModel, layout: DockingLayout) -
 #[test]
 fn the_sides_are_named_in_french_for_where_they_are() {
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (_mgr, mut t) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut t) = speaking("fr-FR", crate::test_locales());
     let model = DockingModel::new();
     let root = named_sides(&mut t, model.clone(), DockingLayout::new(model.clone()));
     assert!(find_role_name(&t, root, Role::Complementary, "Panneau de gauche").is_some());
@@ -4207,7 +4207,7 @@ fn right_to_left_names_the_leading_side_right_and_draws_it_there() {
 #[test]
 fn a_locale_switch_renames_the_sides() {
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (mgr, mut t) = speaking("en-US", crate::framework_locales());
+    let (mgr, mut t) = speaking("en-US", crate::test_locales());
     let model = DockingModel::new();
     // A dock title that is itself translated, as an application's `tr!` is.
     let word = teksilo_core::signal::Signal::new("Explorer".to_string());

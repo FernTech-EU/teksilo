@@ -12,7 +12,7 @@ inserted into a window by itself. A window can show a menu of its own instead.
 
 The design is a **single declarative model** consumed by two renderers:
 
-- the in-window [`MenuBar`](../crates/teksilo-widgets/src/menu_bar.rs) widget, and
+- the in-window [`MenuBar`](../crates/teksilo-widgets-containers/src/menu_bar.rs) widget, and
 - a platform [`NativeMenuBackend`](../crates/teksilo-platform/src/native_menu.rs)
   (real `NSMenu` on macOS; a no-op everywhere else).
 

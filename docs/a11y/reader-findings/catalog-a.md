@@ -565,7 +565,7 @@ A Splitter divider's position is never spoken, on focus or when moved
   - `pass2 catalog-a-splitter 'Tab onto the splitter divider': +189.2 ms ORCA SAYS: 'vertical splitter Splitter divider.'`
   - `pass2 catalog-a-splitter 'Right on the divider': +45.1 ms object:property-change:accessible-value [separator] 'Splitter divider'; +58.8 ms ORCA SAYS: 'vertical splitter'`
   - `source: accesskit_atspi_common-0.21.0 src/node.rs:249 Role::Splitter => AtspiRole::Separator (unchanged from 0.20.0)`
-- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0 src/node.rs:249; orca formatting.py:467-470 (SEPARATOR), 471-475 (SPLIT\_PANE); crates/teksilo-widgets/src/splitter/handle.rs:797-798 (role and generic name)
+- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0 src/node.rs:249; orca formatting.py:467-470 (SEPARATOR), 471-475 (SPLIT\_PANE); crates/teksilo-widgets-containers/src/splitter/handle.rs:797-798 (role and generic name)
 - **Evidence (`261a218f`):**
   - `splitter 13:11:03: 13:11:03.992885 object:state-changed:focused 1 [separator] 'Splitter divider'; ORCA 13:11:04.709411 SPEECH OUTPUT: 'vertical splitter Splitter divider.'`
   - `'Right on the divider': 13:11:07.905568 object:property-change:accessible-value 0 [separator] 'Splitter divider'; ORCA 13:11:07.922080 SPEECH OUTPUT: 'vertical splitter'`
@@ -628,7 +628,7 @@ TabWidget publishes an unnamed ScrollView inside every tab list, and the tab lis
   - `palette census tree-launch.txt: [page tab list] '' {vertical} / [panel] '' attrs={'setsize': '22'} / [page tab] 'Palette' … / [page tab] 'Menus' … (16 tabs) / [push button] 'Scroll tabs down' desc='Scroll tabs down' {focusable} attrs={'setsize': '22'}`
   - `containers census tree-launch.txt: [page tab list] '' {horizontal} / [panel] '' attrs={'setsize': '3'} / [page tab] 'Overview' …`
   - `[scroll pane] 'Palette' / [panel] '' (the example's TabContent ScrollArea, examples/widget_catalog/src/main.rs:730)`
-  - `source: crates/teksilo-widgets/src/tab_widget/bar.rs:1591-1612 (ScrollArea around the header row), scroll_area.rs:1304 (Role::ScrollView, no name), accesskit_atspi_common node.rs:221 (ScrollView → Panel), tab_widget/bar.rs:2199-2218 (TabList: role, orientation, size_of_set, no name)`
+  - `source: crates/teksilo-widgets-containers/src/tab_widget/bar.rs:1591-1612 (ScrollArea around the header row), scroll_area.rs:1304 (Role::ScrollView, no name), accesskit_atspi_common node.rs:221 (ScrollView → Panel), tab_widget/bar.rs:2199-2218 (TabList: role, orientation, size_of_set, no name)`
   - `palette census tree-launch.txt: [page tab list] '' {vertical} / [panel] '' attrs={'setsize': '22'} / 16 [page tab] rows / [push button] 'Scroll tabs down' ... attrs={'setsize': '22'}`
 - **Reproduced:** every census launch tree (16 of 16)
 - **Verification:** confirmed. Reproduced: every census launch tree (8 of 8 tabs)
@@ -652,12 +652,12 @@ No page has a heading: section titles and GroupHeader are plain labels
   - `pass1 tabwalk-widget-catalog-inputs tree-launch.txt:44,48: [label] 'Checkbox' ... [label] 'RadioButton (in a group)'`
   - `pass1 tabwalk-widget-catalog-containers tree-launch.txt:73-75: [label] 'GroupHeader' / [label] 'Section title' / [separator] ''`
   - `no [heading] node in any of the eight catalog-a tab-walk launch trees`
-  - `source: crates/teksilo-widgets/src/group_header.rs:175 Role::Label; examples/widget_catalog/src/shared.rs:261-277 section() is a TextWidget`
+  - `source: crates/teksilo-widgets-containers/src/group_header.rs:175 Role::Label; examples/widget_catalog/src/shared.rs:261-277 section() is a TextWidget`
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/group\_header.rs:170-175; examples/widget\_catalog/src/shared.rs:261-277
 - **Evidence (`261a218f`):**
   - `inputs census tree-launch.txt: [label] 'Checkbox' / [check box] 'Two-state checkbox' … [label] 'RadioButton (in a group)' …`
   - `containers census tree: [label] 'GroupHeader' / [label] 'Section title' / [separator] ''`
-  - `source: crates/teksilo-widgets/src/group_header.rs:170-175 (Role::Label); examples/widget_catalog/src/shared.rs:261-277 section() uses a TextWidget`
+  - `source: crates/teksilo-widgets-containers/src/group_header.rs:170-175 (Role::Label); examples/widget_catalog/src/shared.rs:261-277 section() uses a TextWidget`
   - `inputs census tree-launch.txt: [label] 'Checkbox' / [check box] 'Two-state checkbox' ... [label] 'RadioButton (in a group)'`
 - **Reproduced:** every census tree
 - **Verification:** confirmed. Reproduced: every census tree
@@ -718,11 +718,11 @@ Framework fallback names are generic and repeat the role ('Toolbar tool bar', 'S
   - `pass1 catalog-a-theme-tooltip 'Tab onto Theme': +86.7 ms ORCA SAYS: 'Theme combo box.'; +86.8 ms ORCA SAYS: 'Tooltip.'; +766.3 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [tool tip] 'Tooltip'`
   - `pass1 tabwalk-widget-catalog-chrome tree-launch.txt: [panel] 'Step content'`
   - `pass1 verify-catalog-a-wizard-trigger 'Space on Open wizard': +152.0 ms ORCA SAYS: 'Dialog dialog'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toolbar.rs:1160-1164; crates/teksilo-widgets/src/splitter/handle.rs:798; crates/teksilo-widgets-base/src/tooltip/composite.rs:435-437; crates/teksilo-widgets/src/stepper.rs:583; crates/teksilo-widgets/locales/en-US.ftl:31,32,34,39,50
+- **Where (`c198e4d1`):** crates/teksilo-widgets-containers/src/toolbar.rs:1160-1164; crates/teksilo-widgets-containers/src/splitter/handle.rs:798; crates/teksilo-widgets-base/src/tooltip/composite.rs:435-437; crates/teksilo-widgets/src/stepper.rs:583; crates/teksilo-widgets/locales/en-US.ftl:31,32,34,39,50
 - **Evidence (`261a218f`):**
   - `chrome census Tab 4: '+490.2 ms ORCA SAYS: 'Toolbar tool bar'' '+490.2 ms ORCA SAYS: 'New push button.''`
   - `splitter: 'vertical splitter Splitter divider.'`
-  - `source: crates/teksilo-widgets/src/toolbar.rs:1160-1164 (tr_widget!(a11y_toolbar_name())), locales/en-US.ftl:32,34,39,50`
+  - `source: crates/teksilo-widgets-containers/src/toolbar.rs:1160-1164 (tr_widget!(a11y_toolbar_name())), locales/en-US.ftl:32,34,39,50`
   - `chrome census Tab 4: ORCA SAYS 'Toolbar tool bar' 'New push button.'`
 - **Reproduced:** 2 of 2 chrome census runs
 - **Verification:** confirmed. Reproduced: chrome census 2 of 2; splitter 2 of 2; wizard-trigger 2 of 2
@@ -893,7 +893,7 @@ An Accordion is one push button whose subtree holds its whole content
   - `pass1 catalog-a-accordion tree-Space-on-Show-details.txt: [push button] 'Show details' {focusable,focused} rel=['controller-for'] > [landmark] 'Show details' > [label] 'Body of the first accordion section.'`
   - `pass2 catalog-a-accordion tree-Space-on-the-ToolBox-s-Editor-header.txt: [push button] 'Show details' > [landmark] 'Show details'; [push button] 'Editor' {focusable,focused} rel=['controller-for'] and [landmark] 'Editor' as siblings`
   - `source: crates/teksilo-widgets-base/src/accordion.rs:668-678 Role::Button on the Accordion itself; 680-682 children are the root VStack; 545-549 the VStack holds the header and the region`
-- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/accordion.rs:668-682, 545-549; crates/teksilo-widgets/src/docking/panel.rs:850
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/accordion.rs:668-682, 545-549; crates/teksilo-widgets-containers/src/docking/panel.rs:850
 - **Evidence (`261a218f`):**
   - `accordion 13:36:59 tree-the-Show-details-accordion-header--focused.txt:76-81: [push button] 'Show details' {focusable,focused} rel=['controller-for'] > [landmark] 'Show details' > [label] 'Body of the first accordion section.'`
   - `same run, ToolBox scene: children-changed:add [panel] '' -> [push button] 'General' and children-changed:add [panel] '' -> [landmark] 'General' (siblings)`

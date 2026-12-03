@@ -15,24 +15,11 @@
 # einem Gebietsschema in seiner Kette erzeugt, die Suche über mehrere
 # Gebietsschemata erfolgt in der Schicht `I18nManager`.
 
-a11y-status-bar-name = Status
 a11y-snackbar-name = Benachrichtigung
 a11y-language-switcher-name = Sprache
-a11y-splitter-divider-name = Trennleiste
-a11y-splitter-pane = Bereich
-a11y-splitter-collapsed = Eingeklappt
-a11y-splitter-expanded = Ausgeklappt
-toolbar-more = Mehr
-a11y-title-bar-name = Titelleiste des Fensters
-a11y-window-controls-name = Fenstersteuerelemente
-a11y-window-minimize-name = Minimieren
-a11y-window-maximize-name = Maximieren
-a11y-window-restore-name = Wiederherstellen
-a11y-window-close-name = Schließen
 a11y-stepper-indicator-strip-name = Schritte
 a11y-stepper-step-announcement = Schritt { $n } von { $total }, { $title }
 a11y-stepper-content-name = Schrittinhalt
-tab-close-tooltip = Registerkarte schließen
 notifications-title = Benachrichtigungen
 notifications-empty = Keine Benachrichtigungen
 notifications-mark-all-read = Alle als gelesen markieren
@@ -137,15 +124,6 @@ theme-switcher-system = System
 settings-write-failed-toast-title = Einstellungen konnten nicht gespeichert werden
 settings-write-failed-toast-body = { $file } konnte nicht gespeichert werden; fehlgeschlagene Versuche: { $attempts }; verworfene Änderungen in der Warteschlange: { $dropped }. { $message }
 
-# Ersatz-Fenstermenü, geöffnet per Rechtsklick auf eine angepasste TitleBar
-# dort, wo das Betriebssystem keines bereitstellt (X11). Siehe en-US.ftl für
-# den vollständigen Kontext und
-# crates/teksilo-widgets/src/title_bar/window_menu.rs.
-window-menu-restore = Wiederherstellen
-window-menu-maximize = Maximieren
-window-menu-minimize = Minimieren
-window-menu-close = Schließen
-
 # Aufklappzeile für den Text einer Benachrichtigung. Siehe en-US.ftl für den
 # vollständigen Kontext und crates/teksilo-widgets/src/toast/body.rs.
 toast-show-more = Mehr anzeigen
@@ -206,78 +184,6 @@ a11y-shortcut-settings-find-result =
        *[other] { $count } Tastenkombinationen verwenden { $chord }.
     }
 
-# DockingLayout side regions (crates/teksilo-widgets/src/docking/a11y.rs):
-# named for where the side is on screen, mirrored in right-to-left.
-dock-side-left = Linker Bereich
-dock-side-right = Rechter Bereich
-dock-side-top = Oberer Bereich
-dock-side-bottom = Unterer Bereich
-dock-centre = Hauptbereich
-dock-rail-left = Linke Aktivitätsleiste
-dock-rail-right = Rechte Aktivitätsleiste
-dock-rail-top = Obere Aktivitätsleiste
-dock-rail-bottom = Untere Aktivitätsleiste
-dock-rail-actions-left =
-    { $placement ->
-        [start] Linke Aktivitätsleiste: Aktionen (oben)
-        [pinned] Linke Aktivitätsleiste: Aktionen (unten)
-       *[end] Linke Aktivitätsleiste: Aktionen
-    }
-dock-rail-actions-right =
-    { $placement ->
-        [start] Rechte Aktivitätsleiste: Aktionen (oben)
-        [pinned] Rechte Aktivitätsleiste: Aktionen (unten)
-       *[end] Rechte Aktivitätsleiste: Aktionen
-    }
-dock-rail-actions-top =
-    { $placement ->
-        [start] Obere Aktivitätsleiste: Aktionen (oben)
-        [pinned] Obere Aktivitätsleiste: Aktionen (unten)
-       *[end] Obere Aktivitätsleiste: Aktionen
-    }
-dock-rail-actions-bottom =
-    { $placement ->
-        [start] Untere Aktivitätsleiste: Aktionen (oben)
-        [pinned] Untere Aktivitätsleiste: Aktionen (unten)
-       *[end] Untere Aktivitätsleiste: Aktionen
-    }
-dock-rail-named = Aktivitätsleiste „{ $label }“
-dock-rail-actions-named =
-    { $placement ->
-        [start] Aktivitätsleiste „{ $label }“: Aktionen (oben)
-        [pinned] Aktivitätsleiste „{ $label }“: Aktionen (unten)
-       *[end] Aktivitätsleiste „{ $label }“: Aktionen
-    }
-# DockingLayout menus and dock headers (docking/context_menu.rs, panel.rs, activity_bar.rs).
-dock-move-left = Links
-dock-move-right = Rechts
-dock-move-top = Oben
-dock-move-bottom = Unten
-dock-actions-name = Aktionen: { $title }
-dock-more-actions-name = Weitere Aktionen: { $title }
-dock-hide-activity = „{ $name }“ ausblenden
-dock-move-to = Verschieben nach
-dock-move-to-new-activity = In neue Aktivität verschieben
-dock-move-to-side = Auf andere Seite verschieben
-dock-activity-bar-size = Größe der Aktivitätsleiste
-dock-tab-size = Größe der Registerkarten
-dock-size-default = Standard
-dock-size-compact = Kompakt
-dock-size-icon-label = Symbol und Beschriftung
-dock-display-text = Text
-dock-display-icon = Symbol
-dock-display-icon-text = Symbol und Text
-dock-fallback-title = Bereich
-dock-hidden-activities = Ausgeblendete Aktivitäten
-dock-drop-here = Bereich hier ablegen
-dock-missing-content = (Inhalt fehlt)
-dock-more-panels = Weitere Bereiche
-# SplitButton and TabBar (split_button.rs, tab_widget/bar.rs).
-tab-bar-scroll-left = Registerkarten nach links blättern
-tab-bar-scroll-right = Registerkarten nach rechts blättern
-tab-bar-scroll-up = Registerkarten nach oben blättern
-tab-bar-scroll-down = Registerkarten nach unten blättern
-tab-bar-show-all = Alle Registerkarten anzeigen
 # teksilo-charts: BarChart, LineChart, PieChart, ChartLegend. These keys
 # are also in crates/teksilo-charts/locales/en-US.ftl, which must match.
 chart-bar-summary =

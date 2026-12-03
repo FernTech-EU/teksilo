@@ -338,7 +338,7 @@ A Splitter divider's position is never spoken, on focus or while resizing with t
   - `pass1 chrome-splitter 'Tab to the first divider': +95.3 ms ORCA SAYS: 'vertical splitter Splitter divider.'; FAIL Orca says one of ('28', '27')`
   - `pass1 chrome-splitter 'Right arrow (grow the sidebar)': +24.3 ms object:property-change:accessible-value [separator] 'Splitter divider'; +30.8 ms ORCA SAYS: 'vertical splitter'; FAIL Orca says one of ('30', '31')`
   - `pass2 chrome-splitter 'Tab to the first divider': +73.5 ms ORCA SAYS: 'vertical splitter Splitter divider.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/splitter/handle.rs:797-813; upstream accesskit\_atspi\_common-0.21.0/src/node.rs:249; /usr/lib/python3/dist-packages/orca/formatting.py:467-470
+- **Where (`c198e4d1`):** crates/teksilo-widgets-containers/src/splitter/handle.rs:797-813; upstream accesskit\_atspi\_common-0.21.0/src/node.rs:249; /usr/lib/python3/dist-packages/orca/formatting.py:467-470
 - **Evidence (`261a218f`):**
   - `"+96.4 ms ORCA SAYS: 'vertical splitter Splitter divider.'" FAIL "Orca says one of ('28', '27')"`
   - `"+20.3 ms object:property-change:accessible-value [separator] 'Splitter divider'" "+33.7 ms ORCA SAYS: 'vertical splitter'" FAIL "Orca says one of ('30', '31')"`
@@ -366,11 +366,11 @@ Splitter collapse/restore animation sends a value change every frame; Orca says 
   - `pass1 chrome-splitter 'Enter (collapse the sidebar)': 22 accessible-value events, 11 utterances of 'vertical splitter', from +24.4 ms object:property-change:accessible-value [separator] 'Splitter divider' to +244.3 ms ORCA SAYS: 'vertical splitter'`
   - `pass1 chrome-splitter 'Enter again (restore)': 22 accessible-value events, 11 utterances of 'vertical splitter'`
   - `pass2 chrome-splitter: collapse 26 events and 11 utterances, restore 24 events and 12 utterances`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/splitter/handle.rs:800-813
+- **Where (`c198e4d1`):** crates/teksilo-widgets-containers/src/splitter/handle.rs:800-813
 - **Evidence (`261a218f`):**
   - `run.json (chrome-splitter-20260925-151254): "Enter (collapse the sidebar) value events: 20 utterances: 10 ['vertical splitter', 'vertical splitter', 'vertical splitter']"`
   - `report.txt: "+16.8 ms object:property-change:accessible-value [separator] 'Splitter divider'" "+17.0 ms …" "+29.8 ms ORCA SAYS: 'vertical splitter'" "+35.3 ms …" … "+256.5 ms ORCA SAYS: 'vertical splitter'"`
-  - `Cause: crates/teksilo-widgets/src/splitter/handle.rs:800-813 computes value from the live layout sizes on every walk, so each frame of the collapse tween changes the AT value.`
+  - `Cause: crates/teksilo-widgets-containers/src/splitter/handle.rs:800-813 computes value from the live layout sizes on every walk, so each frame of the collapse tween changes the AT value.`
   - `chrome-splitter-20260925-152609 run.json 'Enter (collapse the sidebar)': value events at 15:26:29.161470 (…470623866880), 15:26:29.161871 (…323204763648), 15:26:29.184764, 15:26:29.185845 … through 15:26:29.370153`
 - **Reproduced:** 3 of 3 runs of chrome-splitter (count varies 8-10)
 - **Verification:** corrected by the verifier. Reproduced: 3 of 3 reruns: collapse 26/22/22 value events and 13/11/11 'vertical splitter' utterances; restore 24/20/24 events and 12/10/10 utterances Confirmed, with one correction to the detail. The value events come in pairs because both dividers change each frame, not because one node emits twice: paths …470623866880 (the focused divider) and …323204763648 (the Editor\|Inspector divider, whose share changes as the Editor grows). Orca voices only the focused one, so a single Enter produces about 11 utterances. The cause is correct: handle.rs:800-813 computes the value from the live, animated layout sizes on every walk.
@@ -392,11 +392,11 @@ Every Splitter divider is named 'Splitter divider'; a reader cannot tell which p
 - **Evidence (`c198e4d1`):**
   - `pass1 chrome-splitter 'Tab to the second divider': +147.8 ms ORCA SAYS: 'vertical splitter Splitter divider.'; FAIL both dividers are named 'Splitter divider'`
   - `pass2 chrome-walk-splitter: +60.5 ms ORCA SAYS: 'vertical splitter Splitter divider.', +57.1 ms ORCA SAYS: 'vertical splitter Splitter divider.', +71.4 ms ORCA SAYS: 'horizontal splitter Splitter divider.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/splitter/handle.rs:798
+- **Where (`c198e4d1`):** crates/teksilo-widgets-containers/src/splitter/handle.rs:798
 - **Evidence (`261a218f`):**
   - `chrome-walk-splitter Tab 6 and Tab 7: "ORCA SAYS: 'vertical splitter Splitter divider.'" for both`
   - `run.json: both separators "Splitter divider None {'controller-for': [...]}"`
-  - `Cause: crates/teksilo-widgets/src/splitter/handle.rs:798 set_name(tr a11y_splitter_divider_name) for every handle`
+  - `Cause: crates/teksilo-widgets-containers/src/splitter/handle.rs:798 set_name(tr a11y_splitter_divider_name) for every handle`
   - `chrome-splitter-20260925-152609 'Tab to the second divider': '+49.0 ms ORCA SAYS: 'vertical splitter Splitter divider.''`
 - **Reproduced:** 4 runs (walk + 3 chrome-splitter), static
 - **Verification:** confirmed. Reproduced: 3 of 3 reruns (static)
@@ -507,7 +507,7 @@ Collapsed menu bar: Alt+letter reveals the bar and hides it again ~200 ms later;
 - **Evidence (`261a218f`):**
   - `"+25.3 ms object:state-changed:focused 1 [menu item] 'View'" "+100.4 ms ORCA SAYS (CUT): 'View.'" "+225.3 ms object:state-changed:focused 1 [frame] ''" "+225.6 ms object:state-changed:defunct 1 [menu bar] ''" "+280.6 ms ORCA SAYS: 'frame.'" (chrome-cmb-alt-letter-20260925-150527)`
   - `orca-debug.out: "15:05:35.339064 - SPEECH OUTPUT: 'View.'" "15:05:35.519213 - NULL SPEECH: stop" "15:05:35.519277 - SPEECH OUTPUT: 'frame.'" "15:05:35.520283 - EVENT MANAGER: Ignoring defunct object: [menu item: 'View']"`
-  - `Likely cause: crates/teksilo-app/src/app.rs:1247-1278 OpenMenu runs the reveal, one layout, focuses the trigger and synthesises pointer_down/up at the trigger centre; the reveal overlay is shown rolled up (crates/teksilo-widgets/src/menu_bar/widget_impl.rs:238-246, reveal_progress 0 → 1) with DismissBehavior::EscapeOrClickOutside (:232), so the synthetic click lands outside it and dismisses it.`
+  - `Likely cause: crates/teksilo-app/src/app.rs:1247-1278 OpenMenu runs the reveal, one layout, focuses the trigger and synthesises pointer_down/up at the trigger centre; the reveal overlay is shown rolled up (crates/teksilo-widgets-containers/src/menu_bar/widget_impl.rs:238-246, reveal_progress 0 → 1) with DismissBehavior::EscapeOrClickOutside (:232), so the synthetic click lands outside it and dismisses it.`
   - `chrome-cmb-alt-letter-20260925-152611: '+31.5 ms object:state-changed:focused 1 [menu item] 'View'', '+100.1 ms ORCA SAYS (CUT): 'View.'', '+238.4 ms object:children-changed:remove [frame] '' -> [menu bar] ''', '+238.5 ms object:state-changed:focused 1 [frame] ''', '+282.0 ms ORCA SAYS: 'frame.''`
   - `verify-chrome-cmb-altv-revealed-20260925-153439: 'Alt+V on the revealed bar' '+30.0 ms children-changed:add [frame] -> [menu]', '+81.2 ms ORCA SAYS: 'menu.''`
 - **Reproduced:** 4 of 4 runs
@@ -697,7 +697,7 @@ Status lines that are the only feedback are not live
 - **Evidence (`261a218f`):**
   - `chrome-splitter-buttons: "+33.6 ms object:text-changed:insert [label] … text='Exported  v1 · #0=220px  #1=0px  #2=280px'" FAIL "Orca says 'Exported'"`
   - `chrome-cmb-slider: "+21.8 ms object:text-changed:insert [label] 'State: expanded …' text='collapsed → click the ☰ to reveal the bar trailing it'" "+66.1 ms ORCA SAYS: '60'"`
-  - `native-menu StatusBar without announce_changes(true) (crates/teksilo-widgets/src/status_bar.rs:95, :283-285 default false)`
+  - `native-menu StatusBar without announce_changes(true) (crates/teksilo-widgets-containers/src/status_bar.rs:95, :283-285 default false)`
   - `chrome-splitter-buttons-20260925-152816: '+14.3 ms object:text-changed:insert [label] … text='Exported  v1 · #0=220px  #1=0px  #2=280px'', FAIL "Orca says 'Exported'"`
   - `chrome-cmb-slider-20260925-153849: '+18.5 ms object:text-changed:insert [label] … 'collapsed → click the ☰…'', '+35.7 ms ORCA SAYS: '60''`
 - **Reproduced:** 1 run each, not timing-dependent
@@ -782,7 +782,7 @@ Mnemonics, shortcut keys and has-popup never reach AT-SPI
 - **Evidence (`261a218f`):**
   - `tree-native-menu run.json: "menu item 'File' ['enabled', 'focusable', 'sensitive', 'showing', 'visible'] [{'name': 'click', 'description': '', 'key_binding': ''}]"; "push button 'Menu' … [{'name': 'click', 'description': '', 'key_binding': ''}] … Menu"`
   - `accesskit_atspi_common-0.20.0/src/node.rs:1097 key_binding: "".into(); no has_popup/access_key mapping anywhere in the crate`
-  - `Teksilo sets them: crates/teksilo-widgets/src/menu_bar/trigger.rs:213 set_has_popup, :227-231 set_access_key`
+  - `Teksilo sets them: crates/teksilo-widgets-containers/src/menu_bar/trigger.rs:213 set_has_popup, :227-231 set_access_key`
   - `chrome-native-menu-20260925-152842 run.json: "menu item 'New' ['enabled', 'sensitive', 'showing', 'visible'] ['click'] None None" (no accelerator anywhere)`
 - **Reproduced:** static, every run
 - **Verification:** corrected by the verifier. Reproduced: static, every native-menu / collapsible-menu-bar run The platform claim is wider than stated. No adapter in use maps access\_key or keyboard\_shortcut. atspi\_common 0.20 has key\_binding "" (node.rs:1097), and accesskit\_windows-0.35.0 and accesskit\_macos-0.27.0 contain no reference to either. The trigger.rs:224-231 comment ('announced by Windows Narrator as Access key: F') is therefore untrue for these versions. has\_popup is mapped only on Windows (accesskit\_windows node.rs:485-494, aria properties). The menu items' Ctrl+N / Ctrl+O accelerators (MenuItem set\_keyboard\_shortcut, widget\_impl.rs:986-995) are also lost on all three platforms.
@@ -808,7 +808,7 @@ A second bare Alt tap does not leave the revealed menu bar
 - **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_bar.rs:515-525
 - **Evidence (`261a218f`):**
   - `chrome-cmb-return (2 runs): 'tap Alt again' FAIL "focus lands on [slider] 'Bar width'" with no focus event`
-  - `crates/teksilo-widgets/src/menu_bar.rs:515-525 on_alt_tap always returns FocusTrigger(first)`
+  - `crates/teksilo-widgets-containers/src/menu_bar.rs:515-525 on_alt_tap always returns FocusTrigger(first)`
   - `chrome-cmb-return-20260925-153431 'tap Alt again': FAIL "focus lands on [slider] 'Bar width'" 'no focus change on the bus in this act'`
 - **Reproduced:** 2 of 2 runs
 - **Verification:** confirmed. Reproduced: 2 of 2 reruns of chrome-cmb-return (plus the sweep's 2)
@@ -836,7 +836,7 @@ Custom title bar: no keyboard route to its window controls or window menu
 - **Evidence (`261a218f`):**
   - `chrome-walk-titlebar: Tab 2-6 produce no focus change after 'Theme combo box.'`
   - `chrome-titlebar 'Alt+Space': FAIL "Orca says something" "Orca said nothing in this act"`
-  - `crates/teksilo-widgets/src/title_bar/drag_region.rs:195-230 window menu only from pointer (right-click/long press)`
+  - `crates/teksilo-widgets-containers/src/title_bar/drag_region.rs:195-230 window menu only from pointer (right-click/long press)`
   - `chrome-titlebar-20260925-153709 'Alt+Space': FAIL "Orca says something" (no events)`
 - **Reproduced:** 2 runs, static
 - **Verification:** confirmed. Reproduced: 2 of 2 chrome-titlebar reruns + chrome-walk-titlebar (Tab reaches only 'Theme')
@@ -967,12 +967,12 @@ StatusBar::announce\_changes(true) cannot announce its content: the live node's 
 - **Now (`c198e4d1`):** StatusBar::announce\_changes(true) still cannot announce its content. The live node is the StatusBar, named 'Status' or a fixed name, and a child label's text change changes neither its presence nor its name, which is what every adapter in use announces.
 - **Measured again:** read from source
 - **Evidence (`c198e4d1`):**
-  - `read from source: crates/teksilo-widgets/src/status_bar.rs:277-285 sets role Status, a fixed name, and Live::Polite only when announce_changes`
+  - `read from source: crates/teksilo-widgets-containers/src/status_bar.rs:277-285 sets role Status, a fixed name, and Live::Polite only when announce_changes`
   - `read from source: accesskit_atspi_common-0.21.0/src/node.rs:622-635 emits Announcement only when a live node's name changes; adapter.rs:72-77 when it is added`
   - `read from source: accesskit_windows-0.35.1/src/adapter.rs:313-322 and accesskit_macos-0.27.1/src/event.rs:300-306 raise the live-region event on a name or label change of the live node`
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/status\_bar.rs:277-285
 - **Evidence (`261a218f`):**
-  - `crates/teksilo-widgets/src/status_bar.rs:277-285 accessibility(): set_role(Status), set_name(self.name or tr a11y_status_bar_name), set_live(Polite) only when announce_changes`
+  - `crates/teksilo-widgets-containers/src/status_bar.rs:277-285 accessibility(): set_role(Status), set_name(self.name or tr a11y_status_bar_name), set_live(Polite) only when announce_changes`
   - `grep: no example or crate calls announce_changes(true) outside status_bar.rs's own test (status_bar.rs:347)`
   - `accesskit_atspi_common-0.20.0 node.rs:610-622: Announcement emitted only when name != old name for a live node`
 - **Reproduced:** not measured (source only)

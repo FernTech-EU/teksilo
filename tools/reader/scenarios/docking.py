@@ -33,7 +33,7 @@ the top side is empty), Leading, Trailing and Bottom; the "More
 actions" buttons are Explorer, Search, Properties, Terminal, Problems.
 
 No message in this example goes through the framework announcer
-(`ctx.announce`): nothing in `crates/teksilo-widgets/src/docking*` calls it,
+(`ctx.announce`): nothing in `crates/teksilo-widgets-containers/src/docking*` calls it,
 and the example calls it nowhere, so K2's fix covers nothing here. The same
 mechanism does reach docking another way: hiding a side (or switching its
 activity) parks its content dormant, the adapter marks every node defunct,

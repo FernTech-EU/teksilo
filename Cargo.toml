@@ -199,6 +199,7 @@ teksilo-widgets-controls = { path = "crates/teksilo-widgets-controls", version =
 teksilo-widgets-fields = { path = "crates/teksilo-widgets-fields", version = "0.30.3" }
 teksilo-widgets-pickers = { path = "crates/teksilo-widgets-pickers", version = "0.30.3" }
 teksilo-widgets-collections = { path = "crates/teksilo-widgets-collections", version = "0.30.3" }
+teksilo-widgets-containers = { path = "crates/teksilo-widgets-containers", version = "0.30.3" }
 teksilo-charts = { path = "crates/teksilo-charts", version = "0.30.3" }
 teksilo-scene = { path = "crates/teksilo-scene", version = "0.30.3" }
 teksilo-i18n = { path = "crates/teksilo-i18n", version = "0.30.3" }

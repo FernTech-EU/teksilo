@@ -215,7 +215,7 @@ struct Row {
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 enum Scenario {
     /// **A5 scenario 1 — a reorderable row in a vertical list.**
-    /// `teksilo-widgets/src/list_view/body_pane.rs:538` installs the row's
+    /// `teksilo-widgets-collections/src/list_view/body_pane.rs:538` installs the row's
     /// drag; the enclosing scroll area declares the claim
     /// (`common/scrollable.rs:741`).
     ListRow,
@@ -270,17 +270,17 @@ enum Scenario {
     /// through `enrol_drag`, which opens with the same `enrol`.
     SceneViewDualRoleOverItem,
     /// **A5 scenario 5 — a `DragRegion` window move**
-    /// (`teksilo-widgets/src/title_bar/drag_region.rs:168`): drag plus
+    /// (`teksilo-widgets-containers/src/title_bar/drag_region.rs:168`): drag plus
     /// double-tap on the node the pointer lands on, no capture, no claim.
     DragRegion,
     /// **A5 scenario 6 — a `TabBar` strip against a tab drag**
-    /// (`teksilo-widgets/src/tab_widget/header.rs:1031`), the horizontal twin of
+    /// (`teksilo-widgets-containers/src/tab_widget/header.rs:1031`), the horizontal twin of
     /// [`Scenario::ListRow`]; the strip's claim comes from the `ScrollArea`
     /// `TabBar` wraps its header row in (`tab_widget/bar.rs:1591` for the
     /// horizontal strip, `:1597` for the vertical one).
     TabStrip,
     /// **A5 scenario 7 — a `TableView` column grip**
-    /// (`teksilo-widgets/src/table_view/header.rs:881`): `capture_pointer()`
+    /// (`teksilo-widgets-collections/src/table_view/header.rs:881`): `capture_pointer()`
     /// and `Handled` on the press, under the header strip's claim and a
     /// draggable ancestor.
     ColumnGrip,

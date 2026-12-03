@@ -101,7 +101,7 @@ A menu-bar menu opened a second time is dead to Orca (defunct), with stale check
   - `same log, Escape after the second opening: '13:06:08.207019 - FOCUS MANAGER: Setting locus of focus to existing locus of focus' (no speech)`
   - `menus-toggle-truth report, '== Alt+V (second open)': 'FAIL  [check menu item] 'Word Wrap' is not checked' / '[check menu item] 'Word Wrap' states=['checkable', 'checked', 'defunct', 'enabled', 'sensitive', 'showing', 'visible'] attributes={} relations={}'; note (bridge, read after the acts): 'with View open again, the application holds Word Wrap toggled=false'`
   - `listener stderr (tree-stdout.txt): 'dbind-WARNING **: 12:55:31.301: AT-SPI: AddAccessible with unknown signature (so)(so)(so)iiassusau'`
-  - `crates/teksilo-widgets/src/menu_bar/widget_impl.rs:93-96 (each menu's host is created once with add_detached_deferred and made dormant between openings); crates/teksilo-core/src/accessibility.rs:1984 (widget_id_to_node_id is a pure function of the WidgetId); accesskit_atspi_common-0.20.0/src/adapter.rs:91-112 (remove_node emits StateChanged(Defunct, true))`
+  - `crates/teksilo-widgets-containers/src/menu_bar/widget_impl.rs:93-96 (each menu's host is created once with add_detached_deferred and made dormant between openings); crates/teksilo-core/src/accessibility.rs:1984 (widget_id_to_node_id is a pure function of the WidgetId); accesskit_atspi_common-0.20.0/src/adapter.rs:91-112 (remove_node emits StateChanged(Defunct, true))`
   - `menus-toggle-truth-20260925-132554-2985325 report, 'Alt+V (second open)': '[check menu item] 'Word Wrap' states=['checkable', 'checked', 'defunct', ...]' plus Orca '13:26:14.731151 - EVENT MANAGER: Ignoring defunct object: [menu]'`
   - `logs/*.txt: 'dbind-WARNING **: 13:24:49.997: AT-SPI: AddAccessible with unknown signature (so)(so)(so)iiassusau'`
 - **Reproduced:** reopen 3 of 3 complete runs (second and third openings both silent); toggle-truth 3 of 3
@@ -327,7 +327,7 @@ Escape does not leave the menu bar, and after a command focus stays on the menu 
   - `menus-f10-escape '== Escape on the menu bar': 'FAIL  focus lands on [combo box] '*'' / 'no focus change on the bus in this act'; '== Tab': '+8.1 ms object:state-changed:focused 1 [menu item] 'Edit'' / '+42.2 ms ORCA SAYS: 'Edit.'' (3 of 3)`
   - `menus-menubar-alt '== Escape again': 'FAIL  focus lands on [combo box] '*'' / 'no focus change on the bus in this act' (3 of 3)`
   - `menus-menubar-alt '== bare C in the Edit menu (mnemonic of Copy)': 'pass  the example ran 'Copy'', '+13.0 ms object:state-changed:focused 1 [menu item] 'Edit'', '+85.9 ms ORCA SAYS: 'Edit.'' (3 of 3)`
-  - `crates/teksilo-widgets/src/menu_bar/trigger.rs:99-127 (on_key: Down/Enter/Space/Left/Right, no Escape); crates/teksilo-widgets/src/menu_bar.rs:462-470 (F10 FocusTrigger records no return target)`
+  - `crates/teksilo-widgets-containers/src/menu_bar/trigger.rs:99-127 (on_key: Down/Enter/Space/Left/Right, no Escape); crates/teksilo-widgets-containers/src/menu_bar.rs:462-470 (F10 FocusTrigger records no return target)`
 - **Reproduced:** deterministic; 3 of 3 in each
 - **Verification:** confirmed. Reproduced: f10-escape 3/3, menubar-alt 3/3
 - **Fix idea:** Record the focus that was current when the bar was entered (F10, Alt, Alt+letter). Restore it on Escape from a trigger and after a command dismisses the chain.
@@ -565,7 +565,7 @@ No 'has popup' and no 'expanded/collapsed' on AT-SPI: menu-bar items, the Add bu
 - **Evidence (`261a218f`):**
   - `menus-menubar-f10 '== F10': '+158.9 ms ORCA SAYS: 'File.'' (3 of 3); tabwalk: 'ORCA SAYS: 'Add push button.'', 'ORCA SAYS: 'combo box.''`
   - `tree-launch.txt: '[menu item] 'File' {focusable}' with states ['enabled', 'focusable', 'sensitive', 'showing', 'visible'] and no attributes`
-  - `accesskit_atspi_common-0.20.0/src/node.rs:300-380 (the state set has no Expandable/Expanded/HasPopup); crates/teksilo-widgets/src/menu_bar/trigger.rs:213-215 (set_has_popup, set_expanded)`
+  - `accesskit_atspi_common-0.20.0/src/node.rs:300-380 (the state set has no Expandable/Expanded/HasPopup); crates/teksilo-widgets-containers/src/menu_bar/trigger.rs:213-215 (set_has_popup, set_expanded)`
 - **Reproduced:** deterministic
 - **Verification:** confirmed. Reproduced: deterministic
 - **Fix idea:** Upstream: map has\_popup and is\_expanded to AT-SPI HAS\_POPUP / EXPANDABLE / EXPANDED. Nothing to do in Teksilo beyond keeping the properties set.
@@ -647,7 +647,7 @@ Every menu-bar trigger is its own Tab stop, so Tab walks File, Edit and View bef
 - **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_bar/trigger.rs:157
 - **Evidence (`261a218f`):**
   - `tabwalk-menus-and-dropdowns-20260925-133923-3745945 report: '+14.2 ms object:state-changed:focused 1 [menu item] 'File'' / 'ORCA SAYS: 'File.'', then 'Edit.', 'View.', 'Settings push button.', 'Toolbar tool bar' 'Theme combo box.'`
-  - `crates/teksilo-widgets/src/menu_bar/trigger.rs:157 (.focusable(true) on every MenuBarTrigger; no roving tab index in menu_bar/)`
+  - `crates/teksilo-widgets-containers/src/menu_bar/trigger.rs:157 (.focusable(true) on every MenuBarTrigger; no roving tab index in menu_bar/)`
 - **Reproduced:** 1/1 tab walk (deterministic by construction)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Make the bar one Tab stop with a roving tab index across its triggers, or leave the triggers out of Tab order and reach them only with F10, Alt or Alt+letter.

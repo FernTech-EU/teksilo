@@ -21,9 +21,6 @@ pub use teksilo_widgets_base::primitives::{
     padding, rect_widget, shrinkable, spacer, switcher, text_widget, touch_target, twist_arrow,
     vstack, wrap, zstack,
 };
-// The base's internal primitive the widgets of this crate use (migration
-// scaffolding, see `common`).
-pub(crate) use teksilo_widgets_base::primitives::rotated_label;
 
 // The primitives of `teksilo-widgets-text`, likewise.
 #[doc(no_inline)]

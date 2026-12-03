@@ -3,14 +3,14 @@
 
 # TitleBar Reference
 
-Teksilo replaces the native OS title bar with a widget-level one when an application opts into custom chrome. The title bar is a single cross-platform widget ([`TitleBar`](../crates/teksilo-widgets/src/title_bar.rs)); the window-manipulation plumbing (drag, zoom, close, inset measurements) lives behind a per-OS trait ([`PlatformTitleBarHost`](../crates/teksilo-core/src/window_chrome.rs)). The widget never touches `NSWindow`, `HWND`, or `xdg_toplevel` directly.
+Teksilo replaces the native OS title bar with a widget-level one when an application opts into custom chrome. The title bar is a single cross-platform widget ([`TitleBar`](../crates/teksilo-widgets-containers/src/title_bar.rs)); the window-manipulation plumbing (drag, zoom, close, inset measurements) lives behind a per-OS trait ([`PlatformTitleBarHost`](../crates/teksilo-core/src/window_chrome.rs)). The widget never touches `NSWindow`, `HWND`, or `xdg_toplevel` directly.
 
 | Layer | Type | Crate | What it does |
 |-------|------|-------|--------------|
-| **Widget** | [`TitleBar`](../crates/teksilo-widgets/src/title_bar.rs) | `teksilo-widgets` | Lays out the bar, dispatches gestures, renders controls |
+| **Widget** | [`TitleBar`](../crates/teksilo-widgets-containers/src/title_bar.rs) | `teksilo-widgets` | Lays out the bar, dispatches gestures, renders controls |
 | **Host trait** | [`PlatformTitleBarHost`](../crates/teksilo-core/src/window_chrome.rs) | `teksilo-core` | Seam between the widget and the OS |
 | **Backends** | `WaylandHost` / `MacOsHost` / `WindowsHost` / `X11Host` | `teksilo-platform` | Concrete per-OS implementations |
-| **Resize frame** | [`WindowFrame`](../crates/teksilo-widgets/src/title_bar/window_frame.rs) | `teksilo-widgets` | Optional invisible edge-resize overlay for borderless windows |
+| **Resize frame** | [`WindowFrame`](../crates/teksilo-widgets-containers/src/title_bar/window_frame.rs) | `teksilo-widgets` | Optional invisible edge-resize overlay for borderless windows |
 
 The backend is constructed by `WindowManager` when the app opts into custom chrome, and handed to the widget tree. You retrieve it from the root-builder closure and pass it to `TitleBar::new`.
 
@@ -103,7 +103,7 @@ TitleBar::new(host)
     .close_action(|ctx| ctx.close_window())       // optional override
 ```
 
-Full builder surface in [title_bar.rs](../crates/teksilo-widgets/src/title_bar.rs).
+Full builder surface in [title_bar.rs](../crates/teksilo-widgets-containers/src/title_bar.rs).
 
 ---
 
@@ -265,7 +265,7 @@ OS-initiated maximizes (macOS green-light zoom, Windows drag-to-top snap, Waylan
 
 ## `WindowFrame`: edge resize for borderless windows
 
-On Wayland and X11 (with custom chrome), a borderless window has no OS-drawn frame, so nothing catches clicks at the 1-pixel edge for a resize. [`WindowFrame`](../crates/teksilo-widgets/src/title_bar/window_frame.rs) solves that with an invisible overlay of resize strips along the four edges and four corners.
+On Wayland and X11 (with custom chrome), a borderless window has no OS-drawn frame, so nothing catches clicks at the 1-pixel edge for a resize. [`WindowFrame`](../crates/teksilo-widgets-containers/src/title_bar/window_frame.rs) solves that with an invisible overlay of resize strips along the four edges and four corners.
 
 ```rust
 match tree.title_bar_host() {
@@ -382,13 +382,13 @@ The `Vec<Rect>` for drag lets apps split the drag band around a centered search 
 ## File reference
 
 Widget layer:
-- [crates/teksilo-widgets/src/title_bar.rs](../crates/teksilo-widgets/src/title_bar.rs), `TitleBar` builder + layout
-- [crates/teksilo-widgets/src/title_bar/controls.rs](../crates/teksilo-widgets/src/title_bar/controls.rs), `WindowControls`, `ControlButton`
-- [crates/teksilo-widgets/src/title_bar/drag_region.rs](../crates/teksilo-widgets/src/title_bar/drag_region.rs), `DragRegion`
-- [crates/teksilo-widgets/src/title_bar/window_frame.rs](../crates/teksilo-widgets/src/title_bar/window_frame.rs), `WindowFrame`
-- [crates/teksilo-widgets/src/title_bar/resize_strip.rs](../crates/teksilo-widgets/src/title_bar/resize_strip.rs), `ResizeStrip` and its grab band
-- [crates/teksilo-widgets/src/splitter/handle.rs](../crates/teksilo-widgets/src/splitter/handle.rs), the `Splitter` gutter's grab band
-- [crates/teksilo-widgets/src/docking/resize_handle.rs](../crates/teksilo-widgets/src/docking/resize_handle.rs), the dock divider's grab band
+- [crates/teksilo-widgets-containers/src/title_bar.rs](../crates/teksilo-widgets-containers/src/title_bar.rs), `TitleBar` builder + layout
+- [crates/teksilo-widgets-containers/src/title_bar/controls.rs](../crates/teksilo-widgets-containers/src/title_bar/controls.rs), `WindowControls`, `ControlButton`
+- [crates/teksilo-widgets-containers/src/title_bar/drag_region.rs](../crates/teksilo-widgets-containers/src/title_bar/drag_region.rs), `DragRegion`
+- [crates/teksilo-widgets-containers/src/title_bar/window_frame.rs](../crates/teksilo-widgets-containers/src/title_bar/window_frame.rs), `WindowFrame`
+- [crates/teksilo-widgets-containers/src/title_bar/resize_strip.rs](../crates/teksilo-widgets-containers/src/title_bar/resize_strip.rs), `ResizeStrip` and its grab band
+- [crates/teksilo-widgets-containers/src/splitter/handle.rs](../crates/teksilo-widgets-containers/src/splitter/handle.rs), the `Splitter` gutter's grab band
+- [crates/teksilo-widgets-containers/src/docking/resize_handle.rs](../crates/teksilo-widgets-containers/src/docking/resize_handle.rs), the dock divider's grab band
 
 Core trait:
 - [crates/teksilo-core/src/window_chrome.rs](../crates/teksilo-core/src/window_chrome.rs)

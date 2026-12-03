@@ -32,6 +32,7 @@ preview = [
     "teksilo-widgets-fields/preview",
     "teksilo-widgets-pickers/preview",
     "teksilo-widgets-collections/preview",
+    "teksilo-widgets-containers/preview",
 ]
 # Telemetry support. Gates the `PrivacySettings` widget (the only
 # widget that binds to `teksilo-telemetry` types) and its `serde_json`
@@ -60,6 +61,9 @@ teksilo-widgets-pickers = { workspace = true }
 # The data views. Their public modules are re-exported at their paths of
 # before the split.
 teksilo-widgets-collections = { workspace = true }
+# The layout containers and window chrome. Their public modules are
+# re-exported at their paths of before the split.
+teksilo-widgets-containers = { workspace = true }
 teksilo-core = { workspace = true }
 teksilo-data = { workspace = true }
 # `notification::archive` uses `PersistedListModel` for the persistent
@@ -85,11 +89,8 @@ serde_json = { workspace = true, optional = true }
 # `file-dialog` feature on teksilo-platform brings in just the trait
 # surface — no rfd, no async-std. The real `RfdAsyncBackend` is opt-in
 # via `teksilo-app/rfd-backend` (chained from `teksilo/file-dialog`).
-# `native-menu` brings in the `NativeMenuHandle`/`NativeMenuSnapshot` surface so
-# `MenuBar::from_model(..).native_on_macos(..)` can mirror a `MenuModel` into the
-# OS menu bar (real NSMenu on macOS, a no-op backend elsewhere). The objc2 deps
-# behind it are macOS-target-only, so non-macOS builds pay nothing.
-teksilo-platform = { workspace = true, features = ["file-dialog", "native-menu"] }
+# The toast's copy action writes through `teksilo_platform::clipboard`.
+teksilo-platform = { workspace = true, features = ["file-dialog"] }
 teksilo-preview = { workspace = true, optional = true }
 # The notification log's timestamps. The `serde` feature is needed by
 # `notification::NotificationEntry` so the persistent archive can round-trip
@@ -117,12 +118,9 @@ teksilo-text = { path = "../teksilo-text", version = "0.30.3", default-features 
 # and double-click drivers, `FocusSink`). Versioned, so the packaged crate
 # keeps the edge and its unit tests still build from crates.io.
 teksilo-widgets-testkit = { workspace = true }
-# Test-only: property-based testing (see the `proptest` entry in the
-# workspace manifest for why proptest rather than cargo-fuzz).
-proptest = { workspace = true }
 accesskit_consumer = { workspace = true }
-# `menu_bar` unit tests fabricate `WidgetId`s without a real arena for
-# pure-function dispatcher coverage. Mirrors the convention used in
+# The notification and toast unit tests fabricate `WidgetId`s without a real
+# arena. Mirrors the convention used in
 # `teksilo-core::signal` / `teksilo-core::overlay` tests.
 slotmap = "1"
 # `notification::archive` tests round-trip `NotificationEntry` through

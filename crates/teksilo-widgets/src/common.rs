@@ -14,7 +14,7 @@
 // their path here; the others are the base's shared internals that the widgets
 // of this crate use, re-imported under their old names (migration scaffolding:
 // the later crates of the split name them from the base directly).
-pub(crate) use teksilo_widgets_base::common::{interaction, range_nav, scroll, standard_edit};
+pub(crate) use teksilo_widgets_base::common::{scroll, standard_edit};
 // Named by doc links only, since the editors moved out.
 #[cfg(doc)]
 pub(crate) use teksilo_widgets_base::common::text_nav;

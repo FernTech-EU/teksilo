@@ -237,7 +237,7 @@ new child.
 and the diagnostics live in `teksilo-parse`, not `teksilo-macros`.
 
 **SplitView (§4.2, Appendix A) no longer exists.** It was replaced by `Splitter`
-(`crates/teksilo-widgets/src/splitter.rs`), an N-pane container whose `.child()` and
+(`crates/teksilo-widgets-containers/src/splitter.rs`), an N-pane container whose `.child()` and
 `.pane()` both take `impl IntoTeksiChild`, so it belongs in Category A, not Category B. The `Popover` entry is stale a
 second way: no type is spelled `Popover`. The family is `PopoverWidget<T>` and its three
 aliases (`crates/teksilo-parse/src/diag.rs:154`).

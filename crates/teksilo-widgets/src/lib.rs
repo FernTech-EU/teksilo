@@ -24,7 +24,7 @@ pub use teksilo_widgets_base::{
 };
 // The base's internal modules the widgets of this crate use, re-imported under
 // their old names (migration scaffolding, see `common`).
-pub(crate) use teksilo_widgets_base::{menu_context, modal, severity_badge};
+pub(crate) use teksilo_widgets_base::{modal, severity_badge};
 // The modules of `teksilo-widgets-editors`, at their paths of before the split.
 #[doc(inline)]
 pub use teksilo_widgets_editors::{code_editor, editor_shortcuts, rich_text};
@@ -53,9 +53,13 @@ pub use teksilo_widgets_collections::{
     combo_box, font_picker, grid_view, list_view, repeater, standard_item, table_view,
     tree_table_view, tree_view,
 };
-// The collections' internal modules the widgets of this crate use,
-// re-imported under their old names (migration scaffolding, see `common`).
-pub(crate) use teksilo_widgets_collections::{drag_preview, list_source};
+// The modules of `teksilo-widgets-containers`, at their paths of before the
+// split.
+#[doc(inline)]
+pub use teksilo_widgets_containers::{
+    docking, group_box, group_header, menu_bar, splitter, status_bar, tab_widget, title_bar,
+    tool_box, toolbar,
+};
 
 #[cfg(test)]
 pub(crate) mod a11y_container_naming;
@@ -68,7 +72,6 @@ pub(crate) mod a11y_reachability;
 pub mod command_palette;
 pub mod common;
 pub mod dialog;
-pub mod docking;
 pub use teksilo_widgets_collections::{
     ActivateOn, DragTransferMode, RowDragData, RowKeyboard, ViewId,
 };
@@ -77,11 +80,8 @@ pub use teksilo_widgets_collections::{
 pub use teksilo_core::OsHandoff;
 #[doc(hidden)]
 pub use teksilo_widgets_base::common::range_nav::option_blocks_key;
-pub mod group_box;
-pub mod group_header;
 pub mod input_dialog;
 pub mod language_switcher;
-pub mod menu_bar;
 pub mod message_box;
 pub mod notification;
 pub mod primitives;
@@ -89,16 +89,10 @@ pub mod primitives;
 pub mod privacy_settings;
 pub mod shortcut_settings;
 pub mod snackbar;
-pub mod splitter;
-pub mod status_bar;
 pub mod stepper;
 pub mod styles;
-pub mod tab_widget;
 pub mod theme_switcher;
-pub mod title_bar;
 pub mod toast;
-pub mod tool_box;
-pub mod toolbar;
 
 #[cfg(feature = "preview")]
 mod doc_snippets;
@@ -121,6 +115,7 @@ pub fn link_preview_catalog() {
         teksilo_widgets_fields::preview_catalog::__preview_anchor();
         teksilo_widgets_pickers::preview_catalog::__preview_anchor();
         teksilo_widgets_collections::preview_catalog::__preview_anchor();
+        teksilo_widgets_containers::preview_catalog::__preview_anchor();
         preview_catalog::__preview_anchor();
         doc_snippets::__preview_anchor();
     }
@@ -128,8 +123,8 @@ pub fn link_preview_catalog() {
 
 // `doc(no_inline)` on the flat names of items defined in teksilo-widgets-base,
 // teksilo-widgets-text, teksilo-widgets-editors, teksilo-widgets-controls,
-// teksilo-widgets-fields, teksilo-widgets-pickers and
-// teksilo-widgets-collections:
+// teksilo-widgets-fields, teksilo-widgets-pickers, teksilo-widgets-collections
+// and teksilo-widgets-containers:
 // rustdoc would otherwise give each a page of its own here, since it inlines
 // an item of another crate, where before the split they were listed as
 // re-exports of their module's page, which `doc(inline)` above keeps here.
@@ -199,6 +194,7 @@ pub use date_time_edit::DateTimeEdit;
 pub use dialog::{Dialog, DialogContent};
 #[doc(no_inline)]
 pub use dialog::{ModalContainer, ModalScrim};
+#[doc(no_inline)]
 pub use docking::{
     CornerOwners, DockAction, DockActionId, DockActionPlacement, DockCorner, DockLayoutState,
     DockOpenLocation, DockOpenMode, DockPolicy, DockRail, DockRailItemSize, DockRailSlot, DockSide,
@@ -233,7 +229,9 @@ pub use grid_view::{
     GridSectionProvider, GridSizing, GridTabTraversal, GridView, GridViewHandle, GroupingSections,
     ScrollAnchor, SectionProvider, TileContext, grouping_sections,
 };
+#[doc(no_inline)]
 pub use group_box::GroupBox;
+#[doc(no_inline)]
 pub use group_header::GroupHeader;
 #[doc(no_inline)]
 pub use hex_color_input::HexColorInput;
@@ -252,6 +250,7 @@ pub use menu::{
     ApplicationMenuExt, MenuEntry, MenuItemState, MenuItems, MenuModel, MenuNode, NativeMenuMode,
     StandardMenu,
 };
+#[doc(no_inline)]
 pub use menu_bar::{CollapsePolicy, MenuBar};
 #[doc(no_inline)]
 pub use menu_item::MenuItem;
@@ -333,6 +332,7 @@ pub use spin_box::{SpinBox, SpinValue, StepType, WheelMode, WrapMode};
 pub use spinner::Spinner;
 #[doc(no_inline)]
 pub use split_button::SplitButton;
+#[doc(no_inline)]
 pub use splitter::{
     PaneDescriptor, PaneSnapshot, PaneState, Splitter, SplitterModel, SplitterState,
 };
@@ -341,10 +341,12 @@ pub use teksilo_core::focus::TraversalScopePolicy;
 // don't need a separate `teksilo_tokens` import.
 #[doc(no_inline)]
 pub use standard_item::{StandardListItem, StandardTreeItem};
+#[doc(no_inline)]
 pub use status_bar::StatusBar;
 pub use stepper::{
     ChromePosition, Step, StepStatus, Stepper, StepperController, StepperOrientation, Wizard,
 };
+#[doc(no_inline)]
 pub use tab_widget::{
     ContextMenuFactory, IconFactory as TabIconFactory, STATIC_KIND, StaticContentFactory, TabBar,
     TabBarOrientation, TabBarVisibility, TabDelegate, TabDisplayMode, TabHandle, TabId, TabInfo,
@@ -368,6 +370,7 @@ pub use text_scale_control::TextScaleControl;
 pub use theme_switcher::ThemeSwitcher;
 #[doc(no_inline)]
 pub use time_edit::{SecondsMode, TimeEdit, TimeFormat};
+#[doc(no_inline)]
 pub use title_bar::{DragRegion, ResizeStrip, TitleBar, WindowControls, WindowFrame};
 pub use toast::{
     EventContextToastExt, Toast, ToastAction, ToastActionStyle, ToastAudience, ToastDismissCause,
@@ -376,7 +379,9 @@ pub use toast::{
 };
 #[doc(no_inline)]
 pub use toggle::Toggle;
+#[doc(no_inline)]
 pub use tool_box::{ToolBox, ToolBoxItem, ToolBoxOrientation};
+#[doc(no_inline)]
 pub use toolbar::{Toolbar, ToolbarAction, ToolbarItem, ToolbarOrientation, ToolbarOverflow};
 #[doc(no_inline)]
 pub use tree_table_view::{TreeTableView, TreeTableViewHandle};
@@ -424,6 +429,7 @@ macro_rules! locale_sources {
                 member_source(teksilo_widgets_fields::LOCALES, $tag),
                 member_source(teksilo_widgets_pickers::LOCALES, $tag),
                 member_source(teksilo_widgets_collections::LOCALES, $tag),
+                member_source(teksilo_widgets_containers::LOCALES, $tag),
                 include_str!(concat!("../locales/", $tag, ".ftl")),
             ],
         )

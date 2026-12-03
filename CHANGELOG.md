@@ -89,6 +89,15 @@ by crate for clarity, not because crates version independently.
   `teksilo_widgets::styles::RecipeTableStyle`), so an application changes
   nothing. Its `#[doc(hidden)]` items are shared with the other widget crates
   and are not an API.
+- **`teksilo-widgets-containers`, the eighth crate split out of
+  `teksilo-widgets`.** It holds the layout containers and window chrome:
+  `TabWidget` and `TabBar`, `DockingLayout`, `Splitter`, `ToolBox`, `Toolbar`,
+  `MenuBar`, `TitleBar`, `StatusBar`, `GroupBox` and `GroupHeader`, and their
+  styles. `teksilo-widgets` re-exports it at the same paths
+  (`teksilo_widgets::tab_widget::TabWidget`, `teksilo_widgets::Splitter`,
+  `teksilo_widgets::DockingModel`, `teksilo_widgets::styles::RecipeTabStyle`),
+  so an application changes nothing. Its `#[doc(hidden)]` items are shared with
+  the other widget crates and are not an API.
 
 ### Changed
 
@@ -133,7 +142,10 @@ by crate for clarity, not because crates version independently.
   `teksilo_widgets_pickers::color_picker::ColorPicker`, and for
   `teksilo-widgets-collections`: a `ListView` is
   `teksilo_widgets_collections::list_view::ListView`, a `TableView`
-  `teksilo_widgets_collections::table_view::TableView`.
+  `teksilo_widgets_collections::table_view::TableView`, and for
+  `teksilo-widgets-containers`: a `TabWidget` is
+  `teksilo_widgets_containers::tab_widget::TabWidget`, a `Splitter`
+  `teksilo_widgets_containers::splitter::Splitter`.
 
 #### Internationalization
 

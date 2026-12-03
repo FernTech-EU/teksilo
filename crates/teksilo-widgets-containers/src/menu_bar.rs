@@ -56,7 +56,8 @@
 //! Mnemonic letters are announced via `set_access_key` for Windows Narrator.
 //!
 //! ```rust
-//! # use teksilo_widgets::MenuBar;
+//! # extern crate teksilo_widgets_containers as teksilo_widgets;
+//! # use teksilo_widgets::menu_bar::MenuBar;
 //! // In a window's build: the application menu.
 //! let _bar = MenuBar::application();
 //! ```
@@ -67,7 +68,9 @@
 //! where Edit ▸ Cut reaches no editor:
 //!
 //! ```rust
-//! # use teksilo_widgets::{MenuBar, MenuList, MenuItem};
+//! # extern crate teksilo_widgets_containers as teksilo_widgets;
+//! # use teksilo_widgets::menu_bar::MenuBar;
+//! # use teksilo_widgets_base::{menu_item::MenuItem, menu_list::MenuList};
 //! # use teksilo_i18n::lit;
 //! # use teksilo_core::Intent;
 //! let _w = MenuBar::new()

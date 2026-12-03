@@ -4,10 +4,10 @@
 # TabWidget and TabBar
 
 Two cooperating widgets for tabbed content in Teksilo: a header-only
-[`TabBar<T>`](../crates/teksilo-widgets/src/tab_widget/bar.rs) driven by any
+[`TabBar<T>`](../crates/teksilo-widgets-containers/src/tab_widget/bar.rs) driven by any
 [`ListDataSource<Item = T>`](../crates/teksilo-data/src/list_data_source.rs)
-and a [`TabDelegate<T>`](../crates/teksilo-widgets/src/tab_widget/delegate.rs),
-and an all-in-one [`TabWidget`](../crates/teksilo-widgets/src/tab_widget.rs)
+and a [`TabDelegate<T>`](../crates/teksilo-widgets-containers/src/tab_widget/delegate.rs),
+and an all-in-one [`TabWidget`](../crates/teksilo-widgets-containers/src/tab_widget.rs)
 that pairs a `TabBar` with a `Switcher` of content panes, sharing one
 `Signal<Option<TabId>>` selection.
 
@@ -96,19 +96,19 @@ let bar = TabBar::horizontal(
 
 A tab's runtime identity is split across three types, each with one job:
 
-- [`TabId`](../crates/teksilo-widgets/src/tab_widget/id.rs), stable identity.
+- [`TabId`](../crates/teksilo-widgets-containers/src/tab_widget/id.rs), stable identity.
   A `NonZeroU64` wrapper. Allocate fresh ids with `TabId::fresh()` (a
   monotonic counter), or wrap an external key with
   `TabId::from_raw(NonZeroU64)` when the identity comes from app-side
   storage (document UUID, file-path hash, …), fresh ids would re-allocate
   every restart and break session-restore round-trips.
-- [`TabInfo`](../crates/teksilo-widgets/src/tab_widget/info.rs), presentation
+- [`TabInfo`](../crates/teksilo-widgets-containers/src/tab_widget/info.rs), presentation
   metadata: `title`, `icon`, `tooltip`, `closable`, `pinned`, `enabled`
   (plus `context_menu`, rich / composite tooltips and `focusable_panel`).
   Title and tooltip are `LocalizedString` (accept `tr!(...)`); the icon is
   a factory closure (no `IconWidget: Clone` requirement) called each
   build, so it picks up theme/state changes naturally.
-- [`TabHandle`](../crates/teksilo-widgets/src/tab_widget/handle.rs), the
+- [`TabHandle`](../crates/teksilo-widgets-containers/src/tab_widget/handle.rs), the
   thing that lives in the data source. Carries `id`, `info`, a `kind`
   discriminator, and an `Rc<dyn Any>` payload. Heavy state (the document,
   the image, the page) lives on `payload`, **not** on the content
@@ -273,7 +273,7 @@ closed tab was at the end.
 
 ## Orientation: reactive
 
-[`TabBarOrientation`](../crates/teksilo-widgets/src/tab_widget/delegate.rs)
+[`TabBarOrientation`](../crates/teksilo-widgets-containers/src/tab_widget/delegate.rs)
 is `Horizontal` (default) or `Vertical`. On `TabWidget`:
 
 ```rust
@@ -925,7 +925,7 @@ defaulted accessors a bar and its headers read at layout time:
 
 A custom `impl TabStyle` that overrides neither gets the Int UI numbers.
 The remaining static number is a `pub const` in
-[`recipe_tab_style`](../crates/teksilo-widgets/src/styles/recipe_tab_style.rs):
+[`recipe_tab_style`](../crates/teksilo-widgets-containers/src/styles/recipe_tab_style.rs):
 
 - `TAB_UNDERLINE_ACTIVE` (default 2 dp), thickness of the selection
   indicator. The indicator's color comes from `theme.colors.accent`.

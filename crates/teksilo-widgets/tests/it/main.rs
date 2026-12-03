@@ -17,7 +17,6 @@ mod density_projection;
 mod density_projection_gaps;
 mod inventory_paths;
 mod locale_parity;
-mod menus;
 mod non_drag_alternatives;
 mod touch_menus_and_reveal;
 mod widget_crates;

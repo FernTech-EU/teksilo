@@ -40,8 +40,9 @@ pub type CompositeTooltipFactory = Rc<dyn Fn() -> Box<dyn Widget>>;
 /// fluent setters.
 ///
 /// ```rust
+/// # extern crate teksilo_widgets_containers as teksilo_widgets;
 /// # use teksilo_widgets::tab_widget::TabInfo;
-/// # use teksilo_widgets::primitives::IconWidget;
+/// # use teksilo_widgets_base::primitives::IconWidget;
 /// # use teksilo_i18n::lit;
 /// let _info = TabInfo::new()
 ///     .title(lit!("Welcome"))

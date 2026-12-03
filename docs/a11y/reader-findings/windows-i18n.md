@@ -449,11 +449,11 @@ The default Toolbar name repeats its role: 'Toolbar tool bar'
   - `pass2 verify-winintl-mw-tabwalk 'Tab 3': '+217.2 ms ORCA SAYS: 'Toolbar tool bar''`
   - `pass2 winintl-intl-tabwalk-ar 'Tab 8': '+98.7 ms ORCA SAYS: 'شريط الأدوات tool bar'' / '+98.7 ms ORCA SAYS: 'السمة combo box.''`
   - `pass2 verify-winintl-intl-combo-reopen 'Escape closes the list (1)': '+133.2 ms ORCA SAYS: 'Toolbar tool bar''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toolbar.rs:702 (the label override's doc), default name at crates/teksilo-widgets/src/toolbar.rs:1163 (tr\_widget!(a11y\_toolbar\_name))
+- **Where (`c198e4d1`):** crates/teksilo-widgets-containers/src/toolbar.rs:702 (the label override's doc), default name at crates/teksilo-widgets-containers/src/toolbar.rs:1163 (tr\_widget!(a11y\_toolbar\_name))
 - **Evidence (`261a218f`):**
   - `winintl-intl-tabwalk-ar-20260925-141917-286986 Tab 8: "ORCA SAYS: 'شريط الأدوات tool bar'" then "ORCA SAYS: 'السمة combo box.'"`
   - `tabwalk-multi-window (previous sweep): 'ORCA SAYS: 'Toolbar tool bar''`
-  - `source: crates/teksilo-widgets/src/toolbar.rs:702 (default accessible name: the localized "Toolbar")`
+  - `source: crates/teksilo-widgets-containers/src/toolbar.rs:702 (default accessible name: the localized "Toolbar")`
 - **Reproduced:** every Tab into the toolbar
 - **Verification:** confirmed. Reproduced: verify-winintl-mw-tabwalk 144934 Tab 3, winintl-intl-tabwalk-ar 145010 Tab 8
 - **Fix idea:** Leave the toolbar unnamed by default (the role says it), or have examples name it by purpose.

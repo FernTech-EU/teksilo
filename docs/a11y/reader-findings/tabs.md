@@ -61,7 +61,7 @@ Coming back to a tab makes every control in its panel silent to Orca (the panel'
   - `orca-debug.out: 13:52:33.732371 - EVENT MANAGER: Ignoring defunct object: [push button: 'Toggle orientation']`
   - `act 'Space on Toggle orientation in the returned panel': the tab list is rebuilt vertical; 'FAIL Orca says something / Orca said nothing in this act'`
   - `tabs-doc-revisit-20260925-135211: earlier 13:52:28.990073 object:state-changed:defunct 1 [push button] 'Make an edit' path /org/a11y/atspi/accessible/0/79228166554101289735935754240; after returning, +10.2 ms object:state-changed:focused 1 [push button] 'Make an edit' (same path); orca-debug.out 13:52:36.762485 EVENT MANAGER: Ignoring defunct object: [push button: 'Make an edit']`
-  - `crates/teksilo-widgets/src/tab_widget.rs:1499 panes live in a Switcher (memoized WidgetIds); crates/teksilo-widgets-base/src/primitives/switcher.rs:9-10,233-241 hides a page through visible_when, which makes it dormant and excludes it from the AT tree`
+  - `crates/teksilo-widgets-containers/src/tab_widget.rs:1499 panes live in a Switcher (memoized WidgetIds); crates/teksilo-widgets-base/src/primitives/switcher.rs:9-10,233-241 hides a page through visible_when, which makes it dormant and excludes it from the AT tree`
   - `crates/teksilo-core/src/accessibility.rs:1984-1989 widget_id_to_node_id is a pure function of the WidgetId, so a re-activated pane gets the same NodeIds`
   - `accesskit_atspi_common-0.20.0/src/adapter.rs:91-108 remove_node emits StateChanged(Defunct, true) for a node that leaves the filtered tree; orca/event_manager.py:797-798 drops events whose source is defunct`
   - `verify-tabs-revisit-tab-20260925-143341-628028 act 'Tab x5 into the returned panel': +1556.7 ms object:state-changed:focused 1 [push button] 'Toggle orientation', path /org/a11y/atspi/accessible/0/79228165779338038640134586368, earlier: 14:33:59.587979 object:state-changed:defunct 1 [push button] 'Toggle orientation'; orca-debug.out 14:34:08.898318 EVENT MANAGER: Ignoring defunct object: [push button: 'Toggle orientation']; last utterance of the act: '+ New tab push button.'`
@@ -99,9 +99,9 @@ A tab move that does not happen is announced as done ('Doc 1 moved to 1 of 6', '
   - `act 'Alt+Left on Doc 1': +20.6 ms object:announcement [status bar] 'Doc 1 moved to 1 of 6' text='Doc 1 moved to 3 of 6' (order unchanged; this second message is dropped by K2)`
   - `tabs-reorder-static-20260925-135417 act 'Alt+Right on Settings': +25.0 ms object:announcement [status bar] 'Settings moved to 3 of 6' text='Settings moved to 3 of 6'; order unchanged; orca-debug.out 13:54:27.844715 - SPEECH OUTPUT: 'Settings moved to 3 of 6'`
   - `context menu on Settings: [menu item] 'Move Left', 'Move Right', 'Move to Start', 'Move to End'`
-  - `crates/teksilo-widgets/src/tab_widget/header.rs:809-832: reorder_perform computes dest from the unified header index over all tabs, calls reorder(dest, ctx) (824) and then ctx.announce(move_announcement(...)) (825) unconditionally`
-  - `crates/teksilo-widgets/src/tab_widget.rs:1079-1095: the default on_reorder moves only when from >= static_count && to >= static_count, and otherwise silently rejects (warn_cross_boundary_reorder_once)`
-  - `crates/teksilo-widgets/src/tab_widget/header.rs:1249-1270 (custom actions) and 1086-1101 (context menu) offer the moves on any enabled unpinned tab, including static ones`
+  - `crates/teksilo-widgets-containers/src/tab_widget/header.rs:809-832: reorder_perform computes dest from the unified header index over all tabs, calls reorder(dest, ctx) (824) and then ctx.announce(move_announcement(...)) (825) unconditionally`
+  - `crates/teksilo-widgets-containers/src/tab_widget.rs:1079-1095: the default on_reorder moves only when from >= static_count && to >= static_count, and otherwise silently rejects (warn_cross_boundary_reorder_once)`
+  - `crates/teksilo-widgets-containers/src/tab_widget/header.rs:1249-1270 (custom actions) and 1086-1101 (context menu) offer the moves on any enabled unpinned tab, including static ones`
   - `tabs-reorder-rejected-20260925-143118-577545 act 'Alt+Home on Doc 1': +27.8 ms object:announcement [status bar] 'Doc 1 moved to 1 of 6'; orca-debug.out 14:31:29.850357 - SPEECH OUTPUT: 'Doc 1 moved to 1 of 6'; page tabs in tree order unchanged`
   - `tabs-reorder-static-20260925-143122-582003 act 'Alt+Right on Settings': +23.7 ms object:announcement [status bar] 'Settings moved to 3 of 6'; 14:31:33.263495 - SPEECH OUTPUT: 'Settings moved to 3 of 6'; menu items on Settings: 'Move Left', 'Move Right', 'Move to Start', 'Move to End'`
 - **Reproduced:** 4 of 4 runs spoke 'Doc 1 moved to 1 of 6' (tabs-reorder-rejected); 3 of 3 runs spoke 'Settings moved to 3 of 6' (tabs-reorder-static); the bus announcement is in every run
@@ -135,7 +135,7 @@ Every keyboard tab move is announced in the same update as a focus move to a reb
   - `report: observed  Orca's 'Doc 1 moved to 5 of 6' was cut by a stop 57 ms in (estimated)`
   - `tabs-context-menu-20260925-135956 act 'Enter on the focused item': +19.8 ms object:announcement [status bar] 'Doc 2 moved to 4 of 6'; +21.3 ms object:state-changed:focused 1 [page tab] 'Doc 2'; Orca's 'Doc 2 moved to 4 of 6' was cut by a stop 73 ms in (estimated)`
   - `tabs-migration-move-20260925-140817 act 'Alt+End on Alpha': Orca said (cut) 'Alpha moved to 3 of 3' then 'Alpha page tab.'; the other run (140023) dropped it: 14:00:41.243930 EVENT MANAGER: Ignoring defunct object: [status bar: 'Alpha moved to 3 of 3'] (K2)`
-  - `crates/teksilo-widgets/src/tab_widget/header.rs:824-830 announces right after reorder(dest); the comment at 832-835 says 'The bar rebuilds around the moved tab, so the header that had focus is gone; the reorder handler is what re-establishes it'`
+  - `crates/teksilo-widgets-containers/src/tab_widget/header.rs:824-830 announces right after reorder(dest); the comment at 832-835 says 'The bar rebuilds around the moved tab, so the header that had focus is gone; the reorder handler is what re-establishes it'`
   - `accesskit_consumer-0.39.0 tree.rs:640-673 hands node changes to adapters before the focus event; Orca default.py ~698-705 stops speech to present a new focus`
   - `tabs-reorder-20260925-143442-655146 act 'Alt+Right moves Doc 1 after Doc 2': +30.1 ms object:announcement [status bar] 'Doc 1 moved to 5 of 6'; +31.2 ms object:state-changed:focused 1 [page tab] 'Doc 1'; orca-debug.out 14:34:54.165928 SPEECH OUTPUT: 'Doc 1 moved to 5 of 6' / 14:34:54.189309 FOCUS MANAGER: Changing locus of focus from [page tab: 'Doc 1'] to [page tab: 'Doc 1'] / 14:34:54.210028 NULL SPEECH: stop / 14:34:54.210117 SPEECH OUTPUT: 'Doc 1 page tab.'`
   - `tabs-context-menu-20260925-142011-313911 act 'Enter on the focused item': +19.2 ms object:announcement [status bar] 'Doc 2 moved to 4 of 6'; +19.5 ms focused 1 [page tab] 'Doc 2'; +21.8 ms object:state-changed:defunct 1 [status bar] 'Doc 2 moved to 4 of 6'; 14:20:38.924231 EVENT MANAGER: Ignoring defunct object: [status bar: 'Doc 2 moved to 4 of 6'] (K2 drop)`
@@ -169,8 +169,8 @@ Closing a tab has no route a screen reader can find: the 'Close' AT action reach
   - `tabs-launch-tree-20260925-135331: [page tab] 'Doc 1' desc='Document #1' states=['enabled', 'focusable', 'selectable', 'sensitive', 'showing', 'visible'] attrs={'posinset': '4', 'setsize': '6'} actions=['click'] rel=None children=0 / close buttons in the tree: none`
   - `tabs-context-menu-20260925-135608: FAIL the menu offers closing the tab / Move Left / Move Right / Move to Start / Move to End`
   - `tabs-close-keys act 'Delete on Doc 1': +25.2 ms object:announcement [alert] 'Close tab?'; +26.7 ms object:state-changed:focused 1 [push button] 'No' (the Delete route works)`
-  - `crates/teksilo-widgets/src/tab_widget/header.rs:1273-1285 pushes the 'Close' CustomAction; header.rs:605-631 builds the close IconButton .focusable(false) and hides it with visible_when(hover) unless RevealPolicy::Always`
-  - `crates/teksilo-widgets/src/tab_widget/header.rs:1084-1101 default context menu = append_move_items only (common/ordered_move.rs:443-460)`
+  - `crates/teksilo-widgets-containers/src/tab_widget/header.rs:1273-1285 pushes the 'Close' CustomAction; header.rs:605-631 builds the close IconButton .focusable(false) and hides it with visible_when(hover) unless RevealPolicy::Always`
+  - `crates/teksilo-widgets-containers/src/tab_widget/header.rs:1084-1101 default context menu = append_move_items only (common/ordered_move.rs:443-460)`
   - `accesskit_atspi_common-0.20.0/src/node.rs:532-544 n_actions / get_action_name expose only 'click'; grep for CustomAction/custom_action in accesskit_atspi_common-0.20.0, accesskit_windows-0.35.0, accesskit_macos-0.27.0 src finds nothing`
 - **Reproduced:** 3 of 3 launch-tree runs (tree), 3 of 3 context-menu runs (menu items); deterministic
 - **Verification:** confirmed. Reproduced: 2 of 2 launch-tree runs; 4 of 4 context-menu runs (no Close item)
@@ -200,8 +200,8 @@ Closing a tab sends selection and focus to the first tab, not to the closed tab'
   - `tabs-close-keys-20260925-140727 act 'Space on Yes closes Doc 1': object:state-changed:focused 1 [page tab] 'Welcome'; FAIL the one selected page tab is 'Doc 2' / selected page tabs: ['Welcome']`
   - `orca-debug.out: 14:07:46.889951 - SPEECH OUTPUT: 'Welcome page tab.'`
   - `tabs-close-20260925-135339 act 'answer Yes (AT-SPI click)': +44.2 ms object:state-changed:focused 1 [page tab] 'Welcome'; +43.5 ms object:text-changed:insert [label] 'Doc 1' text='Welcome (pinned static)' (the example's 'Active:' label)`
-  - ``crates/teksilo-widgets/src/tab_widget/bar.rs:560 from_list_source starts the private index at `selected: Signal::new(0_usize)`; TabWidget constructs a new TabBar on every build (tab_widget.rs:1393-1405)``
-  - ``crates/teksilo-widgets/src/tab_widget/bar.rs:1153-1157 (comment: 'stale id falls back to the previously-selected index clamped into range (positional fallback = next neighbor of the closed tab)') and 1187-1195: `let clamped = self.selected.get().min(n - 1)` always reads the fresh 0``
+  - ``crates/teksilo-widgets-containers/src/tab_widget/bar.rs:560 from_list_source starts the private index at `selected: Signal::new(0_usize)`; TabWidget constructs a new TabBar on every build (tab_widget.rs:1393-1405)``
+  - ``crates/teksilo-widgets-containers/src/tab_widget/bar.rs:1153-1157 (comment: 'stale id falls back to the previously-selected index clamped into range (positional fallback = next neighbor of the closed tab)') and 1187-1195: `let clamped = self.selected.get().min(n - 1)` always reads the fresh 0``
   - `verify-tabs-close-middle-20260925-143523-669771 act 'answer Yes: Doc 2 closes': +41.3 ms object:state-changed:focused 1 [page tab] 'Welcome'; ORCA SAYS 'Welcome page tab.'; selected page tabs: ['Welcome']`
   - `tabs-close-keys-20260925-142053-337127 act 'Space on Yes closes Doc 1': +49.0 ms focused 1 [page tab] 'Welcome'; selected page tabs: ['Welcome']`
 - **Reproduced:** 4 of 4 runs (tabs-close x2, tabs-close-keys x2); deterministic
@@ -273,8 +273,8 @@ The 'Show all tabs' overflow dropdown cannot be operated from the keyboard
   - `act 'Enter in the dropdown': no focus change on the bus in this act; Orca said nothing`
   - `act 'Tab in the dropdown': object:children-changed:remove [page tab list] '' -> [panel] ''; object:state-changed:focused 1 [push button] 'Sizing'; 14:08:00.236805 SPEECH OUTPUT: 'Sizing push button.'`
   - `tabs-dropdown-at-20260925-135921: AT-SPI click on push button 'Doc 6' selects Doc 6 (13:59:39.038226 FOCUS MANAGER: Changing locus of focus from [push button: '+ New tab'] to [page tab: 'Doc 6'])`
-  - `crates/teksilo-widgets/src/tab_widget/bar.rs:2824-2839 ListView::new(model, delegate) with no selection model and no on_activate; rows are Buttons; list_view/widget_impl.rs:495-499 Enter only selects through a selection model`
-  - `crates/teksilo-widgets/src/tab_widget/bar.rs:2873 .has_popup_kind(HasPopup::Menu); accesskit_windows-0.35.0/src/node.rs:485-494 publishes it as haspopup=menu`
+  - `crates/teksilo-widgets-containers/src/tab_widget/bar.rs:2824-2839 ListView::new(model, delegate) with no selection model and no on_activate; rows are Buttons; list_view/widget_impl.rs:495-499 Enter only selects through a selection model`
+  - `crates/teksilo-widgets-containers/src/tab_widget/bar.rs:2873 .has_popup_kind(HasPopup::Menu); accesskit_windows-0.35.0/src/node.rs:485-494 publishes it as haspopup=menu`
   - `tabs-dropdown-20260925-143148-593536: 'Space on Show all tabs' ORCA SAYS 'list box.'; 'Down in the dropdown' no focus change, Orca said nothing; 'Enter in the dropdown' nothing; 'Tab in the dropdown' -> 'Sizing push button.'`
 - **Reproduced:** 3 of 3 runs (tabs-dropdown)
 - **Verification:** corrected by the verifier. Reproduced: 2 of 2 my runs (tabs-dropdown); 2 of 2 realistic AT-click picks Symptoms confirmed 2 of 2 in my runs (3 of 3 counting the sweep's): 'list box.' on open, Down and Enter silent with no bus event, Tab leaves to Sizing, and no entry is marked selected. I refine the cause. The dropdown is a ListView with no selection model and no on\_activate (bar.rs:2824-2839). A ListView's keyboard cursor, focused\_index, is a plain Rc&lt;Cell&gt; (list\_view.rs:160), set on navigation at widget\_impl.rs:586 with no accessibility refresh, so without a selection model a cursor move publishes nothing. The active\_descendant (widget\_impl.rs:1051) is never re-read. Enter only selects or activates through a selection model or on\_activate (widget\_impl.rs:496-505), and the dropdown has neither. Any ListView built without a selection model therefore has silent arrows, not only this dropdown. Also, choosing an entry by AT click, the only route that works, leaves keyboard focus on the trigger while Orca announces the chosen tab (listed under missed as tabs-v2). HasPopup::Menu on a list box is right as stated (bar.rs:2873; accesskit\_windows node.rs:485-494).
@@ -335,8 +335,8 @@ tab-migration: a tab can be moved to the other group only by dragging; there is 
 - **Evidence (`261a218f`):**
   - `tabs-migration-move-20260925-140817 act 'the context-menu key on Alpha': FAIL the menu offers moving the tab to the other group / menu items: ['Move Right', 'Move to End']`
   - `act 'Alt+Right on Alpha at the end of group A': FAIL Orca says something / Orca said nothing in this act; pass the page tabs read in the order ['Bravo', 'Charlie', 'Alpha', 'Xeno', 'Yotta']`
-  - `crates/teksilo-widgets/src/tab_widget/bar.rs:1368-1417: cross-bar transfer exists only as a drag payload plus on_drag_ended; crates/teksilo-widgets-collections/src/common/ordered_move.rs:443-460 the default menu holds in-bar moves only`
-  - ``crates/teksilo-widgets/src/tab_widget/header.rs:821-823 `let Some(dest) = mv.destination(index, count) else { return; };` returns without feedback at an end``
+  - `crates/teksilo-widgets-containers/src/tab_widget/bar.rs:1368-1417: cross-bar transfer exists only as a drag payload plus on_drag_ended; crates/teksilo-widgets-collections/src/common/ordered_move.rs:443-460 the default menu holds in-bar moves only`
+  - ``crates/teksilo-widgets-containers/src/tab_widget/header.rs:821-823 `let Some(dest) = mv.destination(index, count) else { return; };` returns without feedback at an end``
   - `examples/tab_migration/src/main.rs:147-170: accept_external_tabs(true) with no TabInfo::context_menu or other route`
 - **Reproduced:** 2 of 2 runs (deterministic)
 - **Verification:** confirmed. Reproduced: 4 of 4 runs (deterministic)
@@ -365,7 +365,7 @@ A tab list cannot be named, so tab-migration's two groups sound identical
 - **Evidence (`261a218f`):**
   - `tabs-migration-tree-20260925-140834: FAIL each tab list has a name that tells the two groups apart / [page tab list] '' desc=None states=['enabled', 'horizontal', 'sensitive', 'showing', 'visible'] (twice)`
   - `tabs-migration-walk-20260925-140804: orca-debug.out 14:08:12.919916 - SPEECH OUTPUT: 'Alpha page tab.' / 14:08:20.722656 - SPEECH OUTPUT: 'Xeno page tab.'`
-  - `crates/teksilo-widgets/src/tab_widget/bar.rs:2199-2218 TabList accessibility sets role, orientation and size_of_set, no name or labelled_by; tab_widget.rs:1549-1551 TabWidget is Role::GenericContainer; accesskit_consumer-0.39.0/src/filters.rs:30-33 drops GenericContainer nodes`
+  - `crates/teksilo-widgets-containers/src/tab_widget/bar.rs:2199-2218 TabList accessibility sets role, orientation and size_of_set, no name or labelled_by; tab_widget.rs:1549-1551 TabWidget is Role::GenericContainer; accesskit_consumer-0.39.0/src/filters.rs:30-33 drops GenericContainer nodes`
   - `python3 tools/extract_widget_api.py TabWidget lists no label/name builder`
   - `examples/tab_migration/src/main.rs:159-168 the group heading is a sibling TextWidget of the TabWidget`
 - **Reproduced:** 2 of 2 runs (tree and walk)
@@ -397,7 +397,7 @@ A disabled tab is exported as enabled and sensitive on AT-SPI, so Orca never say
   - `tabs-launch-tree-20260925-135331: [page tab] 'Locked' desc='Disabled tabs cannot be activated' states=['enabled', 'focusable', 'sensitive', 'showing', 'visible'] attrs={'setsize': '6', 'posinset': '3'} actions=[]`
   - `tabs-at-activation-20260925-140821: object:state-changed:focused 1 [page tab] 'Locked'; orca-debug.out 14:08:37.024551 - SPEECH OUTPUT: 'Locked page tab.' / 14:08:37.024581 - SPEECH OUTPUT: 'Disabled tabs cannot be activated.'; FAIL the reader is told Locked is unavailable`
   - `accesskit_atspi_common-0.20.0/src/node.rs:374-380 inserts Enabled|Sensitive unless is_read_only_supported() && is_read_only_or_disabled(); accesskit_consumer-0.39.0/src/node.rs:861-879 is_read_only_supported excludes Tab (and Button); node.rs:346-351 drops Selectable when disabled`
-  - `crates/teksilo-widgets/src/tab_widget/header.rs:1222 adds Action::Focus even when disabled`
+  - `crates/teksilo-widgets-containers/src/tab_widget/header.rs:1222 adds Action::Focus even when disabled`
 - **Reproduced:** tree 3 of 3 launch-tree runs; speech 2 of 2 runs
 - **Verification:** confirmed. Reproduced: tree 2 of 2, speech 2 of 2
 - **Fix idea:** Upstream fix: accesskit\_atspi\_common should drop Enabled\|Sensitive for any disabled node, not only read-only-capable roles. Teksilo could meanwhile omit Action::Focus on a disabled tab, so AT cannot land on it, and file the adapter bug (it affects every disabled button too).
@@ -427,7 +427,7 @@ The tab list's AT structure: non-tab children, the unpinned tabs nested in an un
   - `FAIL every page tab is a direct child of the tab list / direct page-tab children: ['Welcome'] / page tabs nested under another node: ['Settings', 'Locked', 'Doc 1', 'Doc 2', 'Doc 3']`
   - `tabs-dropdown: tree 'page tab list '' > list box ''' (the popup is a child of the tab list)`
   - `orca/script_utilities.py:3249-3296 getPositionAndSetSize counts the filtered siblings in the parent`
-  - `crates/teksilo-widgets/src/tab_widget/bar.rs:1619-1760 composes slots, pinned strip, arrows, the ScrollArea and the dropdown under the one node whose accessibility() is Role::TabList (2199-2218)`
+  - `crates/teksilo-widgets-containers/src/tab_widget/bar.rs:1619-1760 composes slots, pinned strip, arrows, the ScrollArea and the dropdown under the one node whose accessibility() is Role::TabList (2199-2218)`
 - **Reproduced:** 3 of 3 launch-tree runs (deterministic)
 - **Verification:** confirmed. Reproduced: 2 of 2 (deterministic)
 - **Fix idea:** Put Role::TabList on the node that holds only the headers (pinned strip plus scroll content, with the ScrollView's own node made GenericContainer so it is pruned), and make the slots, arrows and dropdown siblings of the tab list in a toolbar/group container.
@@ -482,7 +482,7 @@ A pinned tab's declared tooltip is replaced by its title, for AT and for hover
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/tab\_widget/header.rs:559-561
 - **Evidence (`261a218f`):**
   - `tabs-launch-tree-20260925-135331: FAIL the pinned tab keeps its declared tooltip 'Welcome — start here' as its description / [page tab] 'Welcome' desc='Welcome'`
-  - ``crates/teksilo-widgets/src/tab_widget/header.rs:553-561: `if self.pinned { self.tooltip = Some(self.at_name.clone()); }` runs unconditionally, although the comment says a caller-set tooltip is respected (and TabWidget's delegate already promotes the title only when no tooltip is set, tab_widget.rs:1003-1015)``
+  - ``crates/teksilo-widgets-containers/src/tab_widget/header.rs:553-561: `if self.pinned { self.tooltip = Some(self.at_name.clone()); }` runs unconditionally, although the comment says a caller-set tooltip is respected (and TabWidget's delegate already promotes the title only when no tooltip is set, tab_widget.rs:1003-1015)``
 - **Reproduced:** 3 of 3 launch-tree runs (deterministic)
 - **Verification:** confirmed. Reproduced: 2 of 2 (deterministic)
 - **Fix idea:** Only promote at\_name when self.tooltip is None.
@@ -508,7 +508,7 @@ No Ctrl+Tab / Ctrl+PageDown to switch tabs from inside a panel
 - **Evidence (`261a218f`):**
   - `tabs-panel-20260925-141128 act 'Ctrl+Tab inside the panel': object:state-changed:focused 1 [page tab] 'Settings'; selected page tabs: ['Settings']; orca-debug.out 14:11:49.521413 SPEECH OUTPUT: 'Settings page tab.'`
   - `act 'Ctrl+PageDown inside the panel': no events; Orca said nothing in this act`
-  - `crates/teksilo-core/src/widget_tree/pointer_router.rs:1103-1140 Ctrl+Tab is only reserved for keyboard-capture nodes, otherwise it cycles focus like Tab; no chord handler in crates/teksilo-widgets/src/tab_widget*`
+  - `crates/teksilo-core/src/widget_tree/pointer_router.rs:1103-1140 Ctrl+Tab is only reserved for keyboard-capture nodes, otherwise it cycles focus like Tab; no chord handler in crates/teksilo-widgets-containers/src/tab_widget*`
 - **Reproduced:** 3 of 3 runs
 - **Verification:** confirmed. Reproduced: 1 of 1 (plus the sweep's 3 of 3); deterministic
 - **Fix idea:** Add an on\_key\_preview on TabWidget for Ctrl+PageDown/PageUp (and Ctrl+Tab/Ctrl+Shift+Tab where not reserved) that selects the next/previous enabled tab and focuses its header.
@@ -536,7 +536,7 @@ The focused 'Scroll tabs right' hides itself at the end of the strip, and focus 
   - `verify-tabs-scroll-arrow-hide-20260925-143303-615829 act 'press 4': +214.8 ms object:children-changed:remove [page tab list] '' -> [push button] 'Scroll tabs right'; +218.8 ms object:state-changed:focused 1 [frame] ''; +218.8 ms focused 0 [push button] 'Scroll tabs right'; +304.7 ms ORCA SAYS 'frame.'; 14:33:29.104114 EVENT MANAGER: Ignoring defunct object: [push button: 'Scroll tabs right']`
   - `same run, act 'Tab from where focus is now': ORCA SAYS 'Welcome page tab.'`
   - `verify-tabs-scroll-arrow-hide-20260925-143352-633693 act 'press 4': +219.5 ms children-changed:remove 'Scroll tabs right'; +219.6 ms focused 1 [frame] ''; ORCA SAYS 'frame.'`
-  - `crates/teksilo-widgets/src/tab_widget/bar.rs:1724-1741 trailing arrow hidden with ctx.visible_when(arrow_id, x + 0.5 < max), with no focus hand-off; the leading arrow likewise at 1699-1714; build_scroll_arrow (bar.rs:2699-2756) makes a focusable IconButton`
+  - `crates/teksilo-widgets-containers/src/tab_widget/bar.rs:1724-1741 trailing arrow hidden with ctx.visible_when(arrow_id, x + 0.5 < max), with no focus hand-off; the leading arrow likewise at 1699-1714; build_scroll_arrow (bar.rs:2699-2756) makes a focusable IconButton`
 - **Reproduced:** 2 of 2 runs
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Make the scroll arrows non-focusable, since keyboard users reach every tab through the arrows and the dropdown. Or, before hiding a focused arrow, move focus to the nearest tab.
@@ -564,7 +564,7 @@ Picking a tab from 'Show all tabs' leaves keyboard focus on the trigger while Or
 - **Evidence (`261a218f`):**
   - `verify-tabs-dropdown-realistic-20260925-143307-616636 act "AT-SPI click on the 'Doc 6' entry": +74.8 ms object:state-changed:focused 1 [push button] 'Show all tabs'; +80.0 ms object:selection-changed [page tab list] ''; ORCA SAYS (CUT) 'Show all tabs push button.' then 'Doc 6 page tab.'; orca-debug.out 14:33:23.129927 FOCUS MANAGER: Changing locus of focus from [list box] to [push button: 'Show all tabs'] / 14:33:23.180589 ... from [push button: 'Show all tabs'] to [page tab: 'Doc 6']`
   - `same run, act 'Tab from there': ORCA SAYS 'Sizing push button.'`
-  - `crates/teksilo-widgets/src/tab_widget/bar.rs:2833-2835 the entry sets selected_id and calls ctx.dismiss_self_overlay_chain(), with no focus request onto the chosen header`
+  - `crates/teksilo-widgets-containers/src/tab_widget/bar.rs:2833-2835 the entry sets selected_id and calls ctx.dismiss_self_overlay_chain(), with no focus request onto the chosen header`
 - **Reproduced:** 2 of 2 runs (plus 2 of 2 tabs-dropdown-at, where focus returned to '+ New tab' instead)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** After setting selected\_id, request focus on the chosen tab's header (it is in header\_ids), as arrow selection does, and let the dismiss skip its focus restore.
@@ -590,8 +590,8 @@ Enter or Space on a tab whose panel has nothing focusable does nothing and says 
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/tab\_widget/header.rs:943-966; crates/teksilo-widgets/src/tab\_widget/info.rs:73-75
 - **Evidence (`261a218f`):**
   - `verify-tabs-enter-empty-panel-20260925-143911-753707 act 'Enter on Welcome (its panel has no focusable control)': no events, Orca said nothing; act 'Tab from there': ORCA SAYS 'Sizing push button.'`
-  - `crates/teksilo-widgets/src/tab_widget/header.rs:943-966: Enter/Space call ctx.request_focus_into(panel_id), a documented no-op when the panel has nothing focusable`
-  - `crates/teksilo-widgets/src/tab_widget/info.rs:73-75 TabInfo::focusable_panel exists (default false); examples/tab_widget/src/main.rs:206-233 does not set it for its text-only Welcome and Locked panels`
+  - `crates/teksilo-widgets-containers/src/tab_widget/header.rs:943-966: Enter/Space call ctx.request_focus_into(panel_id), a documented no-op when the panel has nothing focusable`
+  - `crates/teksilo-widgets-containers/src/tab_widget/info.rs:73-75 TabInfo::focusable_panel exists (default false); examples/tab_widget/src/main.rs:206-233 does not set it for its text-only Welcome and Locked panels`
 - **Reproduced:** 2 of 2 runs
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** The example should set .focusable\_panel(true) on Welcome and Locked. The framework could make a content-less panel focusable by default, or have Enter fall back to focusing the panel node.

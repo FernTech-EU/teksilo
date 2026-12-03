@@ -13,8 +13,9 @@
 //! delegated to an inner [`Panel`].
 //!
 //! ```rust
-//! # use teksilo_widgets::StatusBar;
-//! # use teksilo_widgets::primitives::TextWidget;
+//! # extern crate teksilo_widgets_containers as teksilo_widgets;
+//! # use teksilo_widgets::status_bar::StatusBar;
+//! # use teksilo_widgets_base::primitives::TextWidget;
 //! # use teksilo_i18n::lit;
 //! let _bar = StatusBar::new()
 //!     .child(TextWidget::new(lit!("Ln 1, Col 1")))

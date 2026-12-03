@@ -567,6 +567,9 @@ crates/teksilo-widgets/src/tree_view/widget_impl.rs	crates/teksilo-widgets-colle
 -	crates/teksilo-widgets-collections/src/common.rs
 -	crates/teksilo-widgets-collections/src/lib.rs
 -	crates/teksilo-widgets-collections/src/styles.rs
+-	crates/teksilo-widgets-containers/src/common.rs
+-	crates/teksilo-widgets-containers/src/lib.rs
+-	crates/teksilo-widgets-containers/src/styles.rs
 -	crates/teksilo-widgets-controls/src/lib.rs
 -	crates/teksilo-widgets-controls/src/styles.rs
 -	crates/teksilo-widgets-editors/src/common.rs

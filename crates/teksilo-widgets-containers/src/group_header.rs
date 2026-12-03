@@ -10,7 +10,8 @@
 //! caption" between groups of related controls.
 //!
 //! ```rust
-//! # use teksilo_widgets::GroupHeader;
+//! # extern crate teksilo_widgets_containers as teksilo_widgets;
+//! # use teksilo_widgets::group_header::GroupHeader;
 //! # use teksilo_i18n::lit;
 //! let _w = GroupHeader::new(lit!("Appearance"));
 //! ```

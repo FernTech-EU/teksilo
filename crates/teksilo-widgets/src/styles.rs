@@ -88,12 +88,16 @@ pub use teksilo_widgets_collections::styles::{
     recipe_standard_item_style, recipe_table_style,
 };
 
+// The recipes of `teksilo-widgets-containers`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_containers::styles::{
+    RecipeSplitterStyle, RecipeTabStyle, SplitterRecipe, TabRecipe,
+};
+#[doc(inline)]
+pub use teksilo_widgets_containers::styles::{recipe_splitter_style, recipe_tab_style};
+
 pub mod recipe_snackbar_style;
-pub mod recipe_splitter_style;
-pub mod recipe_tab_style;
 pub mod recipe_toast_style;
 
 pub use recipe_snackbar_style::{RecipeSnackbarStyle, SnackbarRecipe};
-pub use recipe_splitter_style::{RecipeSplitterStyle, SplitterRecipe};
-pub use recipe_tab_style::{RecipeTabStyle, TabRecipe};
 pub use recipe_toast_style::{RecipeToastStyle, ToastRecipe};

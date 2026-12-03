@@ -7,7 +7,7 @@ as a screen reader user meets them.
 
 Where each piece of accessibility comes from:
 
-* `MenuBarTrigger` (`crates/teksilo-widgets/src/menu_bar/trigger.rs`) is a
+* `MenuBarTrigger` (`crates/teksilo-widgets-containers/src/menu_bar/trigger.rs`) is a
   `Role::MenuItem` with `has_popup(Menu)` and `expanded`, focusable; F10 and a
   bare Alt tap focus the first one, Alt+<letter> opens the matching menu
   (`menu_bar.rs`, `MenuBarDispatcher`).

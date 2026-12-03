@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 FernTech
 
-//! The catalog entries of the types that will belong to the
-//! `teksilo-widgets-containers` crate (design: `WidgetCatalog` is foreign, so each
-//! impl must sit with its type).
+//! The catalog entries of the types of the `teksilo-widgets-containers`
+//! crate (design: `WidgetCatalog` is foreign, so each impl must sit with its
+//! type).
+//!
+//! Not an API: the whole module is `#[doc(hidden)]` (used by teksilo-widgets).
 
-use super::base::{sample_text, scenario_for};
 use crate::button::{Button, ButtonVariant};
 use crate::checkbox::Checkbox;
 use crate::group_box::GroupBox;
@@ -24,6 +25,7 @@ use teksilo_preview::{
     KnobOverrides, KnobSpec, KnobValues, PreviewVariant, WidgetCatalog, register_widget_catalog_at,
 };
 use teksilo_tokens::{Orientation, SurfaceRole, TextRole, TextStyleRole};
+use teksilo_widgets_base::preview_catalog::{sample_text, scenario_for};
 
 // ---------------------------------------------------------------------------
 // GroupBox
@@ -60,7 +62,10 @@ impl WidgetCatalog for GroupBox {
         )
     }
 }
-register_widget_catalog_at!("crates/teksilo-widgets/src/group_box.rs", GroupBox);
+register_widget_catalog_at!(
+    "crates/teksilo-widgets-containers/src/group_box.rs",
+    GroupBox
+);
 
 // ---------------------------------------------------------------------------
 // GroupHeader
@@ -99,7 +104,10 @@ impl WidgetCatalog for GroupHeader {
         }
     }
 }
-register_widget_catalog_at!("crates/teksilo-widgets/src/group_header.rs", GroupHeader);
+register_widget_catalog_at!(
+    "crates/teksilo-widgets-containers/src/group_header.rs",
+    GroupHeader
+);
 
 // ---------------------------------------------------------------------------
 // Toolbar (the chrome widget — distinct from the previewer's toolbar pane)
@@ -130,7 +138,7 @@ impl WidgetCatalog for Toolbar {
         scenario_for::<Self>(variant)
     }
 }
-register_widget_catalog_at!("crates/teksilo-widgets/src/toolbar.rs", Toolbar);
+register_widget_catalog_at!("crates/teksilo-widgets-containers/src/toolbar.rs", Toolbar);
 
 // ---------------------------------------------------------------------------
 // StatusBar
@@ -169,7 +177,10 @@ impl WidgetCatalog for StatusBar {
         scenario_for::<Self>(variant)
     }
 }
-register_widget_catalog_at!("crates/teksilo-widgets/src/status_bar.rs", StatusBar);
+register_widget_catalog_at!(
+    "crates/teksilo-widgets-containers/src/status_bar.rs",
+    StatusBar
+);
 
 // ---------------------------------------------------------------------------
 // Splitter
@@ -242,7 +253,10 @@ impl WidgetCatalog for Splitter {
         scenario_for::<Self>(variant)
     }
 }
-register_widget_catalog_at!("crates/teksilo-widgets/src/splitter.rs", Splitter);
+register_widget_catalog_at!(
+    "crates/teksilo-widgets-containers/src/splitter.rs",
+    Splitter
+);
 
 // ---------------------------------------------------------------------------
 // TabWidget
@@ -286,7 +300,10 @@ impl WidgetCatalog for TabWidget {
         scenario_for::<Self>(variant)
     }
 }
-register_widget_catalog_at!("crates/teksilo-widgets/src/tab_widget.rs", TabWidget);
+register_widget_catalog_at!(
+    "crates/teksilo-widgets-containers/src/tab_widget.rs",
+    TabWidget
+);
 
 // ---------------------------------------------------------------------------
 // ToolBox
@@ -329,12 +346,14 @@ impl WidgetCatalog for ToolBox {
         scenario_for::<Self>(variant)
     }
 }
-register_widget_catalog_at!("crates/teksilo-widgets/src/tool_box.rs", ToolBox);
+register_widget_catalog_at!("crates/teksilo-widgets-containers/src/tool_box.rs", ToolBox);
 
 /// Keeps this group's catalog entries in a binary: called through
 /// `teksilo_widgets::link_preview_catalog` (see
 /// `teksilo_widgets_base::preview_catalog::__preview_anchor`).
+// Used by teksilo-widgets.
+#[doc(hidden)]
 #[inline(never)]
-pub(super) fn __preview_anchor() {
+pub fn __preview_anchor() {
     std::hint::black_box(());
 }

@@ -12246,7 +12246,6 @@ version = "0.30.3"
 dependencies = [
  "accesskit_consumer",
  "jiff",
- "proptest",
  "serde",
  "serde_json",
  "slotmap",
@@ -12262,6 +12261,7 @@ dependencies = [
  "teksilo-tokens",
  "teksilo-widgets-base",
  "teksilo-widgets-collections",
+ "teksilo-widgets-containers",
  "teksilo-widgets-controls",
  "teksilo-widgets-editors",
  "teksilo-widgets-fields",
@@ -12309,6 +12309,31 @@ dependencies = [
  "teksilo-widgets-controls",
  "teksilo-widgets-fields",
  "teksilo-widgets-testkit",
+]
+
+[[package]]
+name = "teksilo-widgets-containers"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "proptest",
+ "serde",
+ "slotmap",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-data",
+ "teksilo-i18n",
+ "teksilo-platform",
+ "teksilo-preview",
+ "teksilo-settings",
+ "teksilo-tokens",
+ "teksilo-widgets-base",
+ "teksilo-widgets-collections",
+ "teksilo-widgets-controls",
+ "teksilo-widgets-fields",
+ "teksilo-widgets-testkit",
+ "teksilo-widgets-text",
+ "toml 1.1.8+spec-1.1.0",
 ]
 
 [[package]]

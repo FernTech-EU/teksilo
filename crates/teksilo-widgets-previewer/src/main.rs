@@ -223,9 +223,10 @@ mod tests {
             *snippets.entry(crate_of(snippet.source_file)).or_default() += 1;
         }
         let expected_entries = BTreeMap::from([
-            ("teksilo-widgets", 10),
+            ("teksilo-widgets", 3),
             ("teksilo-widgets-base", 17),
             ("teksilo-widgets-collections", 8),
+            ("teksilo-widgets-containers", 7),
             ("teksilo-widgets-controls", 16),
             ("teksilo-widgets-fields", 3),
             ("teksilo-widgets-pickers", 3),
@@ -235,12 +236,14 @@ mod tests {
         // above it, so the facade submits that snippet under its path. The
         // editors own no catalog entry either; their three snippets (rich
         // text, code editor, log view) are the facade's, under their paths,
-        // as are the controls' five, the fields' three, the pickers' seven
-        // and the collections' four, whose crates own their catalog entries.
+        // as are the controls' five, the fields' three, the pickers' seven,
+        // the collections' four and the containers' two, whose crates own
+        // their catalog entries.
         let expected_snippets = BTreeMap::from([
-            ("teksilo-widgets", 10),
+            ("teksilo-widgets", 8),
             ("teksilo-widgets-base", 16),
             ("teksilo-widgets-collections", 4),
+            ("teksilo-widgets-containers", 2),
             ("teksilo-widgets-controls", 5),
             ("teksilo-widgets-editors", 3),
             ("teksilo-widgets-fields", 3),
