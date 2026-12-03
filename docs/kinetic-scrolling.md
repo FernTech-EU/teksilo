@@ -328,7 +328,7 @@ contract rather than to invent one.
 Per event, delivery is all-or-nothing, exactly as the wheel already is:
 `scroll_response` answers `Handled` if the axis absorbed anything and `Ignored`
 at a hard boundary
-([`common/scroll.rs`](../crates/teksilo-widgets/src/common/scroll.rs)). On
+([`common/scroll.rs`](../crates/teksilo-widgets-base/src/common/scroll.rs)). On
 `Ignored` the router re-delivers **the same whole event** to the next container
 outward.
 
@@ -447,9 +447,9 @@ dependent generator inputs must be coupled with `prop_flat_map`, so an extent of
 
 ## Adopting `ScrollableBehavior`
 
-[`common::scrollable`](../crates/teksilo-widgets/src/common/scrollable.rs) is the
+[`common::scrollable`](../crates/teksilo-widgets-base/src/common/scrollable.rs) is the
 widget-side half. A surface adopts it in four steps, and `ScrollArea`
-([`scroll_area.rs`](../crates/teksilo-widgets/src/scroll_area.rs)) is the
+([`scroll_area.rs`](../crates/teksilo-widgets-base/src/scroll_area.rs)) is the
 reference to copy.
 
 **1. Own a scroller.** One `Rc<RefCell<KineticScroller>>` field, built in the

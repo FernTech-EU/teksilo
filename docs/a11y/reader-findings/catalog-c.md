@@ -147,7 +147,7 @@ A rich tooltip opened by keyboard focus is never spoken while it shows; its text
   - `pass1 catalog-c-overlays-tooltips 'Escape closes the rich tooltip': +143.6 ms object:property-change:accessible-description [push button] 'Hover or hold — level 1' text='Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.' / +152.9 ms ORCA SAYS: 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
   - `pass2 catalog-c-overlays-tooltips 'focus Hover or hold — level 1 and stay (rich tooltip)': +123.6 ms ORCA SAYS: 'Hover or hold — level 1 push button.' / +567.9 ms add [tool tip] / +2575.0 ms accessible-role [dialog] / no description change`
   - `pass1 tabwalk-widget-catalog-overlays Tab 17: +71.6 ms object:property-change:accessible-description [push button] 'Hover or hold — level 2' text='Level 2 of the cascade. Hover the [final link](:tip-c) for one more.' / +72.7 ms object:state-changed:focused 1 [push button] 'Hover or hold — level 3' / +119.1 ms ORCA SAYS (CUT): 'Level 2 of the cascade. Hover the [final link](:tip-c) for one more.' / +413.1 ms ORCA SAYS: 'Hover or hold — level 3 push button.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tooltip/rich.rs:186-196, 255-262, 559-561; crates/teksilo-core/src/widget\_tree/accessibility\_description\_impl.rs:335-339 (rule 2 hold-back); docs/tooltips.md:563-572
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/tooltip/rich.rs:186-196, 255-262, 559-561; crates/teksilo-core/src/widget\_tree/accessibility\_description\_impl.rs:335-339 (rule 2 hold-back); docs/tooltips.md:563-572
 - **Evidence (`261a218f`):**
   - `act 'focus Hover or hold — level 1 and stay': +558.7 ms object:children-changed:add [frame] '' -> [tool tip] 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
   - `  +2565.9 ms object:property-change:accessible-role [dialog] 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
@@ -183,12 +183,12 @@ Rich tooltip text reaches the reader with its raw link markup ('\[next link\](:t
   - `pass2 catalog-c-overlays-tooltips 'Escape closes the rich tooltip': +171.6 ms ORCA SAYS: 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
   - `pass1 catalog-c-tooltip-tab-away 'wait 1 s on Hover or hold — level 2 (tooltip up, not sticky), Tab': +1061.7 ms ORCA SAYS: 'Level 2 of the cascade. Hover the [final link](:tip-c) for one more. dialog Each nested tooltip parents its overlay to the previous one (OverlayLayer::InTree).'`
   - `pass1 tabwalk-widget-catalog-overlays Tab 17: +119.1 ms ORCA SAYS (CUT): 'Level 2 of the cascade. Hover the [final link](:tip-c) for one more.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tooltip/rich.rs:559-561
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/tooltip/rich.rs:559-561
 - **Evidence (`261a218f`):**
   - `+558.7 ms object:children-changed:add [frame] '' -> [tool tip] 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
   - `+144.1 ms ORCA SAYS: 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
   - `overlays-tabwalk Tab 17: ORCA SAYS 'Level 2 of the cascade. Hover the [final link](:tip-c) for one more.'`
-  - `crates/teksilo-widgets/src/tooltip/rich.rs:559-561: if let Some(content) = self.content.as_ref() { builder.set_name(content.text.resolve_now()); }`
+  - `crates/teksilo-widgets-base/src/tooltip/rich.rs:559-561: if let Some(content) = self.content.as_ref() { builder.set_name(content.text.resolve_now()); }`
   - `catalog-c-overlays-tooltips-20260925-133201-3303311: Escape act ORCA SAYS: 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
   - `catalog-c-overlays-tabwalk-20260925-133734-3659642 Tab 18: ORCA SAYS 'Level 2 of the cascade. Hover the [final link](:ti…'`
 - **Reproduced:** 3 of 3 tooltips runs, every tab walk through the rich column; deterministic
@@ -214,12 +214,12 @@ Composite tooltips are named 'Tooltip', so every composite trigger's description
   - `pass2 catalog-c-overlays-tooltips 'Tab into the sticky composite tooltip': +124.8 ms ORCA SAYS: 'Tooltip dialog Treasury report This quarter: +423 coins.'`
   - `pass1 tabwalk-widget-catalog-overlays Tab 6: +140.4 ms ORCA SAYS: 'Theme combo box.' / +140.4 ms ORCA SAYS: 'Tooltip.'`
   - `pass1 catalog-c-settings-launch tree-launch.txt: [combo box] 'Theme' desc='Tooltip' {focusable}`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tooltip/composite.rs:431-438; docs/tooltips.md:625
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/tooltip/composite.rs:431-438; docs/tooltips.md:625
 - **Evidence (`261a218f`):**
   - `launch tree: [push button] 'Province info' desc='Tooltip' {focusable} / [push button] 'Tabbed details' desc='Tooltip' / [push button] 'With internal Button' desc='Tooltip' / [combo box] 'Theme' desc='Tooltip'`
   - `act 'focus Province info and stay': +789.3 ms ORCA SAYS: 'Province info push button.' / +789.3 ms ORCA SAYS: 'Tooltip.' / +1046.9 ms object:children-changed:add [frame] '' -> [tool tip] 'Tooltip'`
   - `act 'Tab into the sticky composite tooltip': +87.1 ms ORCA SAYS: 'Tooltip dialog Treasury report This quarter: +423 coins.'`
-  - `crates/teksilo-widgets/src/tooltip/composite.rs:431-438: .unwrap_or_else(|| teksilo_i18n::tr_widget!(a11y_tooltip_name()).resolve_now())`
+  - `crates/teksilo-widgets-base/src/tooltip/composite.rs:431-438: .unwrap_or_else(|| teksilo_i18n::tr_widget!(a11y_tooltip_name()).resolve_now())`
   - `tree-launch.txt: [combo box] 'Theme' desc='Tooltip'; [push button] 'Province info' desc='Tooltip'; 'Tabbed details' desc='Tooltip'; 'With internal Button' desc='Tooltip'`
   - `catalog-c-overlays-tooltips-20260925-132947-3179986: +157.0 ms ORCA SAYS: 'Province info push button.' / 'Tooltip.' / +764.6 ms add [tool tip] 'Tooltip'`
 - **Reproduced:** 3 of 3 tooltips runs and every tab walk; deterministic
@@ -613,11 +613,11 @@ Accordion content sits inside the Accordion's own button node, so a MessageBox's
   - `pass1 catalog-c-overlays-dialogs 'Shift+Tab to Show details': +86.7 ms ORCA SAYS: 'Show details push button.' / FAIL Orca says 'collapsed'`
   - `pass1 catalog-c-overlays-dialogs 'Space on Show details': +139.1 ms object:children-changed:add [panel] '' -> [label] 'This is a Dialog (presented via MessageBox::information).' (no ORCA SAYS) / FAIL the details are not inside the button: [alert] 'Dialog example' > [push button] 'Show details' > [landmark] 'Show details' > [panel] '' > [label] 'This is a Dialog (presented via MessageBox::information).'`
   - `pass2 catalog-c-overlays-dialogs 'Space on Show details': +90.8 ms object:children-changed:add [panel] '' -> [label] 'This is a Dialog (presented via MessageBox::information).' / FAIL Orca says 'expanded'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/accordion.rs:667-682
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/accordion.rs:667-682
 - **Evidence (`261a218f`):**
   - `FAIL the details are not inside the button: [alert] 'Dialog example' > [push button] 'Show details' > [landmark] 'Show details' > [panel] '' > [label] 'This is a Dialog (presented via MessageBox::information).'`
   - `act 'Space on Show details': +82.0 ms object:children-changed:add [panel] '' -> [label] 'This is a Dialog (presented via MessageBox::information).' (no Orca speech in the act)`
-  - `crates/teksilo-widgets/src/accordion.rs:668-682 (Role::Button + set_expanded + push_controlled on the root; children() returns header and body); crates/teksilo-widgets/src/message_box.rs:937-952 (detailed text in an Accordion)`
+  - `crates/teksilo-widgets-base/src/accordion.rs:668-682 (Role::Button + set_expanded + push_controlled on the root; children() returns header and body); crates/teksilo-widgets/src/message_box.rs:937-952 (detailed text in an Accordion)`
   - `catalog-c-overlays-dialogs-20260925-133059-3247045 'Space on Show details': +104.5 ms object:children-changed:add [panel] '' -> [label] 'This is a Dialog (presented via MessageBox::information).' (no ORCA SAYS) / FAIL the details are not inside the button`
 - **Reproduced:** 4 of 4 overlays-dialogs runs; deterministic
 - **Verification:** confirmed. Reproduced: 3 of 3 overlays-dialogs runs; deterministic
@@ -1033,12 +1033,12 @@ Content a demo hides stays in the tree: collapsed (Collapse), faded out (Fade), 
   - `pass1 catalog-c-animations 'Space on Expanded: collapse the Collapse demo': FAIL the tree holds no [label] 'Collapsing content': found [label] 'Collapsing content'`
   - `pass1 catalog-c-animations 'Space: slide the cell out': FAIL the tree holds no [*] 'snackbar': found [label] 'snackbar'`
   - `pass2 catalog-c-animations: the same three FAILs`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/animations/collapse.rs:197-203; crates/teksilo-widgets/src/animations/slide.rs:227-229; crates/teksilo-widgets/src/animations/fade.rs:164-171; examples/widget\_catalog/src/tabs/animations.rs:38-39
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/animations/collapse.rs:197-203; crates/teksilo-widgets-base/src/animations/slide.rs:227-229; crates/teksilo-widgets-base/src/animations/fade.rs:164-171; examples/widget\_catalog/src/tabs/animations.rs:38-39
 - **Evidence (`261a218f`):**
   - `act 'Space on Expanded: collapse': ORCA SAYS 'not pressed' / FAIL the tree holds no [label] 'Collapsing content': found [label] 'Collapsing content'`
   - `act 'Space: fade the cell out': FAIL the tree holds no [*] 'fading': found [label] 'fading'`
   - `act 'Space: slide the cell out': FAIL the tree holds no [*] 'snackbar': found [label] 'snackbar'`
-  - `crates/teksilo-widgets/src/animations/collapse.rs:197-203; crates/teksilo-widgets/src/animations/fade.rs:164-171`
+  - `crates/teksilo-widgets-base/src/animations/collapse.rs:197-203; crates/teksilo-widgets-base/src/animations/fade.rs:164-171`
   - `catalog-c-animations-20260925-133629-3610390 tree-Space--slide-the-cell-out.txt: [toggle button] 'Expanded' {focusable} (collapsed) > [panel] '' > [label] 'Collapsing content'; [label] 'fading'; [label] 'snackbar'`
 - **Reproduced:** 2 of 2 current runs plus 1 earlier; deterministic
 - **Verification:** corrected by the verifier. Reproduced: 2 of 2 animations runs Reproduced: 'fading', 'Collapsing content' and 'snackbar' all stay in the tree after hiding. Layer correction: only Fade documents that callers must pair it with visible\_when (fade.rs:164-171). Slide's accessibility() says only 'The child owns its own a11y' (slide.rs:227-229) and documents no pairing, so Slide is framework, like Collapse (collapse.rs:197-203). Accordion's own collapsed body does leave the tree (its details label is added on expand), so only a bare Collapse leaks.
@@ -1062,7 +1062,7 @@ Cycle swaps its child in and out of the tree every 1.5 s while nothing happens
   - `pass1 catalog-c-animations 'idle 6 s on the tab (Cycle and Pulse running)': +152.3 ms object:children-changed:add [panel] '' -> [label] 'Tip 2 — try Ctrl+P' / +153.6 ms object:children-changed:remove [panel] '' -> [label] 'Tip 1 — drag the divider' / +153.8 ms object:state-changed:defunct 1 [label] 'Tip 1 — drag the divider'; repeats at +1661.2, +3174.6, +4683.0 ms`
   - `pass2 catalog-c-animations idle act: +98.7 ms add 'Tip 3 — F12 opens the inspector' / +101.0 ms remove 'Tip 2 — try Ctrl+P' / +101.3 ms defunct 'Tip 2 — try Ctrl+P'; repeats at +1600.5, +3124.3, +4631.5 ms`
   - `pass1 and pass2 catalog-c-animations: pass Orca stays quiet / FAIL the tree holds still`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/animations/cycle.rs:116-140
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/animations/cycle.rs:116-140
 - **Evidence (`261a218f`):**
   - `+418.3 ms object:children-changed:add [panel] '' -> [label] 'Tip 1 — drag the divider'`
   - `+418.6 ms object:children-changed:remove [panel] '' -> [label] 'Tip 3 — F12 opens the inspector'`

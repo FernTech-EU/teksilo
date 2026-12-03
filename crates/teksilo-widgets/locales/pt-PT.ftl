@@ -15,8 +15,6 @@
 # multilocalização é tratada na camada `I18nManager`.
 
 a11y-status-bar-name = Estado
-a11y-dialog-name = Caixa de diálogo
-a11y-tooltip-name = Dica
 a11y-snackbar-name = Notificação
 a11y-language-switcher-name = Idioma
 text-scale-control-name = Tamanho do texto
@@ -61,25 +59,6 @@ notifications-bucket-this-week = Esta semana
 notifications-bucket-earlier = Mais antigas
 notifications-archive-replay-disabled = (já não disponível)
 a11y-shortcut-settings-name = Definições de atalhos
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Shift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Espaço
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = Cima
-keystroke-key-arrow-down = Baixo
-keystroke-key-arrow-left = Esquerda
-keystroke-key-arrow-right = Direita
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PgUp
-keystroke-key-page-down = PgDn
 
 # MessageBox — botões padrão e divulgação dos detalhes.
 messagebox-btn-ok = OK
@@ -331,19 +310,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Repor o valor predefinido
 
-# Etiqueta «mais» das dicas ricas (o título do acordeão que revela o corpo
-# detalhado numa dica rica fixada).
-tooltip-more = Mais
-
 # Entradas do menu de contexto dos campos de texto e do editor de texto rico.
-menu-cut = Cortar
-menu-copy = Copiar
-menu-paste = Colar
-menu-paste-unformatted = Colar sem formatação
-menu-select-all = Selecionar tudo
 menu-open-link = Abrir ligação
-menu-undo = Anular
-menu-redo = Refazer
 menu-toggle-blockquote = Alternar citação
 menu-remove-blockquote = Remover citação
 
@@ -472,10 +440,6 @@ a11y-shortcut-settings-find-result =
         [one] Um atalho usa { $chord }.
        *[other] { $count } atalhos usam { $chord }.
     }
-shortcut-category-edit = Editar
-shortcut-focus-next-region = Região seguinte
-shortcut-focus-previous-region = Região anterior
-shortcut-category-navigation = Navegação
 shortcut-format-bold = Negrito
 shortcut-format-italic = Itálico
 shortcut-format-underline = Sublinhado
@@ -579,7 +543,6 @@ chart-pie-summary =
        *[other] { $slices } setores
     }
 chart-legend-name = Legenda do gráfico
-
 
 data-view-move-submenu = Mover
 data-view-move-up = Mover para cima

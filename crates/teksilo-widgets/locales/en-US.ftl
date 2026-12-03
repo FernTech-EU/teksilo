@@ -28,8 +28,6 @@
 # itself only ships English and French.
 
 a11y-status-bar-name = Status
-a11y-dialog-name = Dialog
-a11y-tooltip-name = Tooltip
 a11y-snackbar-name = Snackbar
 a11y-language-switcher-name = Language
 text-scale-control-name = Text scale
@@ -74,25 +72,6 @@ notifications-bucket-this-week = This week
 notifications-bucket-earlier = Earlier
 notifications-archive-replay-disabled = (no longer available)
 a11y-shortcut-settings-name = Shortcut settings
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Shift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Space
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = Up
-keystroke-key-arrow-down = Down
-keystroke-key-arrow-left = Left
-keystroke-key-arrow-right = Right
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PageUp
-keystroke-key-page-down = PageDown
 
 # MessageBox standard button labels. These are the canonical English
 # labels used when a caller doesn't override with
@@ -354,19 +333,8 @@ color-edit-trigger-empty-placeholder = —
 # See `Slider::default_value` in crates/teksilo-widgets/src/slider.rs.
 slider-reset-to-default = Reset to default
 
-# Rich tooltip "more" disclosure label (the Accordion title revealing the
-# long-form body inside a sticky rich tooltip).
-tooltip-more = More
-
 # Built-in text-field / rich-text context menu items.
-menu-cut = Cut
-menu-copy = Copy
-menu-paste = Paste
-menu-paste-unformatted = Paste Unformatted
-menu-select-all = Select All
 menu-open-link = Open Link
-menu-undo = Undo
-menu-redo = Redo
 menu-toggle-blockquote = Toggle blockquote
 menu-remove-blockquote = Remove blockquote
 
@@ -535,18 +503,6 @@ a11y-shortcut-settings-find-result =
         [one] One shortcut uses { $chord }.
        *[other] { $count } shortcuts use { $chord }.
     }
-# The group holding the standard edit shortcuts every window registers
-# (cut, copy, paste, undo, redo, select all), named from the menu-* rows.
-shortcut-category-edit = Edit
-# The command, rebindable in the shortcut settings, that moves keyboard
-# focus to the next large part of a window (a side panel, the centre, a
-# bottom panel): F6 by default.
-shortcut-focus-next-region = Next Region
-# The same command backwards: Shift+F6 by default.
-shortcut-focus-previous-region = Previous Region
-# The group the two region commands are listed under in the shortcut
-# settings and the command palette.
-shortcut-category-navigation = Navigation
 # The editors' own shortcuts, listed while such an editor exists:
 # RichTextEditor's format.* and CodeEditor's code.* commands.
 shortcut-format-bold = Bold

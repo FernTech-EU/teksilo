@@ -15,8 +15,6 @@
 # rétegben történik.
 
 a11y-status-bar-name = Állapot
-a11y-dialog-name = Párbeszédablak
-a11y-tooltip-name = Buboréksúgó
 a11y-snackbar-name = Értesítés
 a11y-language-switcher-name = Nyelv
 text-scale-control-name = Szövegméret
@@ -61,25 +59,6 @@ notifications-bucket-this-week = Ezen a héten
 notifications-bucket-earlier = Korábbi
 notifications-archive-replay-disabled = (már nem érhető el)
 a11y-shortcut-settings-name = Gyorsbillentyűk beállításai
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Shift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Szóköz
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = Fel
-keystroke-key-arrow-down = Le
-keystroke-key-arrow-left = Balra
-keystroke-key-arrow-right = Jobbra
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PageUp
-keystroke-key-page-down = PageDown
 
 # MessageBox — szabványos gombfeliratok és a részletek megjelenítése.
 messagebox-btn-ok = OK
@@ -323,19 +302,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Alapértelmezett érték visszaállítása
 
-# A gazdag buboréksúgó „továbbiak” lenyitójának felirata (a részletes
-# törzsszöveget felfedő harmonika címe egy rögzített, gazdag buboréksúgóban).
-tooltip-more = Továbbiak
-
 # A szövegmezők és a gazdag szövegszerkesztő beépített helyi menüjének elemei.
-menu-cut = Kivágás
-menu-copy = Másolás
-menu-paste = Beillesztés
-menu-paste-unformatted = Beillesztés formázás nélkül
-menu-select-all = Összes kijelölése
 menu-open-link = Hivatkozás megnyitása
-menu-undo = Visszavonás
-menu-redo = Mégis
 menu-toggle-blockquote = Idézetblokk be- és kikapcsolása
 menu-remove-blockquote = Idézetblokk eltávolítása
 
@@ -459,10 +427,6 @@ a11y-shortcut-settings-find-result =
         [one] Egy gyorsbillentyű használja ezt: { $chord }.
        *[other] { $count } gyorsbillentyű használja ezt: { $chord }.
     }
-shortcut-category-edit = Szerkesztés
-shortcut-focus-next-region = Következő terület
-shortcut-focus-previous-region = Előző terület
-shortcut-category-navigation = Navigáció
 shortcut-format-bold = Félkövér
 shortcut-format-italic = Dőlt
 shortcut-format-underline = Aláhúzott
@@ -566,7 +530,6 @@ chart-pie-summary =
        *[other] { $slices } körcikk
     }
 chart-legend-name = Diagram jelmagyarázata
-
 
 data-view-move-submenu = Áthelyezés
 data-view-move-up = Mozgatás felfelé

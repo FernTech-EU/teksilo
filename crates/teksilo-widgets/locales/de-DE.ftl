@@ -16,8 +16,6 @@
 # Gebietsschemata erfolgt in der Schicht `I18nManager`.
 
 a11y-status-bar-name = Status
-a11y-dialog-name = Dialogfeld
-a11y-tooltip-name = QuickInfo
 a11y-snackbar-name = Benachrichtigung
 a11y-language-switcher-name = Sprache
 text-scale-control-name = Textgröße
@@ -62,25 +60,6 @@ notifications-bucket-this-week = Diese Woche
 notifications-bucket-earlier = Früher
 notifications-archive-replay-disabled = (nicht mehr verfügbar)
 a11y-shortcut-settings-name = Einstellungen für Tastenkombinationen
-keystroke-modifier-ctrl = Strg
-keystroke-modifier-shift = Umschalt
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Leertaste
-keystroke-key-enter = Eingabe
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Rücktaste
-keystroke-key-delete = Entf
-keystroke-key-arrow-up = Auf
-keystroke-key-arrow-down = Ab
-keystroke-key-arrow-left = Links
-keystroke-key-arrow-right = Rechts
-keystroke-key-home = Pos1
-keystroke-key-end = Ende
-keystroke-key-page-up = Bild auf
-keystroke-key-page-down = Bild ab
 
 # MessageBox — Standardschaltflächen und Detailanzeige.
 messagebox-btn-ok = OK
@@ -324,20 +303,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Auf Standardwert zurücksetzen
 
-# Beschriftung „Mehr“ der Aufklappzeile in erweiterten QuickInfos (der
-# Akkordeontitel, der den ausführlichen Text einer angehefteten
-# erweiterten QuickInfo einblendet).
-tooltip-more = Mehr
-
 # Einträge des Kontextmenüs von Textfeldern und des Rich-Text-Editors.
-menu-cut = Ausschneiden
-menu-copy = Kopieren
-menu-paste = Einfügen
-menu-paste-unformatted = Unformatiert einfügen
-menu-select-all = Alles auswählen
 menu-open-link = Link öffnen
-menu-undo = Rückgängig
-menu-redo = Wiederholen
 menu-toggle-blockquote = Zitatblock umschalten
 menu-remove-blockquote = Zitatblock entfernen
 
@@ -461,10 +428,6 @@ a11y-shortcut-settings-find-result =
         [one] Eine Tastenkombination verwendet { $chord }.
        *[other] { $count } Tastenkombinationen verwenden { $chord }.
     }
-shortcut-category-edit = Bearbeiten
-shortcut-focus-next-region = Nächster Bereich
-shortcut-focus-previous-region = Vorheriger Bereich
-shortcut-category-navigation = Navigation
 shortcut-format-bold = Fett
 shortcut-format-italic = Kursiv
 shortcut-format-underline = Unterstrichen
@@ -568,7 +531,6 @@ chart-pie-summary =
        *[other] { $slices } Segmente
     }
 chart-legend-name = Diagrammlegende
-
 
 data-view-move-submenu = Verschieben
 data-view-move-up = Nach oben verschieben

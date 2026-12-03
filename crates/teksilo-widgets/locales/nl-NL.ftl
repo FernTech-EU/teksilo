@@ -15,8 +15,6 @@
 # het niveau van `I18nManager`.
 
 a11y-status-bar-name = Status
-a11y-dialog-name = Dialoogvenster
-a11y-tooltip-name = Knopinfo
 a11y-snackbar-name = Melding
 a11y-language-switcher-name = Taal
 text-scale-control-name = Tekstgrootte
@@ -61,25 +59,6 @@ notifications-bucket-this-week = Deze week
 notifications-bucket-earlier = Eerder
 notifications-archive-replay-disabled = (niet meer beschikbaar)
 a11y-shortcut-settings-name = Sneltoetsinstellingen
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Shift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Spatie
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = Omhoog
-keystroke-key-arrow-down = Omlaag
-keystroke-key-arrow-left = Links
-keystroke-key-arrow-right = Rechts
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PgUp
-keystroke-key-page-down = PgDn
 
 # MessageBox — standaardknoppen en het tonen van details.
 messagebox-btn-ok = OK
@@ -331,19 +310,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Standaardwaarde herstellen
 
-# Label "meer" van de uitklap in rijke knopinfo (de accordeontitel die de
-# uitgebreide tekst in een vastgezette rijke knopinfo laat zien).
-tooltip-more = Meer
-
 # Ingebouwde contextmenu-items van tekstvelden en de tekstbewerker met opmaak.
-menu-cut = Knippen
-menu-copy = Kopiëren
-menu-paste = Plakken
-menu-paste-unformatted = Plakken zonder opmaak
-menu-select-all = Alles selecteren
 menu-open-link = Koppeling openen
-menu-undo = Ongedaan maken
-menu-redo = Opnieuw
 menu-toggle-blockquote = Blokcitaat in- of uitschakelen
 menu-remove-blockquote = Blokcitaat verwijderen
 
@@ -465,10 +433,6 @@ a11y-shortcut-settings-find-result =
         [one] Eén sneltoets gebruikt { $chord }.
        *[other] { $count } sneltoetsen gebruiken { $chord }.
     }
-shortcut-category-edit = Bewerken
-shortcut-focus-next-region = Volgend gebied
-shortcut-focus-previous-region = Vorig gebied
-shortcut-category-navigation = Navigatie
 shortcut-format-bold = Vet
 shortcut-format-italic = Cursief
 shortcut-format-underline = Onderstrepen
@@ -572,7 +536,6 @@ chart-pie-summary =
        *[other] { $slices } segmenten
     }
 chart-legend-name = Legenda van de grafiek
-
 
 data-view-move-submenu = Verplaatsen
 data-view-move-up = Omhoog verplaatsen

@@ -15,8 +15,6 @@
 # `I18nManager` layer.
 
 a11y-status-bar-name = Stav
-a11y-dialog-name = Dialogové okno
-a11y-tooltip-name = Popisek
 a11y-snackbar-name = Oznámení
 a11y-language-switcher-name = Jazyk
 text-scale-control-name = Velikost textu
@@ -61,25 +59,6 @@ notifications-bucket-this-week = Tento týden
 notifications-bucket-earlier = Starší
 notifications-archive-replay-disabled = (již není k dispozici)
 a11y-shortcut-settings-name = Nastavení klávesových zkratek
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Shift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Mezerník
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = Nahoru
-keystroke-key-arrow-down = Dolů
-keystroke-key-arrow-left = Doleva
-keystroke-key-arrow-right = Doprava
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PgUp
-keystroke-key-page-down = PgDn
 
 # MessageBox — standardní tlačítka a zobrazení podrobností.
 messagebox-btn-ok = OK
@@ -325,19 +304,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Obnovit výchozí hodnotu
 
-# Popisek „více“ v rozbalovací části bohatých popisků (titulek harmoniky,
-# která odhalí podrobný text v připnutém bohatém popisku).
-tooltip-more = Více
-
 # Položky vestavěné místní nabídky textových polí a editoru formátovaného textu.
-menu-cut = Vyjmout
-menu-copy = Kopírovat
-menu-paste = Vložit
-menu-paste-unformatted = Vložit bez formátování
-menu-select-all = Vybrat vše
 menu-open-link = Otevřít odkaz
-menu-undo = Zpět
-menu-redo = Znovu
 menu-toggle-blockquote = Přepnout citaci
 menu-remove-blockquote = Odebrat citaci
 
@@ -466,10 +434,6 @@ a11y-shortcut-settings-find-result =
         [many] { $chord } používá { $count } zkratky.
        *[other] { $chord } používá { $count } zkratek.
     }
-shortcut-category-edit = Úpravy
-shortcut-focus-next-region = Další oblast
-shortcut-focus-previous-region = Předchozí oblast
-shortcut-category-navigation = Navigace
 shortcut-format-bold = Tučné
 shortcut-format-italic = Kurzíva
 shortcut-format-underline = Podtržení
@@ -581,7 +545,6 @@ chart-pie-summary =
        *[other] { $slices } výsečí
     }
 chart-legend-name = Legenda grafu
-
 
 data-view-move-submenu = Přesunout
 data-view-move-up = Přesunout nahoru

@@ -145,7 +145,7 @@ sentence per gesture:
 ### The pan, and why it is not `ScrollableBehavior`
 
 The workspace's scrollables adopt
-[`common::scrollable`](../crates/teksilo-widgets/src/common/scrollable.rs) and get
+[`common::scrollable`](../crates/teksilo-widgets-base/src/common/scrollable.rs) and get
 velocity, fling and rubber band from `teksilo-core::kinetic`
 ([kinetic-scrolling.md](kinetic-scrolling.md) §9 lists which). The terminal
 cannot, and not only because that helper lives in `teksilo-widgets`: its offset

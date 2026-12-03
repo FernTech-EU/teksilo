@@ -80,8 +80,9 @@ pub mod validator;
 mod widget_impl;
 
 use std::rc::Rc;
-use teksilo_i18n::{LocalizedString, tr_widget};
+use teksilo_i18n::LocalizedString;
 
+use crate::common::standard_edit;
 use teksilo_canvas::{Canvas, Point, Rect, Size, SizeProposal};
 use teksilo_core::accessibility::AccessNodeBuilder;
 use teksilo_core::accessibility::text_runs::{
@@ -1531,7 +1532,7 @@ fn build_context_menu_widget(state: &SharedState) -> Box<dyn Widget> {
 
 pub(crate) fn menu_row_cut(state: &SharedState) -> MenuItem {
     let state = state.clone();
-    MenuItem::new(tr_widget!(menu_cut()))
+    MenuItem::new(standard_edit::menu_label(StandardEdit::Cut))
         .for_shortcut(StandardEdit::Cut.id())
         .on_activate_fn(move |ctx| {
             {
@@ -1545,7 +1546,7 @@ pub(crate) fn menu_row_cut(state: &SharedState) -> MenuItem {
 
 pub(crate) fn menu_row_copy(state: &SharedState) -> MenuItem {
     let state = state.clone();
-    MenuItem::new(tr_widget!(menu_copy()))
+    MenuItem::new(standard_edit::menu_label(StandardEdit::Copy))
         .for_shortcut(StandardEdit::Copy.id())
         .on_activate_fn(move |ctx| {
             let mut st = state.borrow_mut();
@@ -1555,7 +1556,7 @@ pub(crate) fn menu_row_copy(state: &SharedState) -> MenuItem {
 
 pub(crate) fn menu_row_paste(state: &SharedState) -> MenuItem {
     let state = state.clone();
-    MenuItem::new(tr_widget!(menu_paste()))
+    MenuItem::new(standard_edit::menu_label(StandardEdit::Paste))
         .for_shortcut(StandardEdit::Paste.id())
         .on_activate_fn(move |ctx| {
             {
@@ -1569,7 +1570,7 @@ pub(crate) fn menu_row_paste(state: &SharedState) -> MenuItem {
 
 pub(crate) fn menu_row_select_all(state: &SharedState) -> MenuItem {
     let state = state.clone();
-    MenuItem::new(tr_widget!(menu_select_all()))
+    MenuItem::new(standard_edit::menu_label(StandardEdit::SelectAll))
         .for_shortcut(StandardEdit::SelectAll.id())
         .on_activate_fn(move |ctx| {
             {

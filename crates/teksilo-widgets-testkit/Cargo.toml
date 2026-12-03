@@ -29,3 +29,5 @@ teksilo-canvas = { workspace = true }
 teksilo-tokens = { workspace = true }
 teksilo-i18n = { workspace = true }
 accesskit_consumer = { workspace = true }
+# `locale_parity` parses every shipped `.ftl` with the real Fluent grammar.
+fluent-syntax = { workspace = true }

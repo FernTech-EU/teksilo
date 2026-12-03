@@ -3,7 +3,7 @@
 
 # Scrolling: making content scrollable
 
-Wrap the content in a [`ScrollArea`](../crates/teksilo-widgets/src/scroll_area.rs).
+Wrap the content in a [`ScrollArea`](../crates/teksilo-widgets-base/src/scroll_area.rs).
 That is the whole answer for ordinary content, a settings page, a form, a long
 `VStack`, a `Panel` of cards:
 
@@ -30,9 +30,9 @@ three text surfaces scroll themselves, and wrapping one is a bug with three
 symptoms, see [§2](#2-widgets-that-scroll-themselves) before you wrap anything
 that shows a list.
 
-Verified against teksilo 0.13.1. Sources: [`scroll_area.rs`](../crates/teksilo-widgets/src/scroll_area.rs),
-[`scroll_bar.rs`](../crates/teksilo-widgets/src/scroll_bar.rs),
-[`common/scrollable.rs`](../crates/teksilo-widgets/src/common/scrollable.rs).
+Verified against teksilo 0.13.1. Sources: [`scroll_area.rs`](../crates/teksilo-widgets-base/src/scroll_area.rs),
+[`scroll_bar.rs`](../crates/teksilo-widgets-base/src/scroll_bar.rs),
+[`common/scrollable.rs`](../crates/teksilo-widgets-base/src/common/scrollable.rs).
 Framework internals: [`architecture.md`](architecture.md) §3. Touch physics:
 [`kinetic-scrolling.md`](kinetic-scrolling.md).
 
@@ -78,8 +78,8 @@ This is the distinction that matters most, and it does not follow from anything
 visible in an app's own code: a `ListView` looks like content, so wrapping it in
 a `ScrollArea` looks like the obvious move. It is not. The virtualized data views
 and the text surfaces each install
-[`ScrollableBehavior`](../crates/teksilo-widgets/src/common/scrollable.rs)
-directly, build their own [`ScrollBar`](../crates/teksilo-widgets/src/scroll_bar.rs)
+[`ScrollableBehavior`](../crates/teksilo-widgets-base/src/common/scrollable.rs)
+directly, build their own [`ScrollBar`](../crates/teksilo-widgets-base/src/scroll_bar.rs)
 children, and set `clips_children` on their own node. They **are** scroll
 containers.
 
@@ -557,7 +557,7 @@ pub trait ScrollBarStyle: 'static {
 `scroll_ratio`, `viewport_ratio`, `is_hovered`, `is_dragging`, `is_idle`, plus
 `orientation`, `variant`, `min_thumb_length` and an optional `thumb_color`
 override. The default `RecipeScrollBarStyle`
-([recipe](../crates/teksilo-widgets/src/styles/recipe_scroll_bar_style.rs))
+([recipe](../crates/teksilo-widgets-base/src/styles/recipe_scroll_bar_style.rs))
 paints all three variants from IntUI tokens.
 
 `min_thumb_length` is the shortest the thumb may get on a long document. The

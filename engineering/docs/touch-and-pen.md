@@ -1344,14 +1344,14 @@ Three widgets the design expected to find on the press turned out to be on the
 release or the drag already, and need no conversion:
 
 * the **ScrollBar** — the thumb latches from `DragPhase::Started`
-  ([`scroll_bar.rs`](../../crates/teksilo-widgets/src/scroll_bar.rs)) and a
+  ([`scroll_bar.rs`](../../crates/teksilo-widgets-base/src/scroll_bar.rs)) and a
   track click is an `on_tap` (`scroll_bar.rs`);
 * the **Slider** — likewise, `DragPhase::Started` at
   [`slider.rs`](../../crates/teksilo-widgets/src/slider.rs) and `on_tap` at
   `slider.rs`;
 * **menu triggers, submenu opening and tab activation** — all `on_tap` or
   `on_hover` ([`menu_bar/trigger.rs`](../../crates/teksilo-widgets/src/menu_bar/trigger.rs),
-  [`menu_item/widget_impl.rs`](../../crates/teksilo-widgets/src/menu_item/widget_impl.rs),
+  [`menu_item/widget_impl.rs`](../../crates/teksilo-widgets-base/src/menu_item/widget_impl.rs),
   [`tab_widget/header.rs`](../../crates/teksilo-widgets/src/tab_widget/header.rs)),
   so their remaining touch problem is the hover-only half, not the press-time
   half.

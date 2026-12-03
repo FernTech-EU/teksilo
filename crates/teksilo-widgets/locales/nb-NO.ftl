@@ -15,8 +15,6 @@
 # tvers av lokaliteter håndteres i `I18nManager`-laget.
 
 a11y-status-bar-name = Status
-a11y-dialog-name = Dialogboks
-a11y-tooltip-name = Verktøytips
 a11y-snackbar-name = Varsel
 a11y-language-switcher-name = Språk
 text-scale-control-name = Tekststørrelse
@@ -61,25 +59,6 @@ notifications-bucket-this-week = Denne uken
 notifications-bucket-earlier = Tidligere
 notifications-archive-replay-disabled = (ikke lenger tilgjengelig)
 a11y-shortcut-settings-name = Innstillinger for hurtigtaster
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Skift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Mellomrom
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = Opp
-keystroke-key-arrow-down = Ned
-keystroke-key-arrow-left = Venstre
-keystroke-key-arrow-right = Høyre
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PgUp
-keystroke-key-page-down = PgDn
 
 # MessageBox — standardknapper og visning av detaljer. Se
 # crates/teksilo-widgets/src/message_box.rs.
@@ -326,19 +305,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Tilbakestill til standardverdi
 
-# «Mer»-etiketten i rike verktøytips (tittelen på trekkspillet som viser
-# den lange teksten i et festet, rikt verktøytips).
-tooltip-more = Mer
-
 # Innebygde kontekstmenyvalg for tekstfelt og rik tekst.
-menu-cut = Klipp ut
-menu-copy = Kopier
-menu-paste = Lim inn
-menu-paste-unformatted = Lim inn uformatert
-menu-select-all = Merk alt
 menu-open-link = Åpne lenke
-menu-undo = Angre
-menu-redo = Gjør om
 menu-toggle-blockquote = Slå sitatblokk på/av
 menu-remove-blockquote = Fjern sitatblokk
 
@@ -471,10 +439,6 @@ a11y-shortcut-settings-find-result =
         [one] Én hurtigtast bruker { $chord }.
        *[other] { $count } hurtigtaster bruker { $chord }.
     }
-shortcut-category-edit = Rediger
-shortcut-focus-next-region = Neste område
-shortcut-focus-previous-region = Forrige område
-shortcut-category-navigation = Navigasjon
 shortcut-format-bold = Fet
 shortcut-format-italic = Kursiv
 shortcut-format-underline = Understreket
@@ -578,7 +542,6 @@ chart-pie-summary =
        *[other] { $slices } sektorer
     }
 chart-legend-name = Diagramforklaring
-
 
 data-view-move-submenu = Flytt
 data-view-move-up = Flytt opp

@@ -16,8 +16,6 @@
 # πολλές γλώσσες γίνεται στο επίπεδο του `I18nManager`.
 
 a11y-status-bar-name = Κατάσταση
-a11y-dialog-name = Παράθυρο διαλόγου
-a11y-tooltip-name = Επεξήγηση εργαλείου
 a11y-snackbar-name = Ειδοποίηση
 a11y-language-switcher-name = Γλώσσα
 text-scale-control-name = Μέγεθος κειμένου
@@ -62,25 +60,6 @@ notifications-bucket-this-week = Αυτήν την εβδομάδα
 notifications-bucket-earlier = Παλαιότερα
 notifications-archive-replay-disabled = (δεν είναι πλέον διαθέσιμο)
 a11y-shortcut-settings-name = Ρυθμίσεις συντομεύσεων
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Shift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Διάστημα
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = Επάνω
-keystroke-key-arrow-down = Κάτω
-keystroke-key-arrow-left = Αριστερά
-keystroke-key-arrow-right = Δεξιά
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PgUp
-keystroke-key-page-down = PgDn
 
 # MessageBox — τυπικές ετικέτες κουμπιών και εμφάνιση λεπτομερειών.
 # Βλ. crates/teksilo-widgets/src/message_box.rs.
@@ -326,19 +305,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Επαναφορά στην προεπιλεγμένη τιμή
 
-# Ετικέτα «περισσότερα» για την ανάπτυξη των εμπλουτισμένων επεξηγήσεων
-# (ο τίτλος του πτυσσόμενου τμήματος που αποκαλύπτει το εκτενές κείμενο).
-tooltip-more = Περισσότερα
-
 # Ενσωματωμένο μενού περιβάλλοντος πεδίων κειμένου και εμπλουτισμένου κειμένου.
-menu-cut = Αποκοπή
-menu-copy = Αντιγραφή
-menu-paste = Επικόλληση
-menu-paste-unformatted = Επικόλληση χωρίς μορφοποίηση
-menu-select-all = Επιλογή όλων
 menu-open-link = Άνοιγμα συνδέσμου
-menu-undo = Αναίρεση
-menu-redo = Επανάληψη
 menu-toggle-blockquote = Εναλλαγή παράθεσης
 menu-remove-blockquote = Αφαίρεση παράθεσης
 
@@ -462,10 +430,6 @@ a11y-shortcut-settings-find-result =
         [one] Μία συντόμευση χρησιμοποιεί το { $chord }.
        *[other] { $count } συντομεύσεις χρησιμοποιούν το { $chord }.
     }
-shortcut-category-edit = Επεξεργασία
-shortcut-focus-next-region = Επόμενη περιοχή
-shortcut-focus-previous-region = Προηγούμενη περιοχή
-shortcut-category-navigation = Πλοήγηση
 shortcut-format-bold = Έντονα
 shortcut-format-italic = Πλάγια
 shortcut-format-underline = Υπογράμμιση
@@ -569,7 +533,6 @@ chart-pie-summary =
        *[other] { $slices } τομείς
     }
 chart-legend-name = Υπόμνημα γραφήματος
-
 
 data-view-move-submenu = Μετακίνηση
 data-view-move-up = Μετακίνηση πάνω

@@ -53,7 +53,9 @@ DEFAULT_BRANCH = "main"
 # workflow: a crate listed here but not built would gain a dead link, which is
 # why this is an explicit list rather than a `teksilo-*` pattern.
 BOOK_SRC = REPO_ROOT / "docs"
-_API_CRATES = ("teksilo-widgets", "teksilo-data", "teksilo-settings", "teksilo-scene")
+_API_CRATES = (
+    "teksilo-widgets", "teksilo-widgets-base", "teksilo-data", "teksilo-settings", "teksilo-scene",
+)
 _DOCS_RS_RE = re.compile(
     r"^https://docs\.rs/(?:" + "|".join(re.escape(c) for c in _API_CRATES) + r")/latest/(.+)$"
 )
@@ -215,6 +217,10 @@ def _self_test() -> int:
     # A guide sits one level higher, so it reaches api/ without the ../.
     out = fx("[API](https://docs.rs/teksilo-data/latest/teksilo_data/index.html)")
     assert out == "[API](api/teksilo_data/index.html)", out
+    # A member crate of the widgets facade is built into /api too, and its
+    # name is not taken for the facade's.
+    out = fx("[API](https://docs.rs/teksilo-widgets-base/latest/teksilo_widgets_base/index.html)")
+    assert out == "[API](api/teksilo_widgets_base/index.html)", out
     # Already rewritten: idempotent, and still kept by the ../api/ rule.
     assert fx("[API](api/teksilo_data/index.html)") == "[API](api/teksilo_data/index.html)"
     # A crate the book does NOT ship rustdoc for keeps its docs.rs URL rather

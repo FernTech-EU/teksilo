@@ -185,14 +185,14 @@ The Theme switcher's composite tooltip reaches the reader as the single word 'To
   - `pass2 catalog-a-theme-tooltip 'rest on Theme 3 s (the tooltip turns sticky)': +678.8 ms object:property-change:accessible-role [dialog] 'Tooltip'; FAIL Orca says 'About switching theme at runtime'`
   - `pass1 catalog-a-tooltip-bounce 'Tab: into the sticky tooltip': +109.1 ms ORCA SAYS: "Tooltip dialog About switching theme at runtime Colours retint instantly ..."`
   - `both passes, Tab walks of palette, layout, visuals, containers, chrome, buttons, styling, inputs: 'Theme combo box.' 'Tooltip.' on every arrival (16 of 16)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tooltip/composite.rs:431-438 (unchanged); crates/teksilo-core/src/widget\_tree/accessibility\_description\_impl.rs:380-387 (own\_text) and 401-422 (relation\_text: a target's own name still wins, so the body is never walked)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/tooltip/composite.rs:431-438 (unchanged); crates/teksilo-core/src/widget\_tree/accessibility\_description\_impl.rs:380-387 (own\_text) and 401-422 (relation\_text: a target's own name still wins, so the body is never walked)
 - **Evidence (`261a218f`):**
   - `theme-tooltip 13:16:27 'Tab onto Theme': +20.5 ms object:state-changed:focused 1 [combo box] 'Theme'; +60.7 ms ORCA SAYS: 'Theme combo box.' / 'Tooltip.'`
   - `FAIL [combo box] 'Theme''s description holds 'About switching theme at runtime', [combo box] 'Theme' description='Tooltip'`
   - `'rest on Theme 3 s': +773.9 ms object:property-change:accessible-role [dialog] 'Tooltip'; FAIL Orca says 'About switching theme at runtime' (unheard)`
   - `tree after dwell: [dialog] 'Tooltip' {focusable} > [label] 'About switching theme at runtime' …`
   - `tooltip-bounce 13:12:29 round 2: Tab after a ~3 s dwell: +19.2 ms object:state-changed:focused 1 [dialog] 'Tooltip'; ORCA SAYS: "Tooltip dialog About switching theme at runtime Colours retint instantly …"`
-  - `source: crates/teksilo-widgets/src/tooltip/composite.rs:421-438 (name falls back to tr_widget!(a11y_tooltip_name()) = 'Tooltip', locales/en-US.ftl:32); crates/teksilo-core/src/widget_tree/accessibility_description_impl.rs relation_text (~389-410): a target's own name wins, so the body's labels are never walked`
+  - `source: crates/teksilo-widgets-base/src/tooltip/composite.rs:421-438 (name falls back to tr_widget!(a11y_tooltip_name()) = 'Tooltip', locales/en-US.ftl:32); crates/teksilo-core/src/widget_tree/accessibility_description_impl.rs relation_text (~389-410): a target's own name wins, so the body's labels are never walked`
   - `theme-tooltip 13:42:42: 13:42:54.996537 focused 1 [combo box] 'Theme'; ORCA 13:42:55.045211 'Theme combo box.' 13:42:55.045232 'Tooltip.'; FAIL [combo box] 'Theme' description='Tooltip'; 13:42:57.710521 object:property-change:accessible-role [dialog] 'Tooltip', nothing spoken`
 - **Reproduced:** theme-tooltip 2 of 2 runs; the 'Tooltip.' description on all 16 census walks that reached Theme
 - **Verification:** confirmed. Reproduced: theme-tooltip 2 of 2; 'Tooltip.' as the Theme combo's description on 8 of 8 census walks and every tooltip-bounce arrival
@@ -503,12 +503,12 @@ Collapsed Accordion content stays in the tree a reader walks
   - `pass1 catalog-a-accordion tree-the-Show-details-accordion-header--focused.txt:76-81: [push button] 'Show details' {focusable,focused} rel=['controller-for'] / [landmark] 'Show details' / [label] 'Body of the first accordion section.' / [push button] 'Advanced' {focusable} / [landmark] 'Advanced' / [label] 'Body of the second accordion section.'`
   - `pass1 catalog-a-accordion 'Space on Show details': tree-Space-on-Show-details.txt holds the same accordion lines; events.jsonl has only object:bounds-changed ('Advanced', 'Body of the second accordion section.', 'Show details') after the Space`
   - `pass2 catalog-a-accordion 'Space on Show details': +6.8 ms ORCA SAYS: 'space'; no object:state-changed:expanded event`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/accordion.rs:528-535 (unchanged)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/accordion.rs:528-535 (unchanged)
 - **Evidence (`261a218f`):**
   - `accordion 13:10:04 tree 'the Show details accordion header, focused': [push button] 'Show details' {focusable,focused} rel=['controller-for'] / [landmark] 'Show details' / [label] 'Body of the first accordion section.' / [push button] 'Advanced' {focusable} / [landmark] 'Advanced' / [label] 'Body of the second accordion section.'`
   - `'Space on Show details' 13:10:22.544473..13:10:25.231587: no events at all on the bus`
   - `ToolBox in the same tree: only [landmark] 'Editor' present after selecting Editor (collapsed panels hidden, tool_box.rs:1179-1181)`
-  - `source: crates/teksilo-widgets/src/accordion.rs:528-535 (vertical orientation wraps the region in Collapse; only the horizontal orientation uses visible_when); animations/collapse.rs:197-203 (a11y-transparent, clips paint only); signals.rs example accordion_expanded=false for 'Show details'`
+  - `source: crates/teksilo-widgets-base/src/accordion.rs:528-535 (vertical orientation wraps the region in Collapse; only the horizontal orientation uses visible_when); animations/collapse.rs:197-203 (a11y-transparent, clips paint only); signals.rs example accordion_expanded=false for 'Show details'`
   - `accordion 13:36:59 tree-the-Show-details-accordion-header--focused.txt:76-81: [push button] 'Show details' {focusable,focused} > [landmark] 'Show details' > [label] 'Body of the first accordion section.' / [push button] 'Advanced' > [landmark] 'Advanced' > [label] 'Body of the second accordion section.'`
 - **Reproduced:** 2 of 2 runs (deterministic)
 - **Verification:** confirmed. Reproduced: accordion 2 of 2 (deterministic)
@@ -718,7 +718,7 @@ Framework fallback names are generic and repeat the role ('Toolbar tool bar', 'S
   - `pass1 catalog-a-theme-tooltip 'Tab onto Theme': +86.7 ms ORCA SAYS: 'Theme combo box.'; +86.8 ms ORCA SAYS: 'Tooltip.'; +766.3 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [tool tip] 'Tooltip'`
   - `pass1 tabwalk-widget-catalog-chrome tree-launch.txt: [panel] 'Step content'`
   - `pass1 verify-catalog-a-wizard-trigger 'Space on Open wizard': +152.0 ms ORCA SAYS: 'Dialog dialog'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toolbar.rs:1160-1164; crates/teksilo-widgets/src/splitter/handle.rs:798; crates/teksilo-widgets/src/tooltip/composite.rs:435-437; crates/teksilo-widgets/src/stepper.rs:583; crates/teksilo-widgets/locales/en-US.ftl:31,32,34,39,50
+- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toolbar.rs:1160-1164; crates/teksilo-widgets/src/splitter/handle.rs:798; crates/teksilo-widgets-base/src/tooltip/composite.rs:435-437; crates/teksilo-widgets/src/stepper.rs:583; crates/teksilo-widgets/locales/en-US.ftl:31,32,34,39,50
 - **Evidence (`261a218f`):**
   - `chrome census Tab 4: '+490.2 ms ORCA SAYS: 'Toolbar tool bar'' '+490.2 ms ORCA SAYS: 'New push button.''`
   - `splitter: 'vertical splitter Splitter divider.'`
@@ -892,12 +892,12 @@ An Accordion is one push button whose subtree holds its whole content
 - **Evidence (`c198e4d1`):**
   - `pass1 catalog-a-accordion tree-Space-on-Show-details.txt: [push button] 'Show details' {focusable,focused} rel=['controller-for'] > [landmark] 'Show details' > [label] 'Body of the first accordion section.'`
   - `pass2 catalog-a-accordion tree-Space-on-the-ToolBox-s-Editor-header.txt: [push button] 'Show details' > [landmark] 'Show details'; [push button] 'Editor' {focusable,focused} rel=['controller-for'] and [landmark] 'Editor' as siblings`
-  - `source: crates/teksilo-widgets/src/accordion.rs:668-678 Role::Button on the Accordion itself; 680-682 children are the root VStack; 545-549 the VStack holds the header and the region`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/accordion.rs:668-682, 545-549; crates/teksilo-widgets/src/docking/panel.rs:850
+  - `source: crates/teksilo-widgets-base/src/accordion.rs:668-678 Role::Button on the Accordion itself; 680-682 children are the root VStack; 545-549 the VStack holds the header and the region`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/accordion.rs:668-682, 545-549; crates/teksilo-widgets/src/docking/panel.rs:850
 - **Evidence (`261a218f`):**
   - `accordion 13:36:59 tree-the-Show-details-accordion-header--focused.txt:76-81: [push button] 'Show details' {focusable,focused} rel=['controller-for'] > [landmark] 'Show details' > [label] 'Body of the first accordion section.'`
   - `same run, ToolBox scene: children-changed:add [panel] '' -> [push button] 'General' and children-changed:add [panel] '' -> [landmark] 'General' (siblings)`
-  - `source: crates/teksilo-widgets/src/accordion.rs:668-678 (Role::Button on the Accordion itself), 680-682 (children = root VStack), 545-549 (VStack holds header_with_ring and the Collapse(region))`
+  - `source: crates/teksilo-widgets-base/src/accordion.rs:668-678 (Role::Button on the Accordion itself), 680-682 (children = root VStack), 545-549 (VStack holds header_with_ring and the Collapse(region))`
 - **Reproduced:** 2 of 2 runs (deterministic tree)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Put Role::Button (name, expanded, controls) on the header node and give the Accordion root GenericContainer (or Group), so the region is the header's sibling.

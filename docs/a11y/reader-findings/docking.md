@@ -263,14 +263,14 @@ Showing/hiding a side and collapsing/expanding a dock pane are never spoken: no 
   - `pass1 docking-rail-toggle 'Space on the active rail tab': +50.3 ms ORCA SAYS: 'unselected'; pass2 +48.4 ms ORCA SAYS: 'unselected'`
   - `pass1 docking-handle-keys 'Home on the handle': Orca said nothing in this act`
   - `source: accesskit_atspi_common-0.21.0/src/node.rs:301-388 state() has no expanded or expandable branch, and no file under its src mentions expand; accesskit_macos-0.27.1/src has no expanded mapping`
-- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/node.rs:301-388 (no expanded mapping); accesskit\_macos-0.27.1 (no mapping); accesskit\_windows-0.35.1/src/node.rs:714-723 and 1485-1486 (ExpandCollapse exported). Teksilo sets expanded at crates/teksilo-widgets/src/accordion.rs:672, docking/activity\_bar.rs:2259, docking/resize\_handle.rs:512
+- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/node.rs:301-388 (no expanded mapping); accesskit\_macos-0.27.1 (no mapping); accesskit\_windows-0.35.1/src/node.rs:714-723 and 1485-1486 (ExpandCollapse exported). Teksilo sets expanded at crates/teksilo-widgets-base/src/accordion.rs:672, docking/activity\_bar.rs:2259, docking/resize\_handle.rs:512
 - **Evidence (`261a218f`):**
   - `docking-rail-toggle 'Enter on the active rail tab': '        +34.2 ms object:state-changed:selected 0 [page tab] 'Source'' '        +38.9 ms object:selection-changed [page tab list] 'Leading activity bar'' '       +210.4 ms object:children-changed:remove [frame] '' -> [landmark] 'Leading panel'' '       FAIL  Orca says one of ('collapsed', 'hidden')' '             Orca said nothing in this act'`
   - `'Enter again': '        +22.9 ms object:state-changed:selected 1 [page tab] 'Source'' '       FAIL  Orca says one of ('expanded', 'shown')' '             Orca said nothing in this act'`
   - `docking-accordion: '      +86.1 ms ORCA SAYS: 'landmark Leading panel'' '      +86.1 ms ORCA SAYS: 'Explorer push button.'' '       FAIL  Orca says one of ('expanded',)'`
   - `'Space on the Explorer header': '        +37.6 ms object:property-change:accessible-value [separator] 'Splitter divider'' ... '       +241.6 ms object:property-change:accessible-value [separator] 'Splitter divider'' '       FAIL  Orca says one of ('collapsed',)' '             Orca said nothing in this act'`
   - `tree: '          [push button] 'Explorer' {focusable} rel=['controller-for']' (no expandable/expanded state)`
-  - `source: Teksilo sets expanded at crates/teksilo-widgets/src/accordion.rs:672, docking/activity_bar.rs:2259, docking/resize_handle.rs:512; accesskit_atspi_common-0.20.0/src/node.rs:301-380 state() has no Expandable/Expanded branch; rail hidden-as-unselected at docking/activity_bar.rs:2246`
+  - `source: Teksilo sets expanded at crates/teksilo-widgets-base/src/accordion.rs:672, docking/activity_bar.rs:2259, docking/resize_handle.rs:512; accesskit_atspi_common-0.20.0/src/node.rs:301-380 state() has no Expandable/Expanded branch; rail hidden-as-unselected at docking/activity_bar.rs:2246`
   - `V/docking-rail-toggle-20260925-144756-942916: 'Enter on the active rail tab' '+22.0 ms object:state-changed:selected 0 [page tab] 'Source'' 'Orca said nothing in this act'`
   - `V/docking-accordion-20260925-144831-942916: '+66.8 ms ORCA SAYS: 'Explorer push button.'' 'FAIL  Orca says one of ('expanded',)'; both Space acts 'Orca said nothing in this act'`
 - **Reproduced:** deterministic; rail-toggle 3 of 3 acts silent, accordion 2 of 2, handle Home 2 of 2 runs
@@ -357,13 +357,13 @@ In the dock context and options menus, arrow keys make no event and no speech: t
   - `pass1 docking-rail-menu 'Down again (the activity check list)': +74.8 ms ORCA SAYS: 'Source check menu item checked.' (pass2 +83.0 ms the same)`
   - `pass1 docking-options-menu 'Down': +96.8 ms ORCA SAYS: 'Move to new activity.'; 'Down again': +101.2 ms ORCA SAYS: 'Move to side.' (pass2 the same)`
   - `pass2 docking-move-tab 'Down, Down: Move to': +209.3 ms object:state-changed:focused 1 [menu item] 'Move to' / +248.2 ms ORCA SAYS: 'Move to.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:1121-1156 (the highlighted row is the menu's active descendant)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:1121-1156 (the highlighted row is the menu's active descendant)
 - **Evidence (`261a218f`):**
   - `docking-rail-menu 'Shift+F10 on the rail tab': '        +54.1 ms object:children-changed:add [frame] '' -> [menu] ''' '        +55.4 ms object:state-changed:focused 1 [menu] ''' '     +101.2 ms ORCA SAYS: 'menu.'' '       FAIL  Orca says one of ('Hide',)'`
   - `'== Down in the menu  (the highlight moves to the first item and the reader hears it)' '   steps: key Down' '       FAIL  Orca says one of ('Hide',)' '             Orca said nothing in this act' (same for the next two Down acts: 'Move to', 'Source')`
   - `docking-options-menu (3 of 3 runs): 'Down' and 'Down again' acts: '             Orca said nothing in this act'`
   - `docking-move-tab 'Down, Down: Move to': '       FAIL  Orca says one of ('Move to',)' '             Orca said nothing in this act'`
-  - ``source: crates/teksilo-widgets/src/menu_list.rs:229-233 ('Arrow / Home / End / type-ahead navigation moves `focused_index`, **not** real tree focus'), 752-821 key handler, 991-993 accessibility sets only Role::Menu``
+  - ``source: crates/teksilo-widgets-base/src/menu_list.rs:229-233 ('Arrow / Home / End / type-ahead navigation moves `focused_index`, **not** real tree focus'), 752-821 key handler, 991-993 accessibility sets only Role::Menu``
   - `V/verify-docking-submenu-routes-20260925-144653-932995/tree-Down--Down--highlight-Move-to-side.txt: '[menu] '' {focusable,focused}' '[menu item] 'Move to new activity'' '[menu item] 'Move to side''`
   - `V/docking-options-menu-20260925-144205-796992: 'Down' and 'Down again' 'Orca said nothing in this act' (and -144410, -144616)`
 - **Reproduced:** deterministic; rail-menu 3 of 3 Down acts, options-menu 3 of 3 runs, move-tab 1 of 1
@@ -389,7 +389,7 @@ The 'Move to' / 'Move to side' submenus close themselves about 170 ms after Righ
   - `pass1 fix-menus-docking-submenu '2.5 s later' (still open), then 'Down: the first side': +65.7 ms ORCA SAYS: 'Trailing.'; pass2 +64.4 ms ORCA SAYS: 'Trailing.'`
   - `pass1 docking-move-tab 'Right: the side submenu': +40.1 ms object:state-changed:focused 1 [menu] 'Move to' / +95.0 ms ORCA SAYS: 'Move to menu.' / pass  the tree holds [menu item] 'Leading'`
   - `pass2 verify-docking-submenu-routes 'Right on the highlighted row' and 'Enter on the highlighted Move to side row': submenu added and removed only by the following Left or Escape`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:254-268 (activate\_row takes the item's keyboard route); crates/teksilo-widgets/src/menu\_item/widget\_impl.rs:569-575 (the keyboard activation slot) and 550 (KeyboardOrAt dismissal); crates/teksilo-widgets/src/menu\_item.rs:130-160 (KeyboardOrAt gives EscapeOrClickOutside)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:254-268 (activate\_row takes the item's keyboard route); crates/teksilo-widgets-base/src/menu\_item/widget\_impl.rs:569-575 (the keyboard activation slot) and 550 (KeyboardOrAt dismissal); crates/teksilo-widgets-base/src/menu\_item.rs:130-160 (KeyboardOrAt gives EscapeOrClickOutside)
 - **Evidence (`261a218f`):**
   - `docking-options-menu-20260925-142036-250821 'Right: open the submenu': '        +18.9 ms object:children-changed:add [frame] '' -> [menu] ''' '        +20.2 ms object:state-changed:focused 1 [menu] ''' '      +70.4 ms ORCA SAYS (CUT): 'menu.'' '       +188.3 ms object:children-changed:remove [frame] '' -> [menu] ''' '       +188.7 ms object:state-changed:focused 1 [menu] ''' '     +270.7 ms ORCA SAYS: 'menu.''`
   - `'       FAIL  the tree holds [menu item] 'Trailing'' '             no such node in the tree after the act'`
@@ -418,11 +418,11 @@ A dock accordion's push button is the whole pane: header actions and the dock's 
 - **Evidence (`c198e4d1`):**
   - `pass1 tabwalk-docking tree-launch.txt: '          [push button] 'Explorer' {focusable} rel=['controller-for']' / '            [tool bar] 'Explorer actions' {horizontal}' / '            [landmark] 'Explorer''`
   - `pass1 tabwalk-docking run.json: push button Explorer [48, 54, 260, 296]; landmark Explorer [48, 86, 260, 264]; push button Terminal [0, 698, 637, 162]; landmark Terminal [32, 698, 605, 162]; push button Search [48, 357, 260, 296]; push button Problems [643, 698, 637, 162]`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/accordion.rs:668-678 (the Accordion root is the Role::Button) and 690-698 (its children are header and body)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/accordion.rs:668-678 (the Accordion root is the Role::Button) and 690-698 (its children are header and body)
 - **Evidence (`261a218f`):**
   - `tree: '          [push button] 'Explorer' {focusable} rel=['controller-for']' '            [tool bar] 'Explorer actions' {horizontal}' ... '            [landmark] 'Explorer'' '              [panel] ''' ... '                  [label] 'Cargo.toml''`
   - `extents: push button 'Explorer' [48, 54, 260, 296]; landmark 'Explorer' [48, 86, 260, 264]; push button 'Terminal' [0, 698, 637, 162]`
-  - `source: crates/teksilo-widgets/src/accordion.rs:668-678 (Role::Button, name, expanded, Click on the Accordion widget itself, whose children are header and body, lines 690-698)`
+  - `source: crates/teksilo-widgets-base/src/accordion.rs:668-678 (Role::Button, name, expanded, Click on the Accordion widget itself, whose children are header and body, lines 690-698)`
   - `V/tree-docking-20260925-144935-1016128/run.json: push button 'Explorer' [48, 54, 260, 296] > landmark 'Explorer' [48, 86, 260, 264]; push button 'Terminal' [0, 698, 637, 162] > landmark 'Terminal' [32, 698, 605, 162]`
 - **Reproduced:** deterministic (structure)
 - **Verification:** confirmed. Reproduced: Deterministic (structure, 2 launch trees)

@@ -12242,7 +12242,7 @@ name = "teksilo-widgets"
 version = "0.30.3"
 dependencies = [
  "accesskit_consumer",
- "fluent-syntax",
+ "inventory",
  "jiff",
  "open",
  "png",
@@ -12260,11 +12260,31 @@ dependencies = [
  "teksilo-telemetry",
  "teksilo-text",
  "teksilo-tokens",
+ "teksilo-widgets-base",
  "teksilo-widgets-testkit",
  "tempfile",
  "thiserror 2.0.21",
  "toml 1.1.8+spec-1.1.0",
  "unicode-segmentation",
+]
+
+[[package]]
+name = "teksilo-widgets-base"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "inventory",
+ "open",
+ "proptest",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-data",
+ "teksilo-i18n",
+ "teksilo-platform",
+ "teksilo-preview",
+ "teksilo-text",
+ "teksilo-tokens",
+ "teksilo-widgets-testkit",
 ]
 
 [[package]]
@@ -12287,6 +12307,7 @@ name = "teksilo-widgets-testkit"
 version = "0.30.3"
 dependencies = [
  "accesskit_consumer",
+ "fluent-syntax",
  "teksilo-canvas",
  "teksilo-core",
  "teksilo-i18n",

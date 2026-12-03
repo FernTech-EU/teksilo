@@ -188,6 +188,8 @@ fn slug_for(source_file: &str) -> Option<String> {
 
 /// Render every registered subject into `opts.out_dir`.
 pub fn export_doc_images(opts: &DocExportOptions) -> Result<DocExportReport, String> {
+    // Keeps every stock widget crate's catalog entries and snippets in the binary.
+    teksilo_widgets::link_preview_catalog();
     let theme = if opts.dark {
         teksilo_core::presets::intui::dark()
     } else {
@@ -320,7 +322,7 @@ mod tests {
             Some("button")
         );
         assert_eq!(
-            slug_for("crates/teksilo-widgets/src/primitives/vstack.rs").as_deref(),
+            slug_for("crates/teksilo-widgets-base/src/primitives/vstack.rs").as_deref(),
             Some("vstack")
         );
         assert_eq!(

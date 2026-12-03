@@ -190,7 +190,7 @@ doc_snippet!(
 // =========================================================================
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/scroll_bar.rs",
+    "crates/teksilo-widgets-base/src/scroll_bar.rs",
     size = (300.0, 140.0),
     {
         Box::new(
@@ -216,24 +216,27 @@ doc_snippet!(
     }
 );
 
-doc_snippet!("crates/teksilo-widgets/src/primitives/twist_arrow.rs", {
-    Box::new(
-        HStack::new()
-            .spacing(18.0)
-            .child(
-                HStack::new()
-                    .spacing(6.0)
-                    .child(TwistArrow::new(12.0, true, false))
-                    .child(note("Collapsed")),
-            )
-            .child(
-                HStack::new()
-                    .spacing(6.0)
-                    .child(TwistArrow::new(12.0, true, true))
-                    .child(note("Expanded")),
-            ),
-    )
-});
+doc_snippet!(
+    "crates/teksilo-widgets-base/src/primitives/twist_arrow.rs",
+    {
+        Box::new(
+            HStack::new()
+                .spacing(18.0)
+                .child(
+                    HStack::new()
+                        .spacing(6.0)
+                        .child(TwistArrow::new(12.0, true, false))
+                        .child(note("Collapsed")),
+                )
+                .child(
+                    HStack::new()
+                        .spacing(6.0)
+                        .child(TwistArrow::new(12.0, true, true))
+                        .child(note("Expanded")),
+                ),
+        )
+    }
+);
 
 doc_snippet!("crates/teksilo-widgets/src/color_picker/swatch.rs", {
     Box::new(
@@ -255,7 +258,7 @@ doc_snippet!("crates/teksilo-widgets/src/color_picker/swatch.rs", {
 // =========================================================================
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/primitives/aspect_ratio.rs",
+    "crates/teksilo-widgets-base/src/primitives/aspect_ratio.rs",
     size = (280.0, 170.0),
     {
         Box::new(
@@ -273,7 +276,7 @@ doc_snippet!(
 );
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/primitives/wrap.rs",
+    "crates/teksilo-widgets-base/src/primitives/wrap.rs",
     size = (360.0, 120.0),
     {
         let mut wrap = Wrap::new().spacing(8.0).line_spacing(8.0);
@@ -287,7 +290,7 @@ doc_snippet!(
 );
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/primitives/column_flow.rs",
+    "crates/teksilo-widgets-base/src/primitives/column_flow.rs",
     size = (520.0, 220.0),
     {
         let mut flow = ColumnFlow::new()
@@ -309,7 +312,7 @@ doc_snippet!(
 );
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/primitives/masonry.rs",
+    "crates/teksilo-widgets-base/src/primitives/masonry.rs",
     size = (460.0, 240.0),
     {
         let mut masonry = MasonryLayout::new(3)
@@ -330,7 +333,7 @@ doc_snippet!(
 );
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/primitives/form_layout.rs",
+    "crates/teksilo-widgets-base/src/primitives/form_layout.rs",
     size = (420.0, 170.0),
     {
         Box::new(
@@ -352,40 +355,43 @@ doc_snippet!(
     }
 );
 
-doc_snippet!("crates/teksilo-widgets/src/primitives/rect_widget.rs", {
-    Box::new(
-        HStack::new()
-            .spacing(10.0)
-            .child(
-                crate::primitives::FixedSize::new()
-                    .width(72.0_f32)
-                    .height(48.0_f32)
-                    .child(
-                        RectWidget::new()
-                            .background(SurfaceRole::AccentSubtle)
-                            .corner_radius(CornerRadius::uniform(8.0)),
-                    ),
-            )
-            .child(
-                crate::primitives::FixedSize::new()
-                    .width(72.0_f32)
-                    .height(48.0_f32)
-                    .child(
-                        RectWidget::new()
-                            .background(SurfaceRole::Hover)
-                            .border_width(1.0)
-                            .border_color(teksilo_tokens::BorderRole::Default)
-                            .corner_radius(CornerRadius::uniform(8.0)),
-                    ),
-            ),
-    )
-});
+doc_snippet!(
+    "crates/teksilo-widgets-base/src/primitives/rect_widget.rs",
+    {
+        Box::new(
+            HStack::new()
+                .spacing(10.0)
+                .child(
+                    crate::primitives::FixedSize::new()
+                        .width(72.0_f32)
+                        .height(48.0_f32)
+                        .child(
+                            RectWidget::new()
+                                .background(SurfaceRole::AccentSubtle)
+                                .corner_radius(CornerRadius::uniform(8.0)),
+                        ),
+                )
+                .child(
+                    crate::primitives::FixedSize::new()
+                        .width(72.0_f32)
+                        .height(48.0_f32)
+                        .child(
+                            RectWidget::new()
+                                .background(SurfaceRole::Hover)
+                                .border_width(1.0)
+                                .border_color(teksilo_tokens::BorderRole::Default)
+                                .corner_radius(CornerRadius::uniform(8.0)),
+                        ),
+                ),
+        )
+    }
+);
 
 // =========================================================================
 // Catalog overrides — entries whose default variant reads poorly in print
 // =========================================================================
 
-doc_snippet!("crates/teksilo-widgets/src/primitives/spacer.rs", {
+doc_snippet!("crates/teksilo-widgets-base/src/primitives/spacer.rs", {
     Box::new(
         crate::primitives::FixedSize::new().width(360.0_f32).child(
             HStack::new()
@@ -396,17 +402,20 @@ doc_snippet!("crates/teksilo-widgets/src/primitives/spacer.rs", {
     )
 });
 
-doc_snippet!("crates/teksilo-widgets/src/primitives/icon_widget.rs", {
-    use crate::primitives::IconWidget;
-    Box::new(
-        HStack::new()
-            .spacing(16.0)
-            .child(IconWidget::checkmark(22.0).color(TextRole::Accent))
-            .child(IconWidget::chevron_right(22.0).color(TextRole::Secondary))
-            .child(IconWidget::chevron_down(22.0).color(TextRole::Secondary))
-            .child(IconWidget::radio_dot(22.0).color(TextRole::Primary)),
-    )
-});
+doc_snippet!(
+    "crates/teksilo-widgets-base/src/primitives/icon_widget.rs",
+    {
+        use crate::primitives::IconWidget;
+        Box::new(
+            HStack::new()
+                .spacing(16.0)
+                .child(IconWidget::checkmark(22.0).color(TextRole::Accent))
+                .child(IconWidget::chevron_right(22.0).color(TextRole::Secondary))
+                .child(IconWidget::chevron_down(22.0).color(TextRole::Secondary))
+                .child(IconWidget::radio_dot(22.0).color(TextRole::Primary)),
+        )
+    }
+);
 
 doc_snippet!(
     "crates/teksilo-widgets/src/tree_view.rs",
@@ -483,7 +492,7 @@ doc_snippet!("crates/teksilo-widgets/src/message_box.rs", {
 });
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/menu_item.rs",
+    "crates/teksilo-widgets-base/src/menu_item.rs",
     size = (240.0, 180.0),
     {
         Box::new(
@@ -534,7 +543,7 @@ doc_snippet!("crates/teksilo-widgets/src/menu_bar.rs", {
     )
 });
 
-doc_snippet!("crates/teksilo-widgets/src/tooltip.rs", {
+doc_snippet!("crates/teksilo-widgets-base/src/tooltip.rs", {
     Box::new(crate::TooltipWidget::new(lit!("Rebuild the search index")))
 });
 
@@ -883,7 +892,7 @@ doc_snippet!(
 // =========================================================================
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/animations/blur.rs",
+    "crates/teksilo-widgets-base/src/animations/blur.rs",
     size = (300.0, 120.0),
     {
         Box::new(
@@ -895,7 +904,7 @@ doc_snippet!(
     }
 );
 
-doc_snippet!("crates/teksilo-widgets/src/animations/rotate.rs", {
+doc_snippet!("crates/teksilo-widgets-base/src/animations/rotate.rs", {
     Box::new(
         HStack::new()
             .spacing(24.0)
@@ -912,7 +921,7 @@ doc_snippet!("crates/teksilo-widgets/src/animations/rotate.rs", {
 // =========================================================================
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/primitives/grid.rs",
+    "crates/teksilo-widgets-base/src/primitives/grid.rs",
     size = (360.0, 130.0),
     {
         use crate::primitives::{Grid, TrackSize};
@@ -1184,7 +1193,7 @@ impl Widget for SeededShortcutSettings {
 // =========================================================================
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/accordion.rs",
+    "crates/teksilo-widgets-base/src/accordion.rs",
     size = (360.0, 150.0),
     {
         Box::new(
@@ -1218,3 +1227,11 @@ doc_snippet!("crates/teksilo-widgets/src/hex_color_input.rs", {
         ))),
     )
 });
+
+/// Keeps the snippets in a binary: called through
+/// `crate::link_preview_catalog` (see
+/// `teksilo_widgets_base::preview_catalog::__preview_anchor`).
+#[inline(never)]
+pub(crate) fn __preview_anchor() {
+    std::hint::black_box(());
+}

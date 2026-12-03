@@ -70,7 +70,7 @@ Orca goes silent on any control the reader has already met once its page is reop
   - `listener tree after reopening the Scene page (c1/catalog-b-scene-20260925-130154-2081993/tree-Down-back-to-the-Scene-tab.txt): '[push button] 'Click me' {defunct,focusable}'`
   - `Reproduced: text-return rounds 2 and 3 silent in 3 of 3 runs. Scroll-back silence in charts-marks in 3 of 3 runs. Every census's after-reopening walk was silent in 8 of 8 tabs (c3/c4/c5 runs).`
   - `crates/teksilo-core/src/accessibility.rs:1984-1989 widget_id_to_node_id (the NodeId is the WidgetId's ffi value, so it is stable across dormancy)`
-  - `crates/teksilo-widgets/src/scroll_area.rs:1305 builder.inner_mut().set_clips_children(); accesskit_consumer-0.39.0/src/filters.rs:64-88 excludes a clipped child's subtree when it is out of the parent's box`
+  - `crates/teksilo-widgets-base/src/scroll_area.rs:1305 builder.inner_mut().set_clips_children(); accesskit_consumer-0.39.0/src/filters.rs:64-88 excludes a clipped child's subtree when it is out of the parent's box`
   - `accesskit_atspi_common-0.20.0/src/adapter.rs:91-106 remove_node emits StateChanged(Defunct, true); add_node (adapter.rs:49-80) never emits Defunct false`
   - `orca/event_manager.py:796-798 'if AXObject.is_dead(event.source) or AXUtilities.is_defunct(event.source): ... Ignoring defunct object'`
   - `a1/catalog-b-text-return-20260925-132603-2989355 orca-debug.out: '13:26:25.618890 - EVENT MANAGER: Ignoring defunct object: [entry: 'Username']' (round 2: FAIL Orca says 'Username')`
@@ -144,14 +144,14 @@ Menus: arrows inside an open menu or the standalone MenuList move a highlight no
   - `pass1 catalog-b-menus-open 'Tab on to the standalone MenuList': '+2167.7 ms object:state-changed:focused 1 [menu] ''', '+2238.5 ms ORCA SAYS: 'menu.''`
   - `pass1 catalog-b-menus 'first walk, Tab 4' to 'Tab 9': 'File.', 'Edit.', 'Bar width horizontal slider 160.', 'File.', 'Edit.', 'menu.'`
   - `pass1 and pass2 verify-catalog-b-menu-tree 'Down to the second item': 'ORCA SAYS: 'New.'' and 'pass  a object:state-changed event from [*] '*''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:1121-1156 (Role::Menu labelled by its opener, the highlighted row as active descendant), menu\_list.rs:878-951 (keys move the highlight); crates/teksilo-widgets/src/menu\_bar/trigger.rs:157 (each trigger is its own Tab stop), trigger.rs:213 (has\_popup, which Orca does not speak)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:1121-1156 (Role::Menu labelled by its opener, the highlighted row as active descendant), menu\_list.rs:878-951 (keys move the highlight); crates/teksilo-widgets-base/src/menu\_bar/trigger.rs:157 (each trigger is its own Tab stop), trigger.rs:213 (has\_popup, which Orca does not speak)
 - **Evidence (`261a218f`):**
   - `f2 menus-open 'Down opens File': '+27.9 ms object:children-changed:add [frame] '' -> [menu] ''', '+29.4 ms object:state-changed:focused 1 [menu] '''; orca-debug.out '13:12:18.727188 - SPEECH OUTPUT: 'menu.''`
   - `'Down to Open': 'FAIL  focus lands on [menu item] 'Open' / no focus change on the bus in this act', 'Orca unheard: 'Open''`
   - `'Right opens Alignment': '+34.8 ms object:state-changed:focused 1 [menu] ''' then '13:12:42.091902 - SPEECH OUTPUT: 'menu.''`
   - `'Down in the MenuList': 'no focus change on the bus in this act', 'Orca unheard: 'Cut''`
   - `menus census first walk: '[menu item] 'File' | [menu item] 'Edit' | [slider] 'Bar width' | [menu item] 'File' | [menu item] 'Edit' | [menu] '''`
-  - `crates/teksilo-widgets/src/menu_list.rs:748-762 ArrowDown only does focused_index.set(Some(next)); menu_list.rs:991-993 accessibility() sets Role::Menu and nothing else (no active_descendant, no name)`
+  - `crates/teksilo-widgets-base/src/menu_list.rs:748-762 ArrowDown only does focused_index.set(Some(next)); menu_list.rs:991-993 accessibility() sets Role::Menu and nothing else (no active_descendant, no name)`
   - `b2/catalog-b-menus-open-20260925-133338-3409934 orca-debug.out: '13:33:54.598783 - SPEECH OUTPUT: 'menu.'' (Down opens File) and '13:34:06.239813 - SPEECH OUTPUT: 'menu.'' (Right opens Edit's menu)`
   - `c1/verify-catalog-b-menu-tree-20260925-133730-3653210 'Down to the second item': 'FAIL a object:state-changed event from [*] '*' / no object:state-changed event'; tree before and after: '[menu item] 'New' states=['enabled', 'sensitive', 'showing', 'visible']', '[menu item] 'Open' states=['enabled', 'sensitive', 'showing', 'visible']'`
 - **Reproduced:** 2 of 2 menus-open runs, 3 of 3 menus censuses (structural)
@@ -599,7 +599,7 @@ Content below the fold is missing from the accessibility tree until it is scroll
 - **Evidence (`261a218f`):**
   - `tree-charts launch (v2/tree-charts/.../tree-launch.txt): the page ends '[label] 'PieChart (donut + center slot)'' then '[status bar] 'Status''`
   - `charts census 'Tab 7': '+69.9 ms object:children-changed:add [panel] '' -> [document frame] 'Pie chart: 5 slices''`
-  - `crates/teksilo-widgets/src/scroll_area.rs:1305 set_clips_children(); accesskit_consumer-0.39.0/src/filters.rs:64-88`
+  - `crates/teksilo-widgets-base/src/scroll_area.rs:1305 set_clips_children(); accesskit_consumer-0.39.0/src/filters.rs:64-88`
   - `c1/catalog-b-charts-20260925-133718-3643862/tree-launch.txt: the page ends '[label] 'PieChart (donut + center slot)'' then '[status bar] 'Status''; report.txt: '+38.3 ms object:children-changed:add [panel] '' -> [document frame] 'Pie chart: 5 slices''`
 - **Reproduced:** 2 of 2 launches on Charts (tree-charts, c3 census)
 - **Verification:** confirmed. Reproduced: 1 of 1 charts census launch (c1) plus 3 of 3 charts-marks runs (the pie is added on Tab, the bar charts removed); deterministic for a given scroll position
@@ -659,12 +659,12 @@ A disabled menu item is exposed as enabled, and a menu item's shortcut never rea
 - **Evidence (`c198e4d1`):**
   - `pass1 catalog-b-menus-open 'look at the standalone items': 'pass  'Disabled item' is exposed as disabled', 'FAIL  'With shortcut' carries its Ctrl+S / [menu item] 'With shortcut': actions=[{'name': 'click', 'description': '', 'key_binding': ''}] desc=None attrs=None'`
   - `pass2 catalog-b-menus-open, same act: the same pass and FAIL`
-- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/node.rs:376-381 (no Enabled or Sensitive for a disabled node), node.rs:1113 (key\_binding still ""); crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:667; crates/teksilo-widgets/src/menu\_item/widget\_impl.rs:40, 1031
+- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/node.rs:376-381 (no Enabled or Sensitive for a disabled node), node.rs:1113 (key\_binding still ""); crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:667; crates/teksilo-widgets-base/src/menu\_item/widget\_impl.rs:40, 1031
 - **Evidence (`261a218f`):**
   - `menus-open 'look at the standalone items': 'FAIL  'Disabled item' is exposed as disabled / [menu item] 'Disabled item': states=['enabled', 'sensitive', 'showing', 'visible']'`
   - `'FAIL  'With shortcut' carries its Ctrl+S / [menu item] 'With shortcut': actions=[{'name': 'click', 'description': '', 'key_binding': ''}] desc=None attrs=None' (2 of 2 runs)`
   - `accesskit_atspi_common-0.20.0/src/node.rs:376-380 'if state.is_read_only_supported() && state.is_read_only_or_disabled() { ReadOnly } else { Enabled | Sensitive }'; accesskit_consumer-0.39.0/src/node.rs:861-879 read-only-supported roles exclude Button/MenuItem/Link; atspi node.rs:1097 key_binding: ""`
-  - `crates/teksilo-core/src/widget_tree/accessibility_emit_impl.rs:584-588 set_disabled from the arena; crates/teksilo-widgets/src/menu_item/widget_impl.rs:39 enabled_when, :994-996 set_keyboard_shortcut`
+  - `crates/teksilo-core/src/widget_tree/accessibility_emit_impl.rs:584-588 set_disabled from the arena; crates/teksilo-widgets-base/src/menu_item/widget_impl.rs:39 enabled_when, :994-996 set_keyboard_shortcut`
   - `c1/verify-catalog-b-menu-tree-20260925-133730-3653210: '[menu item] 'Disabled item' states=['enabled', 'sensitive', 'showing', 'visible']'`
 - **Reproduced:** 2 of 2 runs
 - **Verification:** confirmed. Reproduced: 2 of 2 menus-open (b1, b2); 1 of 1 verify-menu-tree

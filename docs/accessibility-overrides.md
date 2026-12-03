@@ -479,7 +479,7 @@ read in, and `find_node { language }` / `assert_node { kind: "language_equals" }
 
 ## State clearing
 
-`AccessNodeBuilder::set_hidden()` and `set_disabled()` flip flags on. Some widgets call those setters unconditionally (e.g. an [ImageWidget](../crates/teksilo-widgets/src/primitives/image_widget.rs) marked `a11y_hidden()` calls `set_hidden()`). To **un-set** widget-emitted state, the override system exposes:
+`AccessNodeBuilder::set_hidden()` and `set_disabled()` flip flags on. Some widgets call those setters unconditionally (e.g. an [ImageWidget](../crates/teksilo-widgets-base/src/primitives/image_widget.rs) marked `a11y_hidden()` calls `set_hidden()`). To **un-set** widget-emitted state, the override system exposes:
 
 - `.access_hidden(false)` clears even widget-emitted `set_hidden()` on this node. Full clear (no framework re-application of hidden). It reaches this node's own flag only: a node under a hidden ancestor stays hidden, because the adapters inherit the flag from every ancestor.
 - `.access_disabled(false)` clears widget-emitted disabled AND arena-driven disabled. The framework's gate at [`accessibility_emit_impl.rs`](../crates/teksilo-core/src/widget_tree/accessibility_emit_impl.rs) respects the override, so even a `.disabled(true)` set on the widget's enabled-state can be overridden for AT purposes.

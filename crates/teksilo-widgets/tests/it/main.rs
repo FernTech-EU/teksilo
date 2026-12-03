@@ -13,7 +13,6 @@
 mod accessibility_info_values;
 mod accumulator_plurals;
 mod aria_ordinal_conventions;
-mod child_opt_accepts_ids;
 mod commit_before_a_command;
 mod composite_touch;
 mod data_view_drag;
@@ -29,8 +28,6 @@ mod inventory_paths;
 mod keyed_list_selection_prune_cost;
 mod labelled_controls_in_a_row;
 mod locale_parity;
-mod menu_safe_triangle;
-mod menu_submenu_focus;
 mod menus;
 mod non_drag_alternatives;
 mod one_commit_images;

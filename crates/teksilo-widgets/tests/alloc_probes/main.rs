@@ -7,12 +7,13 @@
 //! asks the allocator for, so they need a counting global allocator, and a
 //! binary has one: that is why they are not modules of `tests/it/`, whose
 //! tests would otherwise all pay for the counting. The allocator is
-//! [`counting_alloc`]; every test here starts with
-//! [`counting_alloc::serial`], so the probes run one at a time.
+//! `teksilo_widgets_testkit::counting_alloc`, installed below; every test here
+//! starts with `counting_alloc::serial`, so the probes run one at a time.
 
-mod counting_alloc;
+#[global_allocator]
+static ALLOCATOR: teksilo_widgets_testkit::counting_alloc::CountingAllocator =
+    teksilo_widgets_testkit::counting_alloc::CountingAllocator;
 
 mod grid_view_keyed_selection_cost;
 mod rich_text_quote_probe_cost;
 mod rich_text_selection_paint_cost;
-mod static_image_repaint_cost;

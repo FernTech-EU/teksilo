@@ -14,8 +14,6 @@
 # מתבצע בשכבת `I18nManager`.
 
 a11y-status-bar-name = מצב
-a11y-dialog-name = תיבת דו-שיח
-a11y-tooltip-name = עצת מסך
 a11y-snackbar-name = התראה
 a11y-language-switcher-name = שפה
 text-scale-control-name = גודל הטקסט
@@ -60,25 +58,6 @@ notifications-bucket-this-week = השבוע
 notifications-bucket-earlier = מוקדם יותר
 notifications-archive-replay-disabled = (לא זמין עוד)
 a11y-shortcut-settings-name = הגדרות מקשי קיצור
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Shift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = רווח
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = למעלה
-keystroke-key-arrow-down = למטה
-keystroke-key-arrow-left = שמאלה
-keystroke-key-arrow-right = ימינה
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PgUp
-keystroke-key-page-down = PgDn
 
 # MessageBox — לחצנים סטנדרטיים וגילוי הפרטים.
 messagebox-btn-ok = אישור
@@ -323,19 +302,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = איפוס לערך ברירת המחדל
 
-# תווית ה"עוד" של עצת המסך המורחבת (כותרת האקורדיון שחושפת את הגוף
-# המלא בתוך עצת מסך מוצמדת).
-tooltip-more = עוד
-
 # פריטי תפריט ההקשר המובנים של שדות טקסט ושל העורך המעוצב.
-menu-cut = גזירה
-menu-copy = העתקה
-menu-paste = הדבקה
-menu-paste-unformatted = הדבקה ללא עיצוב
-menu-select-all = בחירת הכול
 menu-open-link = פתיחת קישור
-menu-undo = ביטול
-menu-redo = ביצוע חוזר
 menu-toggle-blockquote = סימון כציטוט
 menu-remove-blockquote = הסרת הציטוט
 
@@ -462,10 +430,6 @@ a11y-shortcut-settings-find-result =
         [many] { $count } מקשי קיצור משתמשים ב־{ $chord }.
        *[other] { $count } מקשי קיצור משתמשים ב־{ $chord }.
     }
-shortcut-category-edit = עריכה
-shortcut-focus-next-region = האזור הבא
-shortcut-focus-previous-region = האזור הקודם
-shortcut-category-navigation = ניווט
 shortcut-format-bold = מודגש
 shortcut-format-italic = נטוי
 shortcut-format-underline = קו תחתון
@@ -573,7 +537,6 @@ chart-pie-summary =
        *[other] { $slices } פלחים
     }
 chart-legend-name = מקרא התרשים
-
 
 data-view-move-submenu = העברה
 data-view-move-up = העברה למעלה

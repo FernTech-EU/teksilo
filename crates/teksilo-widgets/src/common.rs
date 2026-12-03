@@ -10,14 +10,22 @@
 //! without dragging the underlying crate name (`jiff`) into the public
 //! surface.
 
+// The modules of `common` that are in `teksilo-widgets-base`. Public ones keep
+// their path here; the others are the base's shared internals that the widgets
+// of this crate use, re-imported under their old names (migration scaffolding:
+// the later crates of the split name them from the base directly).
+pub(crate) use teksilo_widgets_base::common::{
+    column_geometry, conformance_box, interaction, item_focus, range_nav, scroll, standard_edit,
+    text_nav,
+};
+#[doc(inline)]
+pub use teksilo_widgets_base::common::{drag_autoscroll, scrollable};
+
 #[cfg(test)]
 mod caret_blink_cost_tests;
-pub(crate) mod column_geometry;
 pub(crate) mod composition;
-pub(crate) mod conformance_box;
 pub mod datetime;
 pub(crate) mod document_offsets;
-pub mod drag_autoscroll;
 pub(crate) mod drop_bands;
 #[cfg(test)]
 mod editor_focus_tests;
@@ -28,20 +36,13 @@ pub(crate) mod input_batch;
 pub(crate) mod input_editor;
 pub(crate) mod input_journal;
 pub(crate) mod input_trace;
-pub(crate) mod interaction;
-pub(crate) mod item_focus;
 pub(crate) mod list_nav;
 pub(crate) mod notices;
 pub mod ordered_move;
 pub(crate) mod pending_arrivals;
-pub(crate) mod range_nav;
 pub(crate) mod row_metrics;
 pub(crate) mod row_offsets;
 pub(crate) mod row_reveal;
-pub(crate) mod scroll;
-pub mod scrollable;
-pub(crate) mod standard_edit;
-pub(crate) mod text_nav;
 pub(crate) mod text_scroll;
 pub(crate) mod tree_a11y;
 pub(crate) mod tree_expand;

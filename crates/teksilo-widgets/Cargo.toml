@@ -28,13 +28,20 @@ debug-traces = []
 # `teksilo-preview-ui` previewer GUI discovers them at link time. Off by
 # default — pulls in no runtime cost and adds no symbols when not
 # enabled. Standard production builds and headless tests ignore it.
-preview = ["dep:teksilo-preview"]
+preview = [
+    "dep:teksilo-preview",
+    "dep:inventory",
+    "teksilo-widgets-base/preview",
+]
 # Telemetry support. Gates the `PrivacySettings` widget (the only
 # widget that binds to `teksilo-telemetry` types) and its `serde_json`
 # dep. Off by default — apps that don't ship analytics pay nothing.
 telemetry = ["dep:teksilo-telemetry", "dep:serde_json"]
 
 [dependencies]
+# The base layer: primitives, scrolling, animations, surfaces, tooltips and
+# menus. Its public modules are re-exported at their paths of before the split.
+teksilo-widgets-base = { workspace = true }
 teksilo-core = { workspace = true }
 teksilo-data = { workspace = true }
 # `notification::archive` uses `PersistedListModel` for the persistent
@@ -66,6 +73,9 @@ serde_json = { workspace = true, optional = true }
 # behind it are macOS-target-only, so non-macOS builds pay nothing.
 teksilo-platform = { workspace = true, features = ["file-dialog", "native-menu"] }
 teksilo-preview = { workspace = true, optional = true }
+# The `SampleActions` the base's Card catalog entry shows are submitted from
+# `preview_catalog/controls.rs`.
+inventory = { workspace = true, optional = true }
 # `open` powers rich-tooltip links that point at real URLs
 # (http, https, mailto, file paths, …). Small, pure-Rust, no deps
 # on GUI toolkits — just spawns the OS default handler.
@@ -116,10 +126,6 @@ toml = { workspace = true }
 # `rich_text::paint` tests encode a tiny PNG so the inline-image pass has a
 # real, decodable resource to resolve rather than a hand-written byte blob.
 png = { workspace = true }
-# `tests/it/locale_parity.rs` parses every shipped `.ftl` with the real Fluent
-# grammar rather than a regex, so a syntax error or a dropped `{ $var }` in a
-# translation fails the build instead of degrading silently at runtime.
-fluent-syntax = { workspace = true }
 
 [package.metadata.docs.rs]
 all-features = true

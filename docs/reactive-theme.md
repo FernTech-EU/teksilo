@@ -293,7 +293,7 @@ impl Widget for Button {
 
 The `interaction` signal is the *only* upstream root the role signals observe. When the user moves the mouse off the button, only `interaction` fires; when the theme changes, `mark_all_dirty` triggers the repaint and the paint-time `resolve(&theme)` picks up the new colors. Two separate triggers, same rendering path.
 
-`Button` itself no longer builds this chrome: it hands it to the active `ButtonStyle`, and `RecipeButtonStyle` folds per-state colours through `PerStateRecipe`; the widget keeps only `resolve_text_role` for its label. The role-map shape above is what [`RecipeSplitButtonStyle`](../crates/teksilo-widgets/src/styles/recipe_split_button_style.rs) (`resolve_bg_role` / `resolve_border_role`) and [`CommandLinkButton`](../crates/teksilo-widgets/src/command_link_button.rs) use; [`menu_list::KeyboardHighlightWrapper`](../crates/teksilo-widgets/src/menu_list.rs) and [`combo_box::DropdownItem`](../crates/teksilo-widgets/src/combo_box/item.rs) are smaller walk-throughs.
+`Button` itself no longer builds this chrome: it hands it to the active `ButtonStyle`, and `RecipeButtonStyle` folds per-state colours through `PerStateRecipe`; the widget keeps only `resolve_text_role` for its label. The role-map shape above is what [`RecipeSplitButtonStyle`](../crates/teksilo-widgets/src/styles/recipe_split_button_style.rs) (`resolve_bg_role` / `resolve_border_role`) and [`CommandLinkButton`](../crates/teksilo-widgets/src/command_link_button.rs) use; [`menu_list::KeyboardHighlightWrapper`](../crates/teksilo-widgets-base/src/menu_list.rs) and [`combo_box::DropdownItem`](../crates/teksilo-widgets/src/combo_box/item.rs) are smaller walk-throughs.
 
 ### When `Signal<Role>` doesn't fit
 
@@ -311,11 +311,11 @@ Layout primitives accept `impl Into<Prop<f32>>` for dimensions that may come fro
 
 | Primitive | Method | File |
 |-----------|--------|------|
-| `HStack` / `VStack` / `Wrap` | `.spacing(...)` | [primitives/hstack.rs](../crates/teksilo-widgets/src/primitives/hstack.rs), `vstack.rs`, `wrap.rs` |
-| `Grid` | `.column_gap(...)` / `.row_gap(...)` | [primitives/grid.rs](../crates/teksilo-widgets/src/primitives/grid.rs) |
-| `Padding` | `Padding::new / uniform / symmetric` | [primitives/padding.rs](../crates/teksilo-widgets/src/primitives/padding.rs) |
-| `MinSize` / `MaxSize` / `FixedSize` | `.min_width` / `.min_height`, `.max_width` / `.max_height`, `.width` / `.height` | [primitives/min_size.rs](../crates/teksilo-widgets/src/primitives/min_size.rs), `max_size.rs`, `fixed_size.rs` |
-| `RectWidget` | `.border_width(...)` (and `.corner_radius(...)`, a `Prop<CornerRadius>`) | [primitives/rect_widget.rs](../crates/teksilo-widgets/src/primitives/rect_widget.rs) |
+| `HStack` / `VStack` / `Wrap` | `.spacing(...)` | [primitives/hstack.rs](../crates/teksilo-widgets-base/src/primitives/hstack.rs), `vstack.rs`, `wrap.rs` |
+| `Grid` | `.column_gap(...)` / `.row_gap(...)` | [primitives/grid.rs](../crates/teksilo-widgets-base/src/primitives/grid.rs) |
+| `Padding` | `Padding::new / uniform / symmetric` | [primitives/padding.rs](../crates/teksilo-widgets-base/src/primitives/padding.rs) |
+| `MinSize` / `MaxSize` / `FixedSize` | `.min_width` / `.min_height`, `.max_width` / `.max_height`, `.width` / `.height` | [primitives/min_size.rs](../crates/teksilo-widgets-base/src/primitives/min_size.rs), `max_size.rs`, `fixed_size.rs` |
+| `RectWidget` | `.border_width(...)` (and `.corner_radius(...)`, a `Prop<CornerRadius>`) | [primitives/rect_widget.rs](../crates/teksilo-widgets-base/src/primitives/rect_widget.rs) |
 
 Pass a static `f32`, a `Signal<f32>`, or a `Prop<f32>`; the builder registers a `BindingLevel::Relayout` binding for signal variants so layout re-runs on theme-driven spacing changes.
 
@@ -388,5 +388,5 @@ RectWidget::new().background(bg)
 | [`crates/teksilo-core/src/widget_tree.rs`](../crates/teksilo-core/src/widget_tree.rs) | `set_theme`, `set_locale`, `theme_signal`, `locale_signal` |
 | [`crates/teksilo-core/src/build_context.rs`](../crates/teksilo-core/src/build_context.rs) | `BuildContext::theme()`, `theme_signal()`, `locale_signal()` |
 | [`crates/teksilo-widgets/src/styles/recipe_split_button_style.rs`](../crates/teksilo-widgets/src/styles/recipe_split_button_style.rs) | `Signal<Role>` variant × state pattern |
-| [`crates/teksilo-widgets/src/primitives/text_widget.rs`](../crates/teksilo-widgets/src/primitives/text_widget.rs) | Default role usage, paint-time resolve |
-| [`crates/teksilo-widgets/src/panel.rs`](../crates/teksilo-widgets/src/panel.rs) | `ColorProp` props + default fallbacks |
+| [`crates/teksilo-widgets-base/src/primitives/text_widget.rs`](../crates/teksilo-widgets-base/src/primitives/text_widget.rs) | Default role usage, paint-time resolve |
+| [`crates/teksilo-widgets-base/src/panel.rs`](../crates/teksilo-widgets-base/src/panel.rs) | `ColorProp` props + default fallbacks |

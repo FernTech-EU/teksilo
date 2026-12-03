@@ -4,8 +4,6 @@
 # teksilo-widgets framework strings — Esperanto translation.
 
 a11y-status-bar-name = Stato
-a11y-dialog-name = Dialogo
-a11y-tooltip-name = Ŝpruchelpilo
 a11y-snackbar-name = Sciiga breto
 a11y-language-switcher-name = Lingvo
 text-scale-control-name = Tekstogrando
@@ -50,25 +48,6 @@ notifications-bucket-this-week = Ĉi-semajne
 notifications-bucket-earlier = Antaŭe
 notifications-archive-replay-disabled = (ne plu disponebla)
 a11y-shortcut-settings-name = Agordoj de klavkombinoj
-keystroke-modifier-ctrl = Stir
-keystroke-modifier-shift = Maj
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Spaco
-keystroke-key-enter = Enigo
-keystroke-key-escape = Esk
-keystroke-key-tab = Tab
-keystroke-key-backspace = Retropaŝo
-keystroke-key-delete = For
-keystroke-key-arrow-up = Supren
-keystroke-key-arrow-down = Malsupren
-keystroke-key-arrow-left = Maldekstren
-keystroke-key-arrow-right = Dekstren
-keystroke-key-home = Komenco
-keystroke-key-end = Fino
-keystroke-key-page-up = Paĝo supren
-keystroke-key-page-down = Paĝo malsupren
 
 # MessageBox standard button labels.
 messagebox-btn-ok = Bone
@@ -308,17 +287,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Restarigi la defaŭltan valoron
 
-tooltip-more = Pli
-
 # Text-field / rich-text context menu.
-menu-cut = Eltondi
-menu-copy = Kopii
-menu-paste = Alglui
-menu-paste-unformatted = Alglui sen formatado
-menu-select-all = Elekti ĉion
 menu-open-link = Malfermi ligilon
-menu-undo = Malfari
-menu-redo = Refari
 menu-toggle-blockquote = Ŝalti blokcitaĵon
 menu-remove-blockquote = Forigi blokcitaĵon
 
@@ -423,10 +393,6 @@ a11y-shortcut-settings-find-result =
         [one] Unu klavkombino uzas { $chord }.
        *[other] { $count } klavkombinoj uzas { $chord }.
     }
-shortcut-category-edit = Redakti
-shortcut-focus-next-region = Sekva regiono
-shortcut-focus-previous-region = Antaŭa regiono
-shortcut-category-navigation = Navigado
 shortcut-format-bold = Grasa
 shortcut-format-italic = Kursiva
 shortcut-format-underline = Substrekita
@@ -530,7 +496,6 @@ chart-pie-summary =
        *[other] { $slices } sektoroj
     }
 chart-legend-name = Legendo de la diagramo
-
 
 data-view-move-submenu = Movi
 data-view-move-up = Movi supren

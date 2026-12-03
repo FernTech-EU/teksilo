@@ -61,7 +61,7 @@ After scrolling down and back, every spin box that scrolled out is defunct to li
   - `orca-debug.out (Up on Font size): 13:13:52.255719 - AXValue: Current value of [spin button: 'Font size mirror'] is 13.0 / 13:13:52.255879 - FOCUS MANAGER: Locus of focus is [spin button: 'Font size mirror'] / 13:13:52.267605 - SPEECH OUTPUT: '13'`
   - `launch of every run: dbind-WARNING **: AT-SPI: AddAccessible with unknown signature (so)(so)(so)iiassusau`
   - `spinbox-tree report: FAIL  the tree holds [spin button] 'Population' / no such node in the tree after the act (the same for 'Port' and [push button] 'Reset all')`
-  - `source: accesskit_consumer-0.39.0/src/filters.rs:64-88 (clips_children excludes off-screen subtrees); crates/teksilo-widgets/src/scroll_area.rs:1304-1305 (builder.set_role(Role::ScrollView); builder.inner_mut().set_clips_children()); orca event_manager.py:797-798 (is_defunct -> 'Ignoring defunct object')`
+  - `source: accesskit_consumer-0.39.0/src/filters.rs:64-88 (clips_children excludes off-screen subtrees); crates/teksilo-widgets-base/src/scroll_area.rs:1304-1305 (builder.set_role(Role::ScrollView); builder.inner_mut().set_clips_children()); orca event_manager.py:797-798 (is_defunct -> 'Ignoring defunct object')`
   - `spinbox-scroll-back-20260925-132538-2978315, setup 'Tab until Port': +6907.3 ms object:children-changed:remove [panel] '' -> [spin button] 'Font size' / +6908.7 ms object:state-changed:defunct 1 [spin button] 'Font size'`
   - `same run, act 'Shift+Tab to Timeout': +48.7 ms object:children-changed:add [panel] '' -> [spin button] 'Timeout' / +49.3 ms object:state-changed:focused 1 [spin button] 'Timeout' / FAIL Orca says 'Timeout' / orca-debug.out 13:26:17.672264 - EVENT MANAGER: Ignoring defunct object: [spin button: 'Timeout']`
   - `same run, act 'Up on Font size': 13:26:37.600599 - AXValue: Current value of [spin button: 'Font size mirror'] is 13.0 / 13:26:37.600728 - FOCUS MANAGER: Locus of focus is [spin button: 'Font size mirror'] / 13:26:37.610372 - SPEECH: Last spoke 25.7771 seconds ago / 13:26:37.610435 - SPEECH OUTPUT: '13'`
@@ -324,11 +324,11 @@ Each SpinBox's decorative divider is published as an unnamed separator (splitter
   - `pass1 spinbox-tree 'the tree after launch': FAIL the tree holds no [separator] / [separator] '' extents=[345, 161, 1, 24] index_in_parent=4 / [separator] '' extents=[385, 203, 1, 24] index_in_parent=8 / [separator] '' extents=[385, 245, 1, 24] index_in_parent=12`
   - `pass2 spinbox-tree: the same separators with the same extents`
   - `pass1 spinbox-scroll-back: object:children-changed:add [panel] '' -> [separator] '' after each spin button scrolled into view`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/divider.rs:137-139 (Role::Splitter); crates/teksilo-widgets/src/styles/recipe\_spin\_box\_style.rs:76
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/primitives/divider.rs:137-139 (Role::Splitter); crates/teksilo-widgets/src/styles/recipe\_spin\_box\_style.rs:76
 - **Evidence (`261a218f`):**
   - `spinbox-tree report: FAIL  the tree holds no [separator] / [separator] '' extents=[345, 161, 1, 24] index_in_parent=4 / [separator] '' extents=[385, 203, 1, 24] index_in_parent=8 / ... (7 in all)`
   - `tree-launch.txt: [spin button] 'Font size' ... / [separator] '' / [label] '12 pt'`
-  - `source: crates/teksilo-widgets/src/styles/recipe_spin_box_style.rs:76 (Divider::vertical()); crates/teksilo-widgets/src/primitives/divider.rs:137-139 (Role::Splitter)`
+  - `source: crates/teksilo-widgets/src/styles/recipe_spin_box_style.rs:76 (Divider::vertical()); crates/teksilo-widgets-base/src/primitives/divider.rs:137-139 (Role::Splitter)`
   - `spinbox-tree-20260925-133636-3367096: FAIL the tree holds no [separator] / [separator] '' extents=[345, 161, 1, 24] index_in_parent=4 ... [separator] '' extents=[337, 484, 1, 24] index_in_parent=32 (7 in all)`
 - **Reproduced:** 3 of 3 tree snapshots (tree, spinbox-tree x2). The behaviour is deterministic.
 - **Verification:** confirmed. Reproduced: 1 of 1 tree rerun (the same 7 unnamed separators with the same extents as the sweep's), and the separators appear in every scroll's children-changed events. Deterministic.

@@ -376,7 +376,7 @@ hierarchy reads flat under VoiceOver while a `TreeView`'s does not.
 otherwise only ever see half of the rule, and the half it could not see is the
 one the rule exists for. Every convention-dependent function therefore has a
 `_for` twin taking the convention explicitly, the same split
-[`common/text_nav.rs`](../crates/teksilo-widgets/src/common/text_nav.rs) and
+[`common/text_nav.rs`](../crates/teksilo-widgets-base/src/common/text_nav.rs) and
 [`Modifiers::with_command_convention`](../crates/teksilo-core/src/event.rs) already
 use. What the twins cannot test is *delivery*: that `Fn+←` arrives as
 `NamedKey::Home` on a Mac is only observable on one.

@@ -432,6 +432,99 @@ mod tests {
         assert_facade_answer(&python, &tool, copied.path());
     }
 
+    /// A consumer names `teksilo` only; `teksilo-widgets-base` is reached
+    /// through `teksilo-widgets`, two dependencies down, past a crate that is
+    /// not teksilo's. It must still be resolved and staged, or a lookup of a
+    /// type it defines finds nothing although the facade re-exports it.
+    #[test]
+    fn a_member_crate_reached_only_through_the_facade_is_staged() {
+        let src = tempfile::tempdir().unwrap();
+        let umbrella = fake_crate(
+            src.path(),
+            "teksilo",
+            &[("lib.rs", "pub use teksilo_widgets as widgets;\n")],
+        );
+        let facade = fake_crate(
+            src.path(),
+            "teksilo-widgets",
+            &[(
+                "lib.rs",
+                "#[doc(inline)]\npub use teksilo_widgets_base::card;\npub use card::Card;\n",
+            )],
+        );
+        let base = fake_crate(
+            src.path(),
+            "teksilo-widgets-base",
+            &[
+                ("lib.rs", "pub mod card;\n"),
+                (
+                    "card.rs",
+                    "//! A card.\n\n/// A surface with a header.\npub struct Card;\n\nimpl Widget for Card {}\n",
+                ),
+            ],
+        );
+        let package = |id: &str, c: &ResolvedCrate| {
+            serde_json::json!({
+                "id": id, "name": c.name, "version": c.version,
+                "manifest_path": c.dir.join("Cargo.toml"),
+            })
+        };
+        let meta = serde_json::json!({
+            "packages": [
+                {"id": "app", "name": "app", "version": "0.1.0", "manifest_path": "/app/Cargo.toml"},
+                package("umbrella", &umbrella),
+                package("facade", &facade),
+                {"id": "log", "name": "log", "version": "0.4.0", "manifest_path": "/reg/log/Cargo.toml"},
+                package("base", &base),
+            ],
+            "workspace_members": ["app"],
+            "resolve": {"root": "app", "nodes": [
+                {"id": "app", "dependencies": ["umbrella"]},
+                {"id": "umbrella", "dependencies": ["facade"]},
+                {"id": "facade", "dependencies": ["log"]},
+                {"id": "log", "dependencies": ["base"]},
+                {"id": "base", "dependencies": []},
+            ]},
+        });
+        let resolution = resolve::resolution_from_metadata(&meta).unwrap();
+        assert!(
+            resolution.get("teksilo-widgets-base").is_some(),
+            "{:?}",
+            resolution.crates.keys().collect::<Vec<_>>()
+        );
+        let stage = tempfile::tempdir().unwrap();
+        let tool = stage_monorepo(stage.path(), &resolution).unwrap();
+        assert!(
+            stage
+                .path()
+                .join("crates/teksilo-widgets-base/src/card.rs")
+                .is_file()
+        );
+
+        let Some(python) = find_python() else {
+            return;
+        };
+        let output = Command::new(&python)
+            .arg(&tool)
+            .arg("Card")
+            .current_dir(stage.path())
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let text = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            text.contains("crates/teksilo-widgets-base/src/card.rs"),
+            "{text}"
+        );
+        // Through the umbrella the app names, never through the member.
+        assert!(text.contains("use teksilo::widgets::Card;"), "{text}");
+        assert!(!text.contains("teksilo_widgets_base::"), "{text}");
+    }
+
     #[test]
     fn a_crate_with_no_source_on_disk_is_skipped_not_fatal() {
         let stage = tempfile::tempdir().unwrap();

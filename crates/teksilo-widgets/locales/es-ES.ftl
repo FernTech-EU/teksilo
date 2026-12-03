@@ -17,8 +17,6 @@
 # resuelve en la capa `I18nManager`.
 
 a11y-status-bar-name = Estado
-a11y-dialog-name = Cuadro de diálogo
-a11y-tooltip-name = Descripción emergente
 a11y-snackbar-name = Notificación
 a11y-language-switcher-name = Idioma
 text-scale-control-name = Tamaño del texto
@@ -63,25 +61,6 @@ notifications-bucket-this-week = Esta semana
 notifications-bucket-earlier = Anteriores
 notifications-archive-replay-disabled = (ya no está disponible)
 a11y-shortcut-settings-name = Configuración de atajos de teclado
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Mayús
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Espacio
-keystroke-key-enter = Intro
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Retroceso
-keystroke-key-delete = Supr
-keystroke-key-arrow-up = Arriba
-keystroke-key-arrow-down = Abajo
-keystroke-key-arrow-left = Izquierda
-keystroke-key-arrow-right = Derecha
-keystroke-key-home = Inicio
-keystroke-key-end = Fin
-keystroke-key-page-up = Re Pág
-keystroke-key-page-down = Av Pág
 
 # MessageBox — botones estándar y divulgación de los detalles.
 messagebox-btn-ok = Aceptar
@@ -334,21 +313,9 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Restablecer el valor predeterminado
 
-# Etiqueta «más» del desplegable de las descripciones emergentes
-# enriquecidas (el título del acordeón que revela el cuerpo detallado de
-# una descripción emergente enriquecida fijada).
-tooltip-more = Más
-
 # Entradas del menú contextual de los campos de texto y del editor
 # de texto enriquecido.
-menu-cut = Cortar
-menu-copy = Copiar
-menu-paste = Pegar
-menu-paste-unformatted = Pegar sin formato
-menu-select-all = Seleccionar todo
 menu-open-link = Abrir enlace
-menu-undo = Deshacer
-menu-redo = Rehacer
 menu-toggle-blockquote = Alternar cita en bloque
 menu-remove-blockquote = Quitar cita en bloque
 
@@ -474,10 +441,6 @@ a11y-shortcut-settings-find-result =
         [one] Un atajo usa { $chord }.
        *[other] { $count } atajos usan { $chord }.
     }
-shortcut-category-edit = Edición
-shortcut-focus-next-region = Región siguiente
-shortcut-focus-previous-region = Región anterior
-shortcut-category-navigation = Navegación
 shortcut-format-bold = Negrita
 shortcut-format-italic = Cursiva
 shortcut-format-underline = Subrayado
@@ -581,7 +544,6 @@ chart-pie-summary =
        *[other] { $slices } sectores
     }
 chart-legend-name = Leyenda del gráfico
-
 
 data-view-move-submenu = Mover
 data-view-move-up = Mover arriba

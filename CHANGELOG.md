@@ -22,8 +22,26 @@ by crate for clarity, not because crates version independently.
   `[dev-dependencies]`, so `cargo test` on the crate as downloaded from
   crates.io builds again. It is test support with no stability promise, not
   an API for applications.
+- **`teksilo-widgets-base`, the first crate split out of `teksilo-widgets`.**
+  It holds what every widget is built from: the layout and rendering
+  primitives, scrolling, the animation wrappers, panel, card, popover surface
+  and modal scrim, the tooltip system, popup menus and the application menu
+  model. `teksilo-widgets` re-exports all of it at the same paths, so an
+  application changes nothing: `teksilo_widgets::primitives::HStack`,
+  `teksilo_widgets::tooltip` and `teksilo::widgets::*` are as before. Its
+  items marked `#[doc(hidden)]` are shared with the other widget crates and
+  are not an API.
 
 ### Changed
+
+#### Automation
+
+- **The type name of a widget of `teksilo-widgets-base` starts with
+  `teksilo_widgets_base::`** where the inspector and the automation tools
+  (`layout_tree`, `inspect_node`) show it, since it is the Rust type name:
+  `teksilo_widgets_base::primitives::text_widget::TextWidget` for a
+  `TextWidget`. A probe that matched those names on `teksilo_widgets::`
+  needs the new prefix; the paths an application writes are unchanged.
 
 #### Internationalization
 

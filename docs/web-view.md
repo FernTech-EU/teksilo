@@ -405,7 +405,7 @@ automatically, but worth understanding.
 
 Every ordinary widget composites through the wgpu pass, so "not painted"
 *means* "not on screen." A `WebView`'s engine subview lives **outside** that
-pass, so when a [`Switcher`](../crates/teksilo-widgets/src/primitives/switcher.rs)
+pass, so when a [`Switcher`](../crates/teksilo-widgets-base/src/primitives/switcher.rs)
 / `TabWidget` / `visible_when` gate parks the widget **dormant**, the framework
 merely stops painting it, the native surface keeps floating over the output,
 showing stale content over whatever is now visible.
@@ -562,4 +562,4 @@ one-liner) and pump post-mount opens with `tree.run_mount_actions(&mut NoopWindo
 [`MemoryWebViewBackend`]: ../crates/teksilo-webview/src/backend.rs
 [`WebViewStyle`]: ../crates/teksilo-core/src/styles/web_view_style.rs
 [`EventContext`]: ../crates/teksilo-core/src/widget/event_context.rs
-[`Switcher`]: ../crates/teksilo-widgets/src/primitives/switcher.rs
+[`Switcher`]: ../crates/teksilo-widgets-base/src/primitives/switcher.rs

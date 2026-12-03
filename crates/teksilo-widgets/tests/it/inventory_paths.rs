@@ -139,7 +139,7 @@ fn widget_pointer_inventory_paths_resolve() {
     // the document says so in its closing paragraph.
     assert_paths_resolve(
         "widget-pointer-inventory.md",
-        &["crates/teksilo-widgets/src/common/drag_autoscroll.rs"],
+        &["crates/teksilo-widgets-base/src/common/drag_autoscroll.rs"],
     );
 }
 

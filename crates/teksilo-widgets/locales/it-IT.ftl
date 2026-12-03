@@ -15,8 +15,6 @@
 # catena e la ricerca multilingue è gestita al livello di `I18nManager`.
 
 a11y-status-bar-name = Stato
-a11y-dialog-name = Finestra di dialogo
-a11y-tooltip-name = Suggerimento
 a11y-snackbar-name = Notifica
 a11y-language-switcher-name = Lingua
 text-scale-control-name = Dimensione del testo
@@ -61,25 +59,6 @@ notifications-bucket-this-week = Questa settimana
 notifications-bucket-earlier = Meno recenti
 notifications-archive-replay-disabled = (non più disponibile)
 a11y-shortcut-settings-name = Impostazioni delle scelte rapide
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Maiusc
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Spazio
-keystroke-key-enter = Invio
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Canc
-keystroke-key-arrow-up = Su
-keystroke-key-arrow-down = Giù
-keystroke-key-arrow-left = Sinistra
-keystroke-key-arrow-right = Destra
-keystroke-key-home = Home
-keystroke-key-end = Fine
-keystroke-key-page-up = PagSu
-keystroke-key-page-down = PagGiù
 
 # MessageBox — pulsanti standard e visualizzazione dei dettagli.
 messagebox-btn-ok = OK
@@ -331,21 +310,9 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Ripristina il valore predefinito
 
-# Etichetta «altro» della sezione a scomparsa delle descrizioni comando
-# avanzate (il titolo della fisarmonica che rivela il corpo esteso di una
-# descrizione comando fissata).
-tooltip-more = Altro
-
 # Voci del menu contestuale dei campi di testo e dell'editor di testo
 # formattato.
-menu-cut = Taglia
-menu-copy = Copia
-menu-paste = Incolla
-menu-paste-unformatted = Incolla senza formattazione
-menu-select-all = Seleziona tutto
 menu-open-link = Apri link
-menu-undo = Annulla
-menu-redo = Ripeti
 menu-toggle-blockquote = Attiva/disattiva citazione
 menu-remove-blockquote = Rimuovi citazione
 
@@ -478,10 +445,6 @@ a11y-shortcut-settings-find-result =
         [one] Una scelta rapida usa { $chord }.
        *[other] { $count } scelte rapide usano { $chord }.
     }
-shortcut-category-edit = Modifica
-shortcut-focus-next-region = Area successiva
-shortcut-focus-previous-region = Area precedente
-shortcut-category-navigation = Navigazione
 shortcut-format-bold = Grassetto
 shortcut-format-italic = Corsivo
 shortcut-format-underline = Sottolineato
@@ -585,7 +548,6 @@ chart-pie-summary =
        *[other] { $slices } spicchi
     }
 chart-legend-name = Legenda del grafico
-
 
 data-view-move-submenu = Sposta
 data-view-move-up = Sposta su

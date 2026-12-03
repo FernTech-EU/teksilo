@@ -27,7 +27,7 @@ Where the reader's share is produced:
 * `crates/teksilo-widgets/src/progress_bar.rs` / `spinner.rs`: live polite
   `ProgressIndicator`s, announced by name whenever they enter the filtered
   tree.
-* `crates/teksilo-widgets/src/animations/collapse.rs`: publishes nothing of
+* `crates/teksilo-widgets-base/src/animations/collapse.rs`: publishes nothing of
   its own, so its collapsed child is walked as if shown.
 * `crates/teksilo-preview-ui/src/{navigator,toolbar,inspector,knob_form}.rs`:
   the previewer's rows, pickers, variant radios and knob editors.

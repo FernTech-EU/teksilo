@@ -15,8 +15,6 @@
 # oluşturulur ve çok yerel ayarlı arama `I18nManager` katmanında yapılır.
 
 a11y-status-bar-name = Durum
-a11y-dialog-name = İletişim kutusu
-a11y-tooltip-name = Araç ipucu
 a11y-snackbar-name = Bildirim
 a11y-language-switcher-name = Dil
 text-scale-control-name = Metin boyutu
@@ -61,25 +59,6 @@ notifications-bucket-this-week = Bu hafta
 notifications-bucket-earlier = Daha eski
 notifications-archive-replay-disabled = (artık kullanılamıyor)
 a11y-shortcut-settings-name = Kısayol ayarları
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Shift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Boşluk
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Sekme
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = Yukarı
-keystroke-key-arrow-down = Aşağı
-keystroke-key-arrow-left = Sol
-keystroke-key-arrow-right = Sağ
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PgUp
-keystroke-key-page-down = PgDn
 
 # MessageBox — standart düğmeler ve ayrıntı açma.
 messagebox-btn-ok = Tamam
@@ -323,19 +302,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Varsayılan değere sıfırla
 
-# Zengin araç ipucundaki “daha fazla” açma etiketi (sabitlenmiş zengin araç
-# ipucunun uzun gövdesini açan akordiyon başlığı).
-tooltip-more = Daha fazla
-
 # Metin alanlarının ve zengin metin düzenleyicinin yerleşik bağlam menüsü.
-menu-cut = Kes
-menu-copy = Kopyala
-menu-paste = Yapıştır
-menu-paste-unformatted = Biçimlendirmeden Yapıştır
-menu-select-all = Tümünü Seç
 menu-open-link = Bağlantıyı Aç
-menu-undo = Geri al
-menu-redo = Yinele
 menu-toggle-blockquote = Alıntıyı aç/kapat
 menu-remove-blockquote = Alıntıyı kaldır
 
@@ -457,10 +425,6 @@ a11y-shortcut-settings-find-result =
         [one] { $chord } kısayolunu bir komut kullanıyor.
        *[other] { $chord } kısayolunu { $count } komut kullanıyor.
     }
-shortcut-category-edit = Düzenle
-shortcut-focus-next-region = Sonraki bölge
-shortcut-focus-previous-region = Önceki bölge
-shortcut-category-navigation = Gezinme
 shortcut-format-bold = Kalın
 shortcut-format-italic = İtalik
 shortcut-format-underline = Altı çizili
@@ -564,7 +528,6 @@ chart-pie-summary =
        *[other] { $slices } dilim
     }
 chart-legend-name = Grafik açıklaması
-
 
 data-view-move-submenu = Taşı
 data-view-move-up = Yukarı taşı

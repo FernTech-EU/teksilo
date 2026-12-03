@@ -34,6 +34,8 @@ use teksilo_core::WindowConfig;
 /// Launch the previewer window with the given options. Blocks until
 /// the window is closed.
 pub fn run_previewer(opts: PreviewerOptions) {
+    // Keeps every stock widget crate's catalog entries in the binary.
+    teksilo_widgets::link_preview_catalog();
     let title = opts.window_title.clone();
     let initial_size = opts.window_size;
     let initial_widget = opts.initial_widget.clone();

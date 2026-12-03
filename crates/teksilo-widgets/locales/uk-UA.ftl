@@ -15,8 +15,6 @@
 # багатолокальний пошук виконується на рівні `I18nManager`.
 
 a11y-status-bar-name = Стан
-a11y-dialog-name = Діалогове вікно
-a11y-tooltip-name = Підказка
 a11y-snackbar-name = Сповіщення
 a11y-language-switcher-name = Мова
 text-scale-control-name = Розмір тексту
@@ -61,25 +59,6 @@ notifications-bucket-this-week = Цього тижня
 notifications-bucket-earlier = Раніше
 notifications-archive-replay-disabled = (більше недоступно)
 a11y-shortcut-settings-name = Параметри сполучень клавіш
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Shift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Пробіл
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = Вгору
-keystroke-key-arrow-down = Вниз
-keystroke-key-arrow-left = Ліворуч
-keystroke-key-arrow-right = Праворуч
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PgUp
-keystroke-key-page-down = PgDn
 
 # MessageBox — стандартні кнопки та розкриття подробиць.
 messagebox-btn-ok = OK
@@ -324,19 +303,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Скинути до типового значення
 
-# Напис «докладніше» для розкриття розширеної підказки (заголовок акордеона,
-# що відкриває докладний текст у закріпленій розширеній підказці).
-tooltip-more = Докладніше
-
 # Пункти вбудованого контекстного меню текстових полів і редактора.
-menu-cut = Вирізати
-menu-copy = Копіювати
-menu-paste = Вставити
-menu-paste-unformatted = Вставити без форматування
-menu-select-all = Виділити все
 menu-open-link = Відкрити посилання
-menu-undo = Скасувати
-menu-redo = Повторити
 menu-toggle-blockquote = Перемкнути цитату
 menu-remove-blockquote = Видалити цитату
 
@@ -465,10 +433,6 @@ a11y-shortcut-settings-find-result =
         [many] { $count } команд використовують { $chord }.
        *[other] { $count } команди використовують { $chord }.
     }
-shortcut-category-edit = Редагування
-shortcut-focus-next-region = Наступна область
-shortcut-focus-previous-region = Попередня область
-shortcut-category-navigation = Навігація
 shortcut-format-bold = Жирний
 shortcut-format-italic = Курсив
 shortcut-format-underline = Підкреслений
@@ -580,7 +544,6 @@ chart-pie-summary =
        *[other] { $slices } сектора
     }
 chart-legend-name = Легенда діаграми
-
 
 data-view-move-submenu = Перемістити
 data-view-move-up = Перемістити вгору

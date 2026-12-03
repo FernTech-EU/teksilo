@@ -4420,7 +4420,11 @@ fn build_tt_reorder_table() -> (WidgetTree, WidgetId, SortFilterTreeModel<&'stat
 /// since `TwistArrow` — a layout-only primitive nobody has needed to
 /// downcast before — doesn't override `Widget::as_any`.
 fn tt_subtree_has_twist_arrow(tree: &WidgetTree, id: WidgetId) -> bool {
-    if tree.widget_type_name(id) == Some("teksilo_widgets::primitives::twist_arrow::TwistArrow") {
+    if tree.widget_type_name(id)
+        == Some(std::any::type_name::<
+            crate::primitives::twist_arrow::TwistArrow,
+        >())
+    {
         return true;
     }
     tree.children(id)
@@ -5432,7 +5436,10 @@ fn only_a_branch_rows_chevron_is_a_pointer_target() {
 
     // Every chevron in the body, with the flat row index its bounds put it in.
     fn chevrons(tree: &WidgetTree, id: WidgetId, out: &mut Vec<(usize, WidgetId)>) {
-        if tree.widget_type_name(id) == Some("teksilo_widgets::primitives::twist_arrow::TwistArrow")
+        if tree.widget_type_name(id)
+            == Some(std::any::type_name::<
+                crate::primitives::twist_arrow::TwistArrow,
+            >())
         {
             let y = tree.bounds(id).center().y;
             let row = ((y - cp::HEADER_HEIGHT) / 20.0).floor().max(0.0) as usize;

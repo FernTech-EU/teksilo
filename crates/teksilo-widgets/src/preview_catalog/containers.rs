@@ -330,3 +330,11 @@ impl WidgetCatalog for ToolBox {
     }
 }
 register_widget_catalog_at!("crates/teksilo-widgets/src/tool_box.rs", ToolBox);
+
+/// Keeps this group's catalog entries in a binary: called through
+/// `teksilo_widgets::link_preview_catalog` (see
+/// `teksilo_widgets_base::preview_catalog::__preview_anchor`).
+#[inline(never)]
+pub(super) fn __preview_anchor() {
+    std::hint::black_box(());
+}

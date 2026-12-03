@@ -15,8 +15,6 @@
 # `I18nManager` layer.
 
 a11y-status-bar-name = Status
-a11y-dialog-name = Dialogruta
-a11y-tooltip-name = Verktygstips
 a11y-snackbar-name = Avisering
 a11y-language-switcher-name = Språk
 text-scale-control-name = Textstorlek
@@ -61,25 +59,6 @@ notifications-bucket-this-week = Denna vecka
 notifications-bucket-earlier = Tidigare
 notifications-archive-replay-disabled = (inte längre tillgänglig)
 a11y-shortcut-settings-name = Inställningar för kortkommandon
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Skift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Blanksteg
-keystroke-key-enter = Retur
-keystroke-key-escape = Esc
-keystroke-key-tab = Tabb
-keystroke-key-backspace = Backsteg
-keystroke-key-delete = Del
-keystroke-key-arrow-up = Upp
-keystroke-key-arrow-down = Ned
-keystroke-key-arrow-left = Vänster
-keystroke-key-arrow-right = Höger
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PgUp
-keystroke-key-page-down = PgDn
 
 # MessageBox — standardknappar och detaljvisning.
 messagebox-btn-ok = OK
@@ -323,19 +302,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Återställ till standardvärde
 
-# Etiketten ”mer” i rika verktygstips (accordion-titeln som visar den
-# utförliga texten i ett fastnålat rikt verktygstips).
-tooltip-more = Mer
-
 # Poster i den inbyggda snabbmenyn för textfält och formaterad text.
-menu-cut = Klipp ut
-menu-copy = Kopiera
-menu-paste = Klistra in
-menu-paste-unformatted = Klistra in oformaterat
-menu-select-all = Markera allt
 menu-open-link = Öppna länk
-menu-undo = Ångra
-menu-redo = Gör om
 menu-toggle-blockquote = Växla blockcitat
 menu-remove-blockquote = Ta bort blockcitat
 
@@ -457,10 +425,6 @@ a11y-shortcut-settings-find-result =
         [one] Ett kortkommando använder { $chord }.
        *[other] { $count } kortkommandon använder { $chord }.
     }
-shortcut-category-edit = Redigera
-shortcut-focus-next-region = Nästa område
-shortcut-focus-previous-region = Föregående område
-shortcut-category-navigation = Navigering
 shortcut-format-bold = Fet
 shortcut-format-italic = Kursiv
 shortcut-format-underline = Understruken
@@ -564,7 +528,6 @@ chart-pie-summary =
        *[other] { $slices } sektorer
     }
 chart-legend-name = Diagramförklaring
-
 
 data-view-move-submenu = Flytta
 data-view-move-up = Flytta upp

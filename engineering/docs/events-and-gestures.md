@@ -823,7 +823,7 @@ a drag the same press is driving is untouched.
 
 #### `gesture_dead_zone` stays itself
 
-`.gesture_dead_zone(true)` (and the [`DeadZone`](../../crates/teksilo-widgets/src/primitives/dead_zone.rs)
+`.gesture_dead_zone(true)` (and the [`DeadZone`](../../crates/teksilo-widgets-base/src/primitives/dead_zone.rs)
 wrapper) marks a subtree whose presses may not enrol any ancestor as a
 `Gesture`, `Pan` or `RawDrag` member — kind-independently.
 
@@ -1046,7 +1046,7 @@ An assistive technology's `Action::Focus` takes the same walk, but only from a n
 
 ### 6.1 Traversal scopes (`FocusScope`)
 
-Tab order is **not** one flat global ring — it is a tree of **traversal scopes**. Every focusable widget belongs to its nearest enclosing [`FocusScope`](../../crates/teksilo-widgets/src/focus_scope.rs); the whole window (or, while a centered modal is open, that modal's content) is an implicit root scope. Within a scope, members — focusable leaves *and* nested scopes, each counted as one unit — are ordered by **scoped `tab_index`** (then document order). Because `tab_index` is compared only among siblings of the same scope, two sibling scopes that both number their children `1, 2, 3` never interleave. This is Teksilo's analogue of Flutter `FocusTraversalGroup` / WPF `KeyboardNavigation.TabNavigation`.
+Tab order is **not** one flat global ring — it is a tree of **traversal scopes**. Every focusable widget belongs to its nearest enclosing [`FocusScope`](../../crates/teksilo-widgets-base/src/focus_scope.rs); the whole window (or, while a centered modal is open, that modal's content) is an implicit root scope. Within a scope, members — focusable leaves *and* nested scopes, each counted as one unit — are ordered by **scoped `tab_index`** (then document order). Because `tab_index` is compared only among siblings of the same scope, two sibling scopes that both number their children `1, 2, 3` never interleave. This is Teksilo's analogue of Flutter `FocusTraversalGroup` / WPF `KeyboardNavigation.TabNavigation`.
 
 A scope is declared by wrapping a subtree in the layout-transparent `FocusScope` wrapper, which carries a `TraversalScopePolicy` governing what Tab does at the scope's ends:
 
@@ -1198,5 +1198,5 @@ No Xvfb, no GPU, no display server required.
 - [crates/teksilo-core/src/gesture/sequence.rs](../../crates/teksilo-core/src/gesture/sequence.rs) — `PointerSequence` and the decision procedure it documents (§4.2).
 - [crates/teksilo-core/src/pointer.rs](../../crates/teksilo-core/src/pointer.rs) — `PointerInfo` / `PointerId` / `EventTime` / `CancelReason`.
 - [crates/teksilo-core/src/widget.rs](../../crates/teksilo-core/src/widget.rs) — `EventContext`.
-- [crates/teksilo-widgets/src/focus_scope.rs](../../crates/teksilo-widgets/src/focus_scope.rs) — the `FocusScope` traversal-scope wrapper (§6.1).
+- [crates/teksilo-widgets-base/src/focus_scope.rs](../../crates/teksilo-widgets-base/src/focus_scope.rs) — the `FocusScope` traversal-scope wrapper (§6.1).
 - [crates/teksilo-core/src/widget_tree/focus_impl.rs](../../crates/teksilo-core/src/widget_tree/focus_impl.rs) — `cycle_focus` scope-tree traversal and the `view_focus_*` chrome signals (`set_traversal_scope` itself is on `WidgetTree` in `widget_tree.rs`).

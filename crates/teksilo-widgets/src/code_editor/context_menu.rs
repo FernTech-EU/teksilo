@@ -34,8 +34,7 @@
 //! [`ClipboardActions`](teksilo_core::text_touch::ClipboardActions) — which is
 //! what every platform's touch toolbar does. See `docs/text-touch-editing.md`.
 
-use teksilo_i18n::tr_widget;
-
+use crate::common::standard_edit;
 use teksilo_core::shortcut::StandardEdit;
 use teksilo_core::widget::Widget;
 
@@ -52,7 +51,7 @@ use crate::common::editor_runtime::PolicyBundle;
 /// `Ctrl+X` this editor already had.
 fn row_cut(state: &SharedState) -> MenuItem {
     let state = state.clone();
-    MenuItem::new(tr_widget!(menu_cut()))
+    MenuItem::new(standard_edit::menu_label(StandardEdit::Cut))
         .for_shortcut(StandardEdit::Cut.id())
         .on_activate_fn(move |ctx| {
             {
@@ -68,7 +67,7 @@ fn row_cut(state: &SharedState) -> MenuItem {
 /// Copy the selection, or the caret's whole line when there is none.
 fn row_copy(state: &SharedState) -> MenuItem {
     let state = state.clone();
-    MenuItem::new(tr_widget!(menu_copy()))
+    MenuItem::new(standard_edit::menu_label(StandardEdit::Copy))
         .for_shortcut(StandardEdit::Copy.id())
         .on_activate_fn(move |ctx| {
             super::clipboard::copy(&state.borrow(), ctx);
@@ -78,7 +77,7 @@ fn row_copy(state: &SharedState) -> MenuItem {
 /// Paste at the primary caret.
 fn row_paste(state: &SharedState) -> MenuItem {
     let state = state.clone();
-    MenuItem::new(tr_widget!(menu_paste()))
+    MenuItem::new(standard_edit::menu_label(StandardEdit::Paste))
         .for_shortcut(StandardEdit::Paste.id())
         .on_activate_fn(move |ctx| {
             {
@@ -94,7 +93,7 @@ fn row_paste(state: &SharedState) -> MenuItem {
 /// Select the whole document.
 fn row_select_all(state: &SharedState) -> MenuItem {
     let state = state.clone();
-    MenuItem::new(tr_widget!(menu_select_all()))
+    MenuItem::new(standard_edit::menu_label(StandardEdit::SelectAll))
         .for_shortcut(StandardEdit::SelectAll.id())
         .on_activate_fn(move |ctx| {
             {

@@ -15,8 +15,6 @@
 # face la nivelul `I18nManager`.
 
 a11y-status-bar-name = Stare
-a11y-dialog-name = Casetă de dialog
-a11y-tooltip-name = Sfat ecran
 a11y-snackbar-name = Notificare
 a11y-language-switcher-name = Limbă
 text-scale-control-name = Dimensiunea textului
@@ -61,25 +59,6 @@ notifications-bucket-this-week = Săptămâna aceasta
 notifications-bucket-earlier = Mai devreme
 notifications-archive-replay-disabled = (nu mai este disponibilă)
 a11y-shortcut-settings-name = Setări pentru comenzi rapide
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Shift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Spațiu
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = Sus
-keystroke-key-arrow-down = Jos
-keystroke-key-arrow-left = Stânga
-keystroke-key-arrow-right = Dreapta
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PgUp
-keystroke-key-page-down = PgDn
 
 # MessageBox — butoane standard și afișarea detaliilor. Vezi
 # crates/teksilo-widgets/src/message_box.rs.
@@ -324,20 +303,9 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Resetează la valoarea implicită
 
-# Eticheta „mai multe” a secțiunii pliante dintr-un sfat ecran îmbogățit
-# (titlul acordeonului care dezvăluie corpul detaliat).
-tooltip-more = Mai multe
-
 # Elementele meniului contextual al câmpurilor de text și al editorului
 # de text îmbogățit.
-menu-cut = Decupare
-menu-copy = Copiere
-menu-paste = Lipire
-menu-paste-unformatted = Lipire fără formatare
-menu-select-all = Selectare totală
 menu-open-link = Deschidere link
-menu-undo = Anulează
-menu-redo = Refă
 menu-toggle-blockquote = Comutare citat
 menu-remove-blockquote = Eliminare citat
 
@@ -472,10 +440,6 @@ a11y-shortcut-settings-find-result =
         [few] { $count } comenzi rapide folosesc { $chord }.
        *[other] { $count } de comenzi rapide folosesc { $chord }.
     }
-shortcut-category-edit = Editare
-shortcut-focus-next-region = Regiunea următoare
-shortcut-focus-previous-region = Regiunea anterioară
-shortcut-category-navigation = Navigare
 shortcut-format-bold = Aldin
 shortcut-format-italic = Cursiv
 shortcut-format-underline = Subliniat
@@ -583,7 +547,6 @@ chart-pie-summary =
        *[other] { $slices } de sectoare
     }
 chart-legend-name = Legenda diagramei
-
 
 data-view-move-submenu = Mută
 data-view-move-up = Mută în sus

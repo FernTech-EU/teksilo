@@ -59,14 +59,14 @@ Moving through an open menu is silent: the highlighted item is never exported
   - `pass2 menus-context-mouse 'Down': +17.3 ms object:state-changed:focused 1 [menu item] 'Undo' / +67.0 ms ORCA SAYS: 'Undo.'`
   - `pass1 menus-at-actions 'AT-SPI grab_focus on 'Paste' in the open menu': FAIL focus lands on [menu item] 'Paste' / FAIL Orca says 'Paste' (no event in the act)`
   - `pass2 menus-at-actions 'AT-SPI grab_focus on 'Paste' in the open menu': FAIL focus lands on [menu item] 'Paste' / FAIL Orca says 'Paste'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:878-955 (arrows, Home, End and page keys move the highlight), 1053-1071 (type-ahead), 1121-1156 (accessibility: Role::Menu, labelled\_by, size\_of\_set, active\_descendant on the highlighted row), 222-229 (wrapper a11y)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:878-955 (arrows, Home, End and page keys move the highlight), 1053-1071 (type-ahead), 1121-1156 (accessibility: Role::Menu, labelled\_by, size\_of\_set, active\_descendant on the highlighted row), 222-229 (wrapper a11y)
 - **Evidence (`261a218f`):**
   - `menus-menubar-f10 report: '== Down: highlight to Open' -> 'FAIL  focus lands on [*] 'Open'' / 'no focus change on the bus in this act' / 'FAIL  Orca says 'Open'' / 'Orca unheard: 'Open''`
   - `same for '== Down: highlight to Save' and '== End: highlight to Quit' (3 of 3 runs)`
   - `orca-debug.out (menus-menubar-f10-20260925-130500-2201897): '13:05:13.153598 - SPEECH OUTPUT: 'menu.'' is followed by no event at all until '13:05:28.725895 - EVENT MANAGER: object:children-changed:remove for [frame] in [application: 'menus-and-dropdowns'] (-1, 0, [menu])' (Escape), across Down, Down and End`
   - `menus-view-items: 'FAIL  Orca says 'Word Wrap'', 'FAIL  Orca says 'partially checked'', 'FAIL  Orca says 'Dark Theme'' (3 of 3)`
   - `menus-at-actions: '== AT-SPI grab_focus on 'Paste' in the open menu' -> 'FAIL  focus lands on [menu item] 'Paste'' / 'no focus change on the bus in this act' (2 of 2)`
-  - `crates/teksilo-widgets/src/menu_list.rs:748-760 (ArrowDown only sets focused_index, shows the highlight tooltip, reveals); 781-795 (Home/End); 926-940 (type-ahead); 229-231 doc comment: navigation 'moves focused_index, not real tree focus'; 992: accessibility sets Role::Menu and nothing else`
+  - `crates/teksilo-widgets-base/src/menu_list.rs:748-760 (ArrowDown only sets focused_index, shows the highlight tooltip, reveals); 781-795 (Home/End); 926-940 (type-ahead); 229-231 doc comment: navigation 'moves focused_index, not real tree focus'; 992: accessibility sets Role::Menu and nothing else`
   - `Orca would follow it: /usr/lib/python3/dist-packages/orca/scripts/default.py:1627-1632 (onFocusedChanged reads a focused container's first selected child), and Orca handles object:active-descendant-changed`
   - `target/reader-verify/menus/menus-menubar-f10-20260925-132448-2964636/run.json: acts 'Down: highlight to Open', 'Down: highlight to Save' and 'End: highlight to Quit' each hold 0 events`
   - `menus-at-actions (3 runs): act 'AT-SPI grab_focus on 'Paste'' error=None, events=['harness:grab-focus'] only`
@@ -94,7 +94,7 @@ A menu-bar menu opened a second time is dead to Orca (defunct), with stale check
   - `pass2 menus-reopen 'Enter opens File (third time)': +21.2 ms object:state-changed:focused 1 [menu] 'File' / +68.8 ms ORCA SAYS: 'File menu.'`
   - `pass1 menus-toggle-truth 'Alt+V (second open)': +165.0 ms ORCA SAYS: 'Word Wrap check menu item not checked.' / pass [check menu item] 'Word Wrap' is not checked / pass the open menu is live (not defunct) to libatspi`
   - `pass2 menus-toggle-truth 'Alt+V (second open)': +137.1 ms ORCA SAYS: 'Word Wrap check menu item not checked.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_bar/widget\_impl.rs:94-95 (one host per menu, dormant between openings); crates/teksilo-core/src/accessibility.rs:1991 (widget\_id\_to\_node\_id); the id handed to the adapter is now renewed by crates/teksilo-core/src/accessibility/adapter\_ids.rs:128-187 (AdapterIds::deliver), called from crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_bar/widget\_impl.rs:94-95 (one host per menu, dormant between openings); crates/teksilo-core/src/accessibility.rs:1991 (widget\_id\_to\_node\_id); the id handed to the adapter is now renewed by crates/teksilo-core/src/accessibility/adapter\_ids.rs:128-187 (AdapterIds::deliver), called from crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196
 - **Evidence (`261a218f`):**
   - `menus-reopen report, '== Down opens File (second time)': 'FAIL  Orca says 'menu'' and 'FAIL  the open menu is live (not defunct) to libatspi' / '[menu] '' states=['defunct', 'enabled', 'focusable', 'focused', 'sensitive', 'showing', 'visible']; first items: 'New' ['defunct', 'enabled', 'sensitive', 'showing', 'visible'], ...'`
   - `orca-debug.out (menus-reopen-20260925-130547-2231770): '13:06:04.129365 - EVENT MANAGER: Ignoring defunct object: [menu]'`
@@ -129,13 +129,13 @@ A submenu opened from the keyboard closes itself about 165 ms later
   - `pass1 fix-menus-submenu '2.5 s later': pass 2 menu(s) in the tree after the act`
   - `pass2 fix-menus-submenu 'Enter on notes.md': pass the example ran 'Recent: notes'`
   - `pass2 fix-menus-submenu-enter 'Down: project-alpha.toml': +54.5 ms ORCA SAYS: 'project-alpha.toml.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:254-268 (activate\_row: a MenuItem is activated through its own keyboard route, synthetic\_click only for other rows), 956-981 (Enter, Space and the forward arrow call activate\_row); crates/teksilo-widgets/src/menu\_item/widget\_impl.rs:550 (KeyboardOrAt route), 616 (Tap route); crates/teksilo-widgets/src/menu\_item.rs:136-160 (dismissal per route)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:254-268 (activate\_row: a MenuItem is activated through its own keyboard route, synthetic\_click only for other rows), 956-981 (Enter, Space and the forward arrow call activate\_row); crates/teksilo-widgets-base/src/menu\_item/widget\_impl.rs:550 (KeyboardOrAt route), 616 (Tap route); crates/teksilo-widgets-base/src/menu\_item.rs:136-160 (dismissal per route)
 - **Evidence (`261a218f`):**
   - `menus-submenu-20260925-130534-2222500 report, '== Right opens Recent': '+16.9 ms object:children-changed:add [frame] '' -> [menu] ''', '+18.4 ms object:state-changed:focused 1 [menu] ''', '+179.9 ms object:children-changed:remove [frame] '' -> [menu] ''', '+180.2 ms object:state-changed:focused 1 [menu] ''', 'FAIL  2 menu(s) in the tree after the act' / '1 [menu] in the tree after the act: '' [...] ['New', 'Open', 'Save', 'Recent']'`
   - `open-to-close measured per run: 163.0, 168.0, 162.1 ms (Right); 167.7, 162.0 ms (Enter); app.log never shows a 'Recent:' line in these runs`
   - `menus-submenu-enter report: 'FAIL  no object:children-changed:remove event from [frame] '*'' / '+179.1 ms object:children-changed:remove [frame] '' -> [menu] '''`
   - `contrast, menus-at-actions (AT-SPI click on 'Recent'): 'pass  2 menu(s) in the tree after the act' (2 of 2)`
-  - `crates/teksilo-widgets/src/menu_list.rs:833, 847 (Enter/Space and Right call ctx.synthetic_click); crates/teksilo-core/src/widget_tree/test_api.rs:82-96 (synthesise_tap_with_ops dispatches WidgetEvent::pointer_down/pointer_up, whose pointer is a mouse); crates/teksilo-widgets/src/menu_item/widget_impl.rs:589 (on_tap: SubmenuOpenRoute::Tap(ctx.pointer_kind())); crates/teksilo-widgets/src/menu_item.rs:141-159 and :117 (a hovering pointer gets PointerLeave { delay: 150 ms })`
+  - `crates/teksilo-widgets-base/src/menu_list.rs:833, 847 (Enter/Space and Right call ctx.synthetic_click); crates/teksilo-core/src/widget_tree/test_api.rs:82-96 (synthesise_tap_with_ops dispatches WidgetEvent::pointer_down/pointer_up, whose pointer is a mouse); crates/teksilo-widgets-base/src/menu_item/widget_impl.rs:589 (on_tap: SubmenuOpenRoute::Tap(ctx.pointer_kind())); crates/teksilo-widgets-base/src/menu_item.rs:141-159 and :117 (a hovering pointer gets PointerLeave { delay: 150 ms })`
   - `verify-menus-submenu-held-20260925-133450-3488718: '+17.3 ms object:children-changed:add -> [menu]; +181.5 ms object:children-changed:remove -> [menu]; key client exited at +3038 ms'`
   - `same run, 'Right, then Enter 1.5 s later': '+175.6 ms ...remove -> [menu]; +1546.7 ms ...add -> [menu]'; 'the example printed [] during the act'`
   - `menus-submenu reports: 'observed Orca's 'menu.' was cut by a stop 168 ms in' / 161 / 169`
@@ -293,11 +293,11 @@ Menus are unnamed: opening File, Edit or View is announced as just 'menu.'
   - `pass1 menus-view-items 'Alt+V opens View': +80.7 ms ORCA SAYS: 'View menu.'`
   - `pass2 menus-popover-typeahead 'Enter opens its menu': +112.2 ms ORCA SAYS: 'Add menu.'`
   - `pass1 menus-context-mouse 'right-click the Edit Menu panel (bridge)': +135.8 ms ORCA SAYS: 'menu.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:1124-1129 (labelled\_by the opener); crates/teksilo-widgets/src/menu\_context.rs:87-117 (unchanged)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:1124-1129 (labelled\_by the opener); crates/teksilo-widgets-base/src/menu\_context.rs:87-117 (unchanged)
 - **Evidence (`261a218f`):**
   - `menus-menubar-f10 '== Down on File opens the File menu': '+44.7 ms object:state-changed:focused 1 [menu] ''', '+200.1 ms ORCA SAYS: 'menu.'', 'FAIL  the tree holds [menu] 'File'' (3 of 3)`
   - `menus-menubar-alt: 'FAIL  Orca says one of ('File menu', 'New')' / 'Orca said: 'menu.'' (3 of 3)`
-  - `crates/teksilo-widgets/src/menu_list.rs:991-993 (Role::Menu only); crates/teksilo-widgets/src/menu_context.rs:91-117 (open_at knows the trigger but names nothing)`
+  - `crates/teksilo-widgets-base/src/menu_list.rs:991-993 (Role::Menu only); crates/teksilo-widgets-base/src/menu_context.rs:91-117 (open_at knows the trigger but names nothing)`
 - **Reproduced:** deterministic; 3 of 3 in each scenario
 - **Verification:** confirmed. Reproduced: deterministic 3/3 in each scenario
 - **Fix idea:** Label the MenuList by its opener: labelled\_by the MenuBarTrigger, the submenu MenuItem or the PopoverButton.
@@ -322,7 +322,7 @@ Escape does not leave the menu bar, and after a command focus stays on the menu 
   - `pass1 menus-menubar-alt 'Escape again': +6.9 ms ORCA SAYS: 'escape' / FAIL focus lands on [combo box] '*'`
   - `pass2 menus-menubar-alt 'bare C in the Edit menu (mnemonic of Copy)': pass the example ran 'Copy' / +16.9 ms object:state-changed:focused 1 [menu item] 'Edit' / +76.6 ms ORCA SAYS: 'Edit.'`
   - `pass1 menus-menubar-f10 'Escape on the menu bar': +6.0 ms ORCA SAYS: 'escape' / FAIL focus lands on [frame] '*'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_bar/trigger.rs:95-127; crates/teksilo-widgets/src/menu\_bar.rs:456-525
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_bar/trigger.rs:95-127; crates/teksilo-widgets-base/src/menu\_bar.rs:456-525
 - **Evidence (`261a218f`):**
   - `menus-f10-escape '== Escape on the menu bar': 'FAIL  focus lands on [combo box] '*'' / 'no focus change on the bus in this act'; '== Tab': '+8.1 ms object:state-changed:focused 1 [menu item] 'Edit'' / '+42.2 ms ORCA SAYS: 'Edit.'' (3 of 3)`
   - `menus-menubar-alt '== Escape again': 'FAIL  focus lands on [combo box] '*'' / 'no focus change on the bus in this act' (3 of 3)`
@@ -350,11 +350,11 @@ Escape after moving between menus with Left or Right drops focus on the window
   - `pass1 menus-escape-after-right 'Escape closes Edit': +21.0 ms object:state-changed:focused 1 [frame] 'Teksilo — Menus & Dropdowns (Milestone 4)' / +131.3 ms ORCA SAYS: 'Teksilo — Menus & Dropdowns (Milestone 4) frame.' / FAIL focus lands on [menu item] 'Edit'`
   - `pass2 menus-escape-after-right 'Escape closes Edit': +27.5 ms object:state-changed:focused 1 [frame] 'Teksilo — Menus & Dropdowns (Milestone 4)' / +180.4 ms ORCA SAYS: 'Teksilo — Menus & Dropdowns (Milestone 4) frame.' / FAIL Orca says 'Edit'`
   - `pass2 menus-escape-after-right 'Tab after that': +83.1 ms object:state-changed:focused 1 [menu item] 'File' / +114.6 ms ORCA SAYS: 'File.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_context.rs:137-155 (navigate), 122-134 (close); crates/teksilo-core/src/widget\_tree/pointer\_router.rs:627-641 (Escape restores focus\_restore only if it is still active), 2889-2897 (the ctx drain records the focus when it shows the overlay); crates/teksilo-core/src/widget\_tree/overlay\_impl.rs:2007-2014 (show\_overlay records the focus)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_context.rs:137-155 (navigate), 122-134 (close); crates/teksilo-core/src/widget\_tree/pointer\_router.rs:627-641 (Escape restores focus\_restore only if it is still active), 2889-2897 (the ctx drain records the focus when it shows the overlay); crates/teksilo-core/src/widget\_tree/overlay\_impl.rs:2007-2014 (show\_overlay records the focus)
 - **Evidence (`261a218f`):**
   - `menus-escape-after-right '== Escape closes Edit': '+8.8 ms object:state-changed:focused 1 [frame] ''', '+68.8 ms ORCA SAYS: 'frame.'', 'FAIL  focus lands on [menu item] 'Edit'' (3 of 3)`
   - `menus-submenu '== Escape' after Left moved to the View menu: '+9.4 ms object:state-changed:focused 1 [frame] ''', '+69.9 ms ORCA SAYS: 'frame.'' (3 of 3)`
-  - `crates/teksilo-core/src/widget_tree/pointer_router.rs:627-641; crates/teksilo-core/src/widget_tree/overlay_impl.rs:1965-1971; crates/teksilo-widgets/src/menu_context.rs:137-155 (navigate), :122-134 (close)`
+  - `crates/teksilo-core/src/widget_tree/pointer_router.rs:627-641; crates/teksilo-core/src/widget_tree/overlay_impl.rs:1965-1971; crates/teksilo-widgets-base/src/menu_context.rs:137-155 (navigate), :122-134 (close)`
 - **Reproduced:** 3 of 3 (escape-after-right), 3 of 3 (submenu)
 - **Verification:** confirmed. Reproduced: escape-after-right 3/3, submenu 3/3
 - **Fix idea:** In MenuContext::open\_at, set the new overlay's focus\_restore to the trigger (the menu bar owns the return target), or carry the outgoing overlay's focus\_restore across navigate.
@@ -440,11 +440,11 @@ Radio (and other) menu items export no position and no group: 'Dark Theme, 2 of 
   - `pass2 menus-view-items 'Down: Dark Theme (radio 2 of 3)': +227.5 ms ORCA SAYS: 'Dark Theme not selected radio menu item.' / FAIL Orca says '2 of 3'`
   - `pass1 fix-menus-view-items 'Alt+V opens View': pass [radio menu item] 'Dark Theme' has posinset=4 / pass [radio menu item] 'Dark Theme' has setsize=6`
   - `No reader of radio_group in accesskit_consumer-0.39.1, accesskit_atspi_common-0.21.0, accesskit_windows-0.35.1 or accesskit_macos-0.27.1`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_item/widget\_impl.rs:954-961 (position among the menu's shown rows), 986-998 (push\_to\_radio\_group, still read by no adapter)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_item/widget\_impl.rs:954-961 (position among the menu's shown rows), 986-998 (push\_to\_radio\_group, still read by no adapter)
 - **Evidence (`261a218f`):**
   - `menus-view-items '== Alt+V opens View': 'FAIL  [radio menu item] 'Dark Theme' has posinset=2', 'FAIL  [radio menu item] 'Dark Theme' has setsize=3', 'FAIL  [radio menu item] 'Dark Theme' has a member-of relation' / '[radio menu item] 'Dark Theme' states=['checkable', 'enabled', 'sensitive', 'showing', 'visible'] attributes={} relations={}' (3 of 3)`
   - `'FAIL  Orca says '2 of 3'' (3 of 3)`
-  - `crates/teksilo-widgets/src/menu_item/widget_impl.rs:950-962 (push_to_radio_group only); Orca settings.py:218 'enablePositionSpeaking = False'`
+  - `crates/teksilo-widgets-base/src/menu_item/widget_impl.rs:950-962 (push_to_radio_group only); Orca settings.py:218 'enablePositionSpeaking = False'`
 - **Reproduced:** deterministic; 3 of 3
 - **Verification:** confirmed. Reproduced: 3/3
 - **Fix idea:** Have MenuList set position\_in\_set on each item and size\_of\_set on the Menu (per radio group, or per menu), as ComboBox does for its options.
@@ -470,11 +470,11 @@ The first item is skipped: Down from an empty combo box picks the second fruit, 
   - `pass1 menus-popover-typeahead 'type-ahead 'n'': +16.4 ms object:state-changed:focused 1 [menu item] 'New folder' / +77.3 ms ORCA SAYS: 'New folder.'`
   - `pass2 menus-popover-typeahead 'type-ahead 'n' a third time': +15.7 ms object:state-changed:focused 1 [menu item] 'New file' / +76.3 ms ORCA SAYS: 'New file.'`
   - `pass1 and pass2 menus-popover-typeahead 'Enter runs New project': FAIL the example ran 'NewProject' / the example printed ['NewFileFromPopoverIcon'] during the act`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box.rs:984-1000 (no value is before the first item); crates/teksilo-widgets/src/menu\_list.rs:1053-1071 (type-ahead: the start is the highlight or 0, and the search begins one past it)
+- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box.rs:984-1000 (no value is before the first item); crates/teksilo-widgets-base/src/menu\_list.rs:1053-1071 (type-ahead: the start is the highlight or 0, and the search begins one past it)
 - **Evidence (`261a218f`):**
   - `menus-combo-fruit '== Down from nothing selected': '+177.4 ms ORCA SAYS: 'List with 7 items'', '+177.4 ms ORCA SAYS: 'Banana.'', 'FAIL  Orca says 'Apple'' (3 of 3)`
   - `menus-popover-typeahead '== Enter runs New project': 'FAIL  the example ran 'NewProject'' / 'the example printed ['NewFileFromPopoverIcon'] during the act' (3 of 3)`
-  - `crates/teksilo-widgets/src/combo_box.rs:1031-1050 ('Treat "no selection" as an implicit cursor at index 0 — ArrowDown advances to index 1'); crates/teksilo-widgets/src/menu_list.rs:926-934 (start = focused or 0; the search begins at start+1)`
+  - `crates/teksilo-widgets/src/combo_box.rs:1031-1050 ('Treat "no selection" as an implicit cursor at index 0 — ArrowDown advances to index 1'); crates/teksilo-widgets-base/src/menu_list.rs:926-934 (start = focused or 0; the search begins at start+1)`
 - **Reproduced:** deterministic; 3 of 3 each
 - **Verification:** confirmed. Reproduced: combo-fruit 3/3, combo-huge 3/3, popover-typeahead 3/3
 - **Fix idea:** With no selection or highlight, Down selects index 0, and type-ahead starts its search at offset 0.
@@ -561,7 +561,7 @@ No 'has popup' and no 'expanded/collapsed' on AT-SPI: menu-bar items, the Add bu
   - `pass2 tabwalk-menus-and-dropdowns 'Tab 10': +28.7 ms object:state-changed:focused 1 [push button] 'Add' / +141.1 ms ORCA SAYS: 'Add push button.'`
   - `pass1 tabwalk-menus-and-dropdowns 'Tab 7': +26.4 ms object:state-changed:focused 1 [combo box] '' / +89.9 ms ORCA SAYS: 'combo box.'`
   - `accesskit_atspi_common-0.21.0/src/node.rs:301-389: the state set has no Expandable, Expanded or HasPopup (no match for Expand or HasPopup in the crate)`
-- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/node.rs:301-389; crates/teksilo-widgets/src/menu\_bar/trigger.rs:213-215; crates/teksilo-widgets/src/combo\_box.rs:1329, 1353
+- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/node.rs:301-389; crates/teksilo-widgets-base/src/menu\_bar/trigger.rs:213-215; crates/teksilo-widgets/src/combo\_box.rs:1329, 1353
 - **Evidence (`261a218f`):**
   - `menus-menubar-f10 '== F10': '+158.9 ms ORCA SAYS: 'File.'' (3 of 3); tabwalk: 'ORCA SAYS: 'Add push button.'', 'ORCA SAYS: 'combo box.''`
   - `tree-launch.txt: '[menu item] 'File' {focusable}' with states ['enabled', 'focusable', 'sensitive', 'showing', 'visible'] and no attributes`
@@ -644,7 +644,7 @@ Every menu-bar trigger is its own Tab stop, so Tab walks File, Edit and View bef
   - `pass1 tabwalk-menus-and-dropdowns 'Tab 2' / 'Tab 3': ORCA SAYS: 'Edit.' / ORCA SAYS: 'View.'`
   - `pass2 tabwalk-menus-and-dropdowns 'Tab 5': +66.9 ms ORCA SAYS: 'Toolbar tool bar' / +67.0 ms ORCA SAYS: 'Theme combo box.'`
   - `pass2 tabwalk-menus-and-dropdowns 'Tab 13': +15.5 ms object:state-changed:focused 1 [menu item] 'File' / +93.4 ms ORCA SAYS: 'File.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_bar/trigger.rs:157
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_bar/trigger.rs:157
 - **Evidence (`261a218f`):**
   - `tabwalk-menus-and-dropdowns-20260925-133923-3745945 report: '+14.2 ms object:state-changed:focused 1 [menu item] 'File'' / 'ORCA SAYS: 'File.'', then 'Edit.', 'View.', 'Settings push button.', 'Toolbar tool bar' 'Theme combo box.'`
   - `crates/teksilo-widgets/src/menu_bar/trigger.rs:157 (.focusable(true) on every MenuBarTrigger; no roving tab index in menu_bar/)`

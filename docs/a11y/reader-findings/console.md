@@ -670,7 +670,7 @@ Completion options have no accessible name: the row name-from-content pass canno
   - `console-editor-completion-20260925-144543-813521 tree-type--wh-.txt: "[list item] '' {selectable,selected} attrs={'setsize': '2', 'posinset': '1'}" with children "[label] 'k'", "[label] 'while'", "[label] 'keyword'"`
   - `crates/teksilo-core/src/widget_tree/accessibility_emit_impl.rs:176-196 (hoist reads descendant.label())`
   - `crates/teksilo-core/src/accessibility.rs:1014-1020 (Role::Label: label moved to value, clear_label)`
-  - `crates/teksilo-widgets/src/primitives/text_widget.rs:958, 998 (Role::Label + set_name)`
+  - `crates/teksilo-widgets-base/src/primitives/text_widget.rs:958, 998 (Role::Label + set_name)`
 - **Reproduced:** 3 of 3 completion runs (deterministic)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** In the hoist, read `label().or(value())` for a Role::Label descendant (or hoist before build re-serializes). Also name the completion row explicitly ('while, keyword') and a11y\_hide the badge.

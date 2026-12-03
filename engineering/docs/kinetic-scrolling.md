@@ -19,7 +19,7 @@ one integrator, one tolerance constant and one place to forget
 demonstrates, with `EDGE = 32` and `MAX_VELOCITY = 12` copied across five
 widgets that have since drifted apart. So the physics lives in one module, as
 pure computation, and the surfaces drive it — through
-[`ScrollableBehavior`](../../crates/teksilo-widgets/src/common/scrollable.rs), which
+[`ScrollableBehavior`](../../crates/teksilo-widgets-base/src/common/scrollable.rs), which
 is the one `on_scroll` body they now share. §10 is the adoption recipe.
 
 Nine surfaces install it — `ScrollArea`, the five data views (`ListView`,
@@ -361,7 +361,7 @@ contract rather than to invent one.
 Per event, delivery is all-or-nothing, exactly as the wheel already is:
 `scroll_response` answers `Handled` if the axis absorbed anything and `Ignored`
 at a hard boundary
-([`common/scroll.rs`](../../crates/teksilo-widgets/src/common/scroll.rs)). On
+([`common/scroll.rs`](../../crates/teksilo-widgets-base/src/common/scroll.rs)). On
 `Ignored` the router re-delivers **the same whole event** to the next container
 outward.
 
@@ -494,7 +494,7 @@ Landed:
 - a finger's pan is synthesised as `Scroll { source: TouchPan }` and delivered
   along the claimant chain, with the release handing its velocity to the driver;
 - `teksilo-widgets`'
-  [`common::scrollable`](../../crates/teksilo-widgets/src/common/scrollable.rs)
+  [`common::scrollable`](../../crates/teksilo-widgets-base/src/common/scrollable.rs)
   folds the hand-rolled `on_scroll` bodies into one, and **`ScrollArea`
   owns a `KineticScroller`** — the rubber band, the boundary answer and the
   offset a pan is holding all come from it;
@@ -663,9 +663,9 @@ Still to come:
 
 ## 10. Adopting `ScrollableBehavior`
 
-[`common::scrollable`](../../crates/teksilo-widgets/src/common/scrollable.rs) is the
+[`common::scrollable`](../../crates/teksilo-widgets-base/src/common/scrollable.rs) is the
 widget-side half. A surface adopts it in four steps, and `ScrollArea`
-([`scroll_area.rs`](../../crates/teksilo-widgets/src/scroll_area.rs)) is the
+([`scroll_area.rs`](../../crates/teksilo-widgets-base/src/scroll_area.rs)) is the
 reference to copy.
 
 **1. Own a scroller.** One `Rc<RefCell<KineticScroller>>` field, built in the

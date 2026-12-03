@@ -10,7 +10,7 @@ bar).
 
 Where each piece of accessibility comes from:
 
-* Tooltips (`crates/teksilo-widgets/src/tooltip/`). A plain tip's text is
+* Tooltips (`crates/teksilo-widgets-base/src/tooltip/`). A plain tip's text is
   copied onto the described control as its `description` by the AccessKit
   pass, and the tip is never shown on focus. A rich or composite tip with
   dwell promotion is armed by focus (`WidgetTree::tooltip_focus_enter`,

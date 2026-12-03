@@ -15,8 +15,6 @@
 # `I18nManager` layer.
 
 a11y-status-bar-name = ステータス
-a11y-dialog-name = ダイアログ
-a11y-tooltip-name = ツールチップ
 a11y-snackbar-name = 通知
 a11y-language-switcher-name = 言語
 text-scale-control-name = 文字サイズ
@@ -61,25 +59,6 @@ notifications-bucket-this-week = 今週
 notifications-bucket-earlier = それ以前
 notifications-archive-replay-disabled = （現在は利用できません）
 a11y-shortcut-settings-name = ショートカットの設定
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Shift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Win
-keystroke-separator = +
-keystroke-key-space = Space
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = ↑
-keystroke-key-arrow-down = ↓
-keystroke-key-arrow-left = ←
-keystroke-key-arrow-right = →
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PageUp
-keystroke-key-page-down = PageDown
 
 # MessageBox — 標準ボタンと詳細の開示。
 messagebox-btn-ok = OK
@@ -325,19 +304,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = 既定値に戻す
 
-# リッチツールチップの「詳細」開示ラベル（固定表示されたリッチツールチップ内で
-# 詳細本文を表示するアコーディオンのタイトル）。
-tooltip-more = 詳細
-
 # テキストフィールドとリッチテキストエディターの組み込みコンテキストメニュー項目。
-menu-cut = 切り取り
-menu-copy = コピー
-menu-paste = 貼り付け
-menu-paste-unformatted = 書式なしで貼り付け
-menu-select-all = すべて選択
 menu-open-link = リンクを開く
-menu-undo = 元に戻す
-menu-redo = やり直し
 menu-toggle-blockquote = 引用ブロックの切り替え
 menu-remove-blockquote = 引用ブロックを解除
 
@@ -461,10 +429,6 @@ a11y-shortcut-settings-find-result =
         [0] { $chord } を使用するショートカットはありません。
        *[other] { $chord } を使用するショートカットは { $count } 件です。
     }
-shortcut-category-edit = 編集
-shortcut-focus-next-region = 次の領域
-shortcut-focus-previous-region = 前の領域
-shortcut-category-navigation = ナビゲーション
 shortcut-format-bold = 太字
 shortcut-format-italic = 斜体
 shortcut-format-underline = 下線
@@ -564,7 +528,6 @@ chart-pie-summary =
        *[other] { $slices } 項目
     }
 chart-legend-name = グラフの凡例
-
 
 data-view-move-submenu = 移動
 data-view-move-up = 上へ移動

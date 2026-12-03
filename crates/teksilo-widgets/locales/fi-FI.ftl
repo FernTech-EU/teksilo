@@ -14,8 +14,6 @@
 # kielialueella, ja monikielinen haku hoidetaan `I18nManager`-kerroksessa.
 
 a11y-status-bar-name = Tila
-a11y-dialog-name = Valintaikkuna
-a11y-tooltip-name = Työkaluvihje
 a11y-snackbar-name = Ilmoitus
 a11y-language-switcher-name = Kieli
 text-scale-control-name = Tekstin koko
@@ -60,25 +58,6 @@ notifications-bucket-this-week = Tällä viikolla
 notifications-bucket-earlier = Aiemmin
 notifications-archive-replay-disabled = (ei enää käytettävissä)
 a11y-shortcut-settings-name = Pikanäppäinasetukset
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Vaihto
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Välilyönti
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Sarkain
-keystroke-key-backspace = Askelpalautin
-keystroke-key-delete = Del
-keystroke-key-arrow-up = Ylös
-keystroke-key-arrow-down = Alas
-keystroke-key-arrow-left = Vasen
-keystroke-key-arrow-right = Oikea
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PgUp
-keystroke-key-page-down = PgDn
 
 # MessageBox — vakiopainikkeet ja lisätietojen näyttäminen.
 messagebox-btn-ok = OK
@@ -325,20 +304,9 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Palauta oletusarvo
 
-# Rikkaan työkaluvihjeen ”lisää”-otsikko (haitarin otsikko, joka paljastaa
-# pitkän tekstiosan kiinnitetyssä työkaluvihjeessä).
-tooltip-more = Lisätietoja
-
 # Tekstikenttien ja rikkaan tekstin muokkaimen sisäänrakennetut
 # pikavalikkokomennot.
-menu-cut = Leikkaa
-menu-copy = Kopioi
-menu-paste = Liitä
-menu-paste-unformatted = Liitä muotoilemattomana
-menu-select-all = Valitse kaikki
 menu-open-link = Avaa linkki
-menu-undo = Kumoa
-menu-redo = Tee uudelleen
 menu-toggle-blockquote = Lisää lainauslohko
 menu-remove-blockquote = Poista lainauslohko
 
@@ -461,10 +429,6 @@ a11y-shortcut-settings-find-result =
         [one] Yksi pikanäppäin käyttää yhdistelmää { $chord }.
        *[other] { $count } pikanäppäintä käyttää yhdistelmää { $chord }.
     }
-shortcut-category-edit = Muokkaa
-shortcut-focus-next-region = Seuraava alue
-shortcut-focus-previous-region = Edellinen alue
-shortcut-category-navigation = Siirtyminen
 shortcut-format-bold = Lihavointi
 shortcut-format-italic = Kursivointi
 shortcut-format-underline = Alleviivaus
@@ -568,7 +532,6 @@ chart-pie-summary =
        *[other] { $slices } sektoria
     }
 chart-legend-name = Kaavion selite
-
 
 data-view-move-submenu = Siirrä
 data-view-move-up = Siirrä ylös

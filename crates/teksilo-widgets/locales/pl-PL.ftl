@@ -14,8 +14,6 @@
 # łańcuchu, a wyszukiwanie wielojęzyczne odbywa się w warstwie `I18nManager`.
 
 a11y-status-bar-name = Stan
-a11y-dialog-name = Okno dialogowe
-a11y-tooltip-name = Podpowiedź
 a11y-snackbar-name = Powiadomienie
 a11y-language-switcher-name = Język
 text-scale-control-name = Rozmiar tekstu
@@ -60,25 +58,6 @@ notifications-bucket-this-week = W tym tygodniu
 notifications-bucket-earlier = Wcześniej
 notifications-archive-replay-disabled = (niedostępne)
 a11y-shortcut-settings-name = Ustawienia skrótów klawiszowych
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Shift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Spacja
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = Góra
-keystroke-key-arrow-down = Dół
-keystroke-key-arrow-left = Lewo
-keystroke-key-arrow-right = Prawo
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PgUp
-keystroke-key-page-down = PgDn
 
 # MessageBox — standardowe przyciski i ujawnianie szczegółów.
 messagebox-btn-ok = OK
@@ -323,20 +302,9 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Przywróć wartość domyślną
 
-# Etykieta „więcej” w rozwinięciu bogatej podpowiedzi (tytuł akordeonu
-# odsłaniający rozbudowaną treść w przypiętej podpowiedzi).
-tooltip-more = Więcej
-
 # Wbudowane pozycje menu kontekstowego pól tekstowych i edytora tekstu
 # sformatowanego.
-menu-cut = Wytnij
-menu-copy = Kopiuj
-menu-paste = Wklej
-menu-paste-unformatted = Wklej bez formatowania
-menu-select-all = Zaznacz wszystko
 menu-open-link = Otwórz link
-menu-undo = Cofnij
-menu-redo = Ponów
 menu-toggle-blockquote = Przełącz cytat blokowy
 menu-remove-blockquote = Usuń cytat blokowy
 
@@ -465,10 +433,6 @@ a11y-shortcut-settings-find-result =
         [many] { $count } skrótów używa { $chord }.
        *[other] { $count } skrótu używa { $chord }.
     }
-shortcut-category-edit = Edycja
-shortcut-focus-next-region = Następny obszar
-shortcut-focus-previous-region = Poprzedni obszar
-shortcut-category-navigation = Nawigacja
 shortcut-format-bold = Pogrubienie
 shortcut-format-italic = Kursywa
 shortcut-format-underline = Podkreślenie
@@ -580,7 +544,6 @@ chart-pie-summary =
        *[other] { $slices } wycinka
     }
 chart-legend-name = Legenda wykresu
-
 
 data-view-move-submenu = Przenieś
 data-view-move-up = Przenieś w górę

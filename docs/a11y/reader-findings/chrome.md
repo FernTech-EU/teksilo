@@ -100,12 +100,12 @@ A registry-keyed rich tooltip's text is not heard on the first visit to its butt
   - `pass2 chrome-tips-rich-desc 'Shift+Tab to level 3 and wait for the tip': +83.8 ms ORCA SAYS: 'Hover or hold — level 3 push button.'; FAIL Orca says 'end of the cascade'`
   - `pass1 chrome-tips-rich-desc 'Escape, then Shift+Tab away and Tab back': +2294.4 ms ORCA SAYS: 'Hover or hold — level 3 push button.' +2294.4 ms ORCA SAYS: 'Level 3 — end of the cascade. Press Esc or click outside to dismiss.'`
   - `pass1 chrome-walk-tooltips 'Tab 4': +65.8 ms ORCA SAYS: 'Hover or hold — level 1 push button.' (no tip text)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tooltip/rich.rs:186-196, :559-561; crates/teksilo-widgets/src/tooltip/attach.rs:96; crates/teksilo-core/src/deferred\_subtree.rs:222-226; crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:461-474
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/tooltip/rich.rs:186-196, :559-561; crates/teksilo-widgets-base/src/tooltip/attach.rs:96; crates/teksilo-core/src/deferred\_subtree.rs:222-226; crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:461-474
 - **Evidence (`261a218f`):**
   - `chrome-tips-rich-desc launch check: "[push button] 'Hover or hold — level 3' desc=None states=['enabled', 'focusable', 'sensitive', 'showing', 'visible']"`
   - `"+64.4 ms ORCA SAYS: 'Hover or hold — level 3 push button.'"; "+536.9 ms object:children-changed:add [frame] '' -> [tool tip] 'Level 3 — end of the cascade. Press Esc or click outside to dismiss.'"; "+2530.2 ms object:property-change:accessible-role [dialog] 'Level 3 — end of the cascade. …'"; FAIL "Orca says 'end of the cascade'"`
   - `Second visit (same run): "+2312.6 ms ORCA SAYS: 'Level 3 — end of the cascade. Press Esc or click outside to dismiss.'"`
-  - `Cause: crates/teksilo-widgets/src/tooltip/rich.rs:186-197 RichTooltipWidget::from_key leaves content None until build; rich.rs:559-561 sets a name only when content is Some; attach.rs:96 builds it deferred; crates/teksilo-core/src/widget_tree/accessibility_impl.rs tooltip_access_description probes that unbuilt widget's name, so the anchor description is empty until the first show. Orca: settings.py:221 presentToolTips = False, scripts/default.py:1649-1653 ignores tool-tip showing unless it is on.`
+  - `Cause: crates/teksilo-widgets-base/src/tooltip/rich.rs:186-197 RichTooltipWidget::from_key leaves content None until build; rich.rs:559-561 sets a name only when content is Some; attach.rs:96 builds it deferred; crates/teksilo-core/src/widget_tree/accessibility_impl.rs tooltip_access_description probes that unbuilt widget's name, so the anchor description is empty until the first show. Orca: settings.py:221 presentToolTips = False, scripts/default.py:1649-1653 ignores tool-tip showing unless it is on.`
   - `chrome-tips-rich-desc-20260925-153023: FAIL "[push button] 'Hover or hold — level 3' desc=None"; '+531.2 ms object:children-changed:add [frame] '' -> [tool tip] 'Level 3 — end of the cascade...''; '+2526.2 ms object:property-change:accessible-role [dialog]'; only 'Hover or hold — level 3 push button.' spoken`
 - **Reproduced:** 3 of 3 runs of chrome-tips-rich-desc; also every rich button's first stop in chrome-walk-tooltips
 - **Verification:** confirmed. Reproduced: 2 of 2 reruns of chrome-tips-rich-desc (desc=None at launch; tip text not heard on the first visit). Every snapback run also shows the anchor's description being written only when focus leaves the anchor.
@@ -129,11 +129,11 @@ A rich tooltip's accessible name and the anchor's description are its raw markup
   - `pass2 chrome-tips-rich 'Escape': +148.1 ms ORCA SAYS: 'Level 1 of the cascade. Hover — or hold, with a finger — the [next link](:tip-b) to open level 2.'`
   - `pass1 chrome-walk-tooltips 'Tab 12': +61.6 ms ORCA SAYS (CUT): "**Food** modifies your population's growth rate. Linked to [trade](:stat-trade)."`
   - `pass2 chrome-walk-tooltips 'Tab 12': +32.6 ms ORCA SAYS (CUT): "**Food** modifies your population's growth rate. Linked to [trade](:stat-trade)."`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tooltip/rich.rs:560
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/tooltip/rich.rs:560
 - **Evidence (`261a218f`):**
   - `orca-debug.out (chrome-tips-rich): "14:45:24.755497 - SPEECH OUTPUT: 'Level 1 of the cascade. Hover — or hold, with a finger — the [next link](:tip-b) to open level 2.'"`
   - `chrome-walk-tooltips Tab 14: "object:property-change:accessible-description [page tab] 'Food' text=\"**Food** modifies your population's growth rate. Linked to [trade](:stat-trade).\"" and "ORCA SAYS (CUT): \"**Food** modifies your population's growth rate. Linked to [trade](:stat-trade).\""`
-  - `Cause: crates/teksilo-widgets/src/tooltip/rich.rs:560 builder.set_name(content.text.resolve_now()) publishes the unparsed text, while the visible body TextWidget renders it with .markup(true) (rich.rs:382-387).`
+  - `Cause: crates/teksilo-widgets-base/src/tooltip/rich.rs:560 builder.set_name(content.text.resolve_now()) publishes the unparsed text, while the visible body TextWidget renders it with .markup(true) (rich.rs:382-387).`
   - `chrome-tips-rich-20260925-153126 'Tab again': '+48.6 ms ORCA SAYS: 'Level 1 of the cascade. Hover — or hold, with a finger — the [next link](:tip-b) to open level 2. dialog Open the Accordion to read this long-form body without leaving the tooltip.''`
   - `chrome-walk-tooltips-20260925-154113 Tab 14: "ORCA SAYS (CUT): '**Food** modifies your population's growth rate. Linked to [trade](:stat-trade).'"`
 - **Reproduced:** every run that reached a rich tip (chrome-tips-rich, chrome-walk-tooltips, chrome-tips-snapback ×3, chrome-tips-rich-desc ×3)
@@ -158,12 +158,12 @@ Buttons with a composite tooltip are described as 'Tooltip'
   - `pass2 chrome-tips-composite 'Tab to Province info and wait for its composite tooltip': +54.8 ms ORCA SAYS: 'Province info push button.' +54.9 ms ORCA SAYS: 'Tooltip.'; FAIL Orca does not say 'Tooltip'`
   - `pass2 chrome-tips-composite 'Tab into the composite tooltip': +82.7 ms ORCA SAYS: 'Tooltip dialog Iberia Province overview.'`
   - `pass1 chrome-walk-tooltips 'Tab 10': +158.4 ms ORCA SAYS: 'With internal Button push button.' +158.4 ms ORCA SAYS: 'Tooltip.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tooltip/composite.rs:434-438; crates/teksilo-widgets/src/button.rs:784
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/tooltip/composite.rs:434-438; crates/teksilo-widgets/src/button.rs:784
 - **Evidence (`261a218f`):**
   - `tree-launch.txt: "[push button] 'Province info' desc='Tooltip' {focusable}"`
   - `orca-debug.out (chrome-tips-composite): "14:46:20.217386 - SPEECH OUTPUT: 'Province info push button.'", "14:46:20.217400 - SPEECH OUTPUT: 'Tooltip.'"`
   - `"+75.9 ms ORCA SAYS: 'Tooltip dialog Iberia Province overview.'"`
-  - `Cause: crates/teksilo-widgets/src/tooltip/composite.rs:434-438 falls back to tr a11y_tooltip_name ('Tooltip', locales/en-US.ftl:32); the AccessKit pass harvests that name as the anchor's static description (accessibility_impl.rs tooltip_access_description).`
+  - `Cause: crates/teksilo-widgets-base/src/tooltip/composite.rs:434-438 falls back to tr a11y_tooltip_name ('Tooltip', locales/en-US.ftl:32); the AccessKit pass harvests that name as the anchor's static description (accessibility_impl.rs tooltip_access_description).`
   - `chrome-tips-composite-20260925-153229: '+70.0 ms ORCA SAYS: 'Province info push button.'', '+70.0 ms ORCA SAYS: 'Tooltip.''; 'Tab into': '+69.9 ms ORCA SAYS: 'Tooltip dialog Iberia Province overview.''`
 - **Reproduced:** every tooltips-showcase run (deterministic)
 - **Verification:** confirmed. Reproduced: every tooltips-showcase launch (tree-launch 'desc='Tooltip'' on all three buttons); spoken in 2 of 2 chrome-tips-composite reruns and in the walk
@@ -185,10 +185,10 @@ A promoted rich tooltip exposes neither its links nor its shortcut chip, so the 
 - **Evidence (`c198e4d1`):**
   - `pass1 chrome-tips-rich tree 'Tab again, into the tip that focus promoted': [dialog] 'Level 1 of the cascade. Hover — or hold, with a finger — the [next link](:tip-b) to open level 2.' {active,focusable,focused} > [push button] 'More' {focusable} rel=['controller-for'] > [landmark] 'More' > [label] 'Open the Accordion to read this long-form body without leaving the tooltip.'`
   - `pass2 chrome-tips-rich: the same dialog, whose only child is [push button] 'More'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tooltip/rich.rs:381-395
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/tooltip/rich.rs:381-395
 - **Evidence (`261a218f`):**
   - `tree-Tab-again--into-the-tip-that-focus-promoted.txt: "[dialog] 'Level 1 of the cascade. Hover — or hold, with a finger — the [next link](:tip-b) to open level 2.' {active,focusable,focused}" whose only child is "[push button] 'More' {focusable} rel=['controller-for']"`
-  - `Cause: crates/teksilo-widgets/src/tooltip/rich.rs:376-395: the body TextWidget (which carries .on_link_click) and the shortcut chip are .a11y_hidden().`
+  - `Cause: crates/teksilo-widgets-base/src/tooltip/rich.rs:376-395: the body TextWidget (which carries .on_link_click) and the shortcut chip are .a11y_hidden().`
   - `chrome-tips-rich-20260925-153126 tree-Tab-again: "[dialog] 'Level 1 of the cascade…' {active,focusable,focused}" > "[push button] 'More' {focusable} rel=['controller-for']"`
 - **Reproduced:** chrome-tips-rich and 3 chrome-tips-snapback runs (deterministic tree)
 - **Verification:** confirmed. Reproduced: 2 of 2 reruns of chrome-tips-rich (static tree)
@@ -211,11 +211,11 @@ A collapsed Accordion's body stays in the tree and is read (rich tooltip 'More')
   - `pass1 chrome-tips-rich 'Tab again, into the tip that focus promoted': +72.6 ms ORCA SAYS: 'Level 1 of the cascade. Hover — or hold, with a finger — the [next link](:tip-b) to open level 2. dialog Open the Accordion to read this long-form body without leaving the tooltip.'`
   - `pass2 chrome-tips-rich same act: +101.5 ms ORCA SAYS: 'Level 1 of the cascade. ... dialog Open the Accordion to read this long-form body without leaving the tooltip.'`
   - `pass1 chrome-tips-rich run.json: push button 'More' states ['enabled', 'focusable', 'sensitive', 'showing', 'visible'] extents [325, 399, 278, 18] > landmark 'More' extents [325, 417, 16, 595]`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/accordion.rs:533-535, :668-677
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/accordion.rs:533-535, :668-677
 - **Evidence (`261a218f`):**
   - `orca-debug.out (chrome-tips-rich): "14:45:20.158877 - SPEECH OUTPUT: 'Level 1 of the cascade. Hover — or hold, with a finger — the [next link](:tip-b) to open level 2. dialog Open the Accordion to read this long-form body without leaving the tooltip.'"`
   - `tree: "[push button] 'More' {focusable} rel=['controller-for']" > "[landmark] 'More'" > "[label] 'Open the Accordion to read this long-form body without leaving the tooltip.'"`
-  - `Cause: crates/teksilo-widgets/src/accordion.rs:533-535 wraps the vertical body in Collapse, whose accessibility is empty (animations/collapse.rs:197-202) and never hides the content; accordion.rs:668-677 puts Role::Button on the node whose children are header and region.`
+  - `Cause: crates/teksilo-widgets-base/src/accordion.rs:533-535 wraps the vertical body in Collapse, whose accessibility is empty (animations/collapse.rs:197-202) and never hides the content; accordion.rs:668-677 puts Role::Button on the node whose children are header and region.`
   - `chrome-tips-rich-20260925-153126 run.json: "push button 'More' … extents [325, 399, 278, 18]" > "landmark 'More' … [325, 417, 16, 595]" > "label 'Open the Accordion to read this long-form body…'"`
 - **Reproduced:** 4 runs (chrome-tips-rich, chrome-tips-snapback 145751/145840/…), deterministic
 - **Verification:** confirmed. Reproduced: 2 of 2 reruns of chrome-tips-rich (deterministic)
@@ -241,7 +241,7 @@ Anything that leaves the tree and comes back keeps its node ids and stays defunc
   - `pass2 verify-chrome-cmb-rereveal 'F10 (second reveal)': +21.0 ms object:state-changed:focused 1 [menu item] 'File'; +93.1 ms ORCA SAYS: 'File.'; 'Tab to the hamburger, Space (third reveal)': +1259.3 ms ORCA SAYS: 'File.'`
   - `pass1 chrome-toolbox 'Home, Space (re-open Outline, which was open at launch)': pass the [landmark] 'Outline' subtree is not defunct`
   - `pass1 chrome-splitter tree 'Enter again (restore)': [panel] 'Sidebar' > [label] 'Project' with no defunct state`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/adapter\_ids.rs:128, :403-430; crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196-230; crates/teksilo-core/src/accessibility.rs:1991; crates/teksilo-widgets/src/menu\_bar/widget\_impl.rs:216-253; upstream accesskit\_atspi\_common-0.21.0/src/adapter.rs:49-83, :91-106
+- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/adapter\_ids.rs:128, :403-430; crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196-230; crates/teksilo-core/src/accessibility.rs:1991; crates/teksilo-widgets-base/src/menu\_bar/widget\_impl.rs:216-253; upstream accesskit\_atspi\_common-0.21.0/src/adapter.rs:49-83, :91-106
 - **Evidence (`261a218f`):**
   - `chrome-tips-reshow: "Tab into it (second showing)" "+7.0 ms object:state-changed:focused 1 [dialog] 'Tooltip'", FAIL "Orca says 'Iberia'", Orca "15:00:42.422672 - EVENT MANAGER: Ignoring defunct object: [dialog: 'Tooltip']"`
   - `events.jsonl: same path both times: "15:00:29.951089 object:state-changed:defunct 1 dialog /79228166056039199745777860608", "15:00:37.644761 object:children-changed:add 5 frame … -> dialog /79228166056039199745777860608", "15:00:42.420354 object:state-changed:focused 1 dialog /79228166056039199745777860608"`
@@ -310,7 +310,7 @@ A disabled push button reads as enabled, sensitive and focusable (ToolBox 'Build
   - `pass1 chrome-walk-shortcuts 'Tab 11': +68.5 ms ORCA SAYS: 'Rebind push button.' (Tab goes from 'Rebind 2nd' to the next row's 'Rebind', skipping 'Reset')`
   - `pass1 chrome-native-menu run.json 'Down (open File)': menu item 'Save' states ['showing', 'visible'] actions [click]`
   - `pass2 chrome-native-menu run.json 'Down, Down (to the disabled Save)': menu item 'Save' states ['showing', 'visible'] actions [click]`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tool\_box.rs:1033; crates/teksilo-widgets/src/button.rs:1301-1302; crates/teksilo-widgets/src/menu\_item/widget\_impl.rs:1021; upstream accesskit\_atspi\_common-0.21.0/src/node.rs:376-382
+- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tool\_box.rs:1033; crates/teksilo-widgets/src/button.rs:1301-1302; crates/teksilo-widgets-base/src/menu\_item/widget\_impl.rs:1021; upstream accesskit\_atspi\_common-0.21.0/src/node.rs:376-382
 - **Evidence (`261a218f`):**
   - `chrome-toolbox FAIL: "[push button] 'Build tasks' desc=None states=['enabled', 'focusable', 'sensitive', 'showing', 'visible'] attributes={} relations={} value=None"`
   - `accesskit_atspi_common-0.20.0/src/node.rs:376: 'if state.is_read_only_supported() && state.is_read_only_or_disabled() { ReadOnly } else { Enabled | Sensitive }'; accesskit_consumer-0.39.0/src/node.rs:861-879 is_read_only_supported excludes Role::Button`
@@ -503,7 +503,7 @@ Collapsed menu bar: Alt+letter reveals the bar and hides it again ~200 ms later;
   - `pass1 chrome-cmb-alt-letter 'Alt+V (reveal and open View)': +96.8 ms object:state-changed:focused 1 [menu item] 'View'; +165.0 ms ORCA SAYS (CUT): 'View.'; +294.2 ms object:state-changed:focused 1 [frame] 'Teksilo — Collapsible MenuBar'; +294.4 ms object:state-changed:defunct 1 [menu bar] ''; +336.1 ms ORCA SAYS: 'Teksilo — Collapsible MenuBar frame.'`
   - `pass2 chrome-cmb-alt-letter same act: +88.0 ms focused 1 [menu item] 'View'; +144.2 ms ORCA SAYS (CUT): 'View.'; +284.0 ms focused 1 [frame] 'Teksilo — Collapsible MenuBar'; +348.6 ms ORCA SAYS: 'Teksilo — Collapsible MenuBar frame.'`
   - `pass1 verify-chrome-cmb-altv-revealed 'Alt+V on the revealed bar': +35.7 ms object:state-changed:focused 1 [menu] 'View'; +74.6 ms ORCA SAYS: 'View menu.'`
-- **Where (`c198e4d1`):** crates/teksilo-app/src/app.rs:1253-1281; crates/teksilo-widgets/src/menu\_bar/widget\_impl.rs:232, :238-253
+- **Where (`c198e4d1`):** crates/teksilo-app/src/app.rs:1253-1281; crates/teksilo-widgets-base/src/menu\_bar/widget\_impl.rs:232, :238-253
 - **Evidence (`261a218f`):**
   - `"+25.3 ms object:state-changed:focused 1 [menu item] 'View'" "+100.4 ms ORCA SAYS (CUT): 'View.'" "+225.3 ms object:state-changed:focused 1 [frame] ''" "+225.6 ms object:state-changed:defunct 1 [menu bar] ''" "+280.6 ms ORCA SAYS: 'frame.'" (chrome-cmb-alt-letter-20260925-150527)`
   - `orca-debug.out: "15:05:35.339064 - SPEECH OUTPUT: 'View.'" "15:05:35.519213 - NULL SPEECH: stop" "15:05:35.519277 - SPEECH OUTPUT: 'frame.'" "15:05:35.520283 - EVENT MANAGER: Ignoring defunct object: [menu item: 'View']"`
@@ -535,12 +535,12 @@ Menu items are never announced in these examples' menus (shared MenuList cause)
   - `pass1 chrome-cmb-f10 'Right to Edit': +20.1 ms object:state-changed:focused 1 [menu] 'Edit'; +73.8 ms ORCA SAYS: 'Edit menu.'; 'Down (open Edit)': +55.3 ms ORCA SAYS: 'Undo.'`
   - `pass2 chrome-cmb-f10 'Escape': +10.5 ms object:state-changed:focused 1 [menu item] 'File'; +59.1 ms ORCA SAYS: 'File.'`
   - `pass1 chrome-shortcuts-menu run.json: menu item 'Open notes.txt' attributes {'posinset': '1', 'setsize': '3'}, action key_binding ''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:878-925, :1121-1156 (the cured part); crates/teksilo-widgets/src/menu\_context.rs:88-155 (Escape returns to the trigger focus left from, 'File'); crates/teksilo-widgets/src/menu\_item/widget\_impl.rs:1030-1031; upstream accesskit\_atspi\_common-0.21.0/src/node.rs:1111-1115 (key\_binding always empty)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:878-925, :1121-1156 (the cured part); crates/teksilo-widgets-base/src/menu\_context.rs:88-155 (Escape returns to the trigger focus left from, 'File'); crates/teksilo-widgets-base/src/menu\_item/widget\_impl.rs:1030-1031; upstream accesskit\_atspi\_common-0.21.0/src/node.rs:1111-1115 (key\_binding always empty)
 - **Evidence (`261a218f`):**
   - `chrome-shortcuts-menu: "+23.3 ms object:state-changed:focused 1 [menu] ''" "+120.2 ms ORCA SAYS: 'menu.'"; 'Down to Save': FAIL "Orca says 'Save'" (no events)`
   - `chrome-native-menu: "+16.9 ms object:state-changed:focused 1 [menu] ''" "ORCA SAYS: 'menu.'"; 'Down, Down': FAIL "Orca says 'Save'"`
   - `chrome-cmb-f10 'Right to Edit': "+48.0 ms object:state-changed:focused 1 [menu] ''" "+246.8 ms ORCA SAYS: 'menu.'"; Escape: "+6.8 ms object:state-changed:focused 1 [menu item] 'File'"`
-  - `Cause: crates/teksilo-widgets/src/menu_list.rs on_key handler moves focused_index only (no request_focus, no active descendant); the Role::Menu node has no name`
+  - `Cause: crates/teksilo-widgets-base/src/menu_list.rs on_key handler moves focused_index only (no request_focus, no active descendant); the Role::Menu node has no name`
   - `chrome-shortcuts-menu-20260925-152732: '+24.4 ms object:state-changed:focused 1 [menu] ''', '+56.3 ms ORCA SAYS: 'menu.''; 'Down to Save': no event, "Orca unheard: 'Save'"`
   - `chrome-cmb-f10-20260925-152950 'Right to Edit': '+13.5 ms object:state-changed:focused 1 [menu] ''', '+45.2 ms ORCA SAYS: 'menu.''; 'Escape': '+7.1 ms object:state-changed:focused 1 [menu item] 'File''`
 - **Reproduced:** 3 examples, 5 runs, deterministic
@@ -572,13 +572,13 @@ native-menu: the in-window menu's commands do nothing on Linux
   - `pass1 and pass2 verify-chrome-menu-intents-cmb 'Tab, Space (reveal), Down (File), AT-SPI click 'New' (send_intent)': FAIL the example printed 'New' during this act (not later): the example printed during the act: ''`
   - `pass1 verify-chrome-native-diag 'Alt+F, click 'Open Recent' (AT-SPI), click 'document-1.txt' (AT-SPI)': +2260.6 ms object:text-changed:insert [label] 'Choose a menu item…' text='Opened document-1.txt'`
   - `pass1 verify-chrome-native-diag note: arena parent chain of the MenuItem holding 'New', up to its parentless top (9 nodes): MenuItem -> ZStack -> KeyboardHighlightWrapper -> VStack -> Padding -> PopoverSurface -> MenuList -> MenuOverlayHost -> DeferredSubtree; the top is 'DeferredSubtree'`
-- **Where (`c198e4d1`):** examples/native\_menu/src/main.rs:83; examples/shortcuts\_demo/src/main.rs:190; examples/collapsible\_menu\_bar/src/main.rs:122; crates/teksilo-widgets/src/menu/model.rs:150-156, :797-805; trap in crates/teksilo-core/src/widget\_tree.rs:3588-3596
+- **Where (`c198e4d1`):** examples/native\_menu/src/main.rs:83; examples/shortcuts\_demo/src/main.rs:190; examples/collapsible\_menu\_bar/src/main.rs:122; crates/teksilo-widgets-base/src/menu/model.rs:150-156, :797-805; trap in crates/teksilo-core/src/widget\_tree.rs:3588-3596
 - **Evidence (`261a218f`):**
   - `chrome-native-activate-20260925-151058: "+1226.9 ms == harness:action click [menu item] 'New'" "+1230.5 ms object:state-changed:focused 1 [menu item] 'File'" FAIL "the tree holds [label] 'New chosen'"; events.jsonl has no text-changed after 15:11:16.771098`
   - `chrome-native-focused-menu: FAIL "the tree holds [label] 'New chosen'" and FAIL "the tree holds [label] 'Cut chosen'"`
   - `chrome-native-activate: "+837.8 ms object:text-changed:insert [label] 'Choose a menu item…' text='Open chosen'" (Ctrl+O from focused 'Add recent file' works)`
   - `chrome-shortcuts-menu-activate: "pass  the example printed '[action] Save'" (menu click); chrome-cmb-menu-activate: "pass  the example printed 'New'"`
-  - `Cause not traced. Structural difference from the working examples: MenuBar::from_model builds dropdowns with build_menu_list, which wraps every item in MenuList::item_when (crates/teksilo-widgets/src/menu/model.rs:797-805), while shortcuts-demo/collapsible use MenuList::item; the item's on_activate sends Intent::new(name) (model.rs:150-156).`
+  - `Cause not traced. Structural difference from the working examples: MenuBar::from_model builds dropdowns with build_menu_list, which wraps every item in MenuList::item_when (crates/teksilo-widgets-base/src/menu/model.rs:797-805), while shortcuts-demo/collapsible use MenuList::item; the item's on_activate sends Intent::new(name) (model.rs:150-156).`
   - `verify-chrome-menu-intents-sc-20260925-153834: FAIL "the example printed '[action] Save' during this act (not later)" 'printed during the act: '''; 'focus Go to line 7, Ctrl+S' pass; note "arena parent chain of the MenuItem holding 'Save' … MenuOverlayHost -> DeferredSubtree; the top is 'DeferredSubtree'"`
   - `verify-chrome-menu-intents-cmb-20260925-153859: menu 'New' FAIL; 'Undo' (println closure) pass; slider + Ctrl+N pass`
   - `verify-chrome-native-diag-20260925-153530: '+2266.6 ms object:text-changed:insert [label] 'Choose a menu item…' text='Opened document-1.txt'' (closure entry works)`
@@ -640,7 +640,7 @@ native-menu: View ▸ Show Grid is toggled twice per activation, so it never cha
 - **Where (`c198e4d1`):** examples/native\_menu/src/main.rs:132-136
 - **Evidence (`261a218f`):**
   - `chrome-native-activate: FAIL "the tree holds [label] 'Grid: hidden'"; chrome-native-check tree: "[check menu item] 'Show Grid' {checkable,checked}" and "[label] 'Grid: visible (toggle via View ▸ Show Grid)'"`
-  - `examples/native_menu/src/main.rs:127-133 uses .checkable(grid_visible) plus .on_activate(move |_| g.set(!g.get())); MenuEntry::checkable is two-way (crates/teksilo-widgets/src/menu/model.rs:107-111) and MenuItem flips the signal itself (menu_item/widget_impl.rs:445-448), so the example's own flip undoes it (whether or not chrome-18 also blocks activation)`
+  - `examples/native_menu/src/main.rs:127-133 uses .checkable(grid_visible) plus .on_activate(move |_| g.set(!g.get())); MenuEntry::checkable is two-way (crates/teksilo-widgets-base/src/menu/model.rs:107-111) and MenuItem flips the signal itself (menu_item/widget_impl.rs:445-448), so the example's own flip undoes it (whether or not chrome-18 also blocks activation)`
   - `verify-chrome-native-diag-20260925-153530 'Alt+V, click Show Grid': '+1232.3 ms object:state-changed:defunct 1 [check menu item] 'Show Grid'', FAIL "the tree holds [label] 'Grid: hidden'"`
 - **Reproduced:** 2 runs; the double flip is from source
 - **Verification:** confirmed. Reproduced: 3 of 3 (2 chrome-native-activate, 1 native-diag), now shown to be the double flip rather than chrome-18
@@ -778,7 +778,7 @@ Mnemonics, shortcut keys and has-popup never reach AT-SPI
   - `pass1 chrome-native-menu 'F10': +37.7 ms object:state-changed:focused 1 [menu item] 'File'; +113.4 ms ORCA SAYS: 'File.'`
   - `pass1 chrome-native-menu run.json: menu item 'File' states ['enabled', 'focusable', 'sensitive', 'showing', 'visible'] actions [{'name': 'click', 'description': '', 'key_binding': ''}]`
   - `pass2 chrome-walk-cmb 'Tab 1': +72.0 ms ORCA SAYS: 'Menu push button.'`
-- **Where (`c198e4d1`):** upstream accesskit\_atspi\_common-0.21.0/src/node.rs:1113 (key\_binding: ""); has\_popup mapped only in accesskit\_windows-0.35.1/src/node.rs:485-494; no access\_key or keyboard\_shortcut mapping in accesskit\_windows-0.35.1 or accesskit\_macos-0.27.1; crates/teksilo-widgets/src/menu\_bar/trigger.rs:213, :227-231
+- **Where (`c198e4d1`):** upstream accesskit\_atspi\_common-0.21.0/src/node.rs:1113 (key\_binding: ""); has\_popup mapped only in accesskit\_windows-0.35.1/src/node.rs:485-494; no access\_key or keyboard\_shortcut mapping in accesskit\_windows-0.35.1 or accesskit\_macos-0.27.1; crates/teksilo-widgets-base/src/menu\_bar/trigger.rs:213, :227-231
 - **Evidence (`261a218f`):**
   - `tree-native-menu run.json: "menu item 'File' ['enabled', 'focusable', 'sensitive', 'showing', 'visible'] [{'name': 'click', 'description': '', 'key_binding': ''}]"; "push button 'Menu' … [{'name': 'click', 'description': '', 'key_binding': ''}] … Menu"`
   - `accesskit_atspi_common-0.20.0/src/node.rs:1097 key_binding: "".into(); no has_popup/access_key mapping anywhere in the crate`
@@ -805,7 +805,7 @@ A second bare Alt tap does not leave the revealed menu bar
 - **Evidence (`c198e4d1`):**
   - `pass1 chrome-cmb-return 'tap Alt again (hide it, as the Alt-tap toggle does on Windows)': FAIL focus lands on [slider] 'Bar width': no focus change on the bus in this act`
   - `pass2 chrome-cmb-return 'tap Alt again (hide it, as the Alt-tap toggle does on Windows)': FAIL focus lands on [slider] 'Bar width': no focus change on the bus in this act`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_bar.rs:515-525
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_bar.rs:515-525
 - **Evidence (`261a218f`):**
   - `chrome-cmb-return (2 runs): 'tap Alt again' FAIL "focus lands on [slider] 'Bar width'" with no focus event`
   - `crates/teksilo-widgets/src/menu_bar.rs:515-525 on_alt_tap always returns FocusTrigger(first)`
@@ -860,7 +860,7 @@ The collapsible menu bar goes silent after its first use: every later reveal (F1
   - `pass2 verify-chrome-cmb-rereveal 'F10 (second reveal)': +21.0 ms object:state-changed:focused 1 [menu item] 'File'; +93.1 ms ORCA SAYS: 'File.'`
   - `pass2 verify-chrome-cmb-rereveal 'Right (the next trigger, or its menu)': +65.6 ms ORCA SAYS: 'Edit menu.'`
   - `pass2 verify-chrome-cmb-rereveal 'Tab to the hamburger, Space (third reveal)': +1213.2 ms object:state-changed:focused 1 [menu item] 'File'; +1259.3 ms ORCA SAYS: 'File.'`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/adapter\_ids.rs:74-128 (a node that comes back is handed a new platform id); the reveal is still crates/teksilo-widgets/src/menu\_bar/widget\_impl.rs:216-252
+- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/adapter\_ids.rs:74-128 (a node that comes back is handed a new platform id); the reveal is still crates/teksilo-widgets-base/src/menu\_bar/widget\_impl.rs:216-252
 - **Evidence (`261a218f`):**
   - `verify-chrome-cmb-rereveal-20260925-153356 'F10 (second reveal)': '+9.4 ms object:state-changed:focused 1 [menu item] 'File'', FAIL "Orca says 'File'", orca '15:34:12.371708 - EVENT MANAGER: Dequeued object:state-changed:focused for [menu item: 'File'] … (1, 0, 0)', '15:34:12.371823 - EVENT MANAGER: Ignoring defunct object: [menu item: 'File']'`
   - `same path each reveal: events.jsonl focused 1 'File' /79228162588051313888382156800 at 15:34:04.586962, 15:34:12.363428, 15:34:20.221890, 15:34:26.109886`
@@ -888,7 +888,7 @@ native-menu: after choosing an item from a submenu (File &gt; Open Recent &gt; d
   - `pass2 verify-chrome-native-submenu-reopen 'Alt+F once more': +34.1 ms object:state-changed:focused 1 [menu] 'File'; +81.9 ms ORCA SAYS: 'File menu.'`
   - `pass1 verify-chrome-native-submenu-reopen 'Alt+F after the submenu item': FAIL focus lands on [menu] '*': no focus change on the bus in this act`
   - `pass1 and pass2 verify-chrome-native-diag 'Alt+F, click 'New' (AT-SPI)' after the submenu choice: COULD NOT RUN: RunError: no node matches {'cmd': 'action', 'action': 'click', 'role': 'menu item', 'name': 'New'}`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_bar/trigger.rs:76-80; crates/teksilo-widgets/src/menu\_bar/widget\_impl.rs:562-564; crates/teksilo-app/src/app.rs:1253-1274
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_bar/trigger.rs:76-80; crates/teksilo-widgets-base/src/menu\_bar/widget\_impl.rs:562-564; crates/teksilo-app/src/app.rs:1253-1274
 - **Evidence (`261a218f`):**
   - `verify-chrome-native-submenu-reopen-20260925-153937: 'Alt+F after the submenu item': FAIL "focus lands on [menu]" 'no focus change on the bus in this act'; 'Alt+F once more': '+25.0 ms object:state-changed:focused 1 [menu] '''; control 'Alt+F again' after 'Open': pass`
   - `verify-chrome-native-diag (3 runs): after document-1.txt, 'Escape, Escape' and 'Alt+F' produce no events; the act errors 'no node matches … name New'`
@@ -996,7 +996,7 @@ Every menu-bar trigger is its own Tab stop, so Tab walks File, Edit, View, Help 
   - `pass1 chrome-walk-shortcuts 'Tab 2': +12.5 ms object:state-changed:focused 1 [menu item] 'File'; 'Tab 5': +19.0 ms object:state-changed:focused 1 [menu item] 'Help'; +63.4 ms ORCA SAYS: 'Help.'`
   - `pass1 chrome-walk-native 'Tab 1' to 'Tab 3': ORCA SAYS: 'File.', 'Edit.', 'View.'`
   - `pass2 chrome-walk-cmb 'Tab 3' to 'Tab 5': ORCA SAYS: 'File.', 'Edit.', 'View.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_bar/trigger.rs:157
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_bar/trigger.rs:157
 - **Evidence (`261a218f`):**
   - `chrome-walk-shortcuts-20260925-154151: Tab 2 [('menu item','File')] 'File.' … Tab 5 [('menu item','Help')] 'Help.'`
   - `chrome-walk-native-20260925-154305: Tab 1-3 File/Edit/View`

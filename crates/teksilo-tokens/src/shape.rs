@@ -91,7 +91,7 @@ impl Default for Shadow {
 /// matching `shadow_inner_*` (a sharp short-blur rim) so elevated
 /// surfaces can layer the two via `teksilo_widgets::shadow::paint_layered_shadow`.
 /// A `density` scalar (e.g. `DENSITY_TOOLTIP`, `DENSITY_SURFACE`,
-/// `DENSITY_DIALOG` in `teksilo-widgets/src/shadow.rs`) is passed by each
+/// `DENSITY_DIALOG` in `teksilo-widgets-base/src/shadow.rs`) is passed by each
 /// call site to scale the inner rim's effective alpha, so individual
 /// surfaces can dial intensity up or down without touching shape tokens.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

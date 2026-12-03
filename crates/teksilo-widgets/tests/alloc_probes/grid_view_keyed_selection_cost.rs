@@ -30,7 +30,7 @@ use teksilo_core::widget_tree::WidgetTree;
 use teksilo_data::{DataChange, KeyedSelectionModel, ListDataSource, ListModel, SelectionMode};
 use teksilo_widgets::GridView;
 
-use crate::counting_alloc;
+use teksilo_widgets_testkit::counting_alloc;
 
 /// Bytes allocated on this thread while `gesture` runs.
 fn bytes_of(gesture: impl FnOnce()) -> u64 {

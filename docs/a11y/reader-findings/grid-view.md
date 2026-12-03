@@ -160,14 +160,14 @@ The tile's context menu (the keyboard reorder menu) is silent to a reader: 'menu
   - `pass2 gridview-context-menu 'Enter': +133.1 ms object:announcement [status bar] 'Harbor 2 moved to 1 of 60' text='Harbor 2 moved to 1 of 60' / +560.1 ms ORCA SAYS: 'Harbor 2.' / +579.2 ms ORCA SAYS: 'Harbor 2 moved to 1 of 60'`
   - `pass1 and pass2 gridview-context-menu audit: unnamed-control [menu] '': a focusable menu with no name`
   - `pass1 verify-gridview-menu-escape: every check passed`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:1121-1156 (active descendant now set; the name comes only from an opener, which a context menu does not have, lines 1127-1129)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:1121-1156 (active descendant now set; the name comes only from an opener, which a context menu does not have, lines 1127-1129)
 - **Evidence (`261a218f`):**
   - `gridview-context-menu-20260925-141641-250092/report.txt: "+18.0 ms object:state-changed:focused 1 [menu] ''" / "+107.6 ms ORCA SAYS: 'menu.'"`
   - `tree after Down: "menu rows: [('Move Left', ['enabled', 'sensitive', 'showing', 'visible']), ('Move Right', ['enabled', 'sensitive', 'showing', 'visible']), ('Move to Start', ['enabled', 'sensitive', 'showing', 'visible']), ('Move to End', ['enabled', 'sensitive', 'showing', 'visible'])]" / "menus: [('', ['enabled', 'focusable', 'focused', 'sensitive', 'showing', 'visible'])]"`
   - `Down act: no events, Orca said nothing`
   - `Enter act: "+62.8 ms object:announcement [<Error>] '' text='Harbor 2 moved to 1 of 60'" (Move Left ran)`
-  - `crates/teksilo-widgets/src/menu_list.rs:229-236: arrow/Home/End/type-ahead move focused_index, not real focus, which 'stays on the panel'`
-  - `crates/teksilo-widgets/src/menu_list.rs:991-993: accessibility() sets Role::Menu only (no name, no active_descendant)`
+  - `crates/teksilo-widgets-base/src/menu_list.rs:229-236: arrow/Home/End/type-ahead move focused_index, not real focus, which 'stays on the panel'`
+  - `crates/teksilo-widgets-base/src/menu_list.rs:991-993: accessibility() sets Role::Menu only (no name, no active_descendant)`
   - `This is MenuList-wide, so every MenuList-based context menu is affected, not just the grid's`
   - `gridview-context-menu-20260925-142913-464380: 14:29:44.216487 object:state-changed:focused 1 [menu] ''; ORCA 14:29:44.253654 SPEECH OUTPUT: 'menu.'; Down act: no events; Enter: 14:29:52.558011 object:announcement text='Harbor 2 moved to 1 of 60'`
   - `verify-gridview-menu-escape-20260925-143610-623194: Shift+F10 -> focused 1 [menu], 'menu.'; Escape -> focused 1 [table cell], 'Harbor 2.'`

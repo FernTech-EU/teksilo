@@ -145,6 +145,9 @@ TRACE_PERIOD = 1.1
 #: The tolerance of a judged height, in logical pixels.
 TOLERANCE = 1.0
 
+#: The widget types, as the automation bridge names them: `std::any::type_name`,
+#: so the crate that defines the type, which is a `teksilo-widgets-*` crate once
+#: the type has moved there.
 BUTTON = "teksilo_widgets::button::Button"
 BREEZE_BUTTON_CHROME = "teksilo_theme_kde::styles::chrome::BreezeButtonChrome"
 TEXT_INPUT = "teksilo_widgets::text_input::TextInput"
@@ -157,9 +160,9 @@ SWITCH_BODY = "teksilo_theme_kde::styles::toggle::BreezeSwitchBody"
 SLIDER_BODY = "teksilo_theme_kde::styles::slider::BreezeSliderBody"
 PROGRESS_BODY = "teksilo_theme_kde::styles::progress_bar::BreezeProgressBody"
 ICON_BUTTON = "teksilo_widgets::icon_button::IconButton"
-TOOLTIP = "teksilo_widgets::tooltip::TooltipWidget"
+TOOLTIP = "teksilo_widgets_base::tooltip::TooltipWidget"
 POPUP_FRAME = "teksilo_theme_kde::styles::popup::BreezePopupFrame"
-TEXT = "teksilo_widgets::primitives::text_widget::TextWidget"
+TEXT = "teksilo_widgets_base::primitives::text_widget::TextWidget"
 LIST_ITEM = "teksilo_widgets::standard_item::StandardListItem"
 TREE_ITEM = "teksilo_widgets::standard_item::StandardTreeItem"
 LIST_ROW_WRAPPER = "teksilo_widgets::list_item_a11y::ListItemWrapper"
@@ -168,11 +171,11 @@ TABLE_VIEW = "teksilo_widgets::table_view::TableView<"
 TABLE_HEADER = "teksilo_widgets::table_view::table_header::TableHeader"
 TABLE_ROW = "teksilo_widgets::table_view::body::BodyRow"
 MENU_BAR_TRIGGER = "teksilo_widgets::menu_bar::MenuBarTrigger"
-MENU_ITEM = "teksilo_widgets::menu_item::MenuItem"
+MENU_ITEM = "teksilo_widgets_base::menu_item::MenuItem"
 TAB_HEADER = "teksilo_widgets::tab_widget::header::TabHeader"
-SCROLL_AREA = "teksilo_widgets::scroll_area::ScrollArea"
-SCROLL_BAR = "teksilo_widgets::scroll_bar::ScrollBar"
-MAX_SIZE = "teksilo_widgets::primitives::max_size::MaxSize"
+SCROLL_AREA = "teksilo_widgets_base::scroll_area::ScrollArea"
+SCROLL_BAR = "teksilo_widgets_base::scroll_bar::ScrollBar"
+MAX_SIZE = "teksilo_widgets_base::primitives::max_size::MaxSize"
 TAB_CONTENT = "widget_catalog::TabContent"
 
 #: Controls the catalog has no instance of, with the reason. A control listed

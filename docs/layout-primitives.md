@@ -45,7 +45,7 @@ Three containers cover almost everything: `VStack`, `HStack`, `ZStack`. They sha
 
 ### 2.1 `VStack`: vertical stack
 
-[crates/teksilo-widgets/src/primitives/vstack.rs](../crates/teksilo-widgets/src/primitives/vstack.rs)
+[crates/teksilo-widgets-base/src/primitives/vstack.rs](../crates/teksilo-widgets-base/src/primitives/vstack.rs)
 
 Lays children top-to-bottom. Cross-axis (horizontal) alignment is `HAlignment`, default `Leading`. Spacing accepts a static `f32` or a `Signal<f32>`.
 
@@ -66,7 +66,7 @@ VStack::new()
 
 ### 2.2 `HStack`: horizontal stack
 
-[crates/teksilo-widgets/src/primitives/hstack.rs](../crates/teksilo-widgets/src/primitives/hstack.rs)
+[crates/teksilo-widgets-base/src/primitives/hstack.rs](../crates/teksilo-widgets-base/src/primitives/hstack.rs)
 
 Mirror of `VStack`. Cross-axis (vertical) alignment is `VAlignment`, default `Center`. **RTL-aware:** in `LayoutDirection::RightToLeft`, children are placed right-to-left automatically. There is no manual mirroring.
 
@@ -85,7 +85,7 @@ HStack::new()
 
 ### 2.3 `ZStack`: overlay stack
 
-[crates/teksilo-widgets/src/primitives/zstack.rs](../crates/teksilo-widgets/src/primitives/zstack.rs)
+[crates/teksilo-widgets-base/src/primitives/zstack.rs](../crates/teksilo-widgets-base/src/primitives/zstack.rs)
 
 Children overlap; later children paint on top. Size is the max of children's intrinsic sizes (heights re-measured at the proposed width, so a wrapping child reports its wrapped height); the proposal is otherwise *only* used as a fallback when no child has a queryable size. Container-level alignment is a full `Alignment` (both axes); per-child override via `tree.set_alignment(id, …)`.
 
@@ -113,7 +113,7 @@ Slack is the leftover space inside a stack after every child's wanted size and t
 
 ### 3.1 `Spacer`: fills available space
 
-[crates/teksilo-widgets/src/primitives/spacer.rs](../crates/teksilo-widgets/src/primitives/spacer.rs)
+[crates/teksilo-widgets-base/src/primitives/spacer.rs](../crates/teksilo-widgets-base/src/primitives/spacer.rs)
 
 Returns `LayoutResponse::flexible(size, 1.0)` where `size` is `min_length` on the enclosing stack's main axis and `0` on the cross axis (outside a stack, `min_length` on both). The min-length is a floor on the main axis (default 0); the parent stack adds slack share on top.
 
@@ -136,7 +136,7 @@ HStack::new()
 
 ### 3.2 `Expand`: claim space and fill a child
 
-[crates/teksilo-widgets/src/primitives/expand.rs](../crates/teksilo-widgets/src/primitives/expand.rs)
+[crates/teksilo-widgets-base/src/primitives/expand.rs](../crates/teksilo-widgets-base/src/primitives/expand.rs)
 
 `Expand` is the workhorse. It returns flex (default `1.0`) and stretches its single child to its allocated bounds. Unlike `Spacer`, it has a child.
 
@@ -169,7 +169,7 @@ By default `Expand` reports `wanted = 0` on its flex axes. That's CSS `flex-basi
 
 Switch with `.respect_intrinsic()` (CSS `flex-basis: auto`) when the parent is unconstrained on the flex axis. The child's natural size acts as a floor and slack is added on top. Use this inside an outer `VStack` with `height = None`, where zero-basis would let the child overflow because the parent has no bound to share.
 
-**Trade-off (called out at [expand.rs:160](../crates/teksilo-widgets/src/primitives/expand.rs#L160)):** with `respect_intrinsic`, exact ratios bend by content. The same `[1, 2]` split inside a 300 px parent now gives `60 + 66 = 126` and `40 + 133 = 173` rather than `100 / 200`. Keep zero-basis for ratio layouts and reach for `respect_intrinsic` only when you actually need the floor.
+**Trade-off (called out at [expand.rs:160](../crates/teksilo-widgets-base/src/primitives/expand.rs#L160)):** with `respect_intrinsic`, exact ratios bend by content. The same `[1, 2]` split inside a 300 px parent now gives `60 + 66 = 126` and `40 + 133 = 173` rather than `100 / 200`. Keep zero-basis for ratio layouts and reach for `respect_intrinsic` only when you actually need the floor.
 
 #### `horizontal()` / `vertical()` semantics
 
@@ -178,11 +178,11 @@ The named axis is the one the wrapper *competes for slack on*. Cross-axis behavi
 - `Expand::vertical()` inside a `VStack` (parent binds width, distributes height), fills the VStack's full width AND distributes vertical slack.
 - `Expand::horizontal()` inside a `VStack`, claims the VStack's full width, but reports `flex = 0` on the open vertical axis. It does **not** steal vertical slack from siblings, height stays at child intrinsic.
 
-Symmetric for HStack. The behavior is documented at [expand.rs:56-72](../crates/teksilo-widgets/src/primitives/expand.rs#L56-L72).
+Symmetric for HStack. The behavior is documented at [expand.rs:56-72](../crates/teksilo-widgets-base/src/primitives/expand.rs#L56-L72).
 
 ### 3.3 `Center`: center a child within given space
 
-[crates/teksilo-widgets/src/primitives/center.rs](../crates/teksilo-widgets/src/primitives/center.rs)
+[crates/teksilo-widgets-base/src/primitives/center.rs](../crates/teksilo-widgets-base/src/primitives/center.rs)
 
 Centers a single child within the space `Center` is **given**. Per axis: it
 **fills an axis the parent bounded** and **shrink-wraps to the child on an axis
@@ -226,7 +226,7 @@ Center::new().child(
 
 ### 3.4 `Shrinkable`: opt a child into compression
 
-[crates/teksilo-widgets/src/primitives/shrinkable.rs](../crates/teksilo-widgets/src/primitives/shrinkable.rs)
+[crates/teksilo-widgets-base/src/primitives/shrinkable.rs](../crates/teksilo-widgets-base/src/primitives/shrinkable.rs)
 
 The shrink counterpart to `Expand`. By default widgets are rigid: when a stack is over-constrained they keep their wanted size and overflow. Wrap a child in `Shrinkable` to let it absorb a share of the deficit, down to a floor:
 
@@ -269,7 +269,7 @@ Five primitives constrain what their child can be:
 
 ### 4.1 `FixedSize`
 
-[crates/teksilo-widgets/src/primitives/fixed_size.rs](../crates/teksilo-widgets/src/primitives/fixed_size.rs)
+[crates/teksilo-widgets-base/src/primitives/fixed_size.rs](../crates/teksilo-widgets-base/src/primitives/fixed_size.rs)
 
 ```rust
 // Static width, child decides height:
@@ -291,7 +291,7 @@ Both `width` and `height` accept `impl Into<Prop<f32>>`, pass an `f32` for stati
 
 ### 4.2 `MinSize`
 
-[crates/teksilo-widgets/src/primitives/min_size.rs](../crates/teksilo-widgets/src/primitives/min_size.rs)
+[crates/teksilo-widgets-base/src/primitives/min_size.rs](../crates/teksilo-widgets-base/src/primitives/min_size.rs)
 
 ```rust
 // A minimum hit box. `RecipeButtonStyle::make_body` wraps a Button in one of
@@ -308,11 +308,11 @@ MinSize::height(36.0).child(row)
 MinSize::width(0.0).min_width(min_w_signal).child(text)
 ```
 
-A **bounded** proposal forwarded to the child is **clamped upward** to the minimum. A wrapping `TextWidget` inside `MinSize::width(100)` offered 60 measures against 100, the width it will be placed at, so its wrapped height is right. An **unbounded** axis is forwarded unbounded: the child answers with its ideal size, and the minimum applies to that answer, as SwiftUI's `.frame(minWidth:)` does. A minimum is a floor, never a size to measure at. Proposing it on an unbounded axis would make it a ceiling: an `HStack` measures its children unbounded on its main axis, so a `Checkbox` (whose row sits in a 24 dp `MinSize` hit area) would have its label squeezed to "…" in any row. Tested at [min_size.rs:325-418](../crates/teksilo-widgets/src/primitives/min_size.rs#L325-L418) and in [tests/it/labelled_controls_in_a_row.rs](../crates/teksilo-widgets/tests/it/labelled_controls_in_a_row.rs).
+A **bounded** proposal forwarded to the child is **clamped upward** to the minimum. A wrapping `TextWidget` inside `MinSize::width(100)` offered 60 measures against 100, the width it will be placed at, so its wrapped height is right. An **unbounded** axis is forwarded unbounded: the child answers with its ideal size, and the minimum applies to that answer, as SwiftUI's `.frame(minWidth:)` does. A minimum is a floor, never a size to measure at. Proposing it on an unbounded axis would make it a ceiling: an `HStack` measures its children unbounded on its main axis, so a `Checkbox` (whose row sits in a 24 dp `MinSize` hit area) would have its label squeezed to "…" in any row. Tested at [min_size.rs:325-418](../crates/teksilo-widgets-base/src/primitives/min_size.rs#L325-L418) and in [tests/it/labelled_controls_in_a_row.rs](../crates/teksilo-widgets/tests/it/labelled_controls_in_a_row.rs).
 
 ### 4.3 `MaxSize`
 
-[crates/teksilo-widgets/src/primitives/max_size.rs](../crates/teksilo-widgets/src/primitives/max_size.rs)
+[crates/teksilo-widgets-base/src/primitives/max_size.rs](../crates/teksilo-widgets-base/src/primitives/max_size.rs)
 
 ```rust
 // Reading-width cap on a long article:
@@ -329,7 +329,7 @@ Symmetric to `MinSize`: proposal clamped *downward*, wanted size clamped downwar
 
 ### 4.4 `AspectRatio`
 
-[crates/teksilo-widgets/src/primitives/aspect_ratio.rs](../crates/teksilo-widgets/src/primitives/aspect_ratio.rs)
+[crates/teksilo-widgets-base/src/primitives/aspect_ratio.rs](../crates/teksilo-widgets-base/src/primitives/aspect_ratio.rs)
 
 ```rust
 AspectRatio::widescreen().child(video_thumbnail)     // 16:9
@@ -343,7 +343,7 @@ The child fills the resolved bounds.
 
 ### 4.5 `Padding`
 
-[crates/teksilo-widgets/src/primitives/padding.rs](../crates/teksilo-widgets/src/primitives/padding.rs)
+[crates/teksilo-widgets-base/src/primitives/padding.rs](../crates/teksilo-widgets-base/src/primitives/padding.rs)
 
 ```rust
 // All four insets:
@@ -370,7 +370,7 @@ For tables of mixed-size content, multi-column flow, and form-style label/field 
 
 ### 5.1 `Grid`: explicit row and column tracks
 
-[crates/teksilo-widgets/src/primitives/grid.rs](../crates/teksilo-widgets/src/primitives/grid.rs)
+[crates/teksilo-widgets-base/src/primitives/grid.rs](../crates/teksilo-widgets-base/src/primitives/grid.rs)
 
 Children are placed in **row-major order**, child *i* goes to row `i / cols`, column `i % cols`. Tracks come in three sizing modes:
 
@@ -399,13 +399,13 @@ Grid::new()
 - **`Auto`**, sized to the largest child intrinsic size in that track.
 - **`Fractional(weight)`**, splits remaining space (after Fixed and Auto are claimed) by weight.
 
-**Two-pass layout.** Auto tracks are resolved against children's unspecified-proposal width. Fractional tracks then take the remainder. Children that landed in Fractional columns *narrower* than their intrinsic single-line width are re-measured at the resolved column width, wrapping content reports its actual wrapped height instead of bleeding outside its cell. See [grid.rs:230-300](../crates/teksilo-widgets/src/primitives/grid.rs#L230-L300) for the reasoning.
+**Two-pass layout.** Auto tracks are resolved against children's unspecified-proposal width. Fractional tracks then take the remainder. Children that landed in Fractional columns *narrower* than their intrinsic single-line width are re-measured at the resolved column width, wrapping content reports its actual wrapped height instead of bleeding outside its cell. See [grid.rs:230-300](../crates/teksilo-widgets-base/src/primitives/grid.rs#L230-L300) for the reasoning.
 
 Both `column_gap` and `row_gap` accept `impl Into<Prop<f32>>`.
 
 ### 5.2 `Wrap`: line-breaking flow
 
-[crates/teksilo-widgets/src/primitives/wrap.rs](../crates/teksilo-widgets/src/primitives/wrap.rs)
+[crates/teksilo-widgets-base/src/primitives/wrap.rs](../crates/teksilo-widgets-base/src/primitives/wrap.rs)
 
 A horizontal flow that wraps to the next line when a child won't fit. Each child keeps its intrinsic size; lines are packed greedily.
 
@@ -422,7 +422,7 @@ Use cases: tag clouds, toolbar overflow, chip lists, breadcrumb segments that fo
 
 ### 5.3 `MasonryLayout`: Pinterest-style packing
 
-[crates/teksilo-widgets/src/primitives/masonry.rs](../crates/teksilo-widgets/src/primitives/masonry.rs)
+[crates/teksilo-widgets-base/src/primitives/masonry.rs](../crates/teksilo-widgets-base/src/primitives/masonry.rs)
 
 Variable-height grid where each child slots into the **shortest column** at the time. Column count is fixed; column width is `(available_width − gaps) / columns`. RTL-aware (column 0 is the rightmost in RTL).
 
@@ -439,7 +439,7 @@ Each child is queried at column-width to get its real height, then placed under 
 
 ### 5.4 `ColumnFlow`: responsive columns that reflow
 
-[crates/teksilo-widgets/src/primitives/column_flow.rs](../crates/teksilo-widgets/src/primitives/column_flow.rs)
+[crates/teksilo-widgets-base/src/primitives/column_flow.rs](../crates/teksilo-widgets-base/src/primitives/column_flow.rs)
 
 The newspaper model. Content runs down column 0, then down column 1. The column count is **derived from the available width** and `min_column_width`; when the width no longer affords *N* columns the layout drops to *N−1* and **every** child is re-partitioned across the survivors. Children are atomic, one child never straddles a column boundary.
 
@@ -536,7 +536,7 @@ It is deliberately **not** `Role::Grid`: the ARIA grid pattern mandates arrow-ke
 
 ### 5.5 `FormLayout`: two-column label / field
 
-[crates/teksilo-widgets/src/primitives/form_layout.rs](../crates/teksilo-widgets/src/primitives/form_layout.rs)
+[crates/teksilo-widgets-base/src/primitives/form_layout.rs](../crates/teksilo-widgets-base/src/primitives/form_layout.rs)
 
 A specialized two-column layout: label column auto-sizes to the widest label, field column takes the rest. Supports full-width rows for separators or wide inputs.
 
@@ -561,7 +561,7 @@ Row height is `max(label.height, field.height)`. The label column width is the w
 
 ### 5.6 `Switcher`: show one child at a time
 
-[crates/teksilo-widgets/src/primitives/switcher.rs](../crates/teksilo-widgets/src/primitives/switcher.rs)
+[crates/teksilo-widgets-base/src/primitives/switcher.rs](../crates/teksilo-widgets-base/src/primitives/switcher.rs)
 
 Each mounted page carries a `visible_when` binding derived from `selected.map(|i| i == index)`; unselected pages go dormant. Pages added with `.child(widget)` mount lazily, on first selection, and then persist. The `Switcher` reports the maximum size of its mounted pages at the incoming proposal, so flipping pages does not resize the slot.
 
@@ -584,7 +584,7 @@ Use for tab content, wizard pages, or any "one of N visible" pattern. Publishes 
 
 ### 6.1 `Divider`: themed separator line
 
-[crates/teksilo-widgets/src/primitives/divider.rs](../crates/teksilo-widgets/src/primitives/divider.rs)
+[crates/teksilo-widgets-base/src/primitives/divider.rs](../crates/teksilo-widgets-base/src/primitives/divider.rs)
 
 A 1 px (theme-tokenable) line. Horizontal by default, fills the proposal's main axis, claims `thickness` on the cross axis.
 

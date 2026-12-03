@@ -13,8 +13,6 @@
 # 계층에서 처리합니다.
 
 a11y-status-bar-name = 상태
-a11y-dialog-name = 대화 상자
-a11y-tooltip-name = 도구 설명
 a11y-snackbar-name = 스낵바
 a11y-language-switcher-name = 언어
 text-scale-control-name = 텍스트 크기
@@ -59,25 +57,6 @@ notifications-bucket-this-week = 이번 주
 notifications-bucket-earlier = 이전
 notifications-archive-replay-disabled = (더 이상 사용할 수 없음)
 a11y-shortcut-settings-name = 바로 가기 키 설정
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Shift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Space
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = ↑
-keystroke-key-arrow-down = ↓
-keystroke-key-arrow-left = ←
-keystroke-key-arrow-right = →
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PageUp
-keystroke-key-page-down = PageDown
 
 # MessageBox — 표준 단추 레이블과 세부 정보 표시.
 messagebox-btn-ok = 확인
@@ -321,19 +300,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = 기본값으로 재설정
 
-# 서식 있는 도구 설명의 "더 보기" 펼치기 레이블(고정된 도구 설명 안에서
-# 긴 본문을 드러내는 아코디언 제목).
-tooltip-more = 더 보기
-
 # 텍스트 필드 및 서식 있는 편집기의 기본 컨텍스트 메뉴 항목.
-menu-cut = 잘라내기
-menu-copy = 복사
-menu-paste = 붙여넣기
-menu-paste-unformatted = 서식 없이 붙여넣기
-menu-select-all = 모두 선택
 menu-open-link = 링크 열기
-menu-undo = 실행 취소
-menu-redo = 다시 실행
 menu-toggle-blockquote = 인용 블록 전환
 menu-remove-blockquote = 인용 블록 제거
 
@@ -455,10 +423,6 @@ a11y-shortcut-settings-find-result =
         [0] { $chord }을(를) 사용하는 바로 가기 키가 없습니다.
        *[other] { $chord }을(를) 사용하는 바로 가기 키가 { $count }개 있습니다.
     }
-shortcut-category-edit = 편집
-shortcut-focus-next-region = 다음 영역
-shortcut-focus-previous-region = 이전 영역
-shortcut-category-navigation = 탐색
 shortcut-format-bold = 굵게
 shortcut-format-italic = 기울임꼴
 shortcut-format-underline = 밑줄
@@ -558,7 +522,6 @@ chart-pie-summary =
        *[other] 조각 { $slices }개
     }
 chart-legend-name = 차트 범례
-
 
 data-view-move-submenu = 이동
 data-view-move-up = 위로 이동

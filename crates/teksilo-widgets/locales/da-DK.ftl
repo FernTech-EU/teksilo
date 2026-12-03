@@ -15,8 +15,6 @@
 # opslag på tværs af lokaliteter håndteres i `I18nManager`-laget.
 
 a11y-status-bar-name = Status
-a11y-dialog-name = Dialogboks
-a11y-tooltip-name = Værktøjstip
 a11y-snackbar-name = Meddelelse
 a11y-language-switcher-name = Sprog
 text-scale-control-name = Tekststørrelse
@@ -61,25 +59,6 @@ notifications-bucket-this-week = Denne uge
 notifications-bucket-earlier = Tidligere
 notifications-archive-replay-disabled = (ikke længere tilgængelig)
 a11y-shortcut-settings-name = Indstillinger for tastaturgenveje
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Skift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Mellemrum
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = Op
-keystroke-key-arrow-down = Ned
-keystroke-key-arrow-left = Venstre
-keystroke-key-arrow-right = Højre
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PgUp
-keystroke-key-page-down = PgDn
 
 # MessageBox — standardknapper og visning af detaljer.
 messagebox-btn-ok = OK
@@ -323,19 +302,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Nulstil til standardværdi
 
-# »Mere«-udfoldningen i rige værktøjstip (accordion-titlen, der viser den
-# lange brødtekst i et fastgjort rigt værktøjstip).
-tooltip-more = Mere
-
 # Indbyggede genvejsmenupunkter for tekstfelter og den rige teksteditor.
-menu-cut = Klip
-menu-copy = Kopiér
-menu-paste = Sæt ind
-menu-paste-unformatted = Sæt ind uden formatering
-menu-select-all = Markér alt
 menu-open-link = Åbn link
-menu-undo = Fortryd
-menu-redo = Annuller fortryd
 menu-toggle-blockquote = Slå blokcitat til/fra
 menu-remove-blockquote = Fjern blokcitat
 
@@ -455,10 +423,6 @@ a11y-shortcut-settings-find-result =
         [one] Én tastaturgenvej bruger { $chord }.
        *[other] { $count } tastaturgenveje bruger { $chord }.
     }
-shortcut-category-edit = Rediger
-shortcut-focus-next-region = Næste område
-shortcut-focus-previous-region = Forrige område
-shortcut-category-navigation = Navigation
 shortcut-format-bold = Fed
 shortcut-format-italic = Kursiv
 shortcut-format-underline = Understreget
@@ -562,7 +526,6 @@ chart-pie-summary =
        *[other] { $slices } sektorer
     }
 chart-legend-name = Diagramforklaring
-
 
 data-view-move-submenu = Flyt
 data-view-move-up = Flyt op

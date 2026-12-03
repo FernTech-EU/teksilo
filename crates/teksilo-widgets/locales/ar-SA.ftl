@@ -14,8 +14,6 @@
 # خاصة بـ teksilo-i18n وليست الاحتياط المدمج في `fluent-bundle`.
 
 a11y-status-bar-name = الحالة
-a11y-dialog-name = مربع حوار
-a11y-tooltip-name = تلميح
 a11y-snackbar-name = إشعار
 a11y-language-switcher-name = اللغة
 text-scale-control-name = حجم النص
@@ -60,25 +58,6 @@ notifications-bucket-this-week = هذا الأسبوع
 notifications-bucket-earlier = أقدم
 notifications-archive-replay-disabled = (لم يعد متاحًا)
 a11y-shortcut-settings-name = إعدادات الاختصارات
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Shift
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = مسافة
-keystroke-key-enter = Enter
-keystroke-key-escape = Esc
-keystroke-key-tab = Tab
-keystroke-key-backspace = Backspace
-keystroke-key-delete = Del
-keystroke-key-arrow-up = أعلى
-keystroke-key-arrow-down = أسفل
-keystroke-key-arrow-left = يسار
-keystroke-key-arrow-right = يمين
-keystroke-key-home = Home
-keystroke-key-end = End
-keystroke-key-page-up = PageUp
-keystroke-key-page-down = PageDown
 
 # MessageBox — الأزرار القياسية وإظهار التفاصيل. انظر
 # crates/teksilo-widgets/src/message_box.rs.
@@ -325,19 +304,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = إعادة التعيين إلى القيمة الافتراضية
 
-# تسمية «المزيد» في التلميحات الغنية (عنوان الأكورديون الذي يكشف النص
-# المطوّل داخل تلميح غني مثبّت).
-tooltip-more = المزيد
-
 # عناصر القائمة السياقية المدمجة لحقول النص والمحرر الغني.
-menu-cut = قص
-menu-copy = نسخ
-menu-paste = لصق
-menu-paste-unformatted = لصق بدون تنسيق
-menu-select-all = تحديد الكل
 menu-open-link = فتح الرابط
-menu-undo = تراجع
-menu-redo = إعادة
 menu-toggle-blockquote = تبديل الاقتباس
 menu-remove-blockquote = إزالة الاقتباس
 
@@ -476,10 +444,6 @@ a11y-shortcut-settings-find-result =
         [many] { $count } اختصارًا يستخدم { $chord }.
        *[other] { $count } اختصار يستخدم { $chord }.
     }
-shortcut-category-edit = تحرير
-shortcut-focus-next-region = المنطقة التالية
-shortcut-focus-previous-region = المنطقة السابقة
-shortcut-category-navigation = التنقل
 shortcut-format-bold = غامق
 shortcut-format-italic = مائل
 shortcut-format-underline = تسطير
@@ -599,7 +563,6 @@ chart-pie-summary =
        *[other] { $slices } قطاع
     }
 chart-legend-name = وسيلة إيضاح المخطط
-
 
 data-view-move-submenu = نقل
 data-view-move-up = نقل لأعلى

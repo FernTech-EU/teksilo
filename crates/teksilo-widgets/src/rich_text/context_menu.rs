@@ -61,6 +61,7 @@
 
 use teksilo_i18n::tr_widget;
 
+use crate::common::standard_edit;
 use teksilo_core::intent::Intent;
 use teksilo_core::shortcut::StandardEdit;
 use teksilo_core::widget::Widget;
@@ -211,7 +212,7 @@ fn build_menu(state: SharedState) -> MenuList {
     {
         let state_for_pu = state.clone();
         list = list.item(
-            MenuItem::new(tr_widget!(menu_paste_unformatted()))
+            MenuItem::new(standard_edit::menu_label(StandardEdit::PastePlain))
                 .for_shortcut(StandardEdit::PastePlain.id())
                 .on_activate_fn(move |evt_ctx| {
                     let mut st = state_for_pu.borrow_mut();
@@ -280,7 +281,7 @@ fn build_menu(state: SharedState) -> MenuList {
 /// Cut the selection.
 fn row_cut(state: &SharedState) -> MenuItem {
     let state = state.clone();
-    MenuItem::new(tr_widget!(menu_cut()))
+    MenuItem::new(standard_edit::menu_label(StandardEdit::Cut))
         .for_shortcut(StandardEdit::Cut.id())
         .on_activate_fn(move |evt_ctx| {
             let mut st = state.borrow_mut();
@@ -295,7 +296,7 @@ fn row_cut(state: &SharedState) -> MenuItem {
 /// Copy the selection.
 fn row_copy(state: &SharedState) -> MenuItem {
     let state = state.clone();
-    MenuItem::new(tr_widget!(menu_copy()))
+    MenuItem::new(standard_edit::menu_label(StandardEdit::Copy))
         .for_shortcut(StandardEdit::Copy.id())
         .on_activate_fn(move |evt_ctx| {
             let mut st = state.borrow_mut();
@@ -308,7 +309,7 @@ fn row_copy(state: &SharedState) -> MenuItem {
 /// Paste at the caret.
 fn row_paste(state: &SharedState) -> MenuItem {
     let state = state.clone();
-    MenuItem::new(tr_widget!(menu_paste()))
+    MenuItem::new(standard_edit::menu_label(StandardEdit::Paste))
         .for_shortcut(StandardEdit::Paste.id())
         .on_activate_fn(move |evt_ctx| {
             let mut st = state.borrow_mut();
@@ -323,7 +324,7 @@ fn row_paste(state: &SharedState) -> MenuItem {
 /// Select the whole document.
 fn row_select_all(state: &SharedState) -> MenuItem {
     let state = state.clone();
-    MenuItem::new(tr_widget!(menu_select_all()))
+    MenuItem::new(standard_edit::menu_label(StandardEdit::SelectAll))
         .for_shortcut(StandardEdit::SelectAll.id())
         .on_activate_fn(move |evt_ctx| {
             {

@@ -15,8 +15,6 @@
 # `I18nManager` layer.
 
 a11y-status-bar-name = État
-a11y-dialog-name = Boîte de dialogue
-a11y-tooltip-name = Infobulle
 a11y-snackbar-name = Notification
 a11y-language-switcher-name = Langue
 text-scale-control-name = Taille du texte
@@ -61,25 +59,6 @@ notifications-bucket-this-week = Cette semaine
 notifications-bucket-earlier = Plus ancien
 notifications-archive-replay-disabled = (action désactivée)
 a11y-shortcut-settings-name = Paramètres des raccourcis
-keystroke-modifier-ctrl = Ctrl
-keystroke-modifier-shift = Maj
-keystroke-modifier-alt = Alt
-keystroke-modifier-super = Super
-keystroke-separator = +
-keystroke-key-space = Espace
-keystroke-key-enter = Entrée
-keystroke-key-escape = Échap
-keystroke-key-tab = Tab
-keystroke-key-backspace = Retour
-keystroke-key-delete = Suppr
-keystroke-key-arrow-up = Haut
-keystroke-key-arrow-down = Bas
-keystroke-key-arrow-left = Gauche
-keystroke-key-arrow-right = Droite
-keystroke-key-home = Début
-keystroke-key-end = Fin
-keystroke-key-page-up = Pg.préc
-keystroke-key-page-down = Pg.suiv
 
 # MessageBox — boutons standards et divulgation des détails.
 messagebox-btn-ok = OK
@@ -323,19 +302,8 @@ color-edit-trigger-empty-placeholder = —
 
 slider-reset-to-default = Rétablir la valeur par défaut
 
-# Étiquette « plus » du repli des infobulles riches (le titre de l'accordéon
-# révélant le corps détaillé dans une infobulle riche épinglée).
-tooltip-more = Plus
-
 # Entrées du menu contextuel des champs de texte et de l'éditeur enrichi.
-menu-cut = Couper
-menu-copy = Copier
-menu-paste = Coller
-menu-paste-unformatted = Coller sans mise en forme
-menu-select-all = Tout sélectionner
 menu-open-link = Ouvrir le lien
-menu-undo = Annuler
-menu-redo = Rétablir
 menu-toggle-blockquote = Basculer la citation
 menu-remove-blockquote = Retirer la citation
 
@@ -455,10 +423,6 @@ a11y-shortcut-settings-find-result =
         [one] Un raccourci utilise { $chord }.
        *[other] { $count } raccourcis utilisent { $chord }.
     }
-shortcut-category-edit = Édition
-shortcut-focus-next-region = Région suivante
-shortcut-focus-previous-region = Région précédente
-shortcut-category-navigation = Navigation
 shortcut-format-bold = Gras
 shortcut-format-italic = Italique
 shortcut-format-underline = Souligné
@@ -562,7 +526,6 @@ chart-pie-summary =
        *[other] { $slices } secteurs
     }
 chart-legend-name = Légende du graphique
-
 
 data-view-move-submenu = Déplacer
 data-view-move-up = Déplacer vers le haut

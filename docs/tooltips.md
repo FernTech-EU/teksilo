@@ -29,14 +29,14 @@ the other two.
 
 | Layer | Type | Crate | What it does |
 |-------|------|-------|--------------|
-| Plain content widget | [`TooltipWidget`](../crates/teksilo-widgets/src/tooltip.rs) | `teksilo-widgets` | Themed rounded-rect with one line of text |
-| Rich content widget | [`RichTooltipWidget`](../crates/teksilo-widgets/src/tooltip/rich.rs) | `teksilo-widgets` | Body + shortcut chip + "more" disclosure + dwell indicator |
-| Composite content widget | [`CompositeTooltipWidget`](../crates/teksilo-widgets/src/tooltip/composite.rs) | `teksilo-widgets` | Surface hosting an arbitrary widget tree (TabWidget, charts, progress bars, conditional rows, dynamic values) with dwell-to-sticky promotion |
-| Registry | [`TooltipRegistry`](../crates/teksilo-widgets/src/tooltip/registry.rs) / [`TooltipContent`](../crates/teksilo-widgets/src/tooltip/registry.rs) | `teksilo-widgets` | Thread-local catalog keyed by short stable ids |
-| Attach helpers | [`attach_rich_tooltip*`](../crates/teksilo-widgets/src/tooltip/attach.rs) / [`attach_composite_tooltip*`](../crates/teksilo-widgets/src/tooltip/attach.rs) | `teksilo-widgets` | Wire a tooltip onto an anchor inside `build()` |
+| Plain content widget | [`TooltipWidget`](../crates/teksilo-widgets-base/src/tooltip.rs) | `teksilo-widgets` | Themed rounded-rect with one line of text |
+| Rich content widget | [`RichTooltipWidget`](../crates/teksilo-widgets-base/src/tooltip/rich.rs) | `teksilo-widgets` | Body + shortcut chip + "more" disclosure + dwell indicator |
+| Composite content widget | [`CompositeTooltipWidget`](../crates/teksilo-widgets-base/src/tooltip/composite.rs) | `teksilo-widgets` | Surface hosting an arbitrary widget tree (TabWidget, charts, progress bars, conditional rows, dynamic values) with dwell-to-sticky promotion |
+| Registry | [`TooltipRegistry`](../crates/teksilo-widgets-base/src/tooltip/registry.rs) / [`TooltipContent`](../crates/teksilo-widgets-base/src/tooltip/registry.rs) | `teksilo-widgets` | Thread-local catalog keyed by short stable ids |
+| Attach helpers | [`attach_rich_tooltip*`](../crates/teksilo-widgets-base/src/tooltip/attach.rs) / [`attach_composite_tooltip*`](../crates/teksilo-widgets-base/src/tooltip/attach.rs) | `teksilo-widgets` | Wire a tooltip onto an anchor inside `build()` |
 | Tree machinery | [`WidgetTree::attach_tooltip*`](../crates/teksilo-core/src/widget_tree/overlay_impl.rs) | `teksilo-core` | Hover/focus tracking, dwell promotion, overlay lifetime |
-| Visual progress | [`DwellIndicator`](../crates/teksilo-widgets/src/tooltip/dwell_indicator.rs) | `teksilo-widgets` | Pie-wedge / pin glyph for sticky-on-dwell |
-| Tokens | [`TooltipStyle`](../crates/teksilo-core/src/styles/tooltip_style.rs) (trait) / constants in [`recipe_tooltip_style.rs`](../crates/teksilo-widgets/src/styles/recipe_tooltip_style.rs) | `teksilo-core` / `teksilo-widgets` | `TOOLTIP_PADDING_HORIZONTAL`, `TOOLTIP_PADDING_VERTICAL`, `TOOLTIP_CORNER_RADIUS`, `TOOLTIP_MAX_WIDTH`; composite variants prefixed `COMPOSITE_TOOLTIP_*` |
+| Visual progress | [`DwellIndicator`](../crates/teksilo-widgets-base/src/tooltip/dwell_indicator.rs) | `teksilo-widgets` | Pie-wedge / pin glyph for sticky-on-dwell |
+| Tokens | [`TooltipStyle`](../crates/teksilo-core/src/styles/tooltip_style.rs) (trait) / constants in [`recipe_tooltip_style.rs`](../crates/teksilo-widgets-base/src/styles/recipe_tooltip_style.rs) | `teksilo-core` / `teksilo-widgets` | `TOOLTIP_PADDING_HORIZONTAL`, `TOOLTIP_PADDING_VERTICAL`, `TOOLTIP_CORNER_RADIUS`, `TOOLTIP_MAX_WIDTH`; composite variants prefixed `COMPOSITE_TOOLTIP_*` |
 
 ---
 
@@ -119,7 +119,7 @@ the 500 ms `tooltip_delay` used by plain/rich tooltips, because composite
 surfaces are heavier and shouldn't pop on transient hover). Default
 `max_width` × `max_height` are
 both 480 dp (`COMPOSITE_TOOLTIP_MAX_WIDTH` / `COMPOSITE_TOOLTIP_MAX_HEIGHT`
-constants in `teksilo-widgets/src/styles/recipe_tooltip_style.rs`),
+constants in `teksilo-widgets-base/src/styles/recipe_tooltip_style.rs`),
 configurable per-instance with `.max_width(f32)` / `.max_height(f32)` on
 `CompositeTooltipWidget`.
 
@@ -533,9 +533,9 @@ tooltip into a focusable, click-through Dialog. Promotion advertises focus
 but does **not** steal it: the panel becomes focusable and AT-reachable and
 the user Tabs in (the correct non-modal-panel pattern), whatever the user
 was doing keeps keyboard focus. The threshold lives in
-[`DWELL_PROMOTION`](../crates/teksilo-widgets/src/tooltip/rich.rs) and is
+[`DWELL_PROMOTION`](../crates/teksilo-widgets-base/src/tooltip/rich.rs) and is
 `Duration::from_secs(2)`; it's split into 4 visible quarters of 500 ms each,
-driving the [`DwellIndicator`](../crates/teksilo-widgets/src/tooltip/dwell_indicator.rs)
+driving the [`DwellIndicator`](../crates/teksilo-widgets-base/src/tooltip/dwell_indicator.rs)
 in the tooltip's top-right corner.
 
 Visual progression of the indicator:
@@ -688,7 +688,7 @@ bound at `BindingLevel::Rebuild`).
 ## Theming knobs
 
 Tooltip layout constants are defined in
-[`teksilo-widgets/src/styles/recipe_tooltip_style.rs`](../crates/teksilo-widgets/src/styles/recipe_tooltip_style.rs):
+[`teksilo-widgets-base/src/styles/recipe_tooltip_style.rs`](../crates/teksilo-widgets-base/src/styles/recipe_tooltip_style.rs):
 
 ```rust
 pub const TOOLTIP_PADDING_HORIZONTAL: f32 = 10.0;

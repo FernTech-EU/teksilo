@@ -66,42 +66,42 @@ The composable building blocks of every widget tree. See
 [layout-primitives.md](layout-primitives.md) for the layout protocol,
 slack distribution math, and worked examples.
 
-- [HStack](../crates/teksilo-widgets/src/primitives/hstack.rs), horizontal stack with cross-axis alignment, spacing, and slack distribution.
-- [VStack](../crates/teksilo-widgets/src/primitives/vstack.rs), vertical stack; same model.
-- [ZStack](../crates/teksilo-widgets/src/primitives/zstack.rs), overlay stack at a shared origin with two-axis alignment.
-- [Grid](../crates/teksilo-widgets/src/primitives/grid.rs), fixed/fr/auto track grid (`TrackSize`); explicit cell placement.
-- [Wrap](../crates/teksilo-widgets/src/primitives/wrap.rs), flow layout that wraps to new rows when out of width.
-- [MasonryLayout](../crates/teksilo-widgets/src/primitives/masonry.rs), variable-height grid packing into the shortest column (Pinterest-style).
-- [ColumnFlow](../crates/teksilo-widgets/src/primitives/column_flow.rs), newspaper columns whose count follows the available width: drops a column and re-partitions every child as the width shrinks. Contiguous source-order runs, so reading and focus order stay correct at every count; `min`/`max_column_width`, `max_columns`, `column_rule`, opt-in `semantic_list`, reactive `column_count_signal()`. Pair with a `ScrollArea` for vertical overflow.
-- [FormLayout](../crates/teksilo-widgets/src/primitives/form_layout.rs), labelled rows with column alignment for settings panels.
-- [Center](../crates/teksilo-widgets/src/primitives/center.rs), centers a single child within the space it is given (fills a bounded axis, shrink-wraps an open one; `flex = 0`, so it does not claim stack slack, wrap in `Expand` for that).
-- [Expand](../crates/teksilo-widgets/src/primitives/expand.rs), flex-basis-zero workhorse for ratio splits and full-bleed children.
-- [Shrinkable](../crates/teksilo-widgets/src/primitives/shrinkable.rs), shrink counterpart to `Expand`: opts a child into compression (down to a `min` floor) when a stack is over-constrained. Native shrink covers single-line / ellipsis text; controls (`Button` etc.) stay rigid and overflow via [`Toolbar`](widgets/toolbar.md).
-- [Padding](../crates/teksilo-widgets/src/primitives/padding.rs), uniform or per-edge inset around a single child (propagates flex/shrink/min).
-- [Spacer](../crates/teksilo-widgets/src/primitives/spacer.rs), flexible empty space that consumes slack via `flex = 1.0`.
-- [Divider](../crates/teksilo-widgets/src/primitives/divider.rs), 1 dp themed line, horizontal or vertical.
-- [FixedSize](../crates/teksilo-widgets/src/primitives/fixed_size.rs), pins width/height regardless of parent proposal.
-- [MinSize](../crates/teksilo-widgets/src/primitives/min_size.rs), clamps response to a floor (touch-target enforcement, etc.).
-- [MaxSize](../crates/teksilo-widgets/src/primitives/max_size.rs), clamps response to a ceiling.
-- [AspectRatio](../crates/teksilo-widgets/src/primitives/aspect_ratio.rs), constrains a child to a fixed width-to-height ratio.
-- [Switcher](../crates/teksilo-widgets/src/primitives/switcher.rs), shows one of N children, driven by `Signal<usize>`.
-- [DeadZone](../crates/teksilo-widgets/src/primitives/dead_zone.rs), layout-transparent **gesture dead zone**: a press inside it never arms a drag/swipe on an ancestor. Wrap interactive controls (buttons, a `⋮` menu) inside a draggable/swipeable container (a dock-panel header, a card, a list row) so clicking them, even with click jitter, can't start the ancestor's drag. The framework counterpart of Electron's `-webkit-app-region: no-drag`; backed by the node-level `gesture_dead_zone` flag (robust by construction, not a recognizer-timing race).
-- [FocusScope](../crates/teksilo-widgets/src/focus_scope.rs), layout-transparent **Tab traversal boundary** (lives at crate root). Scopes its descendants' `tab_index` so sibling regions don't interleave, and traps or passes Tab via `TraversalScopePolicy::{Cycle, Continue}`. See [events-and-gestures.md §6.1](events-and-gestures.md).
-- [TouchTarget](../crates/teksilo-widgets/src/primitives/touch_target.rs), the last-resort hit-targeting mechanism: grows the layout around an undersized control to a conforming touch target, siblings reflowing, and only at `TargetDensity::Touch`. Use only when `Widget::hit_outset` (a thin grip claiming space, hit-only) and the miss-only slop pass (an isolated near-miss catch, also hit-only) aren't enough because a neighboring target leaves no space to borrow. See [density-and-targets.md](density-and-targets.md).
+- [HStack](../crates/teksilo-widgets-base/src/primitives/hstack.rs), horizontal stack with cross-axis alignment, spacing, and slack distribution.
+- [VStack](../crates/teksilo-widgets-base/src/primitives/vstack.rs), vertical stack; same model.
+- [ZStack](../crates/teksilo-widgets-base/src/primitives/zstack.rs), overlay stack at a shared origin with two-axis alignment.
+- [Grid](../crates/teksilo-widgets-base/src/primitives/grid.rs), fixed/fr/auto track grid (`TrackSize`); explicit cell placement.
+- [Wrap](../crates/teksilo-widgets-base/src/primitives/wrap.rs), flow layout that wraps to new rows when out of width.
+- [MasonryLayout](../crates/teksilo-widgets-base/src/primitives/masonry.rs), variable-height grid packing into the shortest column (Pinterest-style).
+- [ColumnFlow](../crates/teksilo-widgets-base/src/primitives/column_flow.rs), newspaper columns whose count follows the available width: drops a column and re-partitions every child as the width shrinks. Contiguous source-order runs, so reading and focus order stay correct at every count; `min`/`max_column_width`, `max_columns`, `column_rule`, opt-in `semantic_list`, reactive `column_count_signal()`. Pair with a `ScrollArea` for vertical overflow.
+- [FormLayout](../crates/teksilo-widgets-base/src/primitives/form_layout.rs), labelled rows with column alignment for settings panels.
+- [Center](../crates/teksilo-widgets-base/src/primitives/center.rs), centers a single child within the space it is given (fills a bounded axis, shrink-wraps an open one; `flex = 0`, so it does not claim stack slack, wrap in `Expand` for that).
+- [Expand](../crates/teksilo-widgets-base/src/primitives/expand.rs), flex-basis-zero workhorse for ratio splits and full-bleed children.
+- [Shrinkable](../crates/teksilo-widgets-base/src/primitives/shrinkable.rs), shrink counterpart to `Expand`: opts a child into compression (down to a `min` floor) when a stack is over-constrained. Native shrink covers single-line / ellipsis text; controls (`Button` etc.) stay rigid and overflow via [`Toolbar`](widgets/toolbar.md).
+- [Padding](../crates/teksilo-widgets-base/src/primitives/padding.rs), uniform or per-edge inset around a single child (propagates flex/shrink/min).
+- [Spacer](../crates/teksilo-widgets-base/src/primitives/spacer.rs), flexible empty space that consumes slack via `flex = 1.0`.
+- [Divider](../crates/teksilo-widgets-base/src/primitives/divider.rs), 1 dp themed line, horizontal or vertical.
+- [FixedSize](../crates/teksilo-widgets-base/src/primitives/fixed_size.rs), pins width/height regardless of parent proposal.
+- [MinSize](../crates/teksilo-widgets-base/src/primitives/min_size.rs), clamps response to a floor (touch-target enforcement, etc.).
+- [MaxSize](../crates/teksilo-widgets-base/src/primitives/max_size.rs), clamps response to a ceiling.
+- [AspectRatio](../crates/teksilo-widgets-base/src/primitives/aspect_ratio.rs), constrains a child to a fixed width-to-height ratio.
+- [Switcher](../crates/teksilo-widgets-base/src/primitives/switcher.rs), shows one of N children, driven by `Signal<usize>`.
+- [DeadZone](../crates/teksilo-widgets-base/src/primitives/dead_zone.rs), layout-transparent **gesture dead zone**: a press inside it never arms a drag/swipe on an ancestor. Wrap interactive controls (buttons, a `⋮` menu) inside a draggable/swipeable container (a dock-panel header, a card, a list row) so clicking them, even with click jitter, can't start the ancestor's drag. The framework counterpart of Electron's `-webkit-app-region: no-drag`; backed by the node-level `gesture_dead_zone` flag (robust by construction, not a recognizer-timing race).
+- [FocusScope](../crates/teksilo-widgets-base/src/focus_scope.rs), layout-transparent **Tab traversal boundary** (lives at crate root). Scopes its descendants' `tab_index` so sibling regions don't interleave, and traps or passes Tab via `TraversalScopePolicy::{Cycle, Continue}`. See [events-and-gestures.md §6.1](events-and-gestures.md).
+- [TouchTarget](../crates/teksilo-widgets-base/src/primitives/touch_target.rs), the last-resort hit-targeting mechanism: grows the layout around an undersized control to a conforming touch target, siblings reflowing, and only at `TargetDensity::Touch`. Use only when `Widget::hit_outset` (a thin grip claiming space, hit-only) and the miss-only slop pass (an isolated near-miss catch, also hit-only) aren't enough because a neighboring target leaves no space to borrow. See [density-and-targets.md](density-and-targets.md).
 
 ## Visual primitives
 
 Direct draw surfaces with no internal composition.
 
-- [RectWidget](../crates/teksilo-widgets/src/primitives/rect_widget.rs), themed rectangle (background, border, corner radius); reactive bindings.
-- [TextWidget](../crates/teksilo-widgets/src/primitives/text_widget.rs), single-line text via the `TextBackend`; reactive content + color.
-- [IconWidget](../crates/teksilo-widgets/src/primitives/icon_widget.rs), vector icon rendered through the path atlas; `IconMode` for tinted vs. raw.
-- [ImageWidget](../crates/teksilo-widgets/src/primitives/image_widget.rs), bitmap with `ImageFit` (fill / contain / cover / none / scale-down).
-- [LiveImage](../crates/teksilo-widgets/src/primitives/live_image.rs), a picture another thread rewrites many times a second (a VM screen, a video frame, a camera preview), fed through a `LiveImageSource`: a commit repaints nothing, and the window uploads what changed; windows on one GPU upload a commit once. A producer that hands over whole frames writes through a `LiveImageDiffWriter`, which commits only what changed. `LiveImageSizing`, `ImageFit`, orientation, `scaling` (`Trilinear` builds a mip chain for thumbnails), device-pixel snapping, a placeholder while not live, `pause_when_inactive`, `dim_when_disabled`, and a `LiveImageHandle` that maps widget points to source pixels.
-- [ImageMask](../crates/teksilo-widgets/src/primitives/image_mask.rs), CPU-side anti-aliased alpha mask (`ImageMaskShape`); used by Avatar and other shaped-image patterns.
+- [RectWidget](../crates/teksilo-widgets-base/src/primitives/rect_widget.rs), themed rectangle (background, border, corner radius); reactive bindings.
+- [TextWidget](../crates/teksilo-widgets-base/src/primitives/text_widget.rs), single-line text via the `TextBackend`; reactive content + color.
+- [IconWidget](../crates/teksilo-widgets-base/src/primitives/icon_widget.rs), vector icon rendered through the path atlas; `IconMode` for tinted vs. raw.
+- [ImageWidget](../crates/teksilo-widgets-base/src/primitives/image_widget.rs), bitmap with `ImageFit` (fill / contain / cover / none / scale-down).
+- [LiveImage](../crates/teksilo-widgets-base/src/primitives/live_image.rs), a picture another thread rewrites many times a second (a VM screen, a video frame, a camera preview), fed through a `LiveImageSource`: a commit repaints nothing, and the window uploads what changed; windows on one GPU upload a commit once. A producer that hands over whole frames writes through a `LiveImageDiffWriter`, which commits only what changed. `LiveImageSizing`, `ImageFit`, orientation, `scaling` (`Trilinear` builds a mip chain for thumbnails), device-pixel snapping, a placeholder while not live, `pause_when_inactive`, `dim_when_disabled`, and a `LiveImageHandle` that maps widget points to source pixels.
+- [ImageMask](../crates/teksilo-widgets-base/src/primitives/image_mask.rs), CPU-side anti-aliased alpha mask (`ImageMaskShape`); used by Avatar and other shaped-image patterns.
 - [ValidationStrip](../crates/teksilo-widgets/src/primitives/validation_strip.rs), inline error/warning/success strip under a field.
 - [TextInputField](../crates/teksilo-widgets/src/primitives/text_input_field.rs), primitive single-line editable text used inside the higher-level field widgets.
-- [TwistArrow](../crates/teksilo-widgets/src/primitives/twist_arrow.rs), small chevron that indicates and toggles a tree node's expansion (used by `TreeView` / `TreeTableView`).
+- [TwistArrow](../crates/teksilo-widgets-base/src/primitives/twist_arrow.rs), small chevron that indicates and toggles a tree node's expansion (used by `TreeView` / `TreeTableView`).
 
 ---
 
@@ -109,8 +109,8 @@ Direct draw surfaces with no internal composition.
 
 Themed framing, sectioning, and window-level structure.
 
-- [Panel](../crates/teksilo-widgets/src/panel.rs), themed background + border + corner radius + padding.
-- [Card](../crates/teksilo-widgets/src/card.rs), elevated panel with shadow and optional header/footer slots.
+- [Panel](../crates/teksilo-widgets-base/src/panel.rs), themed background + border + corner radius + padding.
+- [Card](../crates/teksilo-widgets-base/src/card.rs), elevated panel with shadow and optional header/footer slots.
 - [GroupBox](../crates/teksilo-widgets/src/group_box.rs), labelled bordered group for related controls.
 - [GroupHeader](../crates/teksilo-widgets/src/group_header.rs), section header (label + trailing rule line) for settings forms.
 - [Toolbar](../crates/teksilo-widgets/src/toolbar.rs), command bar (`ToolbarAction`/`ToolbarItem`) with **automatic overflow**: excess actions collapse into a `⌄` `MenuList` popover (Qt extension / NSToolbar overflow / WinUI CommandBar). Per-action overflow priority, `always_overflow`, toggle, pinned custom widgets, **collapsible custom widgets** (`overflow_as` menu row / `overflow_widget` live embedded control / the `ToolbarOverflow` trait), separators, flexible space, display mode, orientation, `is_overflowing()`. Full ARIA toolbar a11y (Role::Toolbar + orientation, roving tab-index + arrow nav, chevron `HasPopup::Menu`, no AT duplication of overflowed items). Its buttons take no focus from a click (`focus_on_click(false)`), so a text field keeps its caret and commits (`on_commit_fn`) before the command runs, which goes from the field. Built on `LayoutContext::measure_intrinsic`. Reference: [docs/widgets/toolbar.md](widgets/toolbar.md).
@@ -118,10 +118,10 @@ Themed framing, sectioning, and window-level structure.
 - [Banner](../crates/teksilo-widgets/src/banner.rs), persistent inline info / success / warning / error strip (`BannerSeverity`); `Role::Status` + `Live::Polite`.
 - [DropZone](../crates/teksilo-widgets/src/drop_zone.rs), standalone "drop files here" target for external (OS) drag-and-drop; `accept_extensions` filter, `allow_multiple`, `on_files_dropped` / `on_text_dropped` / `on_urls_dropped`, keyboard Browse fallback; Tier-3 `DropZoneStyle`, `Role::Group` + `Live::Polite`. See [drag-and-drop.md §11.4](drag-and-drop.md).
 - [DropTarget](../crates/teksilo-widgets/src/drop_target.rs), *wrapping* drop container: turns any child into a drop target without hiding it (the child stays fully visible; the highlight is a border, not a fill). Reacts to internal (typed `DragPayload`) **and** external drops; optional centered hint popup; `accept_external_*` / `accept_typed::<T>` / `accept_when` filters, `on_drop` / `on_drop_typed::<T>`, `targeted_signal` (SwiftUI `isTargeted` pattern); Tier-3 `DropTargetStyle`, `Role::Group`. See [drag-and-drop.md §11.6](drag-and-drop.md).
-- [Accordion](../crates/teksilo-widgets/src/accordion.rs), vertically stacked collapsible sections, multiple-open allowed.
+- [Accordion](../crates/teksilo-widgets-base/src/accordion.rs), vertically stacked collapsible sections, multiple-open allowed.
 - [ToolBox](../crates/teksilo-widgets/src/tool_box.rs), vertically stacked collapsible pages, exactly one expanded (Qt `QToolBox` analog).
-- [ScrollArea](../crates/teksilo-widgets/src/scroll_area.rs), viewport with overlay or permanent scrollbars (`ScrollBarMode`, `ScrollBarPolicy`).
-- [ScrollBar](../crates/teksilo-widgets/src/scroll_bar.rs), standalone scrollbar, drag/track-click/keyboard.
+- [ScrollArea](../crates/teksilo-widgets-base/src/scroll_area.rs), viewport with overlay or permanent scrollbars (`ScrollBarMode`, `ScrollBarPolicy`).
+- [ScrollBar](../crates/teksilo-widgets-base/src/scroll_bar.rs), standalone scrollbar, drag/track-click/keyboard.
 - [Splitter](../crates/teksilo-widgets/src/splitter.rs), N-pane resizable splitter with draggable, collapsible dividers, per-pane stretch, and a serializable `SplitterModel`. See [docs/widgets/splitter.md](widgets/splitter.md).
 - [DockingLayout](../crates/teksilo-widgets/src/docking.rs), VS Code-style dockable layout: a centre slot + 4 collapsible/splittable/draggable side regions (leading/trailing/top/bottom), per-corner ownership, activity rail, drag-to-dock five-zone overlay, and a serializable `DockingModel`. See [docs/widgets/docking.md](widgets/docking.md).
 - [TabWidget](../crates/teksilo-widgets/src/tab_widget.rs), tab bar + content switcher; data-source-driven `TabBar<T>` underneath. See [tab-widget.md](tab-widget.md).
@@ -139,7 +139,7 @@ Themed framing, sectioning, and window-level structure.
 - [CommandLinkButton](../crates/teksilo-widgets/src/command_link_button.rs), large two-line CTA: leading icon + bold title + secondary description; flat surface.
 - [PopoverButton](../crates/teksilo-widgets/src/popover_widget.rs), Button preset that opens a Popover when activated (`type PopoverButton = PopoverWidget<Button>`).
 - [PopoverIconButton](../crates/teksilo-widgets/src/popover_widget.rs), IconButton variant of the same (`type PopoverIconButton = PopoverWidget<IconButton>`).
-- [OverlayTrigger](../crates/teksilo-widgets/src/overlay_trigger.rs), wraps an arbitrary non-button widget (a table-header filter glyph, a tag chip) so it can drive a `PopoverWidget`: supplies the activate route, `has_popup`/`expanded` a11y annotations, and the arena `enabled` gate that `PopoverButton`/`PopoverIconButton` get from `Button`/`IconButton`.
+- [OverlayTrigger](../crates/teksilo-widgets-base/src/overlay_trigger.rs), wraps an arbitrary non-button widget (a table-header filter glyph, a tag chip) so it can drive a `PopoverWidget`: supplies the activate route, `has_popup`/`expanded` a11y annotations, and the arena `enabled` gate that `PopoverButton`/`PopoverIconButton` get from `Button`/`IconButton`.
 - [SplitButton](../crates/teksilo-widgets/src/split_button.rs), main action region + chevron region that opens a related-actions menu.
 
 ## Inputs and indicators
@@ -194,22 +194,22 @@ Themed framing, sectioning, and window-level structure.
 - [MenuBar](../crates/teksilo-widgets/src/menu_bar.rs), top-of-window menu strip; widget-based on Windows/Linux. `MenuBar::application()` shows the application menu the application tree declares with `ctx.set_application_menu(model)`, which on macOS (with `install_native_menu()`) is the system `NSMenu`; `MenuBar::from_model(..).native_on_macos(..)` gives a window a menu of its own. See [native-menu.md](native-menu.md) (on-device validation pending). `MenuBar::build` installs an `Rc<dyn MenubarDispatcher>` into [`WindowState`](../crates/teksilo-core/src/window/state.rs) on every platform so the framework can intercept **F10**, **`Alt+<letter>`**, and **bare-Alt-tap** *before* focus-based key dispatch, matching Win32's `WM_SYSKEYDOWN` semantics. Returns `MenubarAction::{OpenMenu, FocusTrigger, Intercept}`. An Alt tap counts when the window saw both the press and the release of Alt, with no other key between (`WindowState::note_alt_key_from_os`), so the release of an Alt held as the window took the focus (after Alt+F4 or Alt+Tab) is none. Mnemonic-derived chords NEVER enter `ShortcutRegistry`, by construction `ShortcutSettings` cannot list them, which is the correct behaviour (mnemonics are derived from labels, change with locale, and are not user-rebindable per Win32 / GNOME HIG).
 
   **macOS-specific behaviour**: the dispatcher's `Alt+<letter>` branch is compiled out on macOS because Option+letter is typing there (Option+E starts an accent, Option+F types ƒ) and the branch intercepts every Alt+letter even when no mnemonic matches, which would silently break accented and symbol input. The press itself reaches the app as the key the chord names (`Key::F`, text "ƒ"), so an `Alt+<letter>` *shortcut* does fire on macOS (see [shortcut-intent-action.md](shortcut-intent-action.md), "Option chords on macOS"). **F10**, **bare-Alt-tap → focus menubar**, and **bare-letter activation inside an open menu** all continue to work on macOS (none holds Option). Mnemonic underlines are also hidden on macOS via `cfg!(target_os = "macos")` in `MenuLabel::paint` so the UI doesn't promise a chord that won't fire. Use F10 + arrows + Enter for keyboard menu navigation, and the existing `Shortcut` system for Cmd+? accelerators.
-- [MenuList](../crates/teksilo-widgets/src/menu_list.rs), overlay menu panel; accepts arbitrary `impl Widget` children. `MenuSeparator` for inline rules. Full keyboard suite: ArrowUp/Down + wrap, `Home`/`End`, Enter/Space activates the focused item, ArrowRight opens submenus, ArrowLeft/Esc bubble. **Type-ahead** with 500 ms default reset (`.type_ahead_timeout(d)` override), ASCII case-fold, separators skipped. **In-menu mnemonic activation**: bare letter (no modifiers) inside an open menu activates the item whose `&`-marker matches; mnemonic wins over type-ahead when both could fire. **Surface**: `.inset(dp)` sets the gap between the surface and its rows (default 4 dp; the `max_visible_items` scroll cap follows it), and `.surface_style(style)` gives one list its own `PopoverStyle` ahead of the theme's popover slot (which a `ComboBox` dropdown shares).
-- [MenuItem](../crates/teksilo-widgets/src/menu_item.rs), keyboard-highlightable menu row with `for_shortcut(id)` for live-rebinding labels. **Modes** via builder methods:
+- [MenuList](../crates/teksilo-widgets-base/src/menu_list.rs), overlay menu panel; accepts arbitrary `impl Widget` children. `MenuSeparator` for inline rules. Full keyboard suite: ArrowUp/Down + wrap, `Home`/`End`, Enter/Space activates the focused item, ArrowRight opens submenus, ArrowLeft/Esc bubble. **Type-ahead** with 500 ms default reset (`.type_ahead_timeout(d)` override), ASCII case-fold, separators skipped. **In-menu mnemonic activation**: bare letter (no modifiers) inside an open menu activates the item whose `&`-marker matches; mnemonic wins over type-ahead when both could fire. **Surface**: `.inset(dp)` sets the gap between the surface and its rows (default 4 dp; the `max_visible_items` scroll cap follows it), and `.surface_style(style)` gives one list its own `PopoverStyle` ahead of the theme's popover slot (which a `ComboBox` dropdown shares).
+- [MenuItem](../crates/teksilo-widgets-base/src/menu_item.rs), keyboard-highlightable menu row with `for_shortcut(id)` for live-rebinding labels. **Modes** via builder methods:
   - `.checked(Signal<bool>)` → `Role::MenuItemCheckBox`, checkmark glyph in the leading slot, click flips the bound signal.
   - `.check_state(Signal<CheckState>)` → tri-state checkbox; click cycles Unchecked↔Checked (Indeterminate is external-source-only per Windows convention); rendered glyph: check / dash / spacer.
   - `.radio(value, Signal<usize>)` → `Role::MenuItemRadio`, filled-dot glyph when `selected == value`. Radio items in the same `MenuList` auto-group via `Signal::same` and announce "2 of N" via `push_to_radio_group`.
   - `.reflect_checked(..)` / `.reflect_radio(value, Signal<usize>)` → the same roles, glyphs and grouping, read-only: activation does not write the signal, so the item's `on_activate` changes the state through whatever owns it.
 
   All four (icon / check / tristate / radio) are mutually exclusive, a `debug_assert!` fires if both `.icon(...)` and a check/radio mode are set. AT state mirrors [`Checkbox`](../crates/teksilo-widgets/src/checkbox.rs) exactly: `set_toggled(bool)` for binary, `inner_mut().set_toggled(Toggled::Mixed)` for Indeterminate.
-- **Mnemonics** use the in-string Windows / Qt `&` convention: `&Save` underlines 'S' when Alt is held; `&&` produces a literal `&`. [`MenuLabel`](../crates/teksilo-widgets/src/menu_item/menu_label.rs) (private leaf widget) renders the underline via `canvas.draw_underline` gated on [`WindowState::alt_down`](../crates/teksilo-core/src/window/state.rs); the AT name strips the `&`, and the mnemonic letter is written to `inner_mut().set_access_key("S")` for Windows Narrator. Parser at [`mnemonic.rs`](../crates/teksilo-widgets/src/menu_item/mnemonic.rs).
-- **Safe-triangle submenu hover gate**: the mechanism lives in [`teksilo-core::overlay::safe_triangle`](../crates/teksilo-core/src/overlay/safe_triangle.rs), not in the widget, since both a sibling row's hover-switch and the overlay's own `PointerLeave` dismissal grace must honour the same region. The trigger arms the region from its hover-leave (`ctx.arm_overlay_safe_region(sub_id)`); sibling rows read it via `ctx.pointer_in_overlay_safe_region(content_id)`. The enclosing MenuList's [`SafeTriangleState`](../crates/teksilo-widgets/src/menu_list.rs) now tracks only *which* submenu is open. A sibling submenu trigger's hover-switch instead calls `ctx.show_overlay_after_replacing_siblings(...)`, which dismisses the open sibling only when the new submenu opens, so a pointer merely crossing the row costs nothing.
+- **Mnemonics** use the in-string Windows / Qt `&` convention: `&Save` underlines 'S' when Alt is held; `&&` produces a literal `&`. [`MenuLabel`](../crates/teksilo-widgets-base/src/menu_item/menu_label.rs) (private leaf widget) renders the underline via `canvas.draw_underline` gated on [`WindowState::alt_down`](../crates/teksilo-core/src/window/state.rs); the AT name strips the `&`, and the mnemonic letter is written to `inner_mut().set_access_key("S")` for Windows Narrator. Parser at [`mnemonic.rs`](../crates/teksilo-widgets-base/src/menu_item/mnemonic.rs).
+- **Safe-triangle submenu hover gate**: the mechanism lives in [`teksilo-core::overlay::safe_triangle`](../crates/teksilo-core/src/overlay/safe_triangle.rs), not in the widget, since both a sibling row's hover-switch and the overlay's own `PointerLeave` dismissal grace must honour the same region. The trigger arms the region from its hover-leave (`ctx.arm_overlay_safe_region(sub_id)`); sibling rows read it via `ctx.pointer_in_overlay_safe_region(content_id)`. The enclosing MenuList's [`SafeTriangleState`](../crates/teksilo-widgets-base/src/menu_list.rs) now tracks only *which* submenu is open. A sibling submenu trigger's hover-switch instead calls `ctx.show_overlay_after_replacing_siblings(...)`, which dismisses the open sibling only when the new submenu opens, so a pointer merely crossing the row costs nothing.
 
 ## Overlays and dialogs
 
 See [tooltips.md](tooltips.md) for the tooltip system.
 
-- [TooltipWidget](../crates/teksilo-widgets/src/tooltip.rs), plain, rich, or composite tooltips (three tiers, per-anchor mutual exclusion); sticky-on-dwell promotion to non-modal `Role::Dialog`; `TooltipRegistry` for app-wide reuse. Rich tier carries inline markup + shortcut chip + "more" disclosure; composite tier ([`CompositeTooltipWidget`](../crates/teksilo-widgets/src/tooltip/composite.rs)) hosts an arbitrary widget tree (CK3-style: tabbed sections, charts, progress bars).
+- [TooltipWidget](../crates/teksilo-widgets-base/src/tooltip.rs), plain, rich, or composite tooltips (three tiers, per-anchor mutual exclusion); sticky-on-dwell promotion to non-modal `Role::Dialog`; `TooltipRegistry` for app-wide reuse. Rich tier carries inline markup + shortcut chip + "more" disclosure; composite tier ([`CompositeTooltipWidget`](../crates/teksilo-widgets-base/src/tooltip/composite.rs)) hosts an arbitrary widget tree (CK3-style: tabbed sections, charts, progress bars).
 - [Popover](../crates/teksilo-widgets/src/popover_widget.rs), anchored overlay accepting arbitrary `impl Widget` content; configurable placement, dismissal, optional caret.
 - [CommandPalette](../crates/teksilo-widgets/src/command_palette.rs), type-to-run access to every registered command. Application-agnostic: its content is the tree's `ShortcutRegistry`, so a command becomes searchable just by registering it (bound to a keystroke or not); activating a row sends the same intent a menu row or chord would. `CommandPalette::new().present(ctx)` shows it near the top of the window, dismissed by Escape or an outside click; a command runs in whatever the palette was opened over.
 - [Dialog](../crates/teksilo-widgets/src/dialog.rs), modal dialog frame; `DialogContent` / `ModalContainer` for content + presentation.
@@ -220,7 +220,7 @@ See [tooltips.md](tooltips.md) for the tooltip system.
 - [NotificationLog](../crates/teksilo-widgets/src/notification/log.rs), archive UI: mark-all-read / clear toolbar + day-bucket section headers (Today / Yesterday / This week / Earlier) + replayable action buttons.
 - [NotificationCenterButton](../crates/teksilo-widgets/src/notification/center_button.rs), bell icon + live unread-count badge + popover containing a `NotificationLog`. Marks-all-read on popover open.
 - [NotificationLogDialog](../crates/teksilo-widgets/src/notification/log_dialog.rs), one-liner `::show(archive, ctx)` modal preset.
-- [Shadow](../crates/teksilo-widgets/src/shadow.rs), drop-shadow primitive used by elevated surfaces (`AttachedSide` for one-sided shadows).
+- [Shadow](../crates/teksilo-widgets-base/src/shadow.rs), drop-shadow primitive used by elevated surfaces (`AttachedSide` for one-sided shadows).
 
 ---
 
@@ -280,22 +280,22 @@ Shared infrastructure ([axis.rs](../crates/teksilo-charts/src/axis.rs), [legend.
 
 ---
 
-## Animation wrappers: `crates/teksilo-widgets/src/animations/`
+## Animation wrappers: `crates/teksilo-widgets-base/src/animations/`
 
 Wrappers that animate a child subtree without the caller managing scheduler state. See [animation.md](animation.md) for `Signal<f32>::animate_to` and the underlying scheduler.
 
-- [Fade](../crates/teksilo-widgets/src/animations/fade.rs), opacity tween 0↔1; layout-transparent.
-- [Pulse](../crates/teksilo-widgets/src/animations/pulse.rs), sine-driven looping opacity oscillation (recording-indicator pattern).
-- [Cycle](../crates/teksilo-widgets/src/animations/cycle.rs), cycles through children on a fixed period.
-- [Crossfade](../crates/teksilo-widgets/src/animations/crossfade.rs), keyed builder; old fades to new on key change.
-- [Collapse](../crates/teksilo-widgets/src/animations/collapse.rs), height-collapse tween used by Accordion and disclosure patterns.
-- [Unroll](../crates/teksilo-widgets/src/animations/unroll.rs), the horizontal sibling of `Collapse`: a width-unroll tween for side panels and inline reveals.
-- [SmoothSize](../crates/teksilo-widgets/src/animations/smooth_size.rs), auto-sizes to the child's intrinsic size and animates every change (`SmoothSizeAxes`).
-- [Slide](../crates/teksilo-widgets/src/animations/slide.rs), slides a child in/out from a chosen edge (`SlideEdge`); layout-stable.
-- [Shake](../crates/teksilo-widgets/src/animations/shake.rs), damped horizontal oscillation triggered by a `Signal<u32>` bump (invalid-input feedback).
-- [Scale](../crates/teksilo-widgets/src/animations/scale.rs), uniform 2D scale 0↔1 (`ScaleOrigin`); visual-only by default, optional layout-driving mode.
-- [Rotate](../crates/teksilo-widgets/src/animations/rotate.rs), rotates a child subtree by a `Prop<f32>` angle in radians.
-- [Blur](../crates/teksilo-widgets/src/animations/blur.rs), Gaussian-equivalent blur on the child subtree via dual-Kawase chain; sub-perceptual radii are zero-cost.
+- [Fade](../crates/teksilo-widgets-base/src/animations/fade.rs), opacity tween 0↔1; layout-transparent.
+- [Pulse](../crates/teksilo-widgets-base/src/animations/pulse.rs), sine-driven looping opacity oscillation (recording-indicator pattern).
+- [Cycle](../crates/teksilo-widgets-base/src/animations/cycle.rs), cycles through children on a fixed period.
+- [Crossfade](../crates/teksilo-widgets-base/src/animations/crossfade.rs), keyed builder; old fades to new on key change.
+- [Collapse](../crates/teksilo-widgets-base/src/animations/collapse.rs), height-collapse tween used by Accordion and disclosure patterns.
+- [Unroll](../crates/teksilo-widgets-base/src/animations/unroll.rs), the horizontal sibling of `Collapse`: a width-unroll tween for side panels and inline reveals.
+- [SmoothSize](../crates/teksilo-widgets-base/src/animations/smooth_size.rs), auto-sizes to the child's intrinsic size and animates every change (`SmoothSizeAxes`).
+- [Slide](../crates/teksilo-widgets-base/src/animations/slide.rs), slides a child in/out from a chosen edge (`SlideEdge`); layout-stable.
+- [Shake](../crates/teksilo-widgets-base/src/animations/shake.rs), damped horizontal oscillation triggered by a `Signal<u32>` bump (invalid-input feedback).
+- [Scale](../crates/teksilo-widgets-base/src/animations/scale.rs), uniform 2D scale 0↔1 (`ScaleOrigin`); visual-only by default, optional layout-driving mode.
+- [Rotate](../crates/teksilo-widgets-base/src/animations/rotate.rs), rotates a child subtree by a `Prop<f32>` angle in radians.
+- [Blur](../crates/teksilo-widgets-base/src/animations/blur.rs), Gaussian-equivalent blur on the child subtree via dual-Kawase chain; sub-perceptual radii are zero-cost.
 
 ---
 

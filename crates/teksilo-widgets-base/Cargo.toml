@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+[package]
+name = "teksilo-widgets-base"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "The base layer of Teksilo's widgets: layout and rendering primitives, scrolling, animations, surfaces, tooltips and menus. Use it through teksilo-widgets."
+documentation = "https://docs.rs/teksilo-widgets-base"
+readme = "README.md"
+keywords = ["gui", "widgets", "layout", "desktop", "components"]
+categories = ["gui"]
+
+[features]
+# Preview catalog impls: the `WidgetCatalog` implementations of this crate's
+# widgets, registered with `inventory` so the `teksilo-preview-ui` previewer
+# finds them at link time. Off by default; `teksilo-widgets/preview` turns it on.
+preview = ["dep:teksilo-preview", "dep:inventory"]
+
+[dependencies]
+teksilo-core = { workspace = true }
+teksilo-data = { workspace = true }
+teksilo-tokens = { workspace = true }
+teksilo-canvas = { workspace = true }
+teksilo-i18n = { workspace = true }
+# `native-menu` brings in the `NativeMenuHandle`/`NativeMenuSnapshot` surface
+# that `menu::native` mirrors a `MenuModel` into (a real NSMenu on macOS, a
+# no-op backend elsewhere); `icon_theme` is always there.
+teksilo-platform = { workspace = true, features = ["native-menu"] }
+teksilo-preview = { workspace = true, optional = true }
+# The registry of the sample row of actions the Card catalog entry shows in
+# its footer: the buttons are built by a crate above this one.
+inventory = { workspace = true, optional = true }
+# `open` powers rich-tooltip links that point at real URLs (http, https,
+# mailto, file paths): it spawns the OS default handler.
+open = { workspace = true }
+# Declared directly (not `workspace = true`) to set `default-features = false`:
+# which Noto fallback fonts ship is the application's call (see the same entry
+# in teksilo-widgets).
+teksilo-text = { path = "../teksilo-text", version = "0.30.3", default-features = false }
+
+[dev-dependencies]
+# The helpers the unit tests share. Versioned, so the packaged crate keeps the
+# edge and its unit tests still build from crates.io.
+teksilo-widgets-testkit = { workspace = true }
+proptest = { workspace = true }
+accesskit_consumer = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true

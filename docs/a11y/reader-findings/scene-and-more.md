@@ -149,7 +149,7 @@ A control that scrolls out of view and back is defunct to Orca, so focusing it a
   - `accesskit_consumer-0.39.0/src/filters.rs:64-86: a child of a clips_children parent whose box leaves the parent's (and whose neighbours' do too) is ExcludeSubtree`
   - `accesskit_atspi_common-0.20.0/src/adapter.rs:103-104: remove_node emits StateChanged(Defunct, true); add_node never clears it for the same id`
   - `sceneetc-animkit-20260925-154345-1585895 '(scene) focus Toggle content': 15:44:30.655150 EVENT MANAGER: object:state-changed:focused for [push button: 'Toggle content'] ... 15:44:30.676118 FOCUS MANAGER: Setting locus of focus to existing locus of focus (no SPEECH OUTPUT), 15:44:30.676348 EVENT MANAGER: Ignoring defunct object: [push button: 'Hover or hold me']`
-  - `crates/teksilo-widgets/src/scroll_area.rs:1305 is the only builder.inner_mut().set_clips_children() in teksilo-core/teksilo-widgets`
+  - `crates/teksilo-widgets-base/src/scroll_area.rs:1305 is the only builder.inner_mut().set_clips_children() in teksilo-core/teksilo-widgets`
 - **Reproduced:** 3 of 3 runs
 - **Verification:** confirmed. Reproduced: 3 of 3 runs
 - **Fix idea:** Teksilo cannot change the adapter. It could stop ScrollArea/SceneView publishing clips\_children to AT so off-screen content stays in the filtered tree, or mint a fresh NodeId for a node re-entering the filtered tree (as the K2 fix does for the announcer). Report the defunct-revival to AccessKit.
@@ -635,15 +635,15 @@ Collapsed and faded-out content is still read as present (animations-kit)
   - `pass2 sceneetc-animkit 'Collapse is collapsed at launch': found [label] 'Hidden content #1'`
   - `pass1 and pass2 sceneetc-animkit 'Space on Toggle Fade (fades the content out)': found [label] '  ●  Faded content — opacity tweens between 0 and 1.'`
   - `pass1 and pass2 verify-sceneetc-hidden-content 'the Slide banner, slid out and faded at launch': [label] '⚠  Banner — slides + fades.' states=['enabled', 'sensitive', 'showing', 'visible'] extents=[552, 756, 174, 15]`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/animations/collapse.rs:188-203; slide.rs:227-229; fade.rs:164-171; examples/animations\_kit/src/main.rs:102, 118 (compare crates/teksilo-widgets/src/accordion.rs:532-535)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/animations/collapse.rs:188-203; slide.rs:227-229; fade.rs:164-171; examples/animations\_kit/src/main.rs:102, 118 (compare crates/teksilo-widgets-base/src/accordion.rs:532-535)
 - **Evidence (`261a218f`):**
   - `[label] 'Hidden content #1' extents [24, 316, 23, 110] states ['enabled', 'sensitive', 'showing', 'visible'] (collapse_expanded = false)`
   - `FAIL  the tree holds no [*] 'Hidden content #1': found [label] 'Hidden content #1'`
   - `FAIL  the tree holds no [*] 'Faded content': found [label] '  ●  Faded content — opacity tweens between 0 and 1.'`
-  - `crates/teksilo-widgets/src/animations/collapse.rs:188-203: clips_children for paint, but accessibility() publishes nothing, so the clip never reaches AccessKit; its doc says the content is announced 'when expanded'`
-  - `crates/teksilo-widgets/src/animations/fade.rs:164-171 documents that faded content stays in AT; examples/animations_kit/src/main.rs:102, 118 do not pair visible_when`
+  - `crates/teksilo-widgets-base/src/animations/collapse.rs:188-203: clips_children for paint, but accessibility() publishes nothing, so the clip never reaches AccessKit; its doc says the content is announced 'when expanded'`
+  - `crates/teksilo-widgets-base/src/animations/fade.rs:164-171 documents that faded content stays in AT; examples/animations_kit/src/main.rs:102, 118 do not pair visible_when`
   - `verify-sceneetc-hidden-content-20260925-155001-1603608: [label] '⚠  Banner — slides + fades.' states=['enabled','sensitive','showing','visible'] extents=[552, 756, 174, 15] while slide_visible=false`
-  - `crates/teksilo-widgets/src/accordion.rs:532-535 (Accordion pairs visible_when with Collapse; standalone Collapse does not)`
+  - `crates/teksilo-widgets-base/src/accordion.rs:532-535 (Accordion pairs visible_when with Collapse; standalone Collapse does not)`
 - **Reproduced:** Collapse 4 of 4 runs; Fade 3 of 3 runs
 - **Verification:** confirmed. Reproduced: 3 of 3 runs (Collapse, Fade); 3 of 3 (Slide, verify-sceneetc-hidden-content)
 - **Fix idea:** Collapse should mark its child dormant or access-hidden when collapsed (as Accordion does with visible\_when). The example should pair Fade/Slide with visible\_when, as Fade's doc says.
@@ -842,13 +842,13 @@ A rotating Cycle puts remove/add/defunct on the bus every period while idle
   - `pass1 sceneetc-animkit 'idle beside the Cycle': +270.0 ms object:children-changed:add [panel] '' -> [label] 'Tip 2: press Cmd-K to search' / +271.5 ms object:children-changed:remove [panel] '' -> [label] 'Tip 1: hold Shift to multi-select' / +271.7 ms object:state-changed:defunct 1 [label] 'Tip 1: hold Shift to multi-select' ... 12 event(s) in 7.0 s`
   - `pass2 sceneetc-animkit 'idle beside the Cycle': 12 event(s) in 7.0 s, the same add/remove/defunct triple every 2 s; no Orca speech`
   - `pass1 and pass2 sceneetc-animkit 'idle at the top (spinners, sweep)': pass  at most 0 event(s) on the bus while idle`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/animations/cycle.rs:195-198
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/animations/cycle.rs:195-198
 - **Evidence (`261a218f`):**
   - `+1245.2 ms object:children-changed:add [panel] '' -> [label] 'Tip 1: hold Shift to multi-select'`
   - `+1245.7 ms object:children-changed:remove [panel] '' -> [label] 'Tip 3: drag the divider to resize'`
   - `+1246.0 ms object:state-changed:defunct 1 [label] 'Tip 3: drag the divider to resize'`
   - `9 event(s) in 7.0 s`
-  - `crates/teksilo-widgets/src/animations/cycle.rs (a Switcher driven by a frame tick)`
+  - `crates/teksilo-widgets-base/src/animations/cycle.rs (a Switcher driven by a frame tick)`
   - `sceneetc-animkit-20260925-153015-1492251: 15:31:06.429057 children-changed:add 'Tip 1', 15:31:06.429249 remove 'Tip 3', 15:31:06.429333 defunct 'Tip 3' ... 15:31:10.444424 add 'Tip 3' (same node back)`
 - **Reproduced:** 4 of 4 runs
 - **Verification:** confirmed. Reproduced: 3 of 3 runs
@@ -952,10 +952,10 @@ Blur's 'click-to-reveal sensitive content' is read out in full by a screen reade
   - `pass1 verify-sceneetc-hidden-content 'the Blur section's numbers, obscured at launch': [label] 'Account #: 1234-5678-9012-3456' states=['enabled', 'sensitive', 'showing', 'visible'] extents=[145, 700, 210, 15]; [label] 'CVV: 042  ·  Exp: 12/29' extents=[145, 717, 141, 15]`
   - `pass2 verify-sceneetc-hidden-content: the same two labels, same states and extents; tree also holds [label] 'Card balance: $42,851.07'`
   - `pass1 verify-sceneetc-hidden-content '(scene) Tab four times, to Reveal / Hide': +2462.2 ms ORCA SAYS: 'Reveal / Hide push button.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/animations/blur.rs:24-27, 158-164; examples/animations\_kit/src/main.rs:84-85, 360-395
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/animations/blur.rs:24-27, 158-164; examples/animations\_kit/src/main.rs:84-85, 360-395
 - **Evidence (`261a218f`):**
   - `verify-sceneetc-hidden-content-20260925-155001-1603608 (15:50:39): [label] 'Account #: 1234-5678-9012-3456' states=['enabled','sensitive','showing','visible'] extents=[145, 700, 210, 15]; [label] 'CVV: 042  ·  Exp: 12/29' extents=[145, 717, 141, 15]`
-  - `crates/teksilo-widgets/src/animations/blur.rs:24-27 (doc example 'Click-to-reveal sensitive content') and 158-164 (a11y-transparent, 'pair with visible_when')`
+  - `crates/teksilo-widgets-base/src/animations/blur.rs:24-27 (doc example 'Click-to-reveal sensitive content') and 158-164 (a11y-transparent, 'pair with visible_when')`
   - `examples/animations_kit/src/main.rs:84-85 (blur_obscured = true, radius 12 at launch), 360-395 (the caption says 'the numerics below are obscured until you Reveal')`
 - **Reproduced:** 3 of 3 runs (deterministic)
 - **Verification:** found by the verifier, which the sweep missed.
@@ -1034,10 +1034,10 @@ animations-kit: the Shake 'invalid input' demo says nothing to a reader
 - **Evidence (`c198e4d1`):**
   - `pass1 verify-sceneetc-hidden-content 'Space on Submit (shakes the 'incorrect password' field)': +48.8 ms ORCA SAYS: 'space' (no event on the bus)`
   - `pass2 verify-sceneetc-hidden-content 'Space on Submit (shakes the 'incorrect password' field)': +14.6 ms ORCA SAYS: 'space' (no event on the bus)`
-- **Where (`c198e4d1`):** examples/animations\_kit/src/main.rs:262-280; crates/teksilo-widgets/src/animations/shake.rs:25-30
+- **Where (`c198e4d1`):** examples/animations\_kit/src/main.rs:262-280; crates/teksilo-widgets-base/src/animations/shake.rs:25-30
 - **Evidence (`261a218f`):**
   - `verify-sceneetc-hidden-content (3 runs) 'Space on Submit': no event on the bus, Orca said nothing (3 of 3)`
-  - `crates/teksilo-widgets/src/animations/shake.rs:25-30 ('Pair with another a11y-friendly cue (red border, error text)')`
+  - `crates/teksilo-widgets-base/src/animations/shake.rs:25-30 ('Pair with another a11y-friendly cue (red border, error text)')`
   - `examples/animations_kit/src/main.rs:262-280`
 - **Reproduced:** 3 of 3 runs
 - **Verification:** found by the verifier, which the sweep missed.

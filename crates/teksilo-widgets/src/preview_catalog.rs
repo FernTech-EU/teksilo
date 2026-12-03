@@ -37,13 +37,27 @@
 //! `containers` and `dialogs`. `text` and `editors` have no entry. This file
 //! keeps the module list and the tests that look entries up across groups.
 
-mod base;
+// The base's entries are in `teksilo-widgets-base`; the groups below reach its
+// shared helpers under their old name, `super::base`.
+use teksilo_widgets_base::preview_catalog as base;
 mod collections;
 mod containers;
 mod controls;
 mod dialogs;
 mod fields;
 mod pickers;
+
+/// Keeps every group's catalog entries in a binary; see
+/// `teksilo_widgets_base::preview_catalog::__preview_anchor`. One anchor per
+/// group file, because each module can be its own object file.
+pub(crate) fn __preview_anchor() {
+    collections::__preview_anchor();
+    containers::__preview_anchor();
+    controls::__preview_anchor();
+    dialogs::__preview_anchor();
+    fields::__preview_anchor();
+    pickers::__preview_anchor();
+}
 
 #[cfg(all(test, feature = "preview"))]
 mod build_with_children_tests {

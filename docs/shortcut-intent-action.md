@@ -142,7 +142,7 @@ line edge, `⌘↑/↓` for the document, where Windows and Linux use `Ctrl+←/
 plus bare `Home`/`End`. No single "is the accelerator held?" flag can express
 that, so `RichTextEditor`, `CodeEditor` and every field built on
 `TextInputField` read their arrows through
-[`common::text_nav`](../crates/teksilo-widgets/src/common/text_nav.rs) instead.
+[`common::text_nav`](../crates/teksilo-widgets-base/src/common/text_nav.rs) instead.
 That is internal to the widgets; app-declared `Shortcut`s are unaffected.
 
 ---
@@ -291,7 +291,7 @@ fine for always-mounted widgets, `build()` runs immediately on
 insert. It's **not** fine when the widget lives behind a lazy
 boundary:
 
-- A [`Switcher`](../crates/teksilo-widgets/src/primitives/switcher.rs)
+- A [`Switcher`](../crates/teksilo-widgets-base/src/primitives/switcher.rs)
   arm that hasn't been selected yet (lazy mount: the page widget
   stays Boxed until first selection).
 - A subtree gated by a feature flag or a closed disclosure.

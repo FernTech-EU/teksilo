@@ -54,7 +54,7 @@ The custom-trigger popover ('Show popover') is not a Tab stop and cannot take fo
   - `tree-launch.txt: "[push button] 'Show popover'" has no {focusable} (compare "[push button] 'Show snackbar' {focusable}")`
   - `tabwalk Tab 2: "+12.7 ms object:state-changed:focused 1 [panel] ''" / ORCA SAYS 'panel.'; Tab 3: "object:state-changed:focused 1 [push button] 'Show snackbar'"`
   - `dialogs-popover 'AT-SPI grab_focus on the popover trigger': FAIL focus lands on [push button] 'Show popover' - "no focus change on the bus in this act" (2 of 2 runs)`
-  - `crates/teksilo-widgets/src/overlay_trigger.rs:205-239: on_activate is routed as on_tap/on_key onto the CHILD (ctx.apply_handlers(child_id, handlers) at :238), and nothing sets .focusable(true) on either node; Role::Button, the name and Click sit on the OverlayTrigger node itself (:291-306)`
+  - `crates/teksilo-widgets-base/src/overlay_trigger.rs:205-239: on_activate is routed as on_tap/on_key onto the CHILD (ctx.apply_handlers(child_id, handlers) at :238), and nothing sets .focusable(true) on either node; Role::Button, the name and Click sit on the OverlayTrigger node itself (:291-306)`
   - `crates/teksilo-widgets/src/popover_widget.rs:878-882: the custom-trigger path adds only has_popup/expanded/on_activate, so the Enter/Space on_key on the child can never fire because the child never gets focus`
   - `r1 dialogs-popover note: "the popover trigger at launch: states=['enabled', 'sensitive', 'showing', 'visible'] actions=[{'name': 'click'...}]"; tree-launch.txt "[push button] 'Show popover'" > "[panel] ''" (neither focusable) vs "[push button] 'Open dialog'" > "[panel] '' {focusable}"`
   - `r1/r2/r3 'Tab twice from the window': "+8.6 ms object:state-changed:focused 1 [combo box] 'Theme'", "+195.2 ms object:state-changed:focused 1 [panel] ''", "+272.0 ms ORCA SAYS: 'panel.'" (r1); r3 "+194.0 ms ... [panel] ''" / "+275.7 ms ORCA SAYS: 'panel.'"`
@@ -366,13 +366,13 @@ No disclosure state reaches Orca: 'Show details' never says collapsed or expande
   - `pass1 dialogs-could-not-open 'Space expands the details': +58.0 ms object:children-changed:add [panel] '' -> [label] 'Underlying OS error: EACCES (permission denied)\nopen("report.skrib", O_RDWR) → errno 13'; no ORCA SAYS; FAIL Orca says 'expanded'`
   - `pass1 and pass2 dialogs-adaptive-dialog 'Space opens the dialog': FAIL [push button] 'Adaptive modal window' has expanded - states=['enabled', 'focusable', 'sensitive', 'showing', 'visible']`
   - `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/accesskit_atspi_common-0.21.0/src/node.rs:301-389: state() inserts no Expandable or Expanded, and the crate has no has_popup mapping`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/accordion.rs:668-678 (sets expanded correctly); the loss is in accesskit\_atspi\_common-0.21.0/src/node.rs:301-389
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/accordion.rs:668-678 (sets expanded correctly); the loss is in accesskit\_atspi\_common-0.21.0/src/node.rs:301-389
 - **Evidence (`261a218f`):**
   - `'Tab from Retry wraps to the Show details toggle': "ORCA SAYS: 'Show details push button.'"; FAIL [push button] 'Show details' has expandable - "states=['enabled', 'focusable', 'focused', 'sensitive', 'showing', 'visible']" (2 of 2 runs)`
   - `'Space expands the details': only "+54.7 ms object:children-changed:add [panel] '' -> [label] 'Underlying OS error: EACCES (permission denied)\nopen(\"report.skrib\", O_RDWR) → errno 13'"; FAIL Orca says 'expanded'; no ORCA SAYS line in the act`
   - `dialogs-adaptive-dialog 'Space opens the dialog': FAIL [push button] 'Adaptive modal window' has expanded - "states=['enabled', 'focusable', 'sensitive', 'showing', 'visible']" (2 of 2 runs)`
   - `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/accesskit_atspi_common-0.20.0/src/node.rs:301-386 state() sets no Expandable/Expanded; grep finds no has_popup or expand mapping anywhere in accesskit_atspi_common-0.20.0`
-  - `crates/teksilo-widgets/src/accordion.rs:669-672 sets Role::Button + set_expanded`
+  - `crates/teksilo-widgets-base/src/accordion.rs:669-672 sets Role::Button + set_expanded`
   - `r2 'Tab from Retry wraps to the Show details toggle': "+67.7 ms ORCA SAYS: 'Show details push button.'"; FAIL [push button] 'Show details' has expandable`
   - `r2 'Space expands the details': "+64.5 ms object:children-changed:add [panel] '' -> [label] 'Underlying OS error: EACCES ...'" and no ORCA SAYS in the act`
 - **Reproduced:** yes: 2 of 2 runs each (deterministic)
@@ -455,11 +455,11 @@ The MessageBox's 'Show details' disclosure (every Accordion) publishes its conte
   - `pass1 dialogs-could-not-open tree-Space-expands-the-details.txt:36-39: "[push button] 'Show details' {focusable,focused} rel=['controller-for']" / "[landmark] 'Show details'" / "[panel] ''" / "[label] 'Underlying OS error: EACCES (permission denied)\nopen(\"report.skrib\", O_RDWR) → errno 13'"`
   - `pass1 dialogs-could-not-open tree-Space-opens-the-error-box.txt:36-38: collapsed, "[landmark] 'Show details'" > "[panel] ''" still hang under the button`
   - `pass1 dialogs-could-not-open 'Space opens the error box': pass [alert] 'Could not open file' is described by ['report.skrib could not be opened.', 'You may not have permission.'] (the details are not in the description)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/accordion.rs:668-697
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/accordion.rs:668-697
 - **Evidence (`261a218f`):**
   - `r2 dialogs-could-not-open tree-Space-expands-the-details.txt lines 36-39: "[push button] 'Show details' {focusable,focused} rel=['controller-for']" / "  [landmark] 'Show details'" / "    [panel] ''" / "      [label] 'Underlying OS error: EACCES (permission denied)\nopen(\"report.skrib\", O_RDWR) → errno 13'" (r1 identical); collapsed, the [landmark] > [panel] still hang under the button (tree-Tab-from-Retry...txt:36-38)`
   - `[alert] 'Could not open file' desc='report.skrib could not be opened.\nYou may not have permission.' (the details are not in the description)`
-  - `crates/teksilo-widgets/src/accordion.rs:668-678 (Role::Button, name, expanded, Click on the Accordion node; push_controlled(region)), :680-682 + :688-697 (children() = the root holding header AND region); module doc :13-19 says the HEADER is the button`
+  - `crates/teksilo-widgets-base/src/accordion.rs:668-678 (Role::Button, name, expanded, Click on the Accordion node; push_controlled(region)), :680-682 + :688-697 (children() = the root holding header AND region); module doc :13-19 says the HEADER is the button`
   - `/usr/lib/python3/dist-packages/orca/script_utilities.py:1505-1506 "if AXUtilities.is_button(root) or AXUtilities.is_combo_box(root): return [root]"`
 - **Reproduced:** yes: 2 of 2 runs (dialogs-could-not-open r1, r2). Deterministic structure.
 - **Verification:** found by the verifier, which the sweep missed.

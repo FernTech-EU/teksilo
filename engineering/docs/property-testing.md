@@ -51,7 +51,7 @@ never by convenience:
     struct's, regardless of the `pub` on the struct itself. Reading a `pub`
     keyword on the item is not sufficient to decide placement; check the
     declaring module's visibility too.
-  - [`crates/teksilo-widgets/src/primitives/column_flow.rs`](../../crates/teksilo-widgets/src/primitives/column_flow.rs):
+  - [`crates/teksilo-widgets-base/src/primitives/column_flow.rs`](../../crates/teksilo-widgets-base/src/primitives/column_flow.rs):
     `ColumnFlow` itself is public, but `balance_columns` — the pure function
     the suite actually targets — is `pub(crate)`.
 
@@ -436,7 +436,7 @@ being wrong.
 | `teksilo-theme-kde` | [`tests/repo/contrast.rs`](../../crates/teksilo-theme-kde/tests/repo/contrast.rs) |
 | `teksilo-data` | [`tests/it/prop_list_and_selection.rs`](../../crates/teksilo-data/tests/it/prop_list_and_selection.rs), [`tests/it/prop_tree_slice.rs`](../../crates/teksilo-data/tests/it/prop_tree_slice.rs), [`tests/it/prop_tree_checked.rs`](../../crates/teksilo-data/tests/it/prop_tree_checked.rs), [`tests/it/prop_sort_filter.rs`](../../crates/teksilo-data/tests/it/prop_sort_filter.rs) |
 | `teksilo-scene` | [`src/index.rs`](../../crates/teksilo-scene/src/index.rs) (`mod proptests`, inline), [`tests/it/prop_selection_modes.rs`](../../crates/teksilo-scene/tests/it/prop_selection_modes.rs) |
-| `teksilo-widgets` | [`src/common/row_offsets.rs`](../../crates/teksilo-widgets/src/common/row_offsets.rs), [`src/common/row_metrics.rs`](../../crates/teksilo-widgets/src/common/row_metrics.rs), [`src/primitives/column_flow.rs`](../../crates/teksilo-widgets/src/primitives/column_flow.rs), [`src/common/column_geometry.rs`](../../crates/teksilo-widgets/src/common/column_geometry.rs), [`src/splitter/distribute.rs`](../../crates/teksilo-widgets/src/splitter/distribute.rs) (all `mod proptests`, inline) |
+| `teksilo-widgets` | [`src/common/row_offsets.rs`](../../crates/teksilo-widgets/src/common/row_offsets.rs), [`src/common/row_metrics.rs`](../../crates/teksilo-widgets/src/common/row_metrics.rs), [`src/primitives/column_flow.rs`](../../crates/teksilo-widgets-base/src/primitives/column_flow.rs), [`src/common/column_geometry.rs`](../../crates/teksilo-widgets-base/src/common/column_geometry.rs), [`src/splitter/distribute.rs`](../../crates/teksilo-widgets/src/splitter/distribute.rs) (all `mod proptests`, inline) |
 
 Each file's own module doc states its case-count defaults, its
 `PROPTEST_CASES` override invocation, and — where relevant — the specific

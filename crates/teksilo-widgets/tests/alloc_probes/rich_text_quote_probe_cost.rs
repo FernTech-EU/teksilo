@@ -25,7 +25,7 @@ use teksilo_core::widget_tree::WidgetTree;
 use teksilo_text::text_document::{MoveMode, TextDocument};
 use teksilo_widgets::rich_text::RichTextEditor;
 
-use crate::counting_alloc;
+use teksilo_widgets_testkit::counting_alloc;
 
 /// Bytes allocated on this thread while `gesture` runs.
 fn work_of(gesture: impl FnOnce()) -> u64 {

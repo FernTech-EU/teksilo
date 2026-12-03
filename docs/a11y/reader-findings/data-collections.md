@@ -211,17 +211,17 @@ Row context menu (Shift+F10): focus stays on an unnamed menu container and arrow
   - `pass2 collections-listview-menu 'Shift+F10: the row's menu': +98.8 ms ORCA SAYS: 'menu.'; 'Down: to the first command': +78.3 ms ORCA SAYS: 'Move Down.'`
   - `pass1 fix-menus-context 'Down: Move to Bottom': +17.5 ms object:state-changed:focused 1 [menu item] 'Move to Bottom'; +58.9 ms ORCA SAYS: 'Move to Bottom.'`
   - `pass2 fix-menus-context 'Up: Move Down': +21.5 ms object:state-changed:focused 1 [menu item] 'Move Down'; +94.0 ms ORCA SAYS: 'Move Down.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:1121-1156 (Role::Menu, active\_descendant on the highlighted row), :595-602 (highlight bound at AccessibilityOnly); the highlight starts empty, so the menu opens with no active descendant
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:1121-1156 (Role::Menu, active\_descendant on the highlighted row), :595-602 (highlight bound at AccessibilityOnly); the highlight starts empty, so the menu opens with no active descendant
 - **Evidence (`261a218f`):**
   - `run collections-listview-menu-20260925-131509-2699481 '== Shift+F10': '+39.2 ms object:state-changed:focused 1 [menu] ''' ; '13:16:16.315680 SPEECH OUTPUT: 'menu.''`
   - `same run '== Down: to the first command': 'FAIL  focus lands on [menu item] 'Move Down'' / 'no focus change on the bus in this act' ; 'FAIL  Orca says 'Move Down''`
   - `tree after Down: '[menu] '' {focusable,focused}' > '[menu item] 'Move Down'' '[menu item] 'Move to Bottom'' (no item has focused or selected)`
   - `same run '== Enter on Move Down': '+43.4 ms object:announcement [<Error>] '' text='Moved to 2 of 200'' (the command did run)`
-  - `crates/teksilo-widgets/src/menu_list.rs:991-993 accessibility() sets Role::Menu only (no active_descendant); the keyboard highlight is a paint-only focused_index Signal (menu_list.rs:140-161, key arms at :745-800); KeyboardHighlightWrapper is a GenericContainer (:218-224)`
+  - `crates/teksilo-widgets-base/src/menu_list.rs:991-993 accessibility() sets Role::Menu only (no active_descendant); the keyboard highlight is a paint-only focused_index Signal (menu_list.rs:140-161, key arms at :745-800); KeyboardHighlightWrapper is a GenericContainer (:218-224)`
   - `verify-collections-menu-more-20260925-133812-3645182 '== Down, Down, Up in the menu' -> 'record: event counts' / '0 events: {}' and 'no object: event from [menu item] '*''; orca-debug.out '13:38:32.633274 - SPEECH OUTPUT: 'menu.''`
   - `same run '== Escape closes the menu': '+11.1 ms object:state-changed:focused 1 [list item] 'Item 1'', ORCA SAYS 'multi-select list box', 'Item 1.'`
   - `tree after Shift+F10: '[menu] '' {focusable,focused}' > '[menu item] 'Move Down'', '[menu item] 'Move to Bottom''`
-  - `git log -- crates/teksilo-widgets/src/menu_list.rs: no active_descendant in any menu module (grep over menu*.rs and menu/ returns nothing)`
+  - `git log -- crates/teksilo-widgets-base/src/menu_list.rs: no active_descendant in any menu module (grep over menu*.rs and menu/ returns nothing)`
 - **Reproduced:** 3 of 3 runs
 - **Verification:** confirmed. Reproduced: 3 of 3 runs of collections-listview-menu; 2 of 2 runs of verify-collections-menu-more (Down, Down, Up in the menu: zero events of any kind)
 - **Fix idea:** Publish the highlighted item as the menu's active\_descendant (bound at AccessibilityOnly to focused\_index) or move real focus to the item, and name the menu. Open a keyboard-invoked context menu with its first item highlighted, as GTK and Qt do.
@@ -626,11 +626,11 @@ The row context menu is an unnamed menu, and the reader is never told which comm
   - `pass1 verify-collections-menu-more 'Down, Down, Up in the menu': +21.2 ms object:state-changed:focused 1 [menu item] 'Move Down', +202.0 ms object:state-changed:focused 1 [menu item] 'Move to Bottom', +386.3 ms object:state-changed:focused 1 [menu item] 'Move Down'; +427.4 ms ORCA SAYS: 'Move Down.'`
   - `pass2 verify-collections-menu-more 'Down, Down, Up in the menu': +149.7 ms object:state-changed:focused 1 [menu item] 'Move Down'; +1008.3 ms ORCA SAYS: 'Move Down.'`
   - `pass2 verify-collections-menu-more 'Shift+F10 again': +93.1 ms object:state-changed:focused 1 [menu] ''; +519.2 ms ORCA SAYS: 'menu.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:1121-1156 (the menu is named only through labelled\_by its opener, :1127-1129; a context menu has none)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:1121-1156 (the menu is named only through labelled\_by its opener, :1127-1129; a context menu has none)
 - **Evidence (`261a218f`):**
   - `verify-collections-menu-more-20260925-133812-3645182 '== Down, Down, Up in the menu' -> '0 events: {}'`
   - `same run orca-debug.out '13:38:32.633274 - SPEECH OUTPUT: 'menu.''; tree '[menu] '' {focusable,focused}'`
-  - `crates/teksilo-widgets/src/menu_list.rs:991-993 accessibility(): set_role(Role::Menu) only`
+  - `crates/teksilo-widgets-base/src/menu_list.rs:991-993 accessibility(): set_role(Role::Menu) only`
 - **Reproduced:** 2 of 2 runs of verify-collections-menu-more, and 3 of 3 of collections-listview-menu
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** As collections-05: publish the highlighted row as active\_descendant, bound at AccessibilityOnly, and name the row menu (for example after the row it acts on).

@@ -113,6 +113,9 @@ fn positive_scale(raw: &str) -> Result<f32, String> {
 }
 
 fn main() {
+    // The catalog is registered through `inventory`: keep every widget crate's
+    // entries in this binary, whichever mode runs.
+    teksilo_widgets::link_preview_catalog();
     let cli = Cli::parse();
 
     if let Some(out_dir) = cli.export_docs.clone() {
@@ -198,6 +201,37 @@ fn run_doc_export(cli: &Cli, out_dir: Option<PathBuf>) -> i32 {
 #[cfg(test)]
 mod tests {
     use teksilo_preview::{find_by_id, iter_entries};
+
+    /// Every stock catalog entry and documentation snippet is registered: the
+    /// widget crates each submit theirs through `inventory`, and a linker
+    /// leaves out a crate's object files that nothing references, which
+    /// `link_preview_catalog` prevents. Counted per crate, so a crate whose
+    /// whole catalog is lost is named.
+    #[test]
+    fn every_widget_crate_registers_its_whole_catalog() {
+        use std::collections::BTreeMap;
+        teksilo_widgets::link_preview_catalog();
+        fn crate_of(file: &str) -> &str {
+            file.split('/').nth(1).unwrap_or(file)
+        }
+        let mut entries: BTreeMap<&str, usize> = BTreeMap::new();
+        for entry in iter_entries() {
+            *entries.entry(crate_of(entry.source().file)).or_default() += 1;
+        }
+        let mut snippets: BTreeMap<&str, usize> = BTreeMap::new();
+        for snippet in teksilo_preview::iter_doc_snippets() {
+            *snippets.entry(crate_of(snippet.source_file)).or_default() += 1;
+        }
+        let expected_entries =
+            BTreeMap::from([("teksilo-widgets", 40), ("teksilo-widgets-base", 17)]);
+        let expected_snippets =
+            BTreeMap::from([("teksilo-widgets", 33), ("teksilo-widgets-base", 16)]);
+        assert_eq!(entries, expected_entries, "catalog entries by source crate");
+        assert_eq!(
+            snippets, expected_snippets,
+            "documentation snippets by source crate"
+        );
+    }
 
     #[test]
     fn registry_contains_button() {

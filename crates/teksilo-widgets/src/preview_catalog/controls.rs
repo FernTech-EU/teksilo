@@ -974,3 +974,22 @@ impl WidgetCatalog for SplitButton {
     }
 }
 register_widget_catalog_at!("crates/teksilo-widgets/src/split_button.rs", SplitButton);
+
+// The Card entry (in teksilo-widgets-base) shows these buttons in its footer:
+// the base cannot build a `Button`, which belongs to this group's crate.
+inventory::submit! {
+    super::base::SampleActions(|| {
+        vec![
+            Box::new(Button::new(lit!("Cancel")).variant(ButtonVariant::Plain)),
+            Box::new(Button::new(lit!("Save")).variant(ButtonVariant::Filled)),
+        ]
+    })
+}
+
+/// Keeps this group's catalog entries in a binary: called through
+/// `teksilo_widgets::link_preview_catalog` (see
+/// `teksilo_widgets_base::preview_catalog::__preview_anchor`).
+#[inline(never)]
+pub(super) fn __preview_anchor() {
+    std::hint::black_box(());
+}

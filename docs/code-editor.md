@@ -131,7 +131,7 @@ is driven by injected configuration and is a single atomic undo step:
 Word-jump, the line edge and the document edge sit on different modifiers on
 macOS than they do elsewhere, and the difference is not a simple substitution,
 so the chords are read through
-[`common::text_nav`](../crates/teksilo-widgets/src/common/text_nav.rs) rather
+[`common::text_nav`](../crates/teksilo-widgets-base/src/common/text_nav.rs) rather
 than from an "is the accelerator held?" flag:
 
 | motion | Windows / Linux | macOS |
@@ -202,7 +202,7 @@ side rather than collapsing it. Two details of the drag are worth knowing:
   onto the *next* line.
 * Dragging into the viewport's edge band **auto-scrolls**, so a selection can
   grow past the visible text. The band is the shared
-  [`common::drag_autoscroll`](../crates/teksilo-widgets/src/common/drag_autoscroll.rs)
+  [`common::drag_autoscroll`](../crates/teksilo-widgets-base/src/common/drag_autoscroll.rs)
   one every dragging view uses, which for a finger is 64 dp. It scrolls as the
   contact *moves* through the band; a finger held perfectly still there does not
   keep scrolling.

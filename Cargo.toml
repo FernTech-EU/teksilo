@@ -192,6 +192,7 @@ teksilo-telemetry = { path = "crates/teksilo-telemetry", version = "0.30.3" }
 teksilo-analytics-plausible = { path = "crates/teksilo-analytics-plausible", version = "0.30.3" }
 teksilo-analytics-otlp = { path = "crates/teksilo-analytics-otlp", version = "0.30.3" }
 teksilo-widgets = { path = "crates/teksilo-widgets", version = "0.30.3" }
+teksilo-widgets-base = { path = "crates/teksilo-widgets-base", version = "0.30.3" }
 teksilo-charts = { path = "crates/teksilo-charts", version = "0.30.3" }
 teksilo-scene = { path = "crates/teksilo-scene", version = "0.30.3" }
 teksilo-i18n = { path = "crates/teksilo-i18n", version = "0.30.3" }
