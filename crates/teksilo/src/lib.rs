@@ -230,6 +230,7 @@ pub mod prelude {
 
     // The application menu: `ctx.set_application_menu(model)` from the
     // application tree's build.
+    #[cfg(feature = "widgets")]
     pub use teksilo_widgets::menu::ApplicationMenuExt;
 
     // Multi-window API

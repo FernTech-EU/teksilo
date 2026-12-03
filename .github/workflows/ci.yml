@@ -145,6 +145,12 @@ jobs:
       - name: Test
         run: cargo test --workspace
 
+      # Every feature of the umbrella crate is optional, and nothing in the
+      # workspace builds it with none: a re-export that names an optional
+      # crate without its feature gate compiles everywhere else.
+      - name: Check teksilo (--no-default-features)
+        run: cargo check -p teksilo --no-default-features
+
       # teksilo-theme-kde's two font features are off by default and nothing
       # in the workspace turns them on, so the workspace steps above build and
       # test only the build without them. `bundled-fonts` embeds the faces and

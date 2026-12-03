@@ -67,6 +67,12 @@ by crate for clarity, not because crates version independently.
 
 ### Fixed
 
+#### Umbrella crate
+
+- **`teksilo` builds again with `--no-default-features`.** The prelude named
+  `ApplicationMenuExt` without the `widgets` feature, so the crate did not
+  compile when that feature was off.
+
 #### Previewer
 
 - **The previewer starts on the first widget its navigator lists.** With no
