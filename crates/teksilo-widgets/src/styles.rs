@@ -65,11 +65,18 @@ pub use teksilo_widgets_fields::styles::{
 };
 #[doc(inline)]
 pub use teksilo_widgets_fields::styles::{recipe_search_field_style, recipe_spin_box_style};
+// The recipes of `teksilo-widgets-pickers`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_pickers::styles::{
+    CalendarRecipe, ColorPickerRecipe, DateEditRecipe, RecipeCalendarStyle, RecipeColorPickerStyle,
+    RecipeDateEditStyle,
+};
+#[doc(inline)]
+pub use teksilo_widgets_pickers::styles::{
+    recipe_calendar_style, recipe_color_picker_style, recipe_date_edit_style,
+};
 
-pub mod recipe_calendar_style;
-pub mod recipe_color_picker_style;
 pub mod recipe_combo_box_style;
-pub mod recipe_date_edit_style;
 pub mod recipe_grid_view_style;
 pub mod recipe_list_container_style;
 pub mod recipe_snackbar_style;
@@ -79,10 +86,7 @@ pub mod recipe_tab_style;
 pub mod recipe_table_style;
 pub mod recipe_toast_style;
 
-pub use recipe_calendar_style::{CalendarRecipe, RecipeCalendarStyle};
-pub use recipe_color_picker_style::{ColorPickerRecipe, RecipeColorPickerStyle};
 pub use recipe_combo_box_style::{ComboBoxRecipe, RecipeComboBoxStyle};
-pub use recipe_date_edit_style::{DateEditRecipe, RecipeDateEditStyle};
 pub use recipe_grid_view_style::RecipeGridViewStyle;
 pub use recipe_list_container_style::RecipeListContainerStyle;
 pub use recipe_snackbar_style::{RecipeSnackbarStyle, SnackbarRecipe};

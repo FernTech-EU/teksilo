@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 FernTech
 
-//! The catalog entries of the types that will belong to the
-//! `teksilo-widgets-pickers` crate (design: `WidgetCatalog` is foreign, so each
-//! impl must sit with its type).
+//! The catalog entries of the types of the `teksilo-widgets-pickers` crate
+//! (design: `WidgetCatalog` is foreign, so each impl must sit with its type).
+//!
+//! Not an API: the whole module is `#[doc(hidden)]` (used by teksilo-widgets).
 
-use super::base::scenario_for;
 use crate::color_edit::ColorEdit;
 use crate::color_picker::{ColorPicker, ColorPickerLayout};
 use crate::hex_color_input::HexColorInput;
@@ -15,6 +15,7 @@ use teksilo_preview::{
     KnobSpec, KnobValues, PreviewVariant, WidgetCatalog, register_widget_catalog_at,
 };
 use teksilo_tokens::Color;
+use teksilo_widgets_base::preview_catalog::scenario_for;
 
 // =========================================================================
 // Color picker family (HexColorInput, ColorPicker, ColorEdit)
@@ -53,7 +54,7 @@ impl WidgetCatalog for HexColorInput {
     }
 }
 register_widget_catalog_at!(
-    "crates/teksilo-widgets/src/hex_color_input.rs",
+    "crates/teksilo-widgets-pickers/src/hex_color_input.rs",
     HexColorInput
 );
 
@@ -105,7 +106,10 @@ impl WidgetCatalog for ColorPicker {
         scenario_for::<Self>(variant)
     }
 }
-register_widget_catalog_at!("crates/teksilo-widgets/src/color_picker.rs", ColorPicker);
+register_widget_catalog_at!(
+    "crates/teksilo-widgets-pickers/src/color_picker.rs",
+    ColorPicker
+);
 
 impl WidgetCatalog for ColorEdit {
     fn id() -> &'static str {
@@ -150,12 +154,17 @@ impl WidgetCatalog for ColorEdit {
         scenario_for::<Self>(variant)
     }
 }
-register_widget_catalog_at!("crates/teksilo-widgets/src/color_edit.rs", ColorEdit);
+register_widget_catalog_at!(
+    "crates/teksilo-widgets-pickers/src/color_edit.rs",
+    ColorEdit
+);
 
 /// Keeps this group's catalog entries in a binary: called through
 /// `teksilo_widgets::link_preview_catalog` (see
 /// `teksilo_widgets_base::preview_catalog::__preview_anchor`).
+// Used by teksilo-widgets.
+#[doc(hidden)]
 #[inline(never)]
-pub(super) fn __preview_anchor() {
+pub fn __preview_anchor() {
     std::hint::black_box(());
 }

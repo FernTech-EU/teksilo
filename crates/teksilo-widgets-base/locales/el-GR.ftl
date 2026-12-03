@@ -45,3 +45,6 @@ shortcut-category-edit = Επεξεργασία
 shortcut-focus-next-region = Επόμενη περιοχή
 shortcut-focus-previous-region = Προηγούμενη περιοχή
 shortcut-category-navigation = Πλοήγηση
+
+messagebox-btn-ok = OK
+messagebox-btn-cancel = Άκυρο

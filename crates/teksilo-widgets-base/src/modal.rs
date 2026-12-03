@@ -414,3 +414,21 @@ impl Widget for ModalScrim {
         self.root_child_id.into_iter().collect()
     }
 }
+
+/// The label of a modal's OK button, "OK". The message box, the input dialog
+/// and the calendar dialog name their OK buttons with it, because this crate
+/// owns the message.
+// Used by teksilo-widgets and teksilo-widgets-pickers.
+#[doc(hidden)]
+pub fn ok_label() -> LocalizedString {
+    teksilo_i18n::tr_widget!(messagebox_btn_ok())
+}
+
+/// The label of a modal's Cancel button, "Cancel". The message box, the input
+/// dialog and the calendar dialog name their Cancel buttons with it, because
+/// this crate owns the message.
+// Used by teksilo-widgets and teksilo-widgets-pickers.
+#[doc(hidden)]
+pub fn cancel_label() -> LocalizedString {
+    teksilo_i18n::tr_widget!(messagebox_btn_cancel())
+}

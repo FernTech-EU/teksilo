@@ -70,7 +70,7 @@ fn the_value_is_the_day_in_full_in_the_users_language() {
     // the day in full, the way the locale writes it, not the ISO
     // "2026-05-02" it used to be. It follows a switch of language too.
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (mgr, mut tree) = speaking("en-US", crate::test_locales());
     let value = Signal::new(Some(Date::constant(2026, 5, 2)));
     let id = tree.add(DateEdit::new(value));
     laid_out(&mut tree);
@@ -469,7 +469,7 @@ fn the_popover_calendar_speaks_the_users_language() {
     // The popover is the shared `Calendar`. Opened on a French tree it used
     // to be "Calendar, mai 2026", valued "2026-05-02 (selected: 2026-05-02)".
     use teksilo_widgets_testkit::locale_switch_test::{speaking, spoken_grid};
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     let value = Signal::new(Some(Date::constant(2026, 5, 2)));
     let id = tree.add(DateEdit::new(value));
     laid_out(&mut tree);
@@ -500,7 +500,7 @@ fn opening_the_popover_says_the_calendar_once() {
     // (`speech_generator.py`, `_generateAncestors`, Orca 46.1).
     use teksilo_widgets_testkit::heard_test::{Heard, Listener};
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     let value = Signal::new(Some(Date::constant(2026, 5, 2)));
     let id = tree.add(DateEdit::new(value));
     laid_out(&mut tree);
@@ -528,7 +528,7 @@ fn a_reopened_calendar_speaks_as_it_did_the_first_time() {
     // lands where the first opening did.
     use teksilo_widgets_testkit::heard_test::{Heard, Listener};
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("en-US", crate::test_locales());
     let value = Signal::new(Some(Date::constant(2026, 5, 2)));
     let id = tree.add(DateEdit::new(value));
     laid_out(&mut tree);
@@ -577,7 +577,7 @@ fn english_date_edit() -> (
     Signal<Option<Date>>,
 ) {
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (mgr, mut tree) = speaking("en-US", crate::test_locales());
     let value = Signal::new(Some(Date::constant(2026, 5, 2)));
     let id = tree.add(DateEdit::new(value.clone()));
     laid_out(&mut tree);
@@ -698,7 +698,7 @@ fn a_date_typed_and_not_yet_committed_is_where_the_calendar_opens() {
     let edit = DateEdit::new(value.clone());
     let text = edit.text_signal.clone();
     let (_mgr, mut tree) =
-        teksilo_widgets_testkit::locale_switch_test::speaking("en-US", crate::framework_locales());
+        teksilo_widgets_testkit::locale_switch_test::speaking("en-US", crate::test_locales());
     let id = tree.add(edit);
     laid_out(&mut tree);
     focus_field(&mut tree, id);
@@ -737,7 +737,7 @@ fn the_field_focus_lands_on_is_named() {
         ),
     ] {
         use teksilo_widgets_testkit::locale_switch_test::speaking;
-        let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
+        let (_mgr, mut tree) = speaking("en-US", crate::test_locales());
         let value = Signal::new(Some(Date::constant(2026, 5, 2)));
         let id = tree.add(edit(DateEdit::new(value)));
         laid_out(&mut tree);
@@ -756,7 +756,7 @@ fn an_accessible_label_given_to_the_date_input_names_the_field() {
     use teksilo_core::widget_builder::WidgetBuilder;
     use teksilo_widgets_testkit::heard_test::{Heard, Listener};
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("en-US", crate::test_locales());
     let value = Signal::new(Some(Date::constant(2026, 5, 2)));
     let id = tree.add(DateEdit::new(value).access_label(lit!("Birthday")));
     laid_out(&mut tree);
@@ -812,7 +812,7 @@ fn opened_dialog() -> (
     Signal<Option<Date>>,
 ) {
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (mgr, mut tree) = speaking("en-US", crate::test_locales());
     let value = Signal::new(Some(Date::constant(2026, 5, 2)));
     let id = tree.add(DateEdit::new(value.clone()));
     laid_out(&mut tree);
@@ -1035,7 +1035,7 @@ fn ok_in_the_months_view_goes_in_and_writes_nothing() {
 #[test]
 fn the_trigger_closes_the_popup_it_opened() {
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("en-US", crate::test_locales());
     let value = Signal::new(Some(Date::constant(2026, 5, 2)));
     let id = tree.add(DateEdit::new(value.clone()));
     laid_out(&mut tree);
@@ -1066,7 +1066,7 @@ fn the_trigger_closes_the_popup_it_opened() {
 #[test]
 fn the_commit_is_said_in_french() {
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     let value = Signal::new(Some(Date::constant(2026, 5, 2)));
     let id = tree.add(DateEdit::new(value.clone()));
     laid_out(&mut tree);
@@ -1091,7 +1091,7 @@ fn in_a_modal_dialog_tab_stays_in_the_popup_and_cancel_closes_only_it() {
     use crate::primitives::VStack;
     use teksilo_core::overlay::{DismissBehavior, OverlayPlacement, OverlayRequest};
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("en-US", crate::test_locales());
     let opener = tree.add(crate::button::Button::new(lit!("Edit")));
     let value = Signal::new(Some(Date::constant(2026, 5, 2)));
     let id = tree.add(DateEdit::new(value.clone()));

@@ -143,7 +143,7 @@
 //! carrying the position as its **value**. A 2-D position has no ARIA
 //! role — there is no `slider2d` — and `numeric_value` holds one number
 //! where this control has four, so the reading is text, exactly as
-//! `HsvCanvas` (`teksilo-widgets/src/color_picker/hsv_canvas.rs`, the
+//! `HsvCanvas` (`teksilo-widgets-pickers/src/color_picker/hsv_canvas.rs`, the
 //! workspace's other 2-D picker) does it. It is deliberately not a property-less
 //! `Role::GenericContainer`: the walker prunes those, and a pruned node
 //! announces nothing.

@@ -40,6 +40,12 @@ pub use teksilo_widgets_controls::{
 pub use teksilo_widgets_fields::{
     file_picker_field, password_field, search_field, spin_box, text_input, text_scale_control,
 };
+// The modules of `teksilo-widgets-pickers`, at their paths of before the split.
+#[doc(inline)]
+pub use teksilo_widgets_pickers::{
+    calendar, color_edit, color_picker, date_edit, date_range_edit, date_time_edit,
+    hex_color_input, time_edit,
+};
 
 #[cfg(test)]
 pub(crate) mod a11y_container_naming;
@@ -49,16 +55,10 @@ mod a11y_field_errors;
 mod a11y_form_naming;
 pub(crate) mod a11y_label_invariant;
 pub(crate) mod a11y_reachability;
-pub mod calendar;
-pub mod color_edit;
-pub mod color_picker;
 pub mod combo_box;
 pub mod command_palette;
 pub mod common;
 pub(crate) mod data_views;
-pub mod date_edit;
-pub mod date_range_edit;
-pub mod date_time_edit;
 pub mod dialog;
 pub mod docking;
 pub use data_views::{ActivateOn, DragTransferMode, RowDragData, RowKeyboard, ViewId};
@@ -72,7 +72,6 @@ pub mod font_picker;
 pub mod grid_view;
 pub mod group_box;
 pub mod group_header;
-pub mod hex_color_input;
 pub mod input_dialog;
 pub mod language_switcher;
 pub(crate) mod list_item_a11y;
@@ -95,7 +94,6 @@ pub mod styles;
 pub mod tab_widget;
 pub mod table_view;
 pub mod theme_switcher;
-pub mod time_edit;
 pub mod title_bar;
 pub mod toast;
 pub mod tool_box;
@@ -123,14 +121,15 @@ pub fn link_preview_catalog() {
         teksilo_widgets_base::preview_catalog::__preview_anchor();
         teksilo_widgets_controls::preview_catalog::__preview_anchor();
         teksilo_widgets_fields::preview_catalog::__preview_anchor();
+        teksilo_widgets_pickers::preview_catalog::__preview_anchor();
         preview_catalog::__preview_anchor();
         doc_snippets::__preview_anchor();
     }
 }
 
 // `doc(no_inline)` on the flat names of items defined in teksilo-widgets-base,
-// teksilo-widgets-text, teksilo-widgets-editors, teksilo-widgets-controls and
-// teksilo-widgets-fields:
+// teksilo-widgets-text, teksilo-widgets-editors, teksilo-widgets-controls,
+// teksilo-widgets-fields and teksilo-widgets-pickers:
 // rustdoc would otherwise give each a page of its own here, since it inlines
 // an item of another crate, where before the split they were listed as
 // re-exports of their module's page, which `doc(inline)` above keeps here.
@@ -157,6 +156,7 @@ pub use breadcrumb::{Breadcrumb, BreadcrumbItem};
 pub use button::ButtonVariant;
 #[doc(no_inline)]
 pub use button::{Button, IconLocation};
+#[doc(no_inline)]
 pub use calendar::{Calendar, DateRange, WeekNumberDisplay};
 #[doc(no_inline)]
 pub use card::Card;
@@ -167,8 +167,11 @@ pub use code_editor::{
     BracketPair, COMMON_BRACKETS, CodeConfig, CodeEditor, CodeEditorHandle, CompletionContext,
     CompletionItem, CompletionKind, IndentStyle, LogView, LogViewHandle, PlainTextEditor, TabKey,
 };
+#[doc(no_inline)]
 pub use color_edit::ColorEdit;
-pub use color_picker::{ColorPicker, ColorPickerLayout, ColorSwatch, DEFAULT_SWATCHES};
+pub use color_picker::ColorPickerLayout;
+#[doc(no_inline)]
+pub use color_picker::{ColorPicker, ColorSwatch, DEFAULT_SWATCHES};
 pub use combo_box::ComboBox;
 #[doc(no_inline)]
 pub use command_link_button::CommandLinkButton;
@@ -186,8 +189,11 @@ pub use editor_shortcuts::{CodeShortcut, FormatShortcut};
 // (a `SpinBox` is sized with `.width()` / `.width_chars()` / `.fill_width()`,
 // never by naming the enum), so the flat name can belong to this one
 // without ambiguity.
+#[doc(no_inline)]
 pub use date_edit::{DateEdit, WidthPolicy};
+#[doc(no_inline)]
 pub use date_range_edit::DateRangeEdit;
+#[doc(no_inline)]
 pub use date_time_edit::DateTimeEdit;
 pub use dialog::{Dialog, DialogContent};
 #[doc(no_inline)]
@@ -226,6 +232,7 @@ pub use grid_view::{
 };
 pub use group_box::GroupBox;
 pub use group_header::GroupHeader;
+#[doc(no_inline)]
 pub use hex_color_input::HexColorInput;
 pub use icon_button::IconButtonSize;
 #[doc(no_inline)]
@@ -351,6 +358,7 @@ pub use text_input::{TextInput, ValidationState};
 #[doc(no_inline)]
 pub use text_scale_control::TextScaleControl;
 pub use theme_switcher::ThemeSwitcher;
+#[doc(no_inline)]
 pub use time_edit::{SecondsMode, TimeEdit, TimeFormat};
 pub use title_bar::{DragRegion, ResizeStrip, TitleBar, WindowControls, WindowFrame};
 pub use toast::{
@@ -405,6 +413,7 @@ macro_rules! locale_sources {
                 member_source(teksilo_widgets_editors::LOCALES, $tag),
                 member_source(teksilo_widgets_controls::LOCALES, $tag),
                 member_source(teksilo_widgets_fields::LOCALES, $tag),
+                member_source(teksilo_widgets_pickers::LOCALES, $tag),
                 include_str!(concat!("../locales/", $tag, ".ftl")),
             ],
         )

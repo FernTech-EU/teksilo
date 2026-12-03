@@ -45,3 +45,6 @@ shortcut-category-edit = Úpravy
 shortcut-focus-next-region = Další oblast
 shortcut-focus-previous-region = Předchozí oblast
 shortcut-category-navigation = Navigace
+
+messagebox-btn-ok = OK
+messagebox-btn-cancel = Zrušit

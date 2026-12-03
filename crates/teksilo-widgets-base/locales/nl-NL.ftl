@@ -45,3 +45,6 @@ shortcut-category-edit = Bewerken
 shortcut-focus-next-region = Volgend gebied
 shortcut-focus-previous-region = Vorig gebied
 shortcut-category-navigation = Navigatie
+
+messagebox-btn-ok = OK
+messagebox-btn-cancel = Annuleren

@@ -55,8 +55,8 @@ DEFAULT_BRANCH = "main"
 BOOK_SRC = REPO_ROOT / "docs"
 _API_CRATES = (
     "teksilo-widgets", "teksilo-widgets-base", "teksilo-widgets-text", "teksilo-widgets-editors",
-    "teksilo-widgets-controls", "teksilo-widgets-fields", "teksilo-data", "teksilo-settings",
-    "teksilo-scene",
+    "teksilo-widgets-controls", "teksilo-widgets-fields", "teksilo-widgets-pickers", "teksilo-data",
+    "teksilo-settings", "teksilo-scene",
 )
 _DOCS_RS_RE = re.compile(
     r"^https://docs\.rs/(?:" + "|".join(re.escape(c) for c in _API_CRATES) + r")/latest/(.+)$"

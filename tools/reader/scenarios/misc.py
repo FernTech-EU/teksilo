@@ -9,7 +9,7 @@ act, what a reader should get; the report records what they got.
 
 Where each piece is produced:
 
-* **ColorPicker** (`crates/teksilo-widgets/src/color_picker.rs`): the root is a
+* **ColorPicker** (`crates/teksilo-widgets-pickers/src/color_picker.rs`): the root is a
   `Role::Group` named "Color picker" with `Live::Polite`, carrying "Color
   changed to #…" as its *value* (`accessibility`, ~l.813). The RGB / HSV
   spinners are bare `SpinBox`es beside a painted "R" / "G" / … `TextWidget`

@@ -329,8 +329,8 @@ change marks the tree at `BindingLevel::Rebuild`. It is not a fixed 24 dp.
 | `crates/teksilo-widgets-base/src/accordion.rs` | 466 | `MinSize::new(0.0, ACCORDION_FILL_HEADER_EXTENT)` | 30 | Target | scales with `target_size` — `accordion_fill_header_extent(&InputTokens)` |
 | `crates/teksilo-widgets-controls/src/checkbox.rs` | 408 | `MinSize::new(hit, hit)` from `CHECKBOX_BOX_HIT_AREA` | 24 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets-controls/src/command_link_button.rs` | 322 | `MinSize::new(0.0, COMMAND_LINK_BUTTON_MIN_HEIGHT)` | 64 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
-| `crates/teksilo-widgets/src/date_range_edit.rs` | 602 | `MinSize::new(0.0, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
-| `crates/teksilo-widgets/src/date_time_edit.rs` | 737 | `MinSize::new(0.0, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
+| `crates/teksilo-widgets-pickers/src/date_range_edit.rs` | 602 | `MinSize::new(0.0, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
+| `crates/teksilo-widgets-pickers/src/date_time_edit.rs` | 737 | `MinSize::new(0.0, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets/src/docking/panel.rs` | 989 | `MinSize::new(0.0, ACCORDION_FILL_HEADER_EXTENT)` | 30 | Target | scales with `target_size` — `accordion::accordion_fill_header_extent(&InputTokens)` |
 | `crates/teksilo-widgets-fields/src/password_field.rs` | 519 | `MinSize::new(24.0, 24.0)` (reveal toggle) | 24 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets-fields/src/password_field.rs` | 576 | `MinSize::new(min_w, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
@@ -460,20 +460,20 @@ Five recipes carry no dimension constant of their own:
 | `crates/teksilo-widgets-controls/src/styles/recipe_button_style.rs` | 43 | `BUTTON_BORDER_WIDTH` | `1.0` | Decoration | fixed — hairline stroke; scaling it thickens the design language |
 | `crates/teksilo-widgets-controls/src/styles/recipe_button_style.rs` | 44 | `BUTTON_ICON_SIZE` | `16.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
 | `crates/teksilo-widgets-controls/src/styles/recipe_button_style.rs` | 45 | `BUTTON_ICON_LABEL_GAP` | `4.0` | Spacing | scales with `spacing_factor` — `RecipeButtonStyle::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_calendar_style.rs` | 42 | `CALENDAR_OUTER_PADDING` | `8.0` | Spacing | scales with `spacing_factor` — `CalendarRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_calendar_style.rs` | 44 | `CALENDAR_SECTION_GAP` | `4.0` | Spacing | scales with `spacing_factor` — `CalendarRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_calendar_style.rs` | 46 | `CALENDAR_HEADER_HEIGHT` | `28.0` | Target | scales with `target_size` — `CalendarRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_calendar_style.rs` | 48 | `CALENDAR_WEEKDAY_ROW_HEIGHT` | `20.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/styles/recipe_calendar_style.rs` | 50 | `CALENDAR_CELL_SIZE` | `32.0` | Target | scales with `target_size` — `CalendarRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_calendar_style.rs` | 52 | `CALENDAR_CELL_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
-| `crates/teksilo-widgets/src/styles/recipe_calendar_style.rs` | 54 | `CALENDAR_CELL_GAP` | `0.0` | Spacing | scales with `spacing_factor` — `CalendarRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_calendar_style.rs` | 56 | `CALENDAR_TODAY_RING_WIDTH` | `1.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/styles/recipe_calendar_style.rs` | 58 | `CALENDAR_NAV_ICON_SIZE` | `12.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
-| `crates/teksilo-widgets/src/styles/recipe_calendar_style.rs` | 60 | `CALENDAR_WEEK_NUMBER_COLUMN_WIDTH` | `28.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/styles/recipe_calendar_style.rs` | 62 | `CALENDAR_NAV_ARROW_SIZE` | `24.0` | Target | scales with `target_size` — `CalendarRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_calendar_style.rs` | 64 | `CALENDAR_NAV_ARROW_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
-| `crates/teksilo-widgets/src/styles/recipe_calendar_style.rs` | 66 | `CALENDAR_HEADER_GAP` | `4.0` | Spacing | scales with `spacing_factor` — `CalendarRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_calendar_style.rs` | 68 | `CALENDAR_ZOOM_CELL_RADIUS` | `6.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_calendar_style.rs` | 42 | `CALENDAR_OUTER_PADDING` | `8.0` | Spacing | scales with `spacing_factor` — `CalendarRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_calendar_style.rs` | 44 | `CALENDAR_SECTION_GAP` | `4.0` | Spacing | scales with `spacing_factor` — `CalendarRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_calendar_style.rs` | 46 | `CALENDAR_HEADER_HEIGHT` | `28.0` | Target | scales with `target_size` — `CalendarRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_calendar_style.rs` | 48 | `CALENDAR_WEEKDAY_ROW_HEIGHT` | `20.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_calendar_style.rs` | 50 | `CALENDAR_CELL_SIZE` | `32.0` | Target | scales with `target_size` — `CalendarRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_calendar_style.rs` | 52 | `CALENDAR_CELL_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_calendar_style.rs` | 54 | `CALENDAR_CELL_GAP` | `0.0` | Spacing | scales with `spacing_factor` — `CalendarRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_calendar_style.rs` | 56 | `CALENDAR_TODAY_RING_WIDTH` | `1.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_calendar_style.rs` | 58 | `CALENDAR_NAV_ICON_SIZE` | `12.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_calendar_style.rs` | 60 | `CALENDAR_WEEK_NUMBER_COLUMN_WIDTH` | `28.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_calendar_style.rs` | 62 | `CALENDAR_NAV_ARROW_SIZE` | `24.0` | Target | scales with `target_size` — `CalendarRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_calendar_style.rs` | 64 | `CALENDAR_NAV_ARROW_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_calendar_style.rs` | 66 | `CALENDAR_HEADER_GAP` | `4.0` | Spacing | scales with `spacing_factor` — `CalendarRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_calendar_style.rs` | 68 | `CALENDAR_ZOOM_CELL_RADIUS` | `6.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
 | `crates/teksilo-widgets-base/src/styles/recipe_card_style.rs` | 32 | `CARD_PADDING` | `16.0` | Spacing | scales with `spacing_factor` — `CardRecipe::for_tokens` |
 | `crates/teksilo-widgets-base/src/styles/recipe_card_style.rs` | 33 | `CARD_CORNER_RADIUS` | `8.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
 | `crates/teksilo-widgets-base/src/styles/recipe_card_style.rs` | 34 | `CARD_BORDER_WIDTH` | `1.0` | Decoration | fixed — hairline stroke; scaling it thickens the design language |
@@ -482,37 +482,37 @@ Five recipes carry no dimension constant of their own:
 | `crates/teksilo-widgets-controls/src/styles/recipe_checkbox_style.rs` | 31 | `CHECKBOX_BOX_HIT_AREA` | `24.0` | Target | scales with `target_size` — `CheckboxRecipe::for_tokens` |
 | `crates/teksilo-widgets-controls/src/styles/recipe_checkbox_style.rs` | 32 | `CHECKBOX_LABEL_GAP` | `6.0` | Spacing | scales with `spacing_factor` — `CheckboxRecipe::for_tokens` |
 | `crates/teksilo-widgets-controls/src/styles/recipe_checkbox_style.rs` | 33 | `CHECKBOX_CORNER_RADIUS` | `3.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 27 | `CANVAS_WIDTH` | `224.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 28 | `CANVAS_HEIGHT` | `192.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 29 | `CANVAS_CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 32 | `STRIP_THICKNESS` | `14.0` | Grab | visual fixed at 14 dp — the thumb is the grab target, not the strip; hit via `target_regions` |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 33 | `STRIP_LENGTH` | `192.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 34 | `STRIP_CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 37 | `INDICATOR_RADIUS` | `7.0` | Grab | visual fixed; hit via `target_regions` on the HSV canvas indicator |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 38 | `INDICATOR_OUTER_STROKE_WIDTH` | `1.5` | Decoration | fixed — hairline stroke; scaling it thickens the design language |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 39 | `INDICATOR_INNER_STROKE_WIDTH` | `1.0` | Decoration | fixed — hairline stroke; scaling it thickens the design language |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 44 | `STRIP_THUMB_WIDTH` | `18.0` | Grab | visual fixed; hit via `target_regions` (24 dp, 44 at Touch) |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 45 | `STRIP_THUMB_HEIGHT` | `8.0` | Grab | visual fixed; hit via `target_regions` (24 dp, 44 at Touch) |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 46 | `STRIP_THUMB_CORNER_RADIUS` | `2.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 49 | `PADDING` | `12.0` | Spacing | scales with `spacing_factor` — `ColorPickerRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 50 | `GAP` | `10.0` | Spacing | scales with `spacing_factor` — `ColorPickerRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 53 | `SWATCH_SIZE` | `22.0` | Target | visual fixed at 22 dp (below the floor); coarse hit via `hit_outset` |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 54 | `SWATCH_SPACING` | `6.0` | Spacing | scales with `spacing_factor` — `ColorPickerRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 55 | `SWATCH_CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 56 | `SWATCH_SELECTED_STROKE_WIDTH` | `2.0` | Decoration | fixed — hairline stroke; scaling it thickens the design language |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 60 | `CHECKER_CELL` | `6.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 66 | `PREVIEW_WIDTH` | `64.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 67 | `PREVIEW_HEIGHT` | `28.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 68 | `PREVIEW_CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 71 | `SPINNER_FIELD_WIDTH` | `56.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_color_picker_style.rs` | 72 | `HEX_FIELD_WIDTH` | `96.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 27 | `CANVAS_WIDTH` | `224.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 28 | `CANVAS_HEIGHT` | `192.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 29 | `CANVAS_CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 32 | `STRIP_THICKNESS` | `14.0` | Grab | visual fixed at 14 dp — the thumb is the grab target, not the strip; hit via `target_regions` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 33 | `STRIP_LENGTH` | `192.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 34 | `STRIP_CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 37 | `INDICATOR_RADIUS` | `7.0` | Grab | visual fixed; hit via `target_regions` on the HSV canvas indicator |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 38 | `INDICATOR_OUTER_STROKE_WIDTH` | `1.5` | Decoration | fixed — hairline stroke; scaling it thickens the design language |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 39 | `INDICATOR_INNER_STROKE_WIDTH` | `1.0` | Decoration | fixed — hairline stroke; scaling it thickens the design language |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 44 | `STRIP_THUMB_WIDTH` | `18.0` | Grab | visual fixed; hit via `target_regions` (24 dp, 44 at Touch) |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 45 | `STRIP_THUMB_HEIGHT` | `8.0` | Grab | visual fixed; hit via `target_regions` (24 dp, 44 at Touch) |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 46 | `STRIP_THUMB_CORNER_RADIUS` | `2.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 49 | `PADDING` | `12.0` | Spacing | scales with `spacing_factor` — `ColorPickerRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 50 | `GAP` | `10.0` | Spacing | scales with `spacing_factor` — `ColorPickerRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 53 | `SWATCH_SIZE` | `22.0` | Target | visual fixed at 22 dp (below the floor); coarse hit via `hit_outset` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 54 | `SWATCH_SPACING` | `6.0` | Spacing | scales with `spacing_factor` — `ColorPickerRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 55 | `SWATCH_CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 56 | `SWATCH_SELECTED_STROKE_WIDTH` | `2.0` | Decoration | fixed — hairline stroke; scaling it thickens the design language |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 60 | `CHECKER_CELL` | `6.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 66 | `PREVIEW_WIDTH` | `64.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 67 | `PREVIEW_HEIGHT` | `28.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 68 | `PREVIEW_CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 71 | `SPINNER_FIELD_WIDTH` | `56.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_color_picker_style.rs` | 72 | `HEX_FIELD_WIDTH` | `96.0` | Target | scales with `target_size` — `ColorPickerRecipe::for_tokens` |
 | `crates/teksilo-widgets/src/styles/recipe_combo_box_style.rs` | 42 | `COMBO_BOX_HEIGHT` | `28.0` | Target | scales with `target_size` — `ComboBoxRecipe::for_tokens` |
 | `crates/teksilo-widgets/src/styles/recipe_combo_box_style.rs` | 43 | `COMBO_BOX_PADDING_HORIZONTAL` | `9.0` | Spacing | scales with `spacing_factor` — `ComboBoxRecipe::for_tokens` |
 | `crates/teksilo-widgets/src/styles/recipe_combo_box_style.rs` | 44 | `COMBO_BOX_ARROW_COLUMN_WIDTH` | `23.0` | Decoration | fixed — an in-node column inside the combo box's own target, not a target itself |
 | `crates/teksilo-widgets/src/styles/recipe_combo_box_style.rs` | 45 | `COMBO_BOX_CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
-| `crates/teksilo-widgets/src/styles/recipe_date_edit_style.rs` | 23 | `CALENDAR_BUTTON_WIDTH` | `24.0` | Target | scales with `target_size` — `DateEditRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_date_edit_style.rs` | 25 | `CALENDAR_ICON_SIZE` | `14.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
-| `crates/teksilo-widgets/src/styles/recipe_date_edit_style.rs` | 28 | `SEGMENT_GAP` | `1.0` | Spacing | scales with `spacing_factor` — `DateEditRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_date_edit_style.rs` | 23 | `CALENDAR_BUTTON_WIDTH` | `24.0` | Target | scales with `target_size` — `DateEditRecipe::for_tokens` |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_date_edit_style.rs` | 25 | `CALENDAR_ICON_SIZE` | `14.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
+| `crates/teksilo-widgets-pickers/src/styles/recipe_date_edit_style.rs` | 28 | `SEGMENT_GAP` | `1.0` | Spacing | scales with `spacing_factor` — `DateEditRecipe::for_tokens` |
 | `crates/teksilo-widgets-base/src/styles/recipe_dialog_style.rs` | 31 | `DIALOG_CONTENT_PADDING` | `24.0` | Spacing | scales with `spacing_factor` — `DialogRecipe::for_tokens` |
 | `crates/teksilo-widgets-base/src/styles/recipe_dialog_style.rs` | 32 | `DIALOG_MIN_WIDTH` | `280.0` | Target | scales with `target_size` — `DialogRecipe::for_tokens` |
 | `crates/teksilo-widgets-base/src/styles/recipe_dialog_style.rs` | 33 | `DIALOG_CORNER_RADIUS` | `8.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
@@ -762,7 +762,7 @@ from its *items* — `DockRailItemSize` resolves through `IconButtonRecipe`, whi
 | `crates/teksilo-widgets-base/src/animations/unroll.rs` | 57 | `ROLLED_UP_PROGRESS_EPSILON` | `0.005` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets-controls/src/breadcrumb.rs` | 60 | `FALLBACK_CHAR_WIDTH` | `8.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets-controls/src/breadcrumb.rs` | 61 | `FALLBACK_LINE_HEIGHT` | `16.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/calendar/zoom_grid.rs` | 41 | `CELL_SPACING` | `4.0` | Spacing | scales with `spacing_factor` — `cell_spacing(&InputTokens)` |
+| `crates/teksilo-widgets-pickers/src/calendar/zoom_grid.rs` | 41 | `CELL_SPACING` | `4.0` | Spacing | scales with `spacing_factor` — `cell_spacing(&InputTokens)` |
 | `crates/teksilo-widgets-editors/src/code_editor/gutter.rs` | 49 | `GUTTER_PAD_LEADING` | `8.0` | Spacing | scales with `spacing_factor` — `gutter_pad_leading(&InputTokens)` |
 | `crates/teksilo-widgets-editors/src/code_editor/gutter.rs` | 50 | `GUTTER_PAD_TRAILING` | `12.0` | Spacing | scales with `spacing_factor` — `gutter_pad_trailing(&InputTokens)` |
 | `crates/teksilo-widgets-editors/src/code_editor/log_stream.rs` | 66 | `FOLLOW_EPSILON` | `1.5` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |

@@ -181,7 +181,7 @@ fn the_field_focus_lands_on_is_named() {
         ),
     ];
     for (edit, name) in cases {
-        let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
+        let (_mgr, mut tree) = speaking("en-US", crate::test_locales());
         let value = Signal::new(Some(Time::new(14, 35, 0, 0).unwrap()));
         let id = tree.add_boxed(edit(TimeEdit::new(value)));
         let lay_out = |tree: &mut WidgetTree| {

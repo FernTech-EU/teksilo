@@ -66,7 +66,7 @@ fn the_value_is_the_day_and_time_in_the_users_language() {
     // fields are built in English and must speak French after a switch.
     use crate::time_edit::SecondsMode;
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (mgr, mut tree) = speaking("en-US", crate::test_locales());
     let hidden = tree.add(DateTimeEdit::new(Signal::new(Some(make_dt()))));
     let shown =
         tree.add(DateTimeEdit::new(Signal::new(Some(make_dt()))).seconds(SecondsMode::Editable));
@@ -223,7 +223,7 @@ fn the_popover_calendar_speaks_the_users_language() {
     // Opened on a French tree it used to be "Calendar, mai 2026", valued
     // "2026-05-02 (selected: 2026-05-02)".
     use teksilo_widgets_testkit::locale_switch_test::{speaking, spoken_grid};
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     tree.add(DateTimeEdit::new(Signal::new(Some(make_dt()))));
     let lay_out = |tree: &mut WidgetTree| {
         tree.layout(SizeProposal {
@@ -259,7 +259,7 @@ fn the_calendar_opens_on_the_date_the_date_part_holds() {
     use teksilo_core::event::{Key, Modifiers};
     use teksilo_widgets_testkit::heard_test::{Heard, Listener};
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("en-US", crate::test_locales());
     let value = Signal::new(Some(make_dt()));
     let id = tree.add(DateTimeEdit::new(value.clone()));
     let lay_out = |tree: &mut WidgetTree| {
@@ -312,7 +312,7 @@ fn each_part_is_an_entry_named_for_what_it_holds() {
     // the date and time semantics stay on the `DateTimeInput` around them.
     use teksilo_widgets_testkit::heard_test::Listener;
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("en-US", crate::test_locales());
     let id = tree.add(DateTimeEdit::new(Signal::new(Some(make_dt()))));
     let lay_out = |tree: &mut WidgetTree| {
         tree.layout(SizeProposal {
@@ -345,7 +345,7 @@ fn each_part_is_an_entry_named_for_what_it_holds() {
 fn ok_sets_the_date_keeps_the_time_and_says_both() {
     use teksilo_core::event::{Key, Modifiers};
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("en-US", crate::test_locales());
     let value = Signal::new(Some(make_dt()));
     let id = tree.add(DateTimeEdit::new(value.clone()));
     let lay_out = |tree: &mut WidgetTree| {

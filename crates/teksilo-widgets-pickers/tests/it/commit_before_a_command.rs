@@ -23,12 +23,17 @@ use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_i18n::lit;
 use teksilo_tokens::PointerKind;
-use teksilo_widgets::button::Button;
-use teksilo_widgets::common::datetime::{Date, Time};
-use teksilo_widgets::primitives::HStack;
-use teksilo_widgets::{
-    DateEdit, DateRange, DateRangeEdit, DateTimeEdit, HexColorInput, SpinBox, TextInput, TimeEdit,
-};
+use teksilo_widgets_base::primitives::HStack;
+use teksilo_widgets_controls::button::Button;
+use teksilo_widgets_fields::spin_box::SpinBox;
+use teksilo_widgets_fields::text_input::TextInput;
+use teksilo_widgets_pickers::calendar::DateRange;
+use teksilo_widgets_pickers::common::datetime::{Date, Time};
+use teksilo_widgets_pickers::date_edit::DateEdit;
+use teksilo_widgets_pickers::date_range_edit::DateRangeEdit;
+use teksilo_widgets_pickers::date_time_edit::DateTimeEdit;
+use teksilo_widgets_pickers::hex_color_input::HexColorInput;
+use teksilo_widgets_pickers::time_edit::TimeEdit;
 
 fn tick(tree: &mut WidgetTree) {
     tree.request_frame();

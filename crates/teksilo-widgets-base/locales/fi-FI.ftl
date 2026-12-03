@@ -46,3 +46,6 @@ shortcut-category-edit = Muokkaa
 shortcut-focus-next-region = Seuraava alue
 shortcut-focus-previous-region = Edellinen alue
 shortcut-category-navigation = Siirtyminen
+
+messagebox-btn-ok = OK
+messagebox-btn-cancel = Peruuta

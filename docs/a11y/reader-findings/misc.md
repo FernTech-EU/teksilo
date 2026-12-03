@@ -853,13 +853,13 @@ Framework accessibility strings hard-coded in English: the ColorPicker's saturat
 - **Now (`c198e4d1`):** The searchable ComboBox's field is now named by the combo box and its placeholder is a localized key, so that half is gone. The ColorPicker's saturation and brightness field is still English whatever the locale: its name, its value, its announcement and its four custom actions.
 - **Measured again:** read from source; verify-misc-color-fr 2 of 2 runs cannot show it, as the example supports only en-US
 - **Evidence (`c198e4d1`):**
-  - `source: crates/teksilo-widgets/src/color_picker/hsv_canvas.rs:97-100 lit!("Increase saturation") etc.; :238-242 ctx.announce(format!("Saturation {}%, brightness {}%", …)); :395-400 set_name(lit!("Saturation and brightness"))`
+  - `source: crates/teksilo-widgets-pickers/src/color_picker/hsv_canvas.rs:97-100 lit!("Increase saturation") etc.; :238-242 ctx.announce(format!("Saturation {}%, brightness {}%", …)); :395-400 set_name(lit!("Saturation and brightness"))`
   - `source: crates/teksilo-widgets/src/combo_box/panel.rs:646-647 .label(self.search_label.clone()).placeholder(teksilo_i18n::tr_widget!(a11y_builtin_search())); a11y-builtin-search is in all 23 locale files`
   - `pass1 verify-misc-color-fr 'Shift+Tab three times to the saturation × brightness field': ORCA SAYS: 'Saturation and brightness panel.'`
   - `pass1 verify-misc-color-fr 'Right arrow on it': ORCA SAYS: 'Saturation 78%, brightness 89%'`
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/color\_picker/hsv\_canvas.rs:97-100, 238-242, 395-400
 - **Evidence (`261a218f`):**
-  - `crates/teksilo-widgets/src/color_picker/hsv_canvas.rs:97-100 lit!("Increase saturation") etc.; :238-242 ctx.announce(format!("Saturation {}%, brightness {}%", …)); :395-400 set_name(lit!("Saturation and brightness")) and set_value(format!(…))`
+  - `crates/teksilo-widgets-pickers/src/color_picker/hsv_canvas.rs:97-100 lit!("Increase saturation") etc.; :238-242 ctx.announce(format!("Saturation {}%, brightness {}%", …)); :395-400 set_name(lit!("Saturation and brightness")) and set_value(format!(…))`
   - `crates/teksilo-widgets/src/combo_box/panel.rs:565 .placeholder(lit!("Search…")): that placeholder is the search entry's only accessible text (misc-22)`
   - `no key for either in crates/teksilo-widgets/locales/en-US.ftl (color-picker-saturation-label/-value-label exist but are for other uses)`
   - `measurement not possible here: verify-misc-color-fr (LANG=fr_FR.UTF-8) left every name English, because the example supports only en-US (I18nConfig's supported_locales defaults to [en-US], teksilo-i18n config.rs:66; manager.rs:162-176 only picks an OS locale that is supported)`

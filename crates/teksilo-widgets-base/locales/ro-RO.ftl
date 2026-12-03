@@ -46,3 +46,6 @@ shortcut-category-edit = Editare
 shortcut-focus-next-region = Regiunea următoare
 shortcut-focus-previous-region = Regiunea anterioară
 shortcut-category-navigation = Navigare
+
+messagebox-btn-ok = OK
+messagebox-btn-cancel = Anulare

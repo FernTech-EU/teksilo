@@ -278,8 +278,8 @@ impl StandardButton {
     /// catalog via `tr_widget!` so apps can override per-locale.
     pub fn default_label(self) -> LocalizedString {
         match self {
-            Self::Ok => teksilo_i18n::tr_widget!(messagebox_btn_ok()),
-            Self::Cancel => teksilo_i18n::tr_widget!(messagebox_btn_cancel()),
+            Self::Ok => crate::modal::ok_label(),
+            Self::Cancel => crate::modal::cancel_label(),
             Self::Close => teksilo_i18n::tr_widget!(messagebox_btn_close()),
             Self::Yes => teksilo_i18n::tr_widget!(messagebox_btn_yes()),
             Self::No => teksilo_i18n::tr_widget!(messagebox_btn_no()),

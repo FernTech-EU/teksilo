@@ -45,3 +45,6 @@ shortcut-category-edit = Düzenle
 shortcut-focus-next-region = Sonraki bölge
 shortcut-focus-previous-region = Önceki bölge
 shortcut-category-navigation = Gezinme
+
+messagebox-btn-ok = Tamam
+messagebox-btn-cancel = İptal

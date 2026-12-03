@@ -45,3 +45,6 @@ shortcut-category-edit = Édition
 shortcut-focus-next-region = Région suivante
 shortcut-focus-previous-region = Région précédente
 shortcut-category-navigation = Navigation
+
+messagebox-btn-ok = OK
+messagebox-btn-cancel = Annuler

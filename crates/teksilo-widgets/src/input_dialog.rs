@@ -251,12 +251,8 @@ struct InputDialogBody {
 
 impl InputDialogBody {
     fn new(dlg: InputDialog) -> Self {
-        let ok_label = dlg
-            .ok_label
-            .unwrap_or_else(|| teksilo_i18n::tr_widget!(messagebox_btn_ok()));
-        let cancel_label = dlg
-            .cancel_label
-            .unwrap_or_else(|| teksilo_i18n::tr_widget!(messagebox_btn_cancel()));
+        let ok_label = dlg.ok_label.unwrap_or_else(crate::modal::ok_label);
+        let cancel_label = dlg.cancel_label.unwrap_or_else(crate::modal::cancel_label);
         // Seeded from the default text, so a dialog that opens pre-filled with an
         // acceptable value has OK live immediately, and one that opens empty under a
         // reject-empty validator opens with OK already greyed.

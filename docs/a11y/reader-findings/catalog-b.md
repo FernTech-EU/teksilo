@@ -220,7 +220,7 @@ ColorPicker: the seven channel spin boxes (R, G, B, A, H, S, V) have no accessib
   - `color census first walk 'Tab 11..17': focus=[spin button] '' and orca-debug.out '13:10:18.157288 - SPEECH OUTPUT: '137 spin button.'', '13:10:26.237797 - SPEECH OUTPUT: '66 spin button.'' (color-channels)`
   - `color-channels 'Tab on to the R channel': 'FAIL  the spin box is named for its channel / focus on [spin button] '''`
   - `tree: '[label] 'R'' followed by '[spin button] '' {editable,focusable,selectable-text,single-line} value={'current': 136.0, ...'`
-  - `crates/teksilo-widgets/src/color_picker.rs:981-987 spinner_cell puts TextWidget::new(lit!(label)) beside the spinner, with no label or labelled_by on the SpinBox; color_picker.rs:862-979 build the SpinBoxes without .label()`
+  - `crates/teksilo-widgets-pickers/src/color_picker.rs:981-987 spinner_cell puts TextWidget::new(lit!(label)) beside the spinner, with no label or labelled_by on the SpinBox; color_picker.rs:862-979 build the SpinBoxes without .label()`
   - `the full names exist unused: crates/teksilo-widgets/locales/*.ftl color-picker-red-label, color-picker-green-label, color-picker-blue-label, color-picker-saturation-label, color-picker-value-label (grep finds no use in src)`
   - `a3/catalog-b-color-channels-20260925-133208-3310168 orca-debug.out: '13:32:42.361919 - SPEECH OUTPUT: '137 spin button.''`
   - `a3/catalog-b-color-fr-20260925-133212-3311510 tree: '[label] 'R'' then '[spin button] '' {editable,focusable,...} value={'current': 136.0, 'minimum': 0.0, 'maximum': 255.0 ...}'`
@@ -256,7 +256,7 @@ ColorPicker: a live region over the whole picker floods 27 names when it appears
   - `menus census 'Up to the Color tab': Orca said (all cut) 'Selected color', 'Swatch #F5F5F5', 'Swatch #0F0F0F', 'Hue', 'R', 'Color presets', ... 27 names, then 'Color page tab.'`
   - `color-fr 'activate Français': '+186.2 ms object:announcement [push button] 'Nuance #3685E3' text='Nuance #3685E3'', '+188.5 ms object:announcement [panel] 'Sélecteur de couleur' text='Sélecteur de couleur''`
   - `color-channels 'Enter in the swatch grid': text/value changes only ('+65.0 ms object:text-changed:insert [entry] 'Hex' text='F5D445''), no object:announcement, 'FAIL  Orca says one of ['Color changed', '#'] / Orca said nothing' (2 of 2 runs)`
-  - `crates/teksilo-widgets/src/color_picker.rs:813-832 set_role(Group), set_live(Live::Polite), set_value(color-picker-changed-announcement)`
+  - `crates/teksilo-widgets-pickers/src/color_picker.rs:813-832 set_role(Group), set_live(Live::Polite), set_value(color-picker-changed-announcement)`
   - `accesskit_consumer-0.39.0/src/node.rs:906-910 live() inherits from the parent; accesskit_atspi_common-0.20.0/src/adapter.rs:72-77 announces a live node's name on add`
   - `v2/catalog-b-color-fr-20260925-134232-3840378 orca-debug.out: '13:42:41.455054 - SPEECH OUTPUT: 'Nuance #3685E3'' … '13:42:41.680064 - SPEECH OUTPUT: 'Sélecteur de couleur'' … '13:42:41.736917 - SPEECH OUTPUT: 'Nuance #6BB359'' (15 utterances, no stop between them)`
   - `a1/catalog-b-color-channels-20260925-132612-2994108 'Enter in the swatch grid': '+31.6 ms object:text-changed:insert [entry] 'Hex' text='F5D445'' and the spin-button value changes, no object:announcement, 'FAIL Orca says one of ['Color changed', '#'] / Orca said nothing'`
@@ -289,7 +289,7 @@ ColorPicker swatch grid: arrows move an index nothing exposes, and Enter picks a
   - `color-channels 'Right in the swatch grid, 1' and '2': 'FAIL  a object:active-descendant-changed event from [*] '*' / no object:active-descendant-changed event from [*] '*'', 'Orca unheard: 'Swatch'' (2 of 2 runs)`
   - `'Enter in the swatch grid': '+65.0 ms object:text-changed:insert [entry] 'Hex' text='F5D445'' and 'Orca said nothing'`
   - `color census Tab stops: '[table] 'Color presets' | [push button] 'Swatch #E84D3D' | [push button] 'Swatch #F29933' | ...'`
-  - `crates/teksilo-widgets/src/color_picker/swatch_grid.rs:136-188 arrows only update focused_index ('Each ColorSwatch cell remains independently focusable via Tab', :36-38); swatch_grid.rs:221-225 accessibility() sets no active_descendant; color_picker/swatch.rs:204 .focusable(true) per swatch`
+  - `crates/teksilo-widgets-pickers/src/color_picker/swatch_grid.rs:136-188 arrows only update focused_index ('Each ColorSwatch cell remains independently focusable via Tab', :36-38); swatch_grid.rs:221-225 accessibility() sets no active_descendant; color_picker/swatch.rs:204 .focusable(true) per swatch`
   - `a2/catalog-b-color-channels-20260925-132807-3089040 'Right in the swatch grid, 1' and '2': no events at all; 'Enter in the swatch grid': Hex text 'F5D445' and Orca said nothing`
   - `c1/catalog-b-color-20260925-133721-3644770: first walk Tab 18 [table] 'Color presets', Tabs 19-30 each '[push button] 'Swatch #…''`
 - **Reproduced:** 2 of 2 color-channels runs; structural
@@ -321,7 +321,7 @@ Saturation/brightness area: its position is not exposed on AT-SPI, so focus read
   - `color-channels 'Tab to the saturation/brightness area': '13:10:01.903430 - SPEECH OUTPUT: 'Saturation and brightness panel.'' and 'FAIL  Orca says one of ['64%', '64 %', '64 percent']' (2 of 2 runs, and c5 color census)`
   - `'Right on the saturation/brightness area': '+199.1 ms object:announcement [status bar] 'Saturation 65%, brightness 73%' text='Saturation 65%, brightness 73%'' then '13:10:05.703101 - EVENT MANAGER: Ignoring defunct object: [DEAD]' (the announcer, path /org/a11y/atspi/accessible/0/18446744073709551616)`
   - `tree: '[panel] 'Saturation and brightness' ... actions=None ... value None text None'`
-  - `crates/teksilo-widgets/src/color_picker/hsv_canvas.rs:394-399 set_role(Group) + set_value(format!("Saturation {}%, brightness {}%")); accesskit_atspi_common-0.20.0/src/node.rs:37-43 name() uses value() only when label_comes_from_value`
+  - `crates/teksilo-widgets-pickers/src/color_picker/hsv_canvas.rs:394-399 set_role(Group) + set_value(format!("Saturation {}%, brightness {}%")); accesskit_atspi_common-0.20.0/src/node.rs:37-43 name() uses value() only when label_comes_from_value`
   - `a1/catalog-b-color-channels-20260925-132612-2994108 'Right on the saturation/brightness area': said 'Saturation 65%, brightness 73%' (first announcer message); a2 and a3: announcement on the bus, orca-dropped-defunct, said=[]`
   - `accesskit_atspi_common-0.20.0/src/node.rs:532-545 n_actions = 1 if clickable, name 'click' only`
 - **Reproduced:** 3 of 3 runs (color-channels x2, c5 color census)
@@ -354,7 +354,7 @@ Accessible names stay English in a French UI: chart names, 'Chart legend', the H
   - `color-fr tree after the switch: '[panel] 'Sélecteur de couleur'' > '[panel] 'Saturation and brightness'', '[slider] 'Hue'', '[slider] 'Opacity''; '[entry] 'Couleur de marque'' > '[entry] 'Brand color''; 'FAIL  the tree holds [slider] 'Teinte''`
   - `color-fr 'Right ... in French': Orca said 'Saturation 65%, brightness 73%'`
   - `crates/teksilo-charts/src/bar_chart.rs:783-786, line_chart.rs:774, pie_chart.rs:714 (format!("Bar chart: {} series, {} categories") etc.), legend.rs:639-640 set_name("Chart legend")`
-  - `crates/teksilo-widgets/src/color_picker/hsv_canvas.rs:238-242 and 394-399 (lit!("Saturation and brightness"), format!("Saturation {}%, brightness {}%")); color_picker.rs:534 and 546 .label(resolve_message_widget(...)) resolved once at build`
+  - `crates/teksilo-widgets-pickers/src/color_picker/hsv_canvas.rs:238-242 and 394-399 (lit!("Saturation and brightness"), format!("Saturation {}%, brightness {}%")); color_picker.rs:534 and 546 .label(resolve_message_widget(...)) resolved once at build`
   - `b2/catalog-b-charts-fr-20260925-133347-3417680 'Tab to the first chart, in French': Orca said 'Graphiques page tab.' then 'Bar chart: 3 series, 4 categories document frame.'`
   - `a3/catalog-b-color-fr-20260925-133212-3311510 tree: '[entry] 'Couleur de marque'' > '[entry] 'Brand color''; '[panel] 'Saturation and brightness''; '[slider] 'Hue''; '[slider] 'Opacity''; '[push button] 'Scroll tabs down' desc='Scroll tabs down''`
   - `b1 charts-fr tree: '[label] 'BarChart'', '[label] 'LineChart'' (example literals, still English)`
@@ -420,7 +420,7 @@ DateEdit and TimeEdit: Tab lands on an unnamed inner entry, so the reader hears 
   - `datetime census first walk: 'Tab 18 (Tab): focus=[entry] '' | said=['entry __/__/____']', 'Tab 20 (Tab): focus=[entry] '' | said=['entry __:__ __']', 'Tab 21 ... focus=[date editor] 'Date' | said=['Date date editor.']'`
   - `orca-debug.out (datetime-fields): '13:12:22.350764 - SPEECH OUTPUT: 'entry __/__/____'', '13:12:34.884106 - SPEECH OUTPUT: 'entry __:__ __''`
   - `tree: '[date editor] 'Date' {editable,focusable,...} attrs={'placeholder-text': 'Select a date'}' > '[entry] '' {editable,focusable,...} attrs={'placeholder-text': '__/__/____'}'`
-  - `crates/teksilo-widgets/src/date_edit.rs:1081-1111 names the DateInput wrapper; the inner TextInput, which takes focus, is left unnamed`
+  - `crates/teksilo-widgets-pickers/src/date_edit.rs:1081-1111 names the DateInput wrapper; the inner TextInput, which takes focus, is left unnamed`
   - `b2/catalog-b-datetime-fields-20260925-133344-3413888 orca-debug.out: '13:34:04.040779 - SPEECH OUTPUT: 'entry __/__/____''`
   - `c2/catalog-b-datetime-20260925-133926-3749370/tree-launch.txt:175-176 '[date editor] 'Date' … {'placeholder-text': 'Select a date'}' > '[entry] '' … {'placeholder-text': '__/__/____'}'`
 - **Reproduced:** 4 of 4 runs (c2 and c4 datetime censuses, datetime-fields); structural
@@ -570,7 +570,7 @@ Wrapped text fields announce twice: HexColorInput and SearchField nest a named e
   - `color census 'Tab 4': said=['Brand color entry #CC6633', 'Brand color entry #CC6633 selected.']; 'Tab 10': said=['Hex entry #8844BBFF', 'Hex entry #8844BBFF selected.']`
   - `text census 'Tab 7': focus=[entry] '' said=['entry', 'entry Type a fruit — Apple, Banana, …']`
   - `tree: '[entry] 'Brand color' {editable,selectable-text,single-line}' > '[entry] 'Brand color' {editable,focusable,...}'`
-  - `crates/teksilo-widgets/src/hex_color_input.rs:599-609 wrapper sets Role::TextInput + name + value; crates/teksilo-widgets-fields/src/search_field.rs:772-776 wrapper sets Role::SearchInput`
+  - `crates/teksilo-widgets-pickers/src/hex_color_input.rs:599-609 wrapper sets Role::TextInput + name + value; crates/teksilo-widgets-fields/src/search_field.rs:772-776 wrapper sets Role::SearchInput`
   - `c1/catalog-b-color-20260925-133721-3644770 first walk Tab 4: said=['Brand color entry #CC6633', 'Brand color entry #CC6633 selected.']`
   - `b2/catalog-b-text-fields-20260925-133350-3421224 'type 'ap' into the SearchField': '+41.1 ms object:children-changed:add [entry] '' -> [list box] ''' … 'FAIL Orca says one of ['Apple', 'Apricot', 'suggestion', 'result'] / Orca said nothing'`
 - **Reproduced:** 4 of 4 runs (c1, c5 color; c1, c4 text)
@@ -693,7 +693,7 @@ The colour of the ColorEdit trigger and of the picker's 'Selected color' well ne
 - **Evidence (`261a218f`):**
   - `color census 'Tab 5': said=['Theme accent push button.']; 'Tab 9': said=['Selected color push button.']`
   - `color-channels 'Tab to the ColorEdit': 'FAIL  Orca says one of ['55AADD', '#55']'`
-  - `crates/teksilo-widgets/src/color_edit.rs:457-467 ('App-supplied .label(...) replaces the entire visible text (and therefore the AT name)'); color_picker/swatch.rs:363-381 name + set_value(hex); accesskit_atspi_common-0.20.0/src/node.rs:37-43`
+  - `crates/teksilo-widgets-pickers/src/color_edit.rs:457-467 ('App-supplied .label(...) replaces the entire visible text (and therefore the AT name)'); color_picker/swatch.rs:363-381 name + set_value(hex); accesskit_atspi_common-0.20.0/src/node.rs:37-43`
   - `c1/catalog-b-color-20260925-133721-3644770: Tab 5 said=['Theme accent push button.'], Tab 9 said=['Selected color push button.']`
 - **Reproduced:** 3 of 3 runs
 - **Verification:** confirmed. Reproduced: 3 of 3 color-channels (a1, a2, a3); 1 of 1 color census
@@ -753,7 +753,7 @@ ColorEdit's popover is an unnamed dialog, and opening it replays the ColorPicker
   - `same run orca-debug.out: '13:35:29.483073 - SPEECH OUTPUT: 'Cancel'', '13:35:29.602196 - NULL SPEECH: stop', '13:35:29.602274 - SPEECH OUTPUT: 'dialog'', '13:35:29.602305 - SPEECH OUTPUT: 'Color picker panel.''`
   - `tree-Space-opens-its-popover.txt: '[dialog] '' {active}' > '[panel] 'Color picker' {focusable}' > … '[push button] 'Cancel'', '[push button] 'Done''`
   - `v2 (…-134223-3836388) '13:42:39.616147 - SPEECH OUTPUT: 'dialog''; v3 (…-134316-3864100) '13:43:32.569075 - SPEECH OUTPUT: 'dialog''`
-  - `crates/teksilo-widgets/src/color_edit.rs:475-478 PopoverButton::new(trigger).content(picker).placement(..).dismiss_behavior(..) with no surface_name; crates/teksilo-widgets-controls/src/popover_widget.rs:305-307 and 505-512 (surface_name 'Empty by default')`
+  - `crates/teksilo-widgets-pickers/src/color_edit.rs:475-478 PopoverButton::new(trigger).content(picker).placement(..).dismiss_behavior(..) with no surface_name; crates/teksilo-widgets-controls/src/popover_widget.rs:305-307 and 505-512 (surface_name 'Empty by default')`
 - **Reproduced:** 3 of 3 runs (v1, v2, v3)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Have ColorEdit pass its label (or 'Color picker') as the popover's surface\_name, or have PopoverButton label its dialog by the trigger (labelled\_by) whenever no name is given. Removing the live flag from the ColorPicker root (catalog-b-06) removes the flood here too.

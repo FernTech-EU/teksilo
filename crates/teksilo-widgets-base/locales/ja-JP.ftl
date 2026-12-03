@@ -45,3 +45,6 @@ shortcut-category-edit = 編集
 shortcut-focus-next-region = 次の領域
 shortcut-focus-previous-region = 前の領域
 shortcut-category-navigation = ナビゲーション
+
+messagebox-btn-ok = OK
+messagebox-btn-cancel = キャンセル

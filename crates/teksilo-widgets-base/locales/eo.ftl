@@ -43,3 +43,6 @@ shortcut-category-edit = Redakti
 shortcut-focus-next-region = Sekva regiono
 shortcut-focus-previous-region = Antaŭa regiono
 shortcut-category-navigation = Navigado
+
+messagebox-btn-ok = Bone
+messagebox-btn-cancel = Nuligi

@@ -746,11 +746,10 @@ impl Widget for Calendar {
                     Prop::Bound(anchor.map(move |a| enabled && a.is_some()))
                 }
             };
-            let cancel =
-                crate::button::Button::new(teksilo_i18n::tr_widget!(messagebox_btn_cancel()))
-                    .enabled(enabled)
-                    .on_activate_fn(move |ctx_evt| on_cancel(ctx_evt));
-            let ok = crate::button::Button::new(teksilo_i18n::tr_widget!(messagebox_btn_ok()))
+            let cancel = crate::button::Button::new(crate::modal::cancel_label())
+                .enabled(enabled)
+                .on_activate_fn(move |ctx_evt| on_cancel(ctx_evt));
+            let ok = crate::button::Button::new(crate::modal::ok_label())
                 .variant(crate::button::ButtonVariant::Filled)
                 .enabled(ok_enabled)
                 .on_activate_fn(move |ctx_evt| {

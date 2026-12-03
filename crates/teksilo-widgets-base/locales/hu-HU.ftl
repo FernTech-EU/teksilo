@@ -45,3 +45,6 @@ shortcut-category-edit = Szerkesztés
 shortcut-focus-next-region = Következő terület
 shortcut-focus-previous-region = Előző terület
 shortcut-category-navigation = Navigáció
+
+messagebox-btn-ok = OK
+messagebox-btn-cancel = Mégse

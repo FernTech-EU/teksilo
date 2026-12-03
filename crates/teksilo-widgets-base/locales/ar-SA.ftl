@@ -45,3 +45,6 @@ shortcut-category-edit = تحرير
 shortcut-focus-next-region = المنطقة التالية
 shortcut-focus-previous-region = المنطقة السابقة
 shortcut-category-navigation = التنقل
+
+messagebox-btn-ok = موافق
+messagebox-btn-cancel = إلغاء

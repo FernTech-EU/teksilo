@@ -76,7 +76,7 @@ use teksilo_widgets_testkit::heard_test::{Heard, Listener};
 fn focused_french_grid(
     calendar: Calendar,
 ) -> (Rc<teksilo_i18n::I18nManager>, WidgetTree, Listener) {
-    let (mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     let id = tree.add(calendar);
     lay_out(&mut tree);
     tree.focus(id);
@@ -164,7 +164,7 @@ fn every_day_is_in_the_platform_tree_week_by_week() {
     // everything under me". A screen reader could not read a single day, nor
     // find a header button that did not hold focus.
     use teksilo_core::accesskit::Role;
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     tree.add(twelfth_of_march());
     lay_out(&mut tree);
     let nodes = platform_tree_of_the_grid(&mut tree);
@@ -215,7 +215,7 @@ fn the_grid_names_a_day_only_while_it_holds_focus_in_the_day_view() {
     // focus itself, on a view no key a reader pressed was heard in.
     let calendar = twelfth_of_march();
     let mode = calendar.mode_signal();
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     let id = tree.add(calendar);
     lay_out(&mut tree);
     let platform_focus = |tree: &mut WidgetTree| -> (teksilo_core::accesskit::Role, String) {
@@ -485,7 +485,7 @@ fn a_day_has_nothing_under_it_a_screen_reader_would_read_instead() {
     // digit drawn in each day is kept out of the tree for that reason: in
     // it, "12" would be what Orca said for every day the cursor reached, in
     // place of "vendredi 12 mars 2027".
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     tree.add(twelfth_of_march());
     lay_out(&mut tree);
     fn walk(node: accesskit_consumer::NodeRef<'_>, days: &mut Vec<(String, Vec<String>)>) {
@@ -766,7 +766,7 @@ fn the_calendar_speaks_french_to_a_french_user() {
     // writes it. 1 March 2027 is a Monday, the first day of a French week,
     // so it opens the grid. The cursor opens on the selected day, which the
     // value says once, not as the cursor and then the selection.
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     let date = Signal::new(Some(Date::constant(2027, 3, 12)));
     tree.add(Calendar::single(date));
     lay_out(&mut tree);
@@ -795,7 +795,7 @@ fn the_calendar_speaks_french_to_a_french_user() {
 
 #[test]
 fn the_calendar_speaks_english_to_an_english_user() {
-    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("en-US", crate::test_locales());
     let date = Signal::new(Some(Date::constant(2027, 3, 12)));
     tree.add(Calendar::single(date));
     lay_out(&mut tree);
@@ -823,7 +823,7 @@ fn the_month_and_the_year_are_in_the_order_the_locale_writes_them() {
     // Japanese writes the year first. A title assembled as "<month> <year>"
     // from the translated month name gives "3月 2027"; the month and its
     // year come from ICU as one field set, in the locale's order.
-    let (_mgr, mut tree) = speaking("ja-JP", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("ja-JP", crate::test_locales());
     tree.add(Calendar::single(Signal::new(Some(Date::constant(
         2027, 3, 12,
     )))));
@@ -845,7 +845,7 @@ fn the_grid_is_named_on_the_calendar_it_is_laid_out_in() {
     // would be Esfand 1405, a month most of the days under it do not belong
     // to, and each cell would name a different day number from the one drawn
     // in it. The words stay English here: only the tree speaks Persian.
-    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("en-US", crate::test_locales());
     tree.set_locale("fa-IR".to_string());
     tree.add(Calendar::single(Signal::new(Some(Date::constant(
         2027, 3, 12,
@@ -871,7 +871,7 @@ fn the_first_of_the_month_is_an_ordinal_in_italian_and_romanian() {
         ("it-IT", "lunedì primo marzo 2027", "venerdì 12 marzo 2027"),
         ("ro-RO", "luni, întâi martie 2027", "vineri, 12 martie 2027"),
     ] {
-        let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
+        let (_mgr, mut tree) = speaking("en-US", crate::test_locales());
         tree.set_locale(tag.to_string());
         tree.add(twelfth_of_march());
         lay_out(&mut tree);
@@ -887,7 +887,7 @@ fn the_cursor_is_spoken_in_full_and_apart_from_the_selection() {
     // The value leads with the day under the keyboard cursor, the part that
     // changes as the user arrows, and keeps the selection after it.
     use teksilo_core::event::{Key, Modifiers, WidgetEvent};
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     let date = Signal::new(Some(Date::constant(2027, 3, 12)));
     let id = tree.add(Calendar::single(date));
     lay_out(&mut tree);
@@ -907,7 +907,7 @@ fn the_cursor_is_spoken_in_full_and_apart_from_the_selection() {
 
 #[test]
 fn an_empty_calendar_speaks_only_the_cursor() {
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     let calendar = Calendar::single(Signal::new(None));
     calendar
         .focused_date_signal()
@@ -925,7 +925,7 @@ fn an_empty_calendar_speaks_only_the_cursor() {
 fn a_range_is_spoken_in_words() {
     // The grid's value joins the two ends with words, where an en-dash
     // would be skipped by some screen readers.
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     let range = Signal::new(Some(DateRange::new(
         Date::constant(2027, 3, 1),
         Date::constant(2027, 3, 12),
@@ -965,7 +965,7 @@ fn the_range_status_line_follows_the_range_in_the_users_language() {
     // is read from the labels the footer draws. It follows the committed
     // range wherever the commit came from: here the application commits one
     // after the calendar is built, which no click on a cell ever saw.
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     let range = Signal::new(None);
     let root = tree.add(Calendar::range(range.clone()));
     lay_out(&mut tree);
@@ -990,7 +990,7 @@ fn the_range_status_line_follows_the_range_in_the_users_language() {
 
 #[test]
 fn the_decade_title_is_spoken_in_words() {
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     let calendar = Calendar::single(Signal::new(Some(Date::constant(2027, 3, 12))));
     calendar.mode_signal().set(CalendarMode::Years);
     tree.add(calendar);
@@ -1008,7 +1008,7 @@ fn a_language_switch_reaches_every_date_the_calendar_speaks() {
     // The dates are written when the calendar builds, and a switch rebuilds
     // it: the same widget, switched from English to French, must speak
     // French everywhere, not keep the English it was first built in.
-    let (mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (mgr, mut tree) = speaking("en-US", crate::test_locales());
     tree.add(Calendar::single(Signal::new(Some(Date::constant(
         2027, 3, 12,
     )))));
@@ -1618,7 +1618,7 @@ fn day_cell(
 #[test]
 fn a_calendar_built_disabled_works_once_enabled() {
     use teksilo_core::event::{Key, Modifiers, WidgetEvent};
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     let enabled = Signal::new(false);
     let date = Signal::new(Some(Date::constant(2027, 3, 12)));
     let calendar = Calendar::single(date.clone()).enabled(enabled.clone());
@@ -1674,7 +1674,7 @@ fn an_alt_press_of_t_is_not_today() {
 
 fn alt_t_then_t(key: Key) {
     use teksilo_core::event::WidgetEvent;
-    let (_mgr, mut tree) = speaking("fr-FR", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("fr-FR", crate::test_locales());
     let calendar = twelfth_of_march();
     let cursor = calendar.focused_date_signal();
     let id = tree.add(calendar);

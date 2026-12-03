@@ -45,3 +45,6 @@ shortcut-category-edit = עריכה
 shortcut-focus-next-region = האזור הבא
 shortcut-focus-previous-region = האזור הקודם
 shortcut-category-navigation = ניווט
+
+messagebox-btn-ok = אישור
+messagebox-btn-cancel = ביטול

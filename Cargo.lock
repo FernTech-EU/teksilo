@@ -12264,6 +12264,7 @@ dependencies = [
  "teksilo-widgets-controls",
  "teksilo-widgets-editors",
  "teksilo-widgets-fields",
+ "teksilo-widgets-pickers",
  "teksilo-widgets-testkit",
  "teksilo-widgets-text",
  "tempfile",
@@ -12340,6 +12341,25 @@ dependencies = [
  "teksilo-widgets-controls",
  "teksilo-widgets-testkit",
  "teksilo-widgets-text",
+]
+
+[[package]]
+name = "teksilo-widgets-pickers"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "jiff",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-i18n",
+ "teksilo-preview",
+ "teksilo-tokens",
+ "teksilo-widgets-base",
+ "teksilo-widgets-controls",
+ "teksilo-widgets-fields",
+ "teksilo-widgets-testkit",
+ "teksilo-widgets-text",
+ "thiserror 2.0.21",
 ]
 
 [[package]]

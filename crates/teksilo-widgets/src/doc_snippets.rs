@@ -100,7 +100,7 @@ doc_snippet!("crates/teksilo-widgets-fields/src/file_picker_field.rs", {
     )
 });
 
-doc_snippet!("crates/teksilo-widgets/src/date_edit.rs", {
+doc_snippet!("crates/teksilo-widgets-pickers/src/date_edit.rs", {
     Box::new(
         crate::primitives::MaxSize::width(190.0).child(DateEdit::new(Signal::new(Some(
             Date::constant(2026, 3, 14),
@@ -108,7 +108,7 @@ doc_snippet!("crates/teksilo-widgets/src/date_edit.rs", {
     )
 });
 
-doc_snippet!("crates/teksilo-widgets/src/time_edit.rs", {
+doc_snippet!("crates/teksilo-widgets-pickers/src/time_edit.rs", {
     Box::new(
         crate::primitives::MaxSize::width(130.0).child(TimeEdit::new(Signal::new(Some(
             Time::constant(9, 30, 0, 0),
@@ -116,7 +116,7 @@ doc_snippet!("crates/teksilo-widgets/src/time_edit.rs", {
     )
 });
 
-doc_snippet!("crates/teksilo-widgets/src/date_time_edit.rs", {
+doc_snippet!("crates/teksilo-widgets-pickers/src/date_time_edit.rs", {
     Box::new(
         crate::primitives::MaxSize::width(260.0).child(DateTimeEdit::new(Signal::new(Some(
             DateTime::constant(2026, 3, 14, 9, 30, 0, 0),
@@ -124,7 +124,7 @@ doc_snippet!("crates/teksilo-widgets/src/date_time_edit.rs", {
     )
 });
 
-doc_snippet!("crates/teksilo-widgets/src/date_range_edit.rs", {
+doc_snippet!("crates/teksilo-widgets-pickers/src/date_range_edit.rs", {
     Box::new(
         crate::primitives::MaxSize::width(300.0).child(DateRangeEdit::new(Signal::new(Some(
             crate::DateRange::new(Date::constant(2026, 3, 2), Date::constant(2026, 3, 14)),
@@ -133,7 +133,7 @@ doc_snippet!("crates/teksilo-widgets/src/date_range_edit.rs", {
 });
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/calendar.rs",
+    "crates/teksilo-widgets-pickers/src/calendar.rs",
     size = (280.0, 300.0),
     {
         Box::new(
@@ -238,20 +238,23 @@ doc_snippet!(
     }
 );
 
-doc_snippet!("crates/teksilo-widgets/src/color_picker/swatch.rs", {
-    Box::new(
-        HStack::new()
-            .spacing(8.0)
-            .child(
-                ColorSwatch::new(Color::from_hex("#3584E4"))
-                    .size(28.0)
-                    .selected(true),
-            )
-            .child(ColorSwatch::new(Color::from_hex("#2EC27E")).size(28.0))
-            .child(ColorSwatch::new(Color::from_hex("#F5C211")).size(28.0))
-            .child(ColorSwatch::new(Color::from_hex("#E01B24")).size(28.0)),
-    )
-});
+doc_snippet!(
+    "crates/teksilo-widgets-pickers/src/color_picker/swatch.rs",
+    {
+        Box::new(
+            HStack::new()
+                .spacing(8.0)
+                .child(
+                    ColorSwatch::new(Color::from_hex("#3584E4"))
+                        .size(28.0)
+                        .selected(true),
+                )
+                .child(ColorSwatch::new(Color::from_hex("#2EC27E")).size(28.0))
+                .child(ColorSwatch::new(Color::from_hex("#F5C211")).size(28.0))
+                .child(ColorSwatch::new(Color::from_hex("#E01B24")).size(28.0)),
+        )
+    }
+);
 
 // =========================================================================
 // Layout primitives — each shown with content that makes the rule visible
@@ -1223,7 +1226,7 @@ doc_snippet!("crates/teksilo-widgets-fields/src/search_field.rs", {
     )
 });
 
-doc_snippet!("crates/teksilo-widgets/src/hex_color_input.rs", {
+doc_snippet!("crates/teksilo-widgets-pickers/src/hex_color_input.rs", {
     Box::new(
         crate::primitives::MaxSize::width(200.0).child(crate::HexColorInput::new(Signal::new(
             Color::from_hex("#3584E4"),

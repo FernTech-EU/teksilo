@@ -12,7 +12,6 @@
 
 mod accumulator_plurals;
 mod aria_ordinal_conventions;
-mod commit_before_a_command;
 mod composite_touch;
 mod data_view_drag;
 mod data_view_selection;

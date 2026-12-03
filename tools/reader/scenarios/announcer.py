@@ -4,7 +4,7 @@
 """The framework's announcer, heard through a calendar's header arrows.
 
 A header arrow says where the calendar moved to, the new title, through the
-tree's announcer (`crates/teksilo-widgets/src/calendar/header.rs`, the
+tree's announcer (`crates/teksilo-widgets-pickers/src/calendar/header.rs`, the
 `announce` in `step_single`), while focus stays on the arrow. So pressing it
 twice is two messages from the announcer in a row, with no focus change to
 cut either: the plainest case of the announcer speaking, and the one the

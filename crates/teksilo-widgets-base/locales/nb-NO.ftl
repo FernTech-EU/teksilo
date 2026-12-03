@@ -45,3 +45,6 @@ shortcut-category-edit = Rediger
 shortcut-focus-next-region = Neste område
 shortcut-focus-previous-region = Forrige område
 shortcut-category-navigation = Navigasjon
+
+messagebox-btn-ok = OK
+messagebox-btn-cancel = Avbryt

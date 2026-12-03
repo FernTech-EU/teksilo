@@ -43,7 +43,6 @@ use teksilo_widgets_base::preview_catalog as base;
 mod collections;
 mod containers;
 mod dialogs;
-mod pickers;
 
 /// Keeps every group's catalog entries in a binary; see
 /// `teksilo_widgets_base::preview_catalog::__preview_anchor`. One anchor per
@@ -52,7 +51,6 @@ pub(crate) fn __preview_anchor() {
     collections::__preview_anchor();
     containers::__preview_anchor();
     dialogs::__preview_anchor();
-    pickers::__preview_anchor();
 }
 
 #[cfg(all(test, feature = "preview"))]

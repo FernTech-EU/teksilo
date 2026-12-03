@@ -45,3 +45,6 @@ shortcut-category-edit = 편집
 shortcut-focus-next-region = 다음 영역
 shortcut-focus-previous-region = 이전 영역
 shortcut-category-navigation = 탐색
+
+messagebox-btn-ok = 확인
+messagebox-btn-cancel = 취소

@@ -53,3 +53,10 @@ shortcut-focus-previous-region = Previous Region
 # The group the two region commands are listed under in the shortcut
 # settings and the command palette.
 shortcut-category-navigation = Navigation
+
+# The OK and Cancel labels of a modal's standard buttons: the message box's,
+# the input dialog's and the calendar dialog's, which read them through
+# modal::ok_label and modal::cancel_label. The ids keep their messagebox-
+# prefix.
+messagebox-btn-ok = OK
+messagebox-btn-cancel = Cancel

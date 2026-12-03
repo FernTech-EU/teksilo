@@ -69,6 +69,16 @@ by crate for clarity, not because crates version independently.
   `teksilo_widgets::SpinBox`, `teksilo_widgets::styles::RecipeSpinBoxStyle`),
   so an application changes nothing. Its `#[doc(hidden)]` items are shared
   with the other widget crates and are not an API.
+- **`teksilo-widgets-pickers`, the sixth crate split out of
+  `teksilo-widgets`.** It holds the value pickers: `Calendar`, `DateEdit`,
+  `TimeEdit`, `DateTimeEdit`, `DateRangeEdit`, `ColorPicker`, `ColorEdit` and
+  `HexColorInput`, the date and time types of `common::datetime`, and their
+  styles. `teksilo-widgets` re-exports it at the same paths
+  (`teksilo_widgets::date_edit::DateEdit`, `teksilo_widgets::ColorPicker`,
+  `teksilo_widgets::common::datetime::Date`,
+  `teksilo_widgets::styles::RecipeCalendarStyle`), so an application changes
+  nothing. Its `#[doc(hidden)]` items are shared with the other widget crates
+  and are not an API.
 
 ### Changed
 
@@ -107,7 +117,10 @@ by crate for clarity, not because crates version independently.
   `teksilo_widgets_controls::checkbox::Checkbox`, and for
   `teksilo-widgets-fields`: a `TextInput` is
   `teksilo_widgets_fields::text_input::TextInput`, a `SpinBox`
-  `teksilo_widgets_fields::spin_box::SpinBox`.
+  `teksilo_widgets_fields::spin_box::SpinBox`, and for
+  `teksilo-widgets-pickers`: a `DateEdit` is
+  `teksilo_widgets_pickers::date_edit::DateEdit`, a `ColorPicker`
+  `teksilo_widgets_pickers::color_picker::ColorPicker`.
 
 #### Internationalization
 

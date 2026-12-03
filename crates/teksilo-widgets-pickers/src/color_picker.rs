@@ -85,6 +85,7 @@ use crate::hex_color_input::HexColorInput;
 use crate::primitives::{HStack, Spacer, TextWidget};
 use crate::spin_box::SpinBox;
 
+#[doc(no_inline)]
 pub use self::swatch::ColorSwatch;
 
 /// Default 12-color preset palette (Int UI–flavored). Apps can use

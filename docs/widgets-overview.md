@@ -174,18 +174,18 @@ Themed framing, sectioning, and window-level structure.
 
 ### Date and time
 
-- [Calendar](../crates/teksilo-widgets/src/calendar.rs), month grid with WAI-ARIA grid keyboard pattern; `CalendarMode::Single` / `Range` (`DateRange`); `WeekNumberDisplay` toggle. Locale-derived first day of week and format pattern.
-- [DateEdit](../crates/teksilo-widgets/src/date_edit.rs), date input with trailing calendar-icon trigger; `WidthPolicy`, `ValidationBehavior`.
-- [TimeEdit](../crates/teksilo-widgets/src/time_edit.rs), time input; `TimeFormat`, `SecondsMode`.
-- [DateTimeEdit](../crates/teksilo-widgets/src/date_time_edit.rs), combined date + time input.
-- [DateRangeEdit](../crates/teksilo-widgets/src/date_range_edit.rs), two-date range input.
+- [Calendar](../crates/teksilo-widgets-pickers/src/calendar.rs), month grid with WAI-ARIA grid keyboard pattern; `CalendarMode::Single` / `Range` (`DateRange`); `WeekNumberDisplay` toggle. Locale-derived first day of week and format pattern.
+- [DateEdit](../crates/teksilo-widgets-pickers/src/date_edit.rs), date input with trailing calendar-icon trigger; `WidthPolicy`, `ValidationBehavior`.
+- [TimeEdit](../crates/teksilo-widgets-pickers/src/time_edit.rs), time input; `TimeFormat`, `SecondsMode`.
+- [DateTimeEdit](../crates/teksilo-widgets-pickers/src/date_time_edit.rs), combined date + time input.
+- [DateRangeEdit](../crates/teksilo-widgets-pickers/src/date_range_edit.rs), two-date range input.
 
 ### Color
 
-- [HexColorInput](../crates/teksilo-widgets/src/hex_color_input.rs), hex code text input with live swatch.
-- [ColorEdit](../crates/teksilo-widgets/src/color_edit.rs), compact color editor with swatch trigger.
-- [ColorPicker](../crates/teksilo-widgets/src/color_picker.rs), full HSV picker; `ColorPickerLayout` controls panel arrangement.
-- [ColorSwatch](../crates/teksilo-widgets/src/color_picker/swatch.rs), single clickable color cell (`Role::ColorWell`) for composing custom swatch rows/palettes outside the bundled grid; `Prop<Color>`-bound so it can track a live preview.
+- [HexColorInput](../crates/teksilo-widgets-pickers/src/hex_color_input.rs), hex code text input with live swatch.
+- [ColorEdit](../crates/teksilo-widgets-pickers/src/color_edit.rs), compact color editor with swatch trigger.
+- [ColorPicker](../crates/teksilo-widgets-pickers/src/color_picker.rs), full HSV picker; `ColorPickerLayout` controls panel arrangement.
+- [ColorSwatch](../crates/teksilo-widgets-pickers/src/color_picker/swatch.rs), single clickable color cell (`Role::ColorWell`) for composing custom swatch rows/palettes outside the bundled grid; `Prop<Color>`-bound so it can track a live preview.
 
 ---
 

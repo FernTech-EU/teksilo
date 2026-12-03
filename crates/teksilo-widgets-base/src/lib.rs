@@ -36,7 +36,8 @@ pub mod menu;
 pub mod menu_context;
 pub mod menu_item;
 pub mod menu_list;
-// Used by teksilo-widgets and teksilo-app (`ModalScrim`).
+// Used by teksilo-widgets, teksilo-widgets-pickers (`ok_label`, `cancel_label`)
+// and teksilo-app (`ModalScrim`).
 #[doc(hidden)]
 pub mod modal;
 pub mod overlay_trigger;
