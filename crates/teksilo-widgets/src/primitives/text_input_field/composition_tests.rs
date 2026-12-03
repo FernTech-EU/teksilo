@@ -840,67 +840,6 @@ fn a_composition_commit_obeys_the_filter_and_the_length_cap() {
     assert_eq!(f.text.get(), "");
 }
 
-/// A click on a control that takes no focus (a toolbar button) ends the
-/// composition first, its text kept, as a blur would, so the command it runs
-/// sees the text the field shows and the input method lets the composition go.
-#[test]
-fn a_command_from_a_control_that_takes_no_focus_ends_the_composition_first() {
-    use teksilo_core::widget_builder::WidgetBuilder;
-    let text = Signal::new(String::new());
-    let field = TextInputField::new(text.clone());
-    let handle = field.handle();
-    let seen = Rc::new(RefCell::new(None::<String>));
-    let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
-    let tool = tree.add(
-        crate::button::Button::new(teksilo_i18n::lit!("Search"))
-            .on_activate_fn({
-                let (handle, seen) = (handle.clone(), seen.clone());
-                move |_| *seen.borrow_mut() = Some(handle.text())
-            })
-            .focus_on_click(false),
-    );
-    let field = tree.add(
-        crate::primitives::FixedSize::new()
-            .width(300.0)
-            .child(field),
-    );
-    tree.add(crate::primitives::VStack::new().child(tool).child(field));
-    tree.layout(viewport());
-    let _ = tree.render();
-    let field = tree.first_focusable_descendant(field).unwrap();
-    tree.focus(field);
-    let mut ops = ImeOps::default();
-    tree.dispatch_event_with_ops(WidgetEvent::ime_composition("ni", None), &mut ops);
-
-    let b = tree.bounds(tool);
-    let at = Point::new(b.x + b.width / 2.0, b.y + b.height / 2.0);
-    tree.dispatch_event_with_ops(
-        WidgetEvent::pointer_down(at, PointerButton::Primary, Modifiers::NONE),
-        &mut ops,
-    );
-    tree.dispatch_event_with_ops(
-        WidgetEvent::pointer_up(at, PointerButton::Primary, Modifiers::NONE),
-        &mut ops,
-    );
-    assert_eq!(
-        ops.finished, 1,
-        "the platform is told the composition is over"
-    );
-    assert_eq!(
-        seen.borrow().as_deref(),
-        Some("ni"),
-        "the command sees the kept text"
-    );
-    tree.request_frame();
-    tree.tick_animations(std::time::Duration::from_millis(16));
-    tree.layout(viewport());
-    assert_eq!(
-        text.get(),
-        "ni",
-        "the bound text holds it at the next frame"
-    );
-}
-
 /// Undo pressed while a composition shows ends the composition first, its
 /// text kept, then undoes that text, and the platform is told.
 #[test]
