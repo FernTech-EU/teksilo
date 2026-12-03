@@ -8,6 +8,14 @@
 //! own binary, so env vars set in one don't leak into the other.
 
 #[test]
+// The fixtures' diagnostics come from the macro and rustc, not from the OS, so
+// one platform proves them. On macOS and Windows this test rebuilt the whole
+// dependency graph for nothing new (9 and 11 minutes of CI for `teksi_trybuild`,
+// run 46886210589). Still runnable there with `--ignored`.
+#[cfg_attr(
+    not(target_os = "linux"),
+    ignore = "compile-fail output does not depend on the OS; CI runs this on Linux"
+)]
 fn ui_nested() {
     // Point the proc macro at the nested fixture for every test case
     // in this binary. Must be set before trybuild spawns child cargo

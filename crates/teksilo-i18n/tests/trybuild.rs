@@ -15,6 +15,14 @@
 //! propagates to the child `cargo` processes that trybuild spawns.
 
 #[test]
+// The fixtures' diagnostics come from the macro and rustc, not from the OS, so
+// one platform proves them. On macOS and Windows this test rebuilt the whole
+// dependency graph for nothing new (9 and 11 minutes of CI for `teksi_trybuild`,
+// run 46886210589). Still runnable there with `--ignored`.
+#[cfg_attr(
+    not(target_os = "linux"),
+    ignore = "compile-fail output does not depend on the OS; CI runs this on Linux"
+)]
 fn ui() {
     // Point the proc macro at the shared fixture for every test case.
     // The path is made absolute so it survives trybuild's temp-dir
