@@ -96,8 +96,10 @@ pub use teksilo_widgets_containers::styles::{
 #[doc(inline)]
 pub use teksilo_widgets_containers::styles::{recipe_splitter_style, recipe_tab_style};
 
-pub mod recipe_snackbar_style;
-pub mod recipe_toast_style;
-
-pub use recipe_snackbar_style::{RecipeSnackbarStyle, SnackbarRecipe};
-pub use recipe_toast_style::{RecipeToastStyle, ToastRecipe};
+// The recipes of `teksilo-widgets-dialogs`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_dialogs::styles::{
+    RecipeSnackbarStyle, RecipeToastStyle, SnackbarRecipe, ToastRecipe,
+};
+#[doc(inline)]
+pub use teksilo_widgets_dialogs::styles::{recipe_snackbar_style, recipe_toast_style};

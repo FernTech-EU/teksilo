@@ -40,7 +40,7 @@ not scope by owner reports every one of them as read.
 `teksilo-core`'s own projected recipe (`HandleMetrics`, in `text_touch.rs`) is
 outside the scope and was checked by hand: both its projected fields are read, by
 `text_touch.rs` and `text_touch/affordance_layer.rs`. `TextSelectionRecipe`, once
-listed beside it, lives in `teksilo-widgets/src/styles/recipe_text_selection_style.rs`
+listed beside it, lives in `teksilo-widgets-text/src/styles/recipe_text_selection_style.rs`
 and is therefore inside the scope; the rule finds both its projected fields read.
 
 ## The counts

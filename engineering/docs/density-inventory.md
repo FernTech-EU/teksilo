@@ -589,9 +589,9 @@ Five recipes carry no dimension constant of their own:
 | `crates/teksilo-widgets-controls/src/styles/recipe_slider_style.rs` | 33 | `SLIDER_TRACK_HEIGHT` | `4.0` | Grab | fixed — track is decoration; the thumb carries the target |
 | `crates/teksilo-widgets-controls/src/styles/recipe_slider_style.rs` | 34 | `SLIDER_THUMB_DIAMETER` | `14.0` | Grab | visual fixed; hit via `SliderStyle::thumb_diameter_for(&self, cfg, &InputTokens)` + `target_regions` (24/44 dp) |
 | `crates/teksilo-widgets-controls/src/styles/recipe_slider_style.rs` | 35 | `SLIDER_TICK_SIZE` | `2.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/styles/recipe_snackbar_style.rs` | 26 | `SNACKBAR_PADDING_HORIZONTAL` | `12.0` | Spacing | scales with `spacing_factor` — `SnackbarRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_snackbar_style.rs` | 27 | `SNACKBAR_PADDING_VERTICAL` | `10.0` | Spacing | scales with `spacing_factor` — `SnackbarRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_snackbar_style.rs` | 28 | `SNACKBAR_CORNER_RADIUS` | `8.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-dialogs/src/styles/recipe_snackbar_style.rs` | 26 | `SNACKBAR_PADDING_HORIZONTAL` | `12.0` | Spacing | scales with `spacing_factor` — `SnackbarRecipe::for_tokens` |
+| `crates/teksilo-widgets-dialogs/src/styles/recipe_snackbar_style.rs` | 27 | `SNACKBAR_PADDING_VERTICAL` | `10.0` | Spacing | scales with `spacing_factor` — `SnackbarRecipe::for_tokens` |
+| `crates/teksilo-widgets-dialogs/src/styles/recipe_snackbar_style.rs` | 28 | `SNACKBAR_CORNER_RADIUS` | `8.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
 | `crates/teksilo-widgets-containers/src/styles/recipe_splitter_style.rs` | 28 | `SPLITTER_DIVIDER_LINE_THICKNESS` | `1.0` | Decoration | fixed — hairline rule |
 | `crates/teksilo-widgets-containers/src/styles/recipe_splitter_style.rs` | 33 | `HOVER_DWELL_DELAY_FRAC` | `0.75` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets-collections/src/styles/recipe_standard_item_style.rs` | 28 | `STANDARD_ITEM_ICON_SIZE` | `16.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
@@ -640,13 +640,13 @@ Five recipes carry no dimension constant of their own:
 | `crates/teksilo-widgets-text/src/styles/recipe_text_input_style.rs` | 50 | `TEXT_FIELD_CORNER_RADIUS` | `4.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
 | `crates/teksilo-widgets-text/src/styles/recipe_text_input_style.rs` | 51 | `TEXT_FIELD_CARET_WIDTH` | `1.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets-text/src/styles/recipe_text_input_style.rs` | 52 | `TEXT_FIELD_VALIDATION_STRIP_GAP` | `4.0` | Spacing | scales with `spacing_factor` — `TextInputRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_toast_style.rs` | 26 | `TOAST_PADDING_HORIZONTAL` | `14.0` | Spacing | scales with `spacing_factor` — `ToastRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_toast_style.rs` | 28 | `TOAST_PADDING_VERTICAL` | `12.0` | Spacing | scales with `spacing_factor` — `ToastRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_toast_style.rs` | 31 | `TOAST_CORNER_RADIUS` | `8.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
-| `crates/teksilo-widgets/src/styles/recipe_toast_style.rs` | 34 | `TOAST_GLYPH_SIZE` | `16.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
-| `crates/teksilo-widgets/src/styles/recipe_toast_style.rs` | 37 | `TOAST_CONTENT_GAP` | `12.0` | Spacing | scales with `spacing_factor` — `ToastRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_toast_style.rs` | 39 | `TOAST_TITLE_BODY_GAP` | `2.0` | Spacing | scales with `spacing_factor` — `ToastRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_toast_style.rs` | 41 | `TOAST_BODY_ACTIONS_GAP` | `8.0` | Spacing | scales with `spacing_factor` — `ToastRecipe::for_tokens` |
+| `crates/teksilo-widgets-dialogs/src/styles/recipe_toast_style.rs` | 26 | `TOAST_PADDING_HORIZONTAL` | `14.0` | Spacing | scales with `spacing_factor` — `ToastRecipe::for_tokens` |
+| `crates/teksilo-widgets-dialogs/src/styles/recipe_toast_style.rs` | 28 | `TOAST_PADDING_VERTICAL` | `12.0` | Spacing | scales with `spacing_factor` — `ToastRecipe::for_tokens` |
+| `crates/teksilo-widgets-dialogs/src/styles/recipe_toast_style.rs` | 31 | `TOAST_CORNER_RADIUS` | `8.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-dialogs/src/styles/recipe_toast_style.rs` | 34 | `TOAST_GLYPH_SIZE` | `16.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
+| `crates/teksilo-widgets-dialogs/src/styles/recipe_toast_style.rs` | 37 | `TOAST_CONTENT_GAP` | `12.0` | Spacing | scales with `spacing_factor` — `ToastRecipe::for_tokens` |
+| `crates/teksilo-widgets-dialogs/src/styles/recipe_toast_style.rs` | 39 | `TOAST_TITLE_BODY_GAP` | `2.0` | Spacing | scales with `spacing_factor` — `ToastRecipe::for_tokens` |
+| `crates/teksilo-widgets-dialogs/src/styles/recipe_toast_style.rs` | 41 | `TOAST_BODY_ACTIONS_GAP` | `8.0` | Spacing | scales with `spacing_factor` — `ToastRecipe::for_tokens` |
 | `crates/teksilo-widgets-controls/src/styles/recipe_toggle_style.rs` | 36 | `TOGGLE_TRACK_WIDTH` | `28.0` | Grab | scales with `target_size` (the track IS the Toggle target) |
 | `crates/teksilo-widgets-controls/src/styles/recipe_toggle_style.rs` | 37 | `TOGGLE_TRACK_HEIGHT` | `16.0` | Grab | fixed — track and knob are one coupled pill; the Toggle's target is the whole control |
 | `crates/teksilo-widgets-controls/src/styles/recipe_toggle_style.rs` | 38 | `TOGGLE_THUMB_DIAMETER` | `12.0` | Grab | fixed — the whole Toggle is the target, not the knob |
@@ -713,8 +713,8 @@ Five recipes carry no dimension constant of their own:
 | `crates/teksilo-widgets-containers/src/tab_widget/bar.rs` | 90 | `DEFAULT_MAX_TAB_WIDTH` | `240.0` | Decoration | fixed — container clamp, not a target |
 | `crates/teksilo-widgets-containers/src/tab_widget/bar.rs` | 95 | `DEFAULT_TAB_SPACING` | `0.0` | Spacing | scales with `spacing_factor` — `default_tab_spacing(&InputTokens)` |
 | `crates/teksilo-widgets-containers/src/tab_widget/bar.rs` | 98 | `DEFAULT_BAR_SLOT_SPACING` | `8.0` | Spacing | scales with `spacing_factor` — `default_bar_slot_spacing(&InputTokens)` |
-| `crates/teksilo-widgets/src/toast/body.rs` | 60 | `TOAST_BODY_DISCLOSURE_GAP` | `2.0` | Spacing | scales with `spacing_factor` — `toast_body_disclosure_gap(&InputTokens)` |
-| `crates/teksilo-widgets/src/toast/body.rs` | 63 | `TOAST_DISCLOSURE_ACTION_GAP` | `12.0` | Spacing | scales with `spacing_factor` — `toast_disclosure_action_gap(&InputTokens)` |
+| `crates/teksilo-widgets-dialogs/src/toast/body.rs` | 60 | `TOAST_BODY_DISCLOSURE_GAP` | `2.0` | Spacing | scales with `spacing_factor` — `toast_body_disclosure_gap(&InputTokens)` |
+| `crates/teksilo-widgets-dialogs/src/toast/body.rs` | 63 | `TOAST_DISCLOSURE_ACTION_GAP` | `12.0` | Spacing | scales with `spacing_factor` — `toast_disclosure_action_gap(&InputTokens)` |
 | `crates/teksilo-widgets-containers/src/toolbar.rs` | 92 | `TOOLBAR_HEIGHT_DEFAULT` | `40.0` | Target | scales with `target_size` — `toolbar_height_default(&InputTokens)` |
 | `crates/teksilo-widgets-containers/src/toolbar.rs` | 93 | `TOOLBAR_SPACING` | `4.0` | Spacing | scales with `spacing_factor` — `toolbar_spacing(&InputTokens)` |
 | `crates/teksilo-widgets-containers/src/tool_box.rs` | 240 | `TOOL_BOX_HEADER_MIN_HEIGHT` | `28.0` | Target | scales with `target_size` — `tool_box_header_min_height(&InputTokens)` |
@@ -771,8 +771,8 @@ from its *items* — `DockRailItemSize` resolves through `IconButtonRecipe`, whi
 | `crates/teksilo-widgets-editors/src/code_editor/mouse.rs` | 176 | `MAX_PER_SEC` | `60.0 * 60.0` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets-editors/src/code_editor/widget.rs` | 45 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
 | `crates/teksilo-widgets-collections/src/combo_box.rs` | 1098 | `MIN_WIDTH` | `120.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/command_palette.rs` | 100 | `SELECTION_MARKER_WIDTH` | `3.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/command_palette.rs` | 97 | `ROW_HEIGHT` | `44.0` | Target | scales with `target_size` — `row_height(&InputTokens)` |
+| `crates/teksilo-widgets-dialogs/src/command_palette.rs` | 100 | `SELECTION_MARKER_WIDTH` | `3.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-dialogs/src/command_palette.rs` | 97 | `ROW_HEIGHT` | `44.0` | Target | scales with `target_size` — `row_height(&InputTokens)` |
 | `crates/teksilo-widgets-base/src/common/column_geometry.rs` | 106 | `EPSILON` | `1e-4` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets-base/src/common/column_geometry.rs` | 458 | `EPSILON` | `1e-4` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets-text/src/common/editor_runtime.rs` | 38 | `CARET_BLINK_INTERVAL` | `0.5` | Decoration | fixed — decorative geometry, no hit consequence |
@@ -796,10 +796,10 @@ from its *items* — `DockRailItemSize` resolves through `IconButtonRecipe`, whi
 | `crates/teksilo-widgets-collections/src/list_view/widget_impl.rs` | 709 | `EDGE` | `32.0` | Grab | **deleted** — the five hand-rolled copies of this ramp are folded into `common::drag_autoscroll`, whose `band_for(PointerKind)` is 32 dp for a precise pointer (unchanged) and 64 dp for a finger |
 | `crates/teksilo-widgets-collections/src/list_view/widget_impl.rs` | 710 | `MAX_VELOCITY` | `12.0` | Grab | **deleted** — folded into `common::drag_autoscroll::MAX_VELOCITY`; a rate, not a dimension, so it is the same under every pointer and every density |
 | `crates/teksilo-widgets-base/src/menu_item.rs` | 123 | `MENU_INDICATOR_GLYPH_SIZE` | `12.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
-| `crates/teksilo-widgets/src/message_box.rs` | 429 | `SEVERITY_ICON_SIZE` | `48.0` | Target | scales with `target_size` — `severity_icon_size(&InputTokens)` |
-| `crates/teksilo-widgets/src/message_box.rs` | 438 | `DETAILS_MAX_HEIGHT` | `220.0` | Decoration | fixed — container clamp, not a target |
-| `crates/teksilo-widgets/src/notification/log.rs` | 76 | `DEFAULT_PREFERRED_WIDTH` | `380.0` | Target | scales with `target_size` — `default_preferred_width(&InputTokens)` |
-| `crates/teksilo-widgets/src/notification/log.rs` | 80 | `DEFAULT_PREFERRED_HEIGHT` | `320.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-dialogs/src/message_box.rs` | 429 | `SEVERITY_ICON_SIZE` | `48.0` | Target | scales with `target_size` — `severity_icon_size(&InputTokens)` |
+| `crates/teksilo-widgets-dialogs/src/message_box.rs` | 438 | `DETAILS_MAX_HEIGHT` | `220.0` | Decoration | fixed — container clamp, not a target |
+| `crates/teksilo-widgets-dialogs/src/notification/log.rs` | 76 | `DEFAULT_PREFERRED_WIDTH` | `380.0` | Target | scales with `target_size` — `default_preferred_width(&InputTokens)` |
+| `crates/teksilo-widgets-dialogs/src/notification/log.rs` | 80 | `DEFAULT_PREFERRED_HEIGHT` | `320.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets-base/src/primitives/column_flow.rs` | 80 | `DEFAULT_MIN_COLUMN_WIDTH` | `240.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets-base/src/primitives/image_widget.rs` | 386 | `EPS` | `0.01` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets-base/src/primitives/linear_layout.rs` | 34 | `EPS` | `1.0e-3` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
@@ -834,7 +834,7 @@ from its *items* — `DockRailItemSize` resolves through `IconButtonRecipe`, whi
 | `crates/teksilo-widgets-collections/src/standard_item.rs` | 1548 | `ROW_W` | `680.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets-collections/src/standard_item.rs` | 1572 | `ROW_W` | `680.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets-collections/src/standard_item.rs` | 1597 | `ROW_W` | `400.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/stepper/indicator.rs` | 35 | `MARKER_LABEL_GAP` | `10.0` | Spacing | scales with `spacing_factor` — `marker_label_gap(&InputTokens)` |
+| `crates/teksilo-widgets-dialogs/src/stepper/indicator.rs` | 35 | `MARKER_LABEL_GAP` | `10.0` | Spacing | scales with `spacing_factor` — `marker_label_gap(&InputTokens)` |
 | `crates/teksilo-widgets-collections/src/table_view/header.rs` | 66 | `DRAG_REORDER_THRESHOLD` | `5.0` | Grab | moves into `GestureProfile.drag_slop` (kind-derived), not a density scale |
 | `crates/teksilo-widgets-collections/src/table_view.rs` | 101 | `SCROLLBAR_THICKNESS` | `12.0` | Grab | visual fixed; coarse grab via `hit_outset` + `target_regions` |
 | `crates/teksilo-widgets-collections/src/table_view/widget_impl.rs` | 683 | `EDGE` | `32.0` | Grab | **deleted** — the five hand-rolled copies of this ramp are folded into `common::drag_autoscroll`, whose `band_for(PointerKind)` is 32 dp for a precise pointer (unchanged) and 64 dp for a finger |
@@ -852,8 +852,8 @@ from its *items* — `DockRailItemSize` resolves through `IconButtonRecipe`, whi
 | `crates/teksilo-widgets-containers/src/tab_widget/header.rs` | 52 | `HEADER_PADDING_V` | `6.0` | Spacing | scales with `spacing_factor` — `header_padding_v(&InputTokens)` |
 | `crates/teksilo-widgets-containers/src/tab_widget/header.rs` | 54 | `INNER_GAP` | `6.0` | Spacing | scales with `spacing_factor` — `inner_gap(&InputTokens)` |
 | `crates/teksilo-widgets-containers/src/tab_widget/header.rs` | 57 | `FALLBACK_CHAR_WIDTH` | `8.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/toast/body.rs` | 319 | `LINE_H` | `16.0` | Decoration | fixed — decorative geometry, no hit consequence |
-| `crates/teksilo-widgets/src/toast/body.rs` | 320 | `WIDTH` | `160.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-dialogs/src/toast/body.rs` | 319 | `LINE_H` | `16.0` | Decoration | fixed — decorative geometry, no hit consequence |
+| `crates/teksilo-widgets-dialogs/src/toast/body.rs` | 320 | `WIDTH` | `160.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets-containers/src/toolbar.rs` | 95 | `CHEVRON_EXTENT` | `30.0` | Target | scales with `target_size` — `chevron_extent(&InputTokens)` |
 | `crates/teksilo-widgets-containers/src/toolbar.rs` | 96 | `ICON_SIZE` | `16.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
 | `crates/teksilo-widgets-base/src/tooltip/composite.rs` | 209 | `FOOTER_GAP` | `6.0` | Spacing | scales with `spacing_factor` — `footer_gap(&InputTokens)` |

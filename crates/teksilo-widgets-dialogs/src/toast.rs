@@ -50,10 +50,15 @@ use std::time::Duration;
 use teksilo_core::widget::{EventContext, Widget};
 use teksilo_core::window::TeksiloWindowId;
 
+#[doc(no_inline)]
 pub use body::TOAST_BODY_COLLAPSED_LINES;
+#[doc(no_inline)]
 pub use ext::EventContextToastExt;
+#[doc(no_inline)]
 pub use host::{ToastHost, ToastInstallOptions};
+#[doc(no_inline)]
 pub use registry::ToastRegistry;
+#[doc(no_inline)]
 pub use surface::ToastSurface;
 pub use teksilo_core::styles::{ToastPriority, ToastStyleConfig};
 

@@ -1,0 +1,192 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+# teksilo-widgets-dialogs: the Italian messages of the widgets in this crate.
+# teksilo_widgets::framework_locales() registers them with the rest of the
+# framework bundle; the header of crates/teksilo-widgets/locales/it-IT.ftl says
+# how an application registers and overrides it.
+
+a11y-snackbar-name = Notifica
+a11y-language-switcher-name = Lingua
+a11y-stepper-indicator-strip-name = Passaggi
+a11y-stepper-step-announcement = Passaggio { $n } di { $total }, { $title }
+a11y-stepper-content-name = Contenuto del passaggio
+notifications-title = Notifiche
+notifications-empty = Nessuna notifica
+notifications-mark-all-read = Segna tutte come lette
+notifications-clear = Cancella tutto
+notifications-filter-placeholder = Cerca nelle notifiche
+notifications-bucket-today = Oggi
+notifications-bucket-yesterday = Ieri
+notifications-bucket-this-week = Questa settimana
+notifications-bucket-earlier = Meno recenti
+notifications-archive-replay-disabled = (non più disponibile)
+a11y-shortcut-settings-name = Impostazioni delle scelte rapide
+
+# MessageBox — pulsanti standard e visualizzazione dei dettagli.
+messagebox-btn-close = Chiudi
+messagebox-btn-yes = Sì
+messagebox-btn-no = No
+messagebox-btn-yes-to-all = Sì a tutti
+messagebox-btn-no-to-all = No a tutti
+messagebox-btn-save = Salva
+messagebox-btn-save-all = Salva tutto
+messagebox-btn-discard = Scarta
+messagebox-btn-apply = Applica
+messagebox-btn-reset = Reimposta
+messagebox-btn-restore-defaults = Ripristina valori predefiniti
+messagebox-btn-abort = Interrompi
+messagebox-btn-retry = Riprova
+messagebox-btn-ignore = Ignora
+messagebox-btn-open = Apri
+messagebox-btn-help = Aiuto
+messagebox-show-details = Mostra i dettagli
+
+# Widget PrivacySettings. Vedi crates/teksilo-widgets-dialogs/src/privacy_settings.rs.
+# Informativa GDPR Art. 13 + pulsanti di azione. Le chiavi con parametri
+# usano la sintassi Fluent { $nome }.
+privacy-not-configured = La telemetria non è configurata per questa applicazione.
+privacy-a11y-group-name = Impostazioni di privacy e telemetria
+privacy-heading = Privacy e telemetria
+privacy-notice-controller = I dati sono trattati da { $processor }; il responsabile del trattamento sul piano tecnico è { $adapter } (punto di raccolta: { $endpoint }).
+privacy-notice-purposes = Finalità: migliorare l'applicazione — quali funzionalità vengono usate, dove si concentrano i bug, su quali piattaforme viene eseguita. Nessun contenuto dei documenti, nessun accesso agli appunti, nessuna registrazione dei tasti premuti, nessuna acquisizione dello schermo.
+privacy-notice-lawful-anonymous = Base giuridica: il nostro legittimo interesse al miglioramento del prodotto (GDPR Art. 6(1)(f); esenzione CNIL per la misurazione dell'audience).
+privacy-notice-lawful-pseudonymous = Base giuridica: il tuo consenso esplicito (GDPR Art. 6(1)(a)).
+privacy-notice-retention =
+    { $days ->
+        [one] Conservazione: i dati lato server sono conservati per un massimo di 1 giorno.
+       *[other] Conservazione: i dati lato server sono conservati per un massimo di { $days } giorni.
+    }
+privacy-notice-withdrawal-right = Diritto di revoca: puoi disattivare in qualsiasi momento gli interruttori qui sotto, fare clic su «Revoca il consenso» per interrompere ogni raccolta oppure, in modalità pseudonima, su «Cancella i miei dati» per eliminare i record dal server.
+privacy-notice-policy-link = Informativa sulla privacy completa: { $url }
+
+privacy-scope-section-heading = Che cosa può condividere l'applicazione?
+privacy-scope-anonymous-metrics-label = Statistiche d'uso anonime
+privacy-scope-anonymous-metrics-description = Conteggio dei pulsanti / delle voci di menu / delle scelte rapide utilizzati, oltre alla versione dell'applicazione e al sistema operativo.
+privacy-scope-crash-reports-label = Segnalazioni di arresto anomalo
+privacy-scope-crash-reports-description = Tracce dello stack e metadati del processo quando l'applicazione si arresta in modo anomalo. Nessun contenuto dei documenti, nessun percorso di file.
+privacy-scope-feature-flags-label = Flag delle funzionalità
+privacy-scope-feature-flags-description = Consente all'applicazione di ricevere aggiornamenti dei flag delle funzionalità (ad esempio il rilascio graduale di nuovi strumenti).
+
+privacy-btn-reject-all = Rifiuta tutto
+privacy-btn-accept-all = Accetta tutto
+privacy-btn-erase = Cancella i miei dati
+privacy-btn-erase-tooltip = Chiede al server di eliminare tutti gli eventi registrati per questa installazione, quindi revoca il consenso in locale.
+privacy-btn-fetch = Recupera i miei dati
+privacy-btn-fetch-tooltip = Recupera tutti gli eventi che il server ha registrato con il tuo ID di installazione. Puoi salvare il risultato in formato JSON.
+privacy-btn-withdraw = Revoca il consenso
+privacy-btn-withdraw-tooltip = Interrompe la raccolta di nuovi dati. I dati già registrati sul server vengono conservati: usa prima «Cancella i miei dati» se vuoi eliminarli.
+privacy-btn-switch-to-anonymous = Passa alla modalità anonima
+privacy-btn-switch-to-pseudonymous = Passa alla modalità pseudonima
+
+privacy-identity-heading = I tuoi dati sul server
+privacy-identity-install-id = ID di installazione: { $id }
+privacy-identity-retention =
+    { $days ->
+        [one] Il server conserva i tuoi record per un massimo di 1 giorno.
+       *[other] Il server conserva i tuoi record per un massimo di { $days } giorni.
+    }
+
+privacy-mode-heading = Modalità di privacy
+privacy-mode-current-anonymous = Attuale: anonima (nessun ID di installazione)
+privacy-mode-current-pseudonymous = Attuale: pseudonima (ID di installazione presente)
+privacy-mode-blurb-anonymous = La modalità anonima non trasmette alcun identificatore del dispositivo. Il passaggio cancellerà i record esistenti sul server ed eliminerà l'UUID di installazione locale: l'operazione non può essere annullata.
+privacy-mode-blurb-pseudonymous = La modalità pseudonima genera un UUID di installazione casuale. Potrai recuperare o cancellare i tuoi record sul server. Richiede il consenso esplicito e lo chiede di nuovo al momento del passaggio.
+
+privacy-confirm-mode-switch-title = Cambiare modalità di privacy?
+privacy-confirm-mode-switch-leaving-pseudonymous = Questa operazione chiederà al server di cancellare tutti gli eventi registrati con il tuo ID di installazione, eliminerà l'UUID di installazione locale, reimposterà la tua decisione sul consenso e cambierà la modalità di privacy. Vuoi continuare?
+privacy-confirm-mode-switch-leaving-anonymous = Questa operazione reimposterà la tua decisione sul consenso e cambierà la modalità di privacy. Ti verrà chiesto di nuovo prima che vengano raccolti nuovi dati. Continuare?
+privacy-confirm-erase-title = Cancellare i tuoi dati?
+privacy-confirm-erase-text = Questa operazione invia una richiesta di cancellazione per ogni evento registrato con il tuo ID di installazione, elimina tutto ciò che si trova ancora nel buffer locale e revoca il consenso, così da non raccogliere altri dati. L'operazione non può essere annullata.
+privacy-confirm-withdraw-title = Revocare il consenso?
+privacy-confirm-withdraw-text = Da questa applicazione non verrà raccolto alcun altro evento di analisi. I dati già registrati sul server vengono conservati: usa «Cancella i miei dati» prima di revocare il consenso se vuoi eliminarli.
+
+privacy-fetch-success-title = I tuoi dati sul server
+privacy-fetch-success-text = Eventi recuperati per questa installazione: { $count }.
+privacy-fetch-saved-to = Salvato in: { $path }
+privacy-fetch-write-error = Impossibile scrivere il file { $path }: { $error }
+privacy-fetch-error-title = Impossibile recuperare i tuoi dati
+
+privacy-inspect-title = Ispeziona i dati inviati (eventi nel buffer: { $count })
+privacy-inspect-empty = In questa sessione non è ancora stato emesso alcun evento. Prova a interagire con l'applicazione: clic, menu e scelte rapide passano tutti da qui.
+privacy-inspect-summary = Vengono mostrati gli ultimi eventi ({ $count }), dal più recente al meno recente.
+
+# Widget ThemeSwitcher. Vedi crates/teksilo-widgets-dialogs/src/theme_switcher.rs.
+theme-switcher-label = Tema
+theme-switcher-light = Chiaro
+theme-switcher-dark = Scuro
+theme-switcher-system = Sistema
+
+# Notifica di mancato salvataggio delle impostazioni. Vedi en-US.ftl per il
+# contesto completo (attivata da ToastRegistry::show_settings_write_failed
+# tramite teksilo::install_toast). Segnala una perdita di dati reale, quindi
+# la notifica è di gravità Errore e persistente.
+settings-write-failed-toast-title = Impossibile salvare le impostazioni
+settings-write-failed-toast-body = Salvataggio di { $file } non riuscito (tentativi: { $attempts }). Modifiche in coda scartate: { $dropped }. { $message }
+
+# Espansione del corpo di una notifica. Vedi en-US.ftl per il contesto
+# completo e crates/teksilo-widgets-dialogs/src/toast/body.rs.
+toast-show-more = Mostra altro
+toast-show-less = Mostra meno
+toast-copy-body = Copia
+toast-body-copied = Copiato
+
+# CommandPalette. Vedi en-US.ftl per il contesto completo e
+# crates/teksilo-widgets-dialogs/src/command_palette.rs.
+command-palette-placeholder = Digita un comando
+command-palette-empty = Nessun comando corrispondente
+command-palette-category = { $category }:
+# Nome accessibile della finestra della palette e del suo campo di ricerca.
+# Non è mai visibile a schermo, quindi è l'unica indicazione che un utente di
+# lettore di schermo riceve su ciò che si è appena aperto.
+command-palette-title = Riquadro comandi
+# Annunciato come descrizione della finestra e riannunciato man mano che la
+# ricerca si restringe, così il numero di corrispondenze è disponibile senza
+# scorrere tutto l'elenco.
+command-palette-result-count =
+    { $count ->
+        [0] Nessun comando corrispondente
+        [one] 1 comando
+        [many] { $count } di comandi
+       *[other] { $count } comandi
+    }
+
+shortcut-settings-uncategorized = Generale
+shortcut-settings-search-placeholder = Cerca comandi o tasti
+shortcut-settings-search-label = Cerca scelte rapide
+shortcut-settings-find-by-keys = Cerca per tasti
+shortcut-settings-find-hint = Premi i tasti da cercare. { $escape } interrompe.
+shortcut-settings-modified-only = Solo modificate
+shortcut-settings-reset-all = Ripristina tutto…
+shortcut-settings-reset-all-prompt = Ripristinare tutte le scelte rapide ai valori predefiniti?
+shortcut-settings-reset-all-confirm = Ripristina tutto
+shortcut-settings-cancel = Annulla
+shortcut-settings-reassign = Riassegna
+shortcut-settings-reset = Ripristina predefinita
+shortcut-settings-add-alternative = Aggiungi una scelta rapida alternativa
+shortcut-settings-not-set = Non impostata
+shortcut-settings-recording = Premi i tasti…
+shortcut-settings-recording-hint = Premi la nuova scelta rapida. { $escape } annulla, { $delete } la rimuove.
+shortcut-settings-conflict = { $chord } è già usata da { $command }.
+shortcut-settings-needs-modifier = { $chord } richiede un modificatore: aggiungi { $first } o { $second }.
+shortcut-settings-reserved = { $chord } è riservata e non può essere assegnata.
+shortcut-settings-unusable = { $chord } non può essere usata come scelta rapida.
+shortcut-settings-empty = Nessuna scelta rapida da mostrare.
+shortcut-settings-no-match = Nessuna scelta rapida corrisponde a «{ $query }».
+shortcut-settings-no-chord-match = Nessuna scelta rapida usa { $chord }.
+shortcut-settings-none-modified = Nessuna scelta rapida è stata modificata.
+a11y-shortcut-settings-primary = { $command }: { $chord }
+a11y-shortcut-settings-primary-unset = { $command }: nessuna scelta rapida
+a11y-shortcut-settings-alternative = { $command }, alternativa: { $chord }
+a11y-shortcut-settings-add-alternative = { $command }: aggiungi una scelta rapida alternativa
+a11y-shortcut-settings-reset = Ripristina { $command } al valore predefinito
+a11y-shortcut-settings-recording = Registrazione di una scelta rapida per { $command }
+a11y-shortcut-settings-modified = Modificata rispetto al valore predefinito.
+a11y-shortcut-settings-removed-from = { $chord } rimossa da { $command }.
+a11y-shortcut-settings-reset-all-done = Tutte le scelte rapide sono tornate ai valori predefiniti.
+a11y-shortcut-settings-find-result =
+    { $count ->
+        [0] Nessuna scelta rapida usa { $chord }.
+        [one] Una scelta rapida usa { $chord }.
+       *[other] { $count } scelte rapide usano { $chord }.
+    }

@@ -295,7 +295,7 @@ Widgets / primitives:
 - TableView: `crates/teksilo-widgets-collections/src/table_view.rs` + `table_view/`
 - TreeTableView: `crates/teksilo-widgets-collections/src/tree_table_view.rs`
 - GridView: `crates/teksilo-widgets/src/` (grid view + `primitives/`)
-- Toast/notifications: `crates/teksilo-widgets/src/toast.rs` + `toast/`, `notification.rs` + `notification/`
+- Toast/notifications: `crates/teksilo-widgets-dialogs/src/toast.rs` + `toast/`, `notification.rs` + `notification/`
 - Menus (native + in-window): `crates/teksilo-widgets-base/src/menu.rs` + `menu/`, `menu_bar.rs`
 - Text input: `crates/teksilo-widgets-fields/src/text_input.rs`, `primitives/text_input_field.rs`
 - Rich text: `crates/teksilo-widgets-editors/src/rich_text/`

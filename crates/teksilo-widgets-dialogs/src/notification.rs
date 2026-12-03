@@ -44,12 +44,16 @@ use teksilo_settings::Keyed;
 
 use crate::toast::ToastRoute;
 
+#[doc(no_inline)]
 pub use archive::{
     ARCHIVE_FILE_NAME, DEFAULT_ARCHIVE_LIMIT, NotificationArchive, NotificationArchiveError,
     NotificationArchiveModel, UPDATE_HISTORY_LIMIT,
 };
+#[doc(no_inline)]
 pub use center_button::NotificationCenterButton;
+#[doc(no_inline)]
 pub use log::NotificationLog;
+#[doc(no_inline)]
 pub use log_dialog::NotificationLogDialog;
 
 /// A single archived notification entry rendered by [`NotificationLog`] and

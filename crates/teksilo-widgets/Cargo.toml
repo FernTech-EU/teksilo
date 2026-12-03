@@ -33,11 +33,11 @@ preview = [
     "teksilo-widgets-pickers/preview",
     "teksilo-widgets-collections/preview",
     "teksilo-widgets-containers/preview",
+    "teksilo-widgets-dialogs/preview",
 ]
-# Telemetry support. Gates the `PrivacySettings` widget (the only
-# widget that binds to `teksilo-telemetry` types) and its `serde_json`
-# dep. Off by default — apps that don't ship analytics pay nothing.
-telemetry = ["dep:teksilo-telemetry", "dep:serde_json"]
+# Telemetry support: the `PrivacySettings` widget, in teksilo-widgets-dialogs,
+# whose feature of the same name says more. Off by default.
+telemetry = ["teksilo-widgets-dialogs/telemetry"]
 
 [dependencies]
 # The base layer: primitives, scrolling, animations, surfaces, tooltips and
@@ -64,40 +64,17 @@ teksilo-widgets-collections = { workspace = true }
 # The layout containers and window chrome. Their public modules are
 # re-exported at their paths of before the split.
 teksilo-widgets-containers = { workspace = true }
+# The dialogs, toasts and ready-made panels. Their public modules are
+# re-exported at their paths of before the split.
+teksilo-widgets-dialogs = { workspace = true }
 teksilo-core = { workspace = true }
 teksilo-data = { workspace = true }
-# `notification::archive` uses `PersistedListModel` for the persistent
-# notification log; pulls in nothing extra for in-memory-only apps.
-teksilo-settings = { workspace = true }
 teksilo-tokens = { workspace = true }
 teksilo-canvas = { workspace = true }
 teksilo-i18n = { workspace = true }
-# Serialization of `NotificationEntry` for the persistent archive
-# (writes through PersistedListModel's TOML file). The derive feature
-# is on at the workspace level.
-serde = { workspace = true }
-# `PrivacySettings` widget binds to `OpenedTelemetry` and `ConsentStore`.
-# Gated behind the `telemetry` feature — apps that don't ship analytics
-# pay nothing. Without the feature, the widget and its re-export are
-# absent from the public surface.
-teksilo-telemetry = { workspace = true, optional = true }
-# JSON rendering for the privacy widget's "Get my data" viewer. Only
-# pulled in with the `telemetry` feature.
-serde_json = { workspace = true, optional = true }
-# `PrivacySettings` widget reaches native file dialogs through
-# `teksilo_platform::file_dialog::EventContextFileDialogExt`. The
-# `file-dialog` feature on teksilo-platform brings in just the trait
-# surface — no rfd, no async-std. The real `RfdAsyncBackend` is opt-in
-# via `teksilo-app/rfd-backend` (chained from `teksilo/file-dialog`).
-# The toast's copy action writes through `teksilo_platform::clipboard`.
-teksilo-platform = { workspace = true, features = ["file-dialog"] }
 teksilo-preview = { workspace = true, optional = true }
-# The notification log's timestamps. The `serde` feature is needed by
-# `notification::NotificationEntry` so the persistent archive can round-trip
-# `jiff::Timestamp` through TOML.
-jiff = { workspace = true, features = ["serde"] }
-# The notification archive's error type.
-thiserror = { workspace = true }
+# The doc snippets' dates and times and their notification entry's timestamp.
+jiff = { workspace = true }
 # text-typeset + text-document come through teksilo-text's re-exports
 # (`teksilo_text::text_document`, `teksilo_text::RichTextEngine`, …).
 # Widgets never name either crate directly, keeping teksilo-widgets's
@@ -119,14 +96,9 @@ teksilo-text = { path = "../teksilo-text", version = "0.30.3", default-features 
 # keeps the edge and its unit tests still build from crates.io.
 teksilo-widgets-testkit = { workspace = true }
 accesskit_consumer = { workspace = true }
-# The notification and toast unit tests fabricate `WidgetId`s without a real
-# arena. Mirrors the convention used in
-# `teksilo-core::signal` / `teksilo-core::overlay` tests.
-slotmap = "1"
-# `notification::archive` tests round-trip `NotificationEntry` through
-# `tempfile` directories and TOML serialization.
+# The privacy settings' label invariant test opens its settings in a
+# `tempfile` directory.
 tempfile = { workspace = true }
-toml = { workspace = true }
 
 [package.metadata.docs.rs]
 all-features = true

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 FernTech
 
-//! The catalog entries of the types that will belong to the
-//! `teksilo-widgets-dialogs` crate (design: `WidgetCatalog` is foreign, so each
-//! impl must sit with its type).
+//! The catalog entries of the types of the `teksilo-widgets-dialogs` crate
+//! (design: `WidgetCatalog` is foreign, so each impl must sit with its type).
+//!
+//! Not an API: the whole module is `#[doc(hidden)]` (used by teksilo-widgets).
 
-use super::base::icons;
 use crate::language_switcher::LanguageSwitcher;
 use crate::panel::Panel;
 use crate::primitives::TextWidget;
@@ -17,6 +17,7 @@ use teksilo_preview::{
     KnobOverrides, KnobSpec, KnobValues, PreviewVariant, WidgetCatalog, register_widget_catalog_at,
 };
 use teksilo_tokens::{BorderRole, SurfaceRole, TextRole, TextStyleRole};
+use teksilo_widgets_base::preview_catalog::icons;
 
 // ---------------------------------------------------------------------------
 // LanguageSwitcher
@@ -52,7 +53,7 @@ impl WidgetCatalog for LanguageSwitcher {
     }
 }
 register_widget_catalog_at!(
-    "crates/teksilo-widgets/src/language_switcher.rs",
+    "crates/teksilo-widgets-dialogs/src/language_switcher.rs",
     LanguageSwitcher
 );
 
@@ -85,7 +86,7 @@ impl WidgetCatalog for ThemeSwitcher {
     }
 }
 register_widget_catalog_at!(
-    "crates/teksilo-widgets/src/theme_switcher.rs",
+    "crates/teksilo-widgets-dialogs/src/theme_switcher.rs",
     ThemeSwitcher
 );
 
@@ -144,12 +145,14 @@ impl WidgetCatalog for Snackbar {
         Box::new(Snackbar::new(lit!(trigger_label)).content(popup_content))
     }
 }
-register_widget_catalog_at!("crates/teksilo-widgets/src/snackbar.rs", Snackbar);
+register_widget_catalog_at!("crates/teksilo-widgets-dialogs/src/snackbar.rs", Snackbar);
 
 /// Keeps this group's catalog entries in a binary: called through
 /// `teksilo_widgets::link_preview_catalog` (see
 /// `teksilo_widgets_base::preview_catalog::__preview_anchor`).
+// Used by teksilo-widgets.
+#[doc(hidden)]
 #[inline(never)]
-pub(super) fn __preview_anchor() {
+pub fn __preview_anchor() {
     std::hint::black_box(());
 }

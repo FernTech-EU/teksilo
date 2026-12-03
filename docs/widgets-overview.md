@@ -125,8 +125,8 @@ Themed framing, sectioning, and window-level structure.
 - [Splitter](../crates/teksilo-widgets-containers/src/splitter.rs), N-pane resizable splitter with draggable, collapsible dividers, per-pane stretch, and a serializable `SplitterModel`. See [docs/widgets/splitter.md](widgets/splitter.md).
 - [DockingLayout](../crates/teksilo-widgets-containers/src/docking.rs), VS Code-style dockable layout: a centre slot + 4 collapsible/splittable/draggable side regions (leading/trailing/top/bottom), per-corner ownership, activity rail, drag-to-dock five-zone overlay, and a serializable `DockingModel`. See [docs/widgets/docking.md](widgets/docking.md).
 - [TabWidget](../crates/teksilo-widgets-containers/src/tab_widget.rs), tab bar + content switcher; data-source-driven `TabBar<T>` underneath. See [tab-widget.md](tab-widget.md).
-- [Stepper](../crates/teksilo-widgets/src/stepper.rs), embeddable step-flow widget (Material / Ant / Flutter "stepper"): horizontal or vertical, linear or non-linear, per-step completion state.
-- [Wizard](../crates/teksilo-widgets/src/stepper/wizard.rs), thin modal launcher built on `Stepper`: a multi-step flow with header, footer, and step switching.
+- [Stepper](../crates/teksilo-widgets-dialogs/src/stepper.rs), embeddable step-flow widget (Material / Ant / Flutter "stepper"): horizontal or vertical, linear or non-linear, per-step completion state.
+- [Wizard](../crates/teksilo-widgets-dialogs/src/stepper/wizard.rs), thin modal launcher built on `Stepper`: a multi-step flow with header, footer, and step switching.
 - [Breadcrumb](../crates/teksilo-widgets-controls/src/breadcrumb.rs), clickable path segments with chevron separators (`BreadcrumbItem`). **Automatic overflow**: when too narrow the middle crumbs collapse into a trailing-of-root `…` `MenuList` dropdown (Windows Explorer / web breadcrumb pattern) while the root + current crumb stay; `is_overflowing()` signal. RTL-aware separators (chevron mirrors). Built on `measure_intrinsic` + `MenuList::item_when`.
 - [TitleBar](../crates/teksilo-widgets-containers/src/title_bar.rs), custom window title bar with drag region, resize strip, and window controls. See [title-bar.md](title-bar.md).
 
@@ -170,7 +170,7 @@ Themed framing, sectioning, and window-level structure.
 - [SearchField](../crates/teksilo-widgets-fields/src/search_field.rs), TextInput preset with leading magnifier glyph and clear-X; `Role::SearchInput`.
 - [PasswordField](../crates/teksilo-widgets-fields/src/password_field.rs), secure entry with an embedded reveal toggle, character masking, Caps Lock warning, and clipboard protection. `EchoMode` (Masked / NoEcho / RevealWhileTyping), `RevealMode` (Toggle / Hold / None), `AtRevealPolicy` (SwapRole / AlwaysProtected). Masks at the text-engine layer (`Role::PasswordInput`; plaintext never reaches the shaper, glyph atlas, or AT value while masked). On Linux the keys typed into it reach the AT-SPI registry without their characters (keycode and modifiers only; see `teksilo_platform::key_report`). Demo: `cargo run -p password-field`.
 - [FilePickerField](../crates/teksilo-widgets-fields/src/file_picker_field.rs), TextInput + Browse button wired to the native file dialog; `FilePickerKind::OpenFile / PickFolder / SaveFile`.
-- [InputDialog](../crates/teksilo-widgets/src/input_dialog.rs), single-field input modal: title + prompt + TextInput + Cancel/OK; `on_result` delivers `Some(value)` / `None`.
+- [InputDialog](../crates/teksilo-widgets-dialogs/src/input_dialog.rs), single-field input modal: title + prompt + TextInput + Cancel/OK; `on_result` delivers `Some(value)` / `None`.
 
 ### Date and time
 
@@ -211,15 +211,15 @@ See [tooltips.md](tooltips.md) for the tooltip system.
 
 - [TooltipWidget](../crates/teksilo-widgets-base/src/tooltip.rs), plain, rich, or composite tooltips (three tiers, per-anchor mutual exclusion); sticky-on-dwell promotion to non-modal `Role::Dialog`; `TooltipRegistry` for app-wide reuse. Rich tier carries inline markup + shortcut chip + "more" disclosure; composite tier ([`CompositeTooltipWidget`](../crates/teksilo-widgets-base/src/tooltip/composite.rs)) hosts an arbitrary widget tree (CK3-style: tabbed sections, charts, progress bars).
 - [Popover](../crates/teksilo-widgets-controls/src/popover_widget.rs), anchored overlay accepting arbitrary `impl Widget` content; configurable placement, dismissal, optional caret.
-- [CommandPalette](../crates/teksilo-widgets/src/command_palette.rs), type-to-run access to every registered command. Application-agnostic: its content is the tree's `ShortcutRegistry`, so a command becomes searchable just by registering it (bound to a keystroke or not); activating a row sends the same intent a menu row or chord would. `CommandPalette::new().present(ctx)` shows it near the top of the window, dismissed by Escape or an outside click; a command runs in whatever the palette was opened over.
-- [Dialog](../crates/teksilo-widgets/src/dialog.rs), modal dialog frame; `DialogContent` / `ModalContainer` for content + presentation.
-- [MessageBox](../crates/teksilo-widgets/src/message_box.rs), predefined info/warning/error/question modals (`MessageBoxSeverity`); semantic-role buttons (`ButtonRole`, `StandardButton`, `MessageBoxButton`, `MessageBoxButtons`) with platform-aware ordering; result via `MessageBoxResult`.
-- [Snackbar](../crates/teksilo-widgets/src/snackbar.rs), queued auto-dismissing toast with animated slide-in.
-- [Toast](../crates/teksilo-widgets/src/toast.rs), stackable, action-rich, severity-aware floating notification (`info` / `success` / `warning` / `error` / `loading`); link + button actions; `Toast::id` update-in-place; persistent archive backing; corner-anchored hover-pause stack. The "upgrade path" from `Snackbar`. Full reference: [widgets/toast.md](widgets/toast.md).
-- [ToastHost](../crates/teksilo-widgets/src/toast/host.rs), per-window invisible widget owning the toast queue + per-frame timer + hover-pause; mounted by `install_toast`.
-- [NotificationLog](../crates/teksilo-widgets/src/notification/log.rs), archive UI: mark-all-read / clear toolbar + day-bucket section headers (Today / Yesterday / This week / Earlier) + replayable action buttons.
-- [NotificationCenterButton](../crates/teksilo-widgets/src/notification/center_button.rs), bell icon + live unread-count badge + popover containing a `NotificationLog`. Marks-all-read on popover open.
-- [NotificationLogDialog](../crates/teksilo-widgets/src/notification/log_dialog.rs), one-liner `::show(archive, ctx)` modal preset.
+- [CommandPalette](../crates/teksilo-widgets-dialogs/src/command_palette.rs), type-to-run access to every registered command. Application-agnostic: its content is the tree's `ShortcutRegistry`, so a command becomes searchable just by registering it (bound to a keystroke or not); activating a row sends the same intent a menu row or chord would. `CommandPalette::new().present(ctx)` shows it near the top of the window, dismissed by Escape or an outside click; a command runs in whatever the palette was opened over.
+- [Dialog](../crates/teksilo-widgets-dialogs/src/dialog.rs), modal dialog frame; `DialogContent` / `ModalContainer` for content + presentation.
+- [MessageBox](../crates/teksilo-widgets-dialogs/src/message_box.rs), predefined info/warning/error/question modals (`MessageBoxSeverity`); semantic-role buttons (`ButtonRole`, `StandardButton`, `MessageBoxButton`, `MessageBoxButtons`) with platform-aware ordering; result via `MessageBoxResult`.
+- [Snackbar](../crates/teksilo-widgets-dialogs/src/snackbar.rs), queued auto-dismissing toast with animated slide-in.
+- [Toast](../crates/teksilo-widgets-dialogs/src/toast.rs), stackable, action-rich, severity-aware floating notification (`info` / `success` / `warning` / `error` / `loading`); link + button actions; `Toast::id` update-in-place; persistent archive backing; corner-anchored hover-pause stack. The "upgrade path" from `Snackbar`. Full reference: [widgets/toast.md](widgets/toast.md).
+- [ToastHost](../crates/teksilo-widgets-dialogs/src/toast/host.rs), per-window invisible widget owning the toast queue + per-frame timer + hover-pause; mounted by `install_toast`.
+- [NotificationLog](../crates/teksilo-widgets-dialogs/src/notification/log.rs), archive UI: mark-all-read / clear toolbar + day-bucket section headers (Today / Yesterday / This week / Earlier) + replayable action buttons.
+- [NotificationCenterButton](../crates/teksilo-widgets-dialogs/src/notification/center_button.rs), bell icon + live unread-count badge + popover containing a `NotificationLog`. Marks-all-read on popover open.
+- [NotificationLogDialog](../crates/teksilo-widgets-dialogs/src/notification/log_dialog.rs), one-liner `::show(archive, ctx)` modal preset.
 - [Shadow](../crates/teksilo-widgets-base/src/shadow.rs), drop-shadow primitive used by elevated surfaces (`AttachedSide` for one-sided shadows).
 
 ---
@@ -303,11 +303,11 @@ Wrappers that animate a child subtree without the caller managing scheduler stat
 
 Pre-built UI for common app-level concerns.
 
-- [ShortcutSettings](../crates/teksilo-widgets/src/shortcut_settings.rs), full keyboard-shortcut rebind UI: chords drawn as key caps that record a new chord when clicked, search by name or by keys, confirmation before a chord moves from another command, per-row and global reset, one Tab stop with arrow-key navigation. See [shortcut-intent-action.md](shortcut-intent-action.md).
-- [PrivacySettings](../crates/teksilo-widgets/src/privacy_settings.rs) **(`telemetry` feature)**, consent toggles for telemetry adapters; ties into the [telemetry.md](telemetry.md) consent gate.
+- [ShortcutSettings](../crates/teksilo-widgets-dialogs/src/shortcut_settings.rs), full keyboard-shortcut rebind UI: chords drawn as key caps that record a new chord when clicked, search by name or by keys, confirmation before a chord moves from another command, per-row and global reset, one Tab stop with arrow-key navigation. See [shortcut-intent-action.md](shortcut-intent-action.md).
+- [PrivacySettings](../crates/teksilo-widgets-dialogs/src/privacy_settings.rs) **(`telemetry` feature)**, consent toggles for telemetry adapters; ties into the [telemetry.md](telemetry.md) consent gate.
 - [TextScaleControl](../crates/teksilo-widgets-fields/src/text_scale_control.rs), a specialized `SpinBox` (80 %–200 %) for the global "grow all text" accessibility setting; binds the persisted `TEXT_SCALE_KEY`, applies app-wide on edit. See [text-scale.md](text-scale.md).
-- [ThemeSwitcher](../crates/teksilo-widgets/src/theme_switcher.rs), drop-in app-theme picker for settings screens & toolbars (native / OS-follow themes, persistence); applies app-wide on select.
-- [LanguageSwitcher](../crates/teksilo-widgets/src/language_switcher.rs), drop-in UI-language picker for settings screens; switches the active locale app-wide. See [i18n.md](i18n.md).
+- [ThemeSwitcher](../crates/teksilo-widgets-dialogs/src/theme_switcher.rs), drop-in app-theme picker for settings screens & toolbars (native / OS-follow themes, persistence); applies app-wide on select.
+- [LanguageSwitcher](../crates/teksilo-widgets-dialogs/src/language_switcher.rs), drop-in UI-language picker for settings screens; switches the active locale app-wide. See [i18n.md](i18n.md).
 
 ---
 

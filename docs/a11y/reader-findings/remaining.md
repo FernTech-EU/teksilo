@@ -140,7 +140,7 @@ Every consent change and every recorded event rebuilds the whole privacy panel, 
   - `pass1 rest-telemetry-withdraw 'Enter confirms': '+50.1 ms object:state-changed:focused 1 [push button] 'Reject all'' / '+306.4 ms ORCA SAYS: 'Privacy & Telemetry settings panel.'', then the notice, then '+306.5 ms ORCA SAYS: 'Reject all push button.''`
   - `pass2 rest-telemetry-withdraw 'Enter confirms': '+42.8 ms object:state-changed:focused 1 [push button] 'Reject all''`
   - `pass1 rest-telemetry-inspect 'AT-SPI click on Fire 'click' intent while focus is on the accordion': '+37.7 ms object:state-changed:focused 1 [toggle button] 'Anonymous usage metrics'' / '+150.1 ms ORCA SAYS: 'Anonymous usage metrics toggle button pressed.''; pass2 '+51.7 ms object:state-changed:focused 1 [toggle button] 'Anonymous usage metrics''`
-  - `crates/teksilo-widgets/src/privacy_settings.rs:208-219: consent state and recent_log_revision still bound at BindingLevel::Rebuild; :820-823 the accordion still gets a fresh Signal::new(false)`
+  - `crates/teksilo-widgets-dialogs/src/privacy_settings.rs:208-219: consent state and recent_log_revision still bound at BindingLevel::Rebuild; :820-823 the accordion still gets a fresh Signal::new(false)`
   - `crates/teksilo-core/src/widget_tree/layout_impl.rs:377-402, 425-436, 892-902: focus now goes to the first focusable of the innermost surviving ancestor; the rebuild here destroys every child, so that ancestor is still the PrivacySettings node`
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/privacy\_settings.rs:208-219, 820-823; crates/teksilo-core/src/widget\_tree/layout\_impl.rs:377-402, 425-436, 892-902
 - **Evidence (`261a218f`):**
@@ -148,8 +148,8 @@ Every consent change and every recorded event rebuilds the whole privacy panel, 
   - `Tab after Accept all: FAIL 'focus lands on [push button] 'Inspect data sent'' - '+19.4 ms object:state-changed:focused 1 [push button] 'Reject all'' (3 of 3 runs)`
   - `Enter confirms (Withdraw): '+61.0 ms object:state-changed:focused 1 [push button] 'Reject all'', '[push button] 'Withdraw consent'' defunct; ORCA SAYS 'Privacy & Telemetry settings panel.', a 977-character 'Data is processed by Plausible Insights OÜ; …' (Orca's unrelatedLabels for the panel), 'Reject all push button.' (3 of 3 runs)`
   - `AT-SPI click on Fire 'click' intent with focus on the accordion: '+58.1 ms object:state-changed:focused 1 [toggle button] 'Anonymous usage metrics'' / ORCA SAYS 'Anonymous usage metrics toggle button pressed.'; FAIL 'focus stays on [push button] 'Inspect data sent'' (3 of 3 runs)`
-  - `crates/teksilo-widgets/src/privacy_settings.rs:208-219: the consent state signal and recent_log_revision are both bound at BindingLevel::Rebuild on the PrivacySettings node itself`
-  - `crates/teksilo-widgets/src/privacy_settings.rs:820-823: the Inspect accordion is built with a fresh Signal::new(false) on every build, so every rebuild collapses it`
+  - `crates/teksilo-widgets-dialogs/src/privacy_settings.rs:208-219: the consent state signal and recent_log_revision are both bound at BindingLevel::Rebuild on the PrivacySettings node itself`
+  - `crates/teksilo-widgets-dialogs/src/privacy_settings.rs:820-823: the Inspect accordion is built with a fresh Signal::new(false) on every build, so every rebuild collapses it`
   - `crates/teksilo-core/src/widget_tree/layout_impl.rs:419-434 and 892-902: after a rebuild that destroyed the focused node, focus goes to first_focusable_descendant of the innermost surviving ancestor, here the PrivacySettings node, whose first focusable descendant is the switch (or Reject all while the switch is disabled)`
 - **Reproduced:** yes: each of the three acts 3 of 3 runs (deterministic)
 - **Verification:** reproduced by the sweep itself, on the build with the fixes; no second agent reran it.
@@ -172,12 +172,12 @@ The consent switch is not described by the line under its label, so moving onto 
 - **Evidence (`c198e4d1`):**
   - `pass1 rest-telemetry-switch 'Shift+Tab back onto the switch': FAIL "Orca says 'Counts of which buttons'" - "Orca said: 'Anonymous usage metrics toggle button pressed.'"`
   - `pass2 rest-telemetry-switch 'Shift+Tab back onto the switch': '+31.9 ms object:state-changed:focused 1 [toggle button] 'Anonymous usage metrics'' / '+113.2 ms ORCA SAYS: 'Anonymous usage metrics toggle button pressed.''`
-  - `crates/teksilo-widgets/src/privacy_settings.rs:436-439: the toggle gets access_labelled_by(label_id) only; description_id is not linked`
+  - `crates/teksilo-widgets-dialogs/src/privacy_settings.rs:436-439: the toggle gets access_labelled_by(label_id) only; description_id is not linked`
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/privacy\_settings.rs:436-439
 - **Evidence (`261a218f`):**
   - `Shift+Tab back onto the switch: '+32.3 ms object:state-changed:focused 1 [toggle button] 'Anonymous usage metrics'' / ORCA SAYS 'Anonymous usage metrics toggle button pressed.'; FAIL "Orca says 'Counts of which buttons'" (2 of 2 runs of the final scenario; the earlier grab_focus return in runs 1-3 read the same)`
   - `tree-launch.txt: "[label] 'Counts of which buttons / menu items / shortcuts are used, plus app version and OS.'" beside "[toggle button] 'Anonymous usage metrics' {focusable}" with no desc`
-  - `crates/teksilo-widgets/src/privacy_settings.rs:436-439: label_id and description_id are built, the toggle gets access_labelled_by(label_id) only`
+  - `crates/teksilo-widgets-dialogs/src/privacy_settings.rs:436-439: label_id and description_id are built, the toggle gets access_labelled_by(label_id) only`
 - **Reproduced:** yes: 2 of 2 runs of the final act, and the tree in every run
 - **Verification:** reproduced by the sweep itself, on the build with the fixes; no second agent reran it.
 - **Fix idea:** ctx.access\_described\_by(toggle\_id, description\_id) (crates/teksilo-core/src/build\_context.rs:1220) next to the labelled\_by.

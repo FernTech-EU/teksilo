@@ -101,7 +101,7 @@ Three things happen on `.run()`:
    silently drops everything until the user grants** — the app stays
    functional in the `Unknown` state, no events leave.
 
-Drop the [`PrivacySettings`](../../crates/teksilo-widgets/src/privacy_settings.rs)
+Drop the [`PrivacySettings`](../../crates/teksilo-widgets-dialogs/src/privacy_settings.rs)
 widget anywhere in the tree (typically a settings tab or first-run
 modal) and the user's grant flow + every Art. 13/15/17/20 obligation
 is wired.
@@ -552,8 +552,8 @@ the `recent_log_revision` signal triggers a widget rebuild whenever
 `DynamicReporter::record` or `discard_pending` fires.
 
 i18n: 50 keys under the `privacy-*` namespace in
-[`crates/teksilo-widgets/locales/en-US.ftl`](../../crates/teksilo-widgets/locales/en-US.ftl)
-and [`fr-FR.ftl`](../../crates/teksilo-widgets/locales/fr-FR.ftl). Apps install
+[`crates/teksilo-widgets-dialogs/locales/en-US.ftl`](../../crates/teksilo-widgets-dialogs/locales/en-US.ftl)
+and [`fr-FR.ftl`](../../crates/teksilo-widgets-dialogs/locales/fr-FR.ftl). Apps install
 the framework bundle via `I18nConfig::framework_locales(teksilo_widgets::framework_locales())`.
 
 ---
@@ -640,8 +640,8 @@ buttons hide automatically — there's nothing to fetch or erase.
 | [`crates/teksilo-telemetry/src/queue.rs`](../../crates/teksilo-telemetry/src/queue.rs) + [`queue/`](../../crates/teksilo-telemetry/src/queue) | `EventQueue` trait (`queue.rs`), `InMemoryEventQueue` (`queue/mem.rs`), `PersistentEventQueue` (`queue/persistent.rs`) |
 | [`crates/teksilo-telemetry/src/scopes.rs`](../../crates/teksilo-telemetry/src/scopes.rs) | `SettingsKey<bool>` constants for per-scope mirror, `TELEMETRY_ENDPOINT_OVERRIDE`, `TELEMETRY_REGION_OVERRIDE` |
 | [`crates/teksilo-telemetry/src/ext.rs`](../../crates/teksilo-telemetry/src/ext.rs) | `TelemetryExt` accessors on `BuildContext` / `EventContext` |
-| [`crates/teksilo-widgets/src/privacy_settings.rs`](../../crates/teksilo-widgets/src/privacy_settings.rs) | The widget |
-| [`crates/teksilo-widgets/locales/en-US.ftl`](../../crates/teksilo-widgets/locales/en-US.ftl) | i18n keys (`privacy-*`) |
+| [`crates/teksilo-widgets-dialogs/src/privacy_settings.rs`](../../crates/teksilo-widgets-dialogs/src/privacy_settings.rs) | The widget |
+| [`crates/teksilo-widgets-dialogs/locales/en-US.ftl`](../../crates/teksilo-widgets-dialogs/locales/en-US.ftl) | i18n keys (`privacy-*`) |
 | [`crates/teksilo-analytics-plausible/`](../../crates/teksilo-analytics-plausible) | Plausible adapter |
 | [`crates/teksilo-analytics-native/`](../../crates/teksilo-analytics-native) | Home-grown gRPC adapter |
 

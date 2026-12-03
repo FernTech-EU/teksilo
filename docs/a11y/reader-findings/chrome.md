@@ -423,7 +423,7 @@ ShortcutSettings: 42 buttons named 'Rebind', 'Rebind 2nd' or 'Reset' with no sho
 - **Evidence (`261a218f`):**
   - `chrome-walk-shortcuts Tab 10: "ORCA SAYS: 'Shortcut settings panel.'" "ORCA SAYS: 'Cycle Bounds Overlay Go to line… Scroll by page'" "ORCA SAYS: 'Rebind push button.'"; Tab 11-14: "'Rebind 2nd push button.'", "'Rebind push button.'" …`
   - `orca-debug.out: "GENERATION TIME: 0.2278 ----> unrelatedLabels=[Cycle Bounds Overlay Go to line… Scroll by page]"`
-  - `Cause: crates/teksilo-widgets/src/shortcut_settings.rs:473-484 Button::new(lit!(slot_label)) and :424 Button::new(lit!("Reset")); rows are flat HStacks with no labelled-by/description linking the row's name and chord labels.`
+  - `Cause: crates/teksilo-widgets-dialogs/src/shortcut_settings.rs:473-484 Button::new(lit!(slot_label)) and :424 Button::new(lit!("Reset")); rows are flat HStacks with no labelled-by/description linking the row's name and chord labels.`
   - `chrome-shortcuts-rebind-20260925-153330: FAIL "[push button] 'Rebind' desc=None"; Orca 'Shortcut settings panel.', 'Cycle Bounds Overlay Go to line… Scroll by page', 'Rebind push button.', then 'Rebind 2nd push button.'`
 - **Reproduced:** 3 runs (walk, 2 × chrome-shortcuts-rebind), static
 - **Verification:** confirmed. Reproduced: 2 of 2 chrome-shortcuts-rebind reruns, plus every capture, conflict and walk run (static)

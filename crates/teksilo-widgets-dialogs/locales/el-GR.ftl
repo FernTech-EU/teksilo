@@ -1,0 +1,177 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+# teksilo-widgets-dialogs: the Greek messages of the widgets in this crate.
+# teksilo_widgets::framework_locales() registers them with the rest of the
+# framework bundle; the header of crates/teksilo-widgets/locales/el-GR.ftl says
+# how an application registers and overrides it.
+
+a11y-snackbar-name = Ειδοποίηση
+a11y-language-switcher-name = Γλώσσα
+a11y-stepper-indicator-strip-name = Βήματα
+a11y-stepper-step-announcement = Βήμα { $n } από { $total }, { $title }
+a11y-stepper-content-name = Περιεχόμενο βήματος
+notifications-title = Ειδοποιήσεις
+notifications-empty = Δεν υπάρχουν ειδοποιήσεις
+notifications-mark-all-read = Σήμανση όλων ως αναγνωσμένων
+notifications-clear = Απαλοιφή όλων
+notifications-filter-placeholder = Αναζήτηση ειδοποιήσεων
+notifications-bucket-today = Σήμερα
+notifications-bucket-yesterday = Χθες
+notifications-bucket-this-week = Αυτήν την εβδομάδα
+notifications-bucket-earlier = Παλαιότερα
+notifications-archive-replay-disabled = (δεν είναι πλέον διαθέσιμο)
+a11y-shortcut-settings-name = Ρυθμίσεις συντομεύσεων
+
+# MessageBox — τυπικές ετικέτες κουμπιών και εμφάνιση λεπτομερειών.
+# Βλ. crates/teksilo-widgets-dialogs/src/message_box.rs.
+messagebox-btn-close = Κλείσιμο
+messagebox-btn-yes = Ναι
+messagebox-btn-no = Όχι
+messagebox-btn-yes-to-all = Ναι σε όλα
+messagebox-btn-no-to-all = Όχι σε όλα
+messagebox-btn-save = Αποθήκευση
+messagebox-btn-save-all = Αποθήκευση όλων
+messagebox-btn-discard = Απόρριψη
+messagebox-btn-apply = Εφαρμογή
+messagebox-btn-reset = Επαναφορά
+messagebox-btn-restore-defaults = Επαναφορά προεπιλογών
+messagebox-btn-abort = Ματαίωση
+messagebox-btn-retry = Επανάληψη
+messagebox-btn-ignore = Παράβλεψη
+messagebox-btn-open = Άνοιγμα
+messagebox-btn-help = Βοήθεια
+messagebox-show-details = Εμφάνιση λεπτομερειών
+
+# Widget PrivacySettings. Βλ. crates/teksilo-widgets-dialogs/src/privacy_settings.rs.
+# Ενημέρωση κατά το άρθρο 13 του ΓΚΠΔ και κουμπιά ενεργειών. Τα κλειδιά με
+# παραμέτρους χρησιμοποιούν τη σύνταξη Fluent { $όνομα }.
+privacy-not-configured = Η τηλεμετρία δεν έχει ρυθμιστεί για αυτήν την εφαρμογή.
+privacy-a11y-group-name = Ρυθμίσεις απορρήτου και τηλεμετρίας
+privacy-heading = Απόρρητο και τηλεμετρία
+privacy-notice-controller = Τα δεδομένα υποβάλλονται σε επεξεργασία από { $processor }· ο τεχνικός εκτελών την επεξεργασία είναι { $adapter } (σημείο συλλογής: { $endpoint }).
+privacy-notice-purposes = Σκοποί: βελτίωση της εφαρμογής — ποιες λειτουργίες χρησιμοποιούνται, πού συγκεντρώνονται τα σφάλματα, σε ποιες πλατφόρμες εκτελείται. Κανένα περιεχόμενο εγγράφων, κανένα πρόχειρο, καμία πληκτρολόγηση, καμία λήψη οθόνης.
+privacy-notice-lawful-anonymous = Νομική βάση: το έννομο συμφέρον μας για τη βελτίωση του προϊόντος (ΓΚΠΔ Άρθ. 6(1)(στ)· εξαίρεση της CNIL για τη μέτρηση κοινού).
+privacy-notice-lawful-pseudonymous = Νομική βάση: η ρητή συγκατάθεσή σας (ΓΚΠΔ Άρθ. 6(1)(α)).
+privacy-notice-retention = Διατήρηση: μέγιστο διάστημα αποθήκευσης των δεδομένων στον διακομιστή, σε ημέρες: { $days }.
+privacy-notice-withdrawal-right = Δικαίωμα ανάκλησης: μπορείτε ανά πάσα στιγμή να απενεργοποιήσετε οποιονδήποτε διακόπτη παρακάτω, να επιλέξετε «Ανάκληση συγκατάθεσης» για να σταματήσει κάθε συλλογή ή, στην ψευδωνυμοποιημένη λειτουργία, «Διαγραφή των δεδομένων μου» για να διαγραφούν οι εγγραφές από τον διακομιστή.
+privacy-notice-policy-link = Πλήρης πολιτική απορρήτου: { $url }
+
+privacy-scope-section-heading = Τι μπορεί να κοινοποιεί η εφαρμογή;
+privacy-scope-anonymous-metrics-label = Ανώνυμα στατιστικά χρήσης
+privacy-scope-anonymous-metrics-description = Πλήθος χρήσεων για κουμπιά / στοιχεία μενού / συντομεύσεις, καθώς και έκδοση εφαρμογής και λειτουργικό σύστημα.
+privacy-scope-crash-reports-label = Αναφορές σφαλμάτων
+privacy-scope-crash-reports-description = Ίχνη στοίβας και μεταδεδομένα της διεργασίας όταν η εφαρμογή καταρρέει. Κανένα περιεχόμενο εγγράφων, καμία διαδρομή αρχείων.
+privacy-scope-feature-flags-label = Σημαίες λειτουργιών
+privacy-scope-feature-flags-description = Επιτρέπει στην εφαρμογή να λαμβάνει ενημερώσεις σημαιών λειτουργιών (π.χ. σταδιακή διάθεση νέων εργαλείων).
+
+privacy-btn-reject-all = Απόρριψη όλων
+privacy-btn-accept-all = Αποδοχή όλων
+privacy-btn-erase = Διαγραφή των δεδομένων μου
+privacy-btn-erase-tooltip = Ζητά από τον διακομιστή να διαγράψει κάθε συμβάν που έχει καταγραφεί για αυτήν την εγκατάσταση και στη συνέχεια ανακαλεί τη συγκατάθεση τοπικά.
+privacy-btn-fetch = Λήψη των δεδομένων μου
+privacy-btn-fetch-tooltip = Ανακτά κάθε συμβάν που έχει καταγράψει ο διακομιστής με το αναγνωριστικό εγκατάστασής σας. Μπορείτε να αποθηκεύσετε το αποτέλεσμα σε μορφή JSON.
+privacy-btn-withdraw = Ανάκληση συγκατάθεσης
+privacy-btn-withdraw-tooltip = Σταματά τη συλλογή νέων δεδομένων. Τα δεδομένα που έχουν ήδη καταγραφεί στον διακομιστή διατηρούνται — χρησιμοποιήστε πρώτα το «Διαγραφή των δεδομένων μου» αν θέλετε να διαγραφούν.
+privacy-btn-switch-to-anonymous = Μετάβαση σε ανώνυμη λειτουργία
+privacy-btn-switch-to-pseudonymous = Μετάβαση σε ψευδωνυμοποιημένη λειτουργία
+
+privacy-identity-heading = Τα δεδομένα σας στον διακομιστή
+privacy-identity-install-id = Αναγνωριστικό εγκατάστασης: { $id }
+privacy-identity-retention = Μέγιστο διάστημα αποθήκευσης των εγγραφών σας στον διακομιστή, σε ημέρες: { $days }.
+
+privacy-mode-heading = Λειτουργία απορρήτου
+privacy-mode-current-anonymous = Τρέχουσα: Ανώνυμη (χωρίς αναγνωριστικό εγκατάστασης)
+privacy-mode-current-pseudonymous = Τρέχουσα: Ψευδωνυμοποιημένη (υπάρχει αναγνωριστικό εγκατάστασης)
+privacy-mode-blurb-anonymous = Η ανώνυμη λειτουργία δεν μεταδίδει κανένα αναγνωριστικό ανά συσκευή. Η μετάβαση θα διαγράψει τις υπάρχουσες εγγραφές σας στον διακομιστή και θα απορρίψει το τοπικό UUID εγκατάστασης — η ενέργεια είναι μη αναστρέψιμη.
+privacy-mode-blurb-pseudonymous = Η ψευδωνυμοποιημένη λειτουργία δημιουργεί ένα τυχαίο UUID εγκατάστασης. Θα μπορείτε να ανακτήσετε ή να διαγράψετε τις εγγραφές σας στον διακομιστή. Απαιτεί ρητή συγκατάθεση και ζητά εκ νέου τη συγκατάθεσή σας κατά τη μετάβαση.
+
+privacy-confirm-mode-switch-title = Αλλαγή λειτουργίας απορρήτου;
+privacy-confirm-mode-switch-leaving-pseudonymous = Αυτή η ενέργεια θα ζητήσει από τον διακομιστή να διαγράψει κάθε συμβάν που έχει καταγραφεί με το αναγνωριστικό εγκατάστασής σας, θα απορρίψει το τοπικό UUID εγκατάστασης, θα επαναφέρει την απόφασή σας για τη συγκατάθεση και θα αλλάξει τη λειτουργία απορρήτου. Θέλετε να συνεχίσετε;
+privacy-confirm-mode-switch-leaving-anonymous = Αυτή η ενέργεια θα επαναφέρει την απόφασή σας για τη συγκατάθεση και θα αλλάξει τη λειτουργία απορρήτου. Θα ερωτηθείτε ξανά πριν από τη συλλογή οποιωνδήποτε νέων δεδομένων. Συνέχεια;
+privacy-confirm-erase-title = Διαγραφή των δεδομένων σας;
+privacy-confirm-erase-text = Αυτή η ενέργεια στέλνει αίτημα διαγραφής για κάθε συμβάν που έχει καταγραφεί με το αναγνωριστικό εγκατάστασής σας, απορρίπτει ό,τι παραμένει στην τοπική προσωρινή μνήμη και ανακαλεί τη συγκατάθεση, ώστε να μη συλλέγονται άλλα δεδομένα. Η ενέργεια δεν μπορεί να αναιρεθεί.
+privacy-confirm-withdraw-title = Ανάκληση της συγκατάθεσης;
+privacy-confirm-withdraw-text = Δεν θα συλλέγονται άλλα συμβάντα ανάλυσης από αυτήν την εφαρμογή. Τα δεδομένα που έχουν ήδη καταγραφεί στον διακομιστή διατηρούνται — χρησιμοποιήστε το «Διαγραφή των δεδομένων μου» πριν από την ανάκληση, αν θέλετε να διαγραφούν και αυτά.
+
+privacy-fetch-success-title = Τα δεδομένα σας στον διακομιστή
+privacy-fetch-success-text = Συμβάντα που ανακτήθηκαν για αυτήν την εγκατάσταση: { $count }.
+privacy-fetch-saved-to = Αποθηκεύτηκε στο: { $path }
+privacy-fetch-write-error = Δεν ήταν δυνατή η εγγραφή του αρχείου { $path }: { $error }
+privacy-fetch-error-title = Δεν ήταν δυνατή η ανάκτηση των δεδομένων σας
+
+privacy-inspect-title = Έλεγχος δεδομένων που στάλθηκαν (συμβάντα σε προσωρινή μνήμη: { $count })
+privacy-inspect-empty = Δεν έχει εκπεμφθεί ακόμη κανένα συμβάν σε αυτήν τη συνεδρία. Δοκιμάστε να αλληλεπιδράσετε με την εφαρμογή — κλικ, μενού και συντομεύσεις περνούν όλα από εδώ.
+privacy-inspect-summary = Εμφάνιση των τελευταίων συμβάντων (πλήθος: { $count }), με τα πιο πρόσφατα πρώτα.
+
+# Widget ThemeSwitcher. Βλ. crates/teksilo-widgets-dialogs/src/theme_switcher.rs.
+theme-switcher-label = Θέμα
+theme-switcher-light = Ανοιχτό
+theme-switcher-dark = Σκούρο
+theme-switcher-system = Σύστημα
+
+# Ειδοποίηση αποτυχίας εγγραφής των ρυθμίσεων. Βλ. en-US.ftl για το πλήρες
+# πλαίσιο (ενεργοποιείται από το ToastRegistry::show_settings_write_failed
+# μέσω του teksilo::install_toast).
+settings-write-failed-toast-title = Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων
+settings-write-failed-toast-body = Η αποθήκευση του { $file } απέτυχε (προσπάθειες: { $attempts })· αλλαγές σε αναμονή που απορρίφθηκαν: { $dropped }. { $message }
+
+# Ανάπτυξη του σώματος μιας ειδοποίησης. Βλ. en-US.ftl για το πλήρες
+# πλαίσιο και crates/teksilo-widgets-dialogs/src/toast/body.rs.
+toast-show-more = Εμφάνιση περισσότερων
+toast-show-less = Εμφάνιση λιγότερων
+toast-copy-body = Αντιγραφή
+toast-body-copied = Αντιγράφηκε
+
+# Παλέτα εντολών. Βλ. en-US.ftl για το πλήρες πλαίσιο και
+# crates/teksilo-widgets-dialogs/src/command_palette.rs.
+command-palette-placeholder = Πληκτρολογήστε μια εντολή
+command-palette-empty = Καμία αντίστοιχη εντολή
+command-palette-category = { $category }:
+command-palette-title = Παλέτα εντολών
+command-palette-result-count =
+    { $count ->
+        [0] Καμία αντίστοιχη εντολή
+        [one] 1 εντολή
+       *[other] { $count } εντολές
+    }
+
+shortcut-settings-uncategorized = Γενικά
+shortcut-settings-search-placeholder = Αναζήτηση εντολών ή πλήκτρων
+shortcut-settings-search-label = Αναζήτηση συντομεύσεων
+shortcut-settings-find-by-keys = Εύρεση με πλήκτρα
+shortcut-settings-find-hint = Πατήστε τα πλήκτρα που αναζητάτε. Το { $escape } σταματά.
+shortcut-settings-modified-only = Μόνο τροποποιημένες
+shortcut-settings-reset-all = Επαναφορά όλων…
+shortcut-settings-reset-all-prompt = Επαναφορά όλων των συντομεύσεων στις προεπιλογές;
+shortcut-settings-reset-all-confirm = Επαναφορά όλων
+shortcut-settings-cancel = Άκυρο
+shortcut-settings-reassign = Εκ νέου ανάθεση
+shortcut-settings-reset = Επαναφορά προεπιλογής
+shortcut-settings-add-alternative = Προσθήκη εναλλακτικής συντόμευσης
+shortcut-settings-not-set = Δεν έχει οριστεί
+shortcut-settings-recording = Πατήστε πλήκτρα…
+shortcut-settings-recording-hint = Πατήστε τη νέα συντόμευση. Το { $escape } ακυρώνει, το { $delete } την αφαιρεί.
+shortcut-settings-conflict = Η { $chord } χρησιμοποιείται ήδη από την εντολή { $command }.
+shortcut-settings-needs-modifier = Η { $chord } χρειάζεται πλήκτρο τροποποίησης: προσθέστε { $first } ή { $second }.
+shortcut-settings-reserved = Η { $chord } είναι δεσμευμένη και δεν μπορεί να ανατεθεί.
+shortcut-settings-unusable = Η { $chord } δεν μπορεί να χρησιμοποιηθεί ως συντόμευση.
+shortcut-settings-empty = Δεν υπάρχουν συντομεύσεις για εμφάνιση.
+shortcut-settings-no-match = Καμία συντόμευση δεν ταιριάζει με «{ $query }».
+shortcut-settings-no-chord-match = Καμία συντόμευση δεν χρησιμοποιεί το { $chord }.
+shortcut-settings-none-modified = Καμία συντόμευση δεν έχει αλλάξει.
+a11y-shortcut-settings-primary = { $command }: { $chord }
+a11y-shortcut-settings-primary-unset = { $command }: χωρίς συντόμευση
+a11y-shortcut-settings-alternative = { $command }, εναλλακτική: { $chord }
+a11y-shortcut-settings-add-alternative = { $command }: προσθήκη εναλλακτικής συντόμευσης
+a11y-shortcut-settings-reset = Επαναφορά της εντολής { $command } στην προεπιλογή
+a11y-shortcut-settings-recording = Καταγραφή συντόμευσης για την εντολή { $command }
+a11y-shortcut-settings-modified = Διαφέρει από την προεπιλογή.
+a11y-shortcut-settings-removed-from = Η { $chord } αφαιρέθηκε από την εντολή { $command }.
+a11y-shortcut-settings-reset-all-done = Όλες οι συντομεύσεις επανήλθαν στις προεπιλογές.
+a11y-shortcut-settings-find-result =
+    { $count ->
+        [0] Καμία συντόμευση δεν χρησιμοποιεί το { $chord }.
+        [one] Μία συντόμευση χρησιμοποιεί το { $chord }.
+       *[other] { $count } συντομεύσεις χρησιμοποιούν το { $chord }.
+    }

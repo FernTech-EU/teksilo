@@ -98,6 +98,18 @@ by crate for clarity, not because crates version independently.
   `teksilo_widgets::DockingModel`, `teksilo_widgets::styles::RecipeTabStyle`),
   so an application changes nothing. Its `#[doc(hidden)]` items are shared with
   the other widget crates and are not an API.
+- **`teksilo-widgets-dialogs`, the ninth and last crate split out of
+  `teksilo-widgets`.** It holds the dialogs, transient surfaces and ready-made
+  panels: `Dialog`, `MessageBox`, `InputDialog`, `Stepper` and `Wizard`,
+  `Snackbar`, `Toast` with the notification log, its bell button and dialog,
+  `CommandPalette`, `ShortcutSettings`, `PrivacySettings`, `ThemeSwitcher` and
+  `LanguageSwitcher`, and their styles. `teksilo-widgets` re-exports it at the
+  same paths (`teksilo_widgets::message_box::MessageBox`,
+  `teksilo_widgets::Toast`, `teksilo_widgets::styles::RecipeToastStyle`), and
+  its `telemetry` feature turns on the new crate's, so an application changes
+  nothing. `teksilo-widgets` itself now defines no widget: it is the facade
+  over the nine crates. Its `#[doc(hidden)]` items are shared with the other
+  widget crates and are not an API.
 
 ### Changed
 
@@ -145,7 +157,10 @@ by crate for clarity, not because crates version independently.
   `teksilo_widgets_collections::table_view::TableView`, and for
   `teksilo-widgets-containers`: a `TabWidget` is
   `teksilo_widgets_containers::tab_widget::TabWidget`, a `Splitter`
-  `teksilo_widgets_containers::splitter::Splitter`.
+  `teksilo_widgets_containers::splitter::Splitter`, and for
+  `teksilo-widgets-dialogs`: a `MessageBox` is
+  `teksilo_widgets_dialogs::message_box::MessageBox`, a `ToastHost`
+  `teksilo_widgets_dialogs::toast::host::ToastHost`.
 
 #### Internationalization
 

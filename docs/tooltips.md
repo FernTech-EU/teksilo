@@ -762,8 +762,8 @@ Exceptions and extras worth knowing:
 | [`SegmentedControl`](../crates/teksilo-widgets-controls/src/segmented_control.rs) (per-`Segment`), [`ToolbarAction`](../crates/teksilo-widgets-containers/src/toolbar.rs) | `Clone` value types: `.composite_tooltip(...)` takes a **factory** `impl Fn() -> Box<dyn Widget>` (not an `impl Widget` instance), since `Box<dyn Widget>` isn't `Clone`. |
 | [`TextInput`](../crates/teksilo-widgets-fields/src/text_input.rs), [`PasswordField`](../crates/teksilo-widgets-fields/src/password_field.rs) | Also keep a legacy `rich_tooltip_key(key)` alias predating the canonical `rich_tooltip(key)`; prefer the canonical name. |
 | [`TabDelegate`](../crates/teksilo-widgets-containers/src/tab_widget/delegate.rs) | Closure-driven per-tab delegate, `rich_tooltip_key` / `rich_tooltip_content_with` / `composite_tooltip_with` take `Fn(&T) -> …` closures rather than fixed values. |
-| [`ThemeSwitcher`](../crates/teksilo-widgets/src/theme_switcher.rs), [`LanguageSwitcher`](../crates/teksilo-widgets/src/language_switcher.rs) | Thin `ComboBox` presets; the four setters **forward** onto the inner `ComboBox`. |
-| [`Toast`](../crates/teksilo-widgets/src/toast.rs) | Not applicable, a request builder, not a `Widget`; tooltip is data rendered by `toast/surface.rs`. |
+| [`ThemeSwitcher`](../crates/teksilo-widgets-dialogs/src/theme_switcher.rs), [`LanguageSwitcher`](../crates/teksilo-widgets-dialogs/src/language_switcher.rs) | Thin `ComboBox` presets; the four setters **forward** onto the inner `ComboBox`. |
+| [`Toast`](../crates/teksilo-widgets-dialogs/src/toast.rs) | Not applicable, a request builder, not a `Widget`; tooltip is data rendered by `toast/surface.rs`. |
 
 `tooltip_literal` is a permanent `#[doc(hidden)]` shim that wraps a raw
 `String` in `LocalizedString::literal`, same grep marker as

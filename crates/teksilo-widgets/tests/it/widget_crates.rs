@@ -3,7 +3,7 @@
 
 //! Where the widget crates' sources are, for the tests that read them.
 //!
-//! `teksilo-widgets` is being split into `teksilo-widgets-*` crates behind it
+//! `teksilo-widgets` is split into `teksilo-widgets-*` crates behind it
 //! (`tools/widgets_split_paths.tsv` says which file goes where). A test that
 //! scans "the widget sources" must keep scanning all of them wherever they
 //! sit, so it asks here instead of reading its own crate's `src/`: every

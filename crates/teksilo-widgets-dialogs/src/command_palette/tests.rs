@@ -832,7 +832,7 @@ fn the_dialog_is_named_and_reports_its_match_count() {
     };
     clear();
     install(I18nManager::from_config(
-        &I18nConfig::new().framework_locales(crate::framework_locales()),
+        &I18nConfig::new().framework_locales(crate::test_locales()),
     ));
 
     let (mut tree, _state, root) = mounted(tree_with_commands(), CommandPalette::new());

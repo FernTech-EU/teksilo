@@ -77,14 +77,15 @@ jobs:
         # of its member crates (teksilo-widgets-base, teksilo-widgets-text,
         # teksilo-widgets-editors, teksilo-widgets-controls,
         # teksilo-widgets-fields, teksilo-widgets-pickers,
-        # teksilo-widgets-collections, teksilo-widgets-containers): their
+        # teksilo-widgets-collections, teksilo-widgets-containers,
+        # teksilo-widgets-dialogs): their
         # items' "source" links, and teksilo-scene's links to the widgets it
         # builds on, point into the member's own pages, so the members are
         # built too.
         # --no-deps keeps the deployed file count well under Cloudflare Pages'
         # 20,000-files-per-deployment limit. Built BEFORE the catalog so
         # --api-dir can verify each deep-link.
-        run: cargo doc -p teksilo-widgets -p teksilo-widgets-base -p teksilo-widgets-text -p teksilo-widgets-editors -p teksilo-widgets-controls -p teksilo-widgets-fields -p teksilo-widgets-pickers -p teksilo-widgets-collections -p teksilo-widgets-containers -p teksilo-data -p teksilo-settings -p teksilo-scene --no-deps
+        run: cargo doc -p teksilo-widgets -p teksilo-widgets-base -p teksilo-widgets-text -p teksilo-widgets-editors -p teksilo-widgets-controls -p teksilo-widgets-fields -p teksilo-widgets-pickers -p teksilo-widgets-collections -p teksilo-widgets-containers -p teksilo-widgets-dialogs -p teksilo-data -p teksilo-settings -p teksilo-scene --no-deps
 
       - name: Generate the catalog pages (widgets + data + settings + scene)
         run: python3 tools/extract_widget_api.py --catalog-all --api-dir target/doc

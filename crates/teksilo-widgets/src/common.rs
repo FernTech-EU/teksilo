@@ -11,18 +11,15 @@
 //! surface.
 
 // The modules of `common` that are in `teksilo-widgets-base`. Public ones keep
-// their path here; the others are the base's shared internals that the widgets
-// of this crate use, re-imported under their old names (migration scaffolding:
-// the later crates of the split name them from the base directly).
+// their path here; `scroll` and `standard_edit` are the base's internals whose
+// public items this crate's root re-exports (`OverscrollBehavior`,
+// `localize_standard_shortcuts`).
 pub(crate) use teksilo_widgets_base::common::{scroll, standard_edit};
 // Named by doc links only, since the editors moved out.
 #[cfg(doc)]
 pub(crate) use teksilo_widgets_base::common::text_nav;
 #[doc(inline)]
 pub use teksilo_widgets_base::common::{drag_autoscroll, scrollable};
-// The editor runtime of `teksilo-widgets-text`, under the module name it had
-// here (migration scaffolding, as above): `message_box` names its `TabKey`.
-pub(crate) use teksilo_widgets_text::runtime::editor_runtime;
 // The date and time support of `teksilo-widgets-pickers`, at its path of
 // before the split.
 #[doc(inline)]

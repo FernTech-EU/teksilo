@@ -861,7 +861,7 @@ fn a11y_strip_name_is_locale_reactive() {
     clear();
     let cfg = I18nConfig::test_only("en-US", &[])
         .with_locale("fr-FR", &[])
-        .framework_locales(crate::framework_locales());
+        .framework_locales(crate::test_locales());
     let mgr = I18nManager::from_config(&cfg);
     install(mgr.clone());
 
@@ -1124,7 +1124,7 @@ fn programmatic_moves_and_marker_clicks_say_nothing() {
 #[test]
 fn the_step_announcement_is_localized() {
     let (_mgr, mut t) =
-        teksilo_widgets_testkit::locale_switch_test::speaking("fr-FR", crate::framework_locales());
+        teksilo_widgets_testkit::locale_switch_test::speaking("fr-FR", crate::test_locales());
     let ctrl = StepperController::new(3);
     t.add(
         Stepper::new()

@@ -594,12 +594,12 @@ Non-linear Stepper: every step is its own Tab stop and a step's status is not ex
   - `pass2 tabwalk-widget-catalog-chrome: +108.6 ms ORCA SAYS: 'Account page tab.'; +168.9 ms ORCA SAYS: 'Preferences page tab.'; +229.4 ms ORCA SAYS: 'Review page tab.'`
   - `pass1 tabwalk-widget-catalog-chrome tree-launch.txt: [page tab] 'Account' {focusable,selectable,selected} ... > [label] 'Complete this step to continue'; [push button] 'Next' {focusable}, states ['focusable', 'showing', 'visible'] (no enabled or sensitive)`
   - `pass1 tabwalk-widget-catalog-chrome Tab 18-20: 'Mark step complete', 'Help', then back to 'Menu'; Next is never a Tab stop`
-  - `source: crates/teksilo-widgets/src/stepper/indicator.rs:170-176 (every clickable marker focusable), 304-327 (no StepStatus exposed); unchanged since 261a218f`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/stepper/indicator.rs:170-176, 304-327
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/indicator.rs:170-176 (every clickable marker focusable), 304-327 (no StepStatus exposed); unchanged since 261a218f`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/stepper/indicator.rs:170-176, 304-327
 - **Evidence (`261a218f`):**
   - `chrome census 12:59:24 Tab 8/9/10: focused 1 [page tab] 'Account' / 'Preferences' / 'Review'; '+117.0 ms ORCA SAYS: 'Preferences page tab.'' '+83.1 ms ORCA SAYS: 'Review page tab.''`
   - `tree: [page tab] 'Account' {focusable,selectable,selected} … > [label] 'Complete this step to continue'; [push button] 'Next' {focusable}`
-  - `source: crates/teksilo-widgets/src/stepper/indicator.rs:170-176 (.focusable(true) on every clickable marker, no roving) and 304-327 (only selected, aria_current, name, position; StepStatus not exposed)`
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/indicator.rs:170-176 (.focusable(true) on every clickable marker, no roving) and 304-327 (only selected, aria_current, name, position; StepStatus not exposed)`
   - `chrome census 13:38:23 Tab 8/9/10: focused 1 [page tab] 'Account' (Ignoring defunct), 'Preferences' ('Preferences page tab.'), 'Review' ('Review page tab.'); tree-launch.txt:83 [push button] 'Next' {focusable} while gated`
 - **Reproduced:** 2 of 2 chrome census runs
 - **Verification:** confirmed. Reproduced: chrome census 2 of 2
@@ -686,7 +686,7 @@ Example misuses: radio set not grouped, misleading IconButton names, unnamed bre
   - `pass1 verify-catalog-a-wizard-trigger 'Space on Open wizard': +66.4 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Dialog'; +152.0 ms ORCA SAYS: 'Dialog dialog'`
   - `pass1 verify-catalog-a-wizard-trigger 'AT-SPI click on Open wizard': +61.6 ms == harness:action click [push button] 'Open wizard'; +116.0 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Dialog'`
   - `judge re-run verify-catalog-a-wizard-trigger 17:55 'Space on Open wizard': +56.9 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Dialog'; 'AT-SPI click on Open wizard': +99.0 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Dialog'`
-- **Where (`c198e4d1`):** examples/widget\_catalog/src/tabs/inputs.rs:155-162; examples/widget\_catalog/src/tabs/buttons.rs:87, 96-121; examples/widget\_catalog/src/tabs/chrome.rs:117 (with crates/teksilo-widgets-controls/src/breadcrumb.rs:395, a crumb with no on\_activate is not focusable); examples/widget\_catalog/src/tabs/visuals.rs:100-104; crates/teksilo-widgets/src/primitives/twist\_arrow.rs:213-215; Wizard trigger now crates/teksilo-widgets/src/stepper/wizard.rs:263-282
+- **Where (`c198e4d1`):** examples/widget\_catalog/src/tabs/inputs.rs:155-162; examples/widget\_catalog/src/tabs/buttons.rs:87, 96-121; examples/widget\_catalog/src/tabs/chrome.rs:117 (with crates/teksilo-widgets-controls/src/breadcrumb.rs:395, a crumb with no on\_activate is not focusable); examples/widget\_catalog/src/tabs/visuals.rs:100-104; crates/teksilo-widgets/src/primitives/twist\_arrow.rs:213-215; Wizard trigger now crates/teksilo-widgets-dialogs/src/stepper/wizard.rs:263-282
 - **Evidence (`261a218f`):**
   - `inputs census Tab 6/7/8: 'Option A.' 'selected radio button' / 'Option B.' 'not selected radio button' / 'Option C.' …`
   - `buttons census Tab 11/12: '[push button] 'Find…'' twice; Tab 14: 'Compact · 22dp push button.'`
@@ -718,7 +718,7 @@ Framework fallback names are generic and repeat the role ('Toolbar tool bar', 'S
   - `pass1 catalog-a-theme-tooltip 'Tab onto Theme': +86.7 ms ORCA SAYS: 'Theme combo box.'; +86.8 ms ORCA SAYS: 'Tooltip.'; +766.3 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [tool tip] 'Tooltip'`
   - `pass1 tabwalk-widget-catalog-chrome tree-launch.txt: [panel] 'Step content'`
   - `pass1 verify-catalog-a-wizard-trigger 'Space on Open wizard': +152.0 ms ORCA SAYS: 'Dialog dialog'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets-containers/src/toolbar.rs:1160-1164; crates/teksilo-widgets-containers/src/splitter/handle.rs:798; crates/teksilo-widgets-base/src/tooltip/composite.rs:435-437; crates/teksilo-widgets/src/stepper.rs:583; crates/teksilo-widgets/locales/en-US.ftl:31,32,34,39,50
+- **Where (`c198e4d1`):** crates/teksilo-widgets-containers/src/toolbar.rs:1160-1164; crates/teksilo-widgets-containers/src/splitter/handle.rs:798; crates/teksilo-widgets-base/src/tooltip/composite.rs:435-437; crates/teksilo-widgets-dialogs/src/stepper.rs:583; crates/teksilo-widgets/locales/en-US.ftl:31,32,34,39,50
 - **Evidence (`261a218f`):**
   - `chrome census Tab 4: '+490.2 ms ORCA SAYS: 'Toolbar tool bar'' '+490.2 ms ORCA SAYS: 'New push button.''`
   - `splitter: 'vertical splitter Splitter divider.'`
@@ -807,13 +807,13 @@ The Chrome page's Wizard opens as 'Dialog dialog', and its step text is never re
   - `pass1 verify-catalog-a-wizard-trigger 'Space on Open wizard': +66.4 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Dialog'; +67.4 ms object:state-changed:focused 1 [push button] 'Cancel'; +152.0 ms ORCA SAYS: 'Dialog dialog'; +152.1 ms ORCA SAYS: 'Step content panel.'; +152.1 ms ORCA SAYS: 'Cancel push button.'`
   - `pass1 verify-catalog-a-wizard-trigger 'AT-SPI click on Open wizard': +418.2 ms ORCA SAYS: 'Dialog dialog'`
   - `judge re-run verify-catalog-a-wizard-trigger 17:55 'Space on Open wizard': +56.9 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Dialog'; +210.4 ms ORCA SAYS: 'Dialog dialog'; +210.4 ms ORCA SAYS: 'Step content panel.'; +210.5 ms ORCA SAYS: 'Cancel push button.'`
-  - `source: crates/teksilo-widgets/src/stepper/wizard.rs:81 ModalContainer::boxed with no .title(); wizard.rs:85 .title(title) on the request; crates/teksilo-app/src/app.rs:728-749 (request title read only for NativeWindow)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/stepper/wizard.rs:81, 85; crates/teksilo-app/src/app.rs:155 (present\_in\_tree\_modal\_request ignores the title), 728-749; crates/teksilo-widgets/src/dialog.rs:296-302
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/wizard.rs:81 ModalContainer::boxed with no .title(); wizard.rs:85 .title(title) on the request; crates/teksilo-app/src/app.rs:728-749 (request title read only for NativeWindow)`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/stepper/wizard.rs:81, 85; crates/teksilo-app/src/app.rs:155 (present\_in\_tree\_modal\_request ignores the title), 728-749; crates/teksilo-widgets-dialogs/src/dialog.rs:296-302
 - **Evidence (`261a218f`):**
   - `wizard-trigger 13:52:15 'Space on Open wizard': +68.2 ms object:children-changed:add [frame] '' -> [dialog] 'Dialog'; +69.2 ms object:state-changed:focused 1 [push button] 'Cancel'; +158.2 ms ORCA SAYS: 'Dialog dialog' / 'Step content panel.' / 'Cancel push button.'; FAIL Orca says 'Onboarding', FAIL Orca says 'Welcome'`
   - `same run 'AT-SPI click on Open wizard': +95.1 ms add [dialog] 'Dialog'; ORCA 'Dialog dialog' 'Step content panel.' 'Cancel push button.'`
   - `run 13:53:04 and the 13:49:43 run: identical 'Dialog dialog' / 'Step content panel.' / 'Cancel push button.'`
-  - `source: crates/teksilo-widgets/src/stepper/wizard.rs:85 tree.add(ModalContainer::boxed(Box::new(stepper))) with no .title(); wizard.rs:89 .title(title) on the request; crates/teksilo-app/src/app.rs:722-742 (request title used only for ResolvedModalPresentation::NativeWindow); crates/teksilo-widgets/src/dialog.rs:296-301 (fallback a11y_dialog_name)`
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/wizard.rs:85 tree.add(ModalContainer::boxed(Box::new(stepper))) with no .title(); wizard.rs:89 .title(title) on the request; crates/teksilo-app/src/app.rs:722-742 (request title used only for ResolvedModalPresentation::NativeWindow); crates/teksilo-widgets-dialogs/src/dialog.rs:296-301 (fallback a11y_dialog_name)`
 - **Reproduced:** 3 of 3 openings by keyboard over 3 runs, plus 2 of 2 by AT-SPI click (deterministic)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Name the ModalContainer from the wizard's label (.title(spec.title)). Also honour ModalRequest::title for in-tree presentation. Point the dialog's described\_by (or initial focus) at the current step's content so it is read on opening.
@@ -835,13 +835,13 @@ Pressing Next in a Wizard/Stepper changes the step silently
 - **Evidence (`c198e4d1`):**
   - `pass1 verify-catalog-a-wizard-trigger 'Enter on Next': +49.8 ms object:children-changed:add [panel] 'Step content' -> [scroll pane] 'Configure'; +50.7 ms object:children-changed:remove [panel] 'Step content' -> [scroll pane] 'Welcome'; +50.8 ms object:children-changed:add [panel] '' -> [push button] 'Back'; no ORCA SAYS; FAIL Orca says 'Configure'`
   - `judge re-run verify-catalog-a-wizard-trigger 17:55 'Enter on Next': +57.5 ms object:children-changed:add [panel] 'Step content' -> [scroll pane] 'Configure'; +58.6 ms object:children-changed:remove [panel] 'Step content' -> [scroll pane] 'Welcome'; +58.7 ms object:children-changed:add [panel] '' -> [push button] 'Back'; nothing spoken`
-  - `source: crates/teksilo-widgets/src/stepper/nav.rs:156-167 focus_primary requests focus on the Next button that already has it; no announce call in stepper.rs or stepper/`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/stepper/nav.rs:156-167
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/nav.rs:156-167 focus_primary requests focus on the Next button that already has it; no announce call in stepper.rs or stepper/`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/stepper/nav.rs:156-167
 - **Evidence (`261a218f`):**
   - `wizard-trigger 13:52:15 'Enter on Next': +51.3 ms children-changed:add [panel] 'Step content' -> [scroll pane] 'Configure'; +52.0 ms children-changed:remove -> [scroll pane] 'Welcome'; +52.1 ms children-changed:add [panel] '' -> [push button] 'Back'; no focus event; FAIL Orca says 'Configure' (nothing spoken)`
   - `run 13:53:04: same three events at +55.7/+56.7/+57.1 ms, nothing spoken`
   - `run 13:49:43 (earlier version, same Enter on Next): add 'Configure', remove 'Welcome', add 'Back', no focus change`
-  - `source: crates/teksilo-widgets/src/stepper/nav.rs:156-167 (focus_primary → request_focus on the already-focused Next)`
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/nav.rs:156-167 (focus_primary → request_focus on the already-focused Next)`
 - **Reproduced:** 3 of 3 runs (deterministic)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** On advance or back, announce 'Step N of M: &lt;title&gt;' through the announcer, or move focus to the new step's content or heading.
@@ -864,13 +864,13 @@ Escape does not close the Wizard dialog
   - `pass1 verify-catalog-a-wizard-trigger 'Escape': +5.1 ms ORCA SAYS: 'escape'; FAIL focus lands on [push button] 'Open wizard' (no focus change on the bus in this act)`
   - `judge re-run verify-catalog-a-wizard-trigger 17:55 'Escape': +5.4 ms ORCA SAYS: 'escape'; no focus change on the bus`
   - `judge re-run 'Space on Cancel': +63.6 ms object:children-changed:remove [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Dialog'; +64.0 ms object:state-changed:focused 1 [push button] 'Open wizard'; +179.5 ms ORCA SAYS: 'Open wizard push button.'`
-  - `source: crates/teksilo-widgets/src/stepper/wizard.rs:127 close_behavior: ModalCloseBehavior::Manual`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/stepper/wizard.rs:127; crates/teksilo-core/src/modal.rs:21-31
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/wizard.rs:127 close_behavior: ModalCloseBehavior::Manual`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/stepper/wizard.rs:127; crates/teksilo-core/src/modal.rs:21-31
 - **Evidence (`261a218f`):**
   - `wizard-trigger 13:52:15 'Escape': no events in the act; FAIL focus lands on [push button] 'Open wizard'`
   - `run 13:53:04 and both Escapes of the 13:49:43 run: no events; the following Shift+Tabs cycled Next/Cancel inside the dialog`
   - `'Space on Cancel': +44.9 ms children-changed:remove [frame] -> [dialog] 'Dialog'; +45.4 ms focused 1 [push button] 'Open wizard'; ORCA 'Open wizard push button.'`
-  - `source: crates/teksilo-widgets/src/stepper/wizard.rs:131 close_behavior: ModalCloseBehavior::Manual; crates/teksilo-core/src/modal.rs:21-31 (default EscapeOrClickOutside)`
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/wizard.rs:131 close_behavior: ModalCloseBehavior::Manual; crates/teksilo-core/src/modal.rs:21-31 (default EscapeOrClickOutside)`
 - **Reproduced:** 4 of 4 Escape presses over 3 runs
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Default the Wizard to EscapeKey (routing Escape through the Cancel path, so an unsaved-changes confirmation can still veto it).

@@ -15,7 +15,7 @@
 * `telemetry-plausible` (`examples/telemetry_plausible/src/main.rs`): a
   toolbar with the `ThemeSwitcher`, three buttons that each send an intent
   (printed as "intent dispatched: app.demo.<x>"), and `PrivacySettings`, the
-  consent panel (`crates/teksilo-widgets/src/privacy_settings.rs`). Every run
+  consent panel (`crates/teksilo-widgets-dialogs/src/privacy_settings.rs`). Every run
   sets `PLAUSIBLE_ENDPOINT` to a closed port on the loopback address, so
   whatever the adapter posts once consent is given is refused on this machine
   and nothing leaves it; the private session's configuration home is empty,

@@ -323,7 +323,10 @@ impl ToastRegistry {
     /// bucket is full; High / Urgent evict the oldest Normal entry in
     /// that SAME bucket — a burst of one window's or one audience's
     /// toasts never touches another's slots.
-    pub(crate) fn enqueue(
+    // Used by teksilo-widgets (its reachability tests queue a toast with no
+    // `EventContext`).
+    #[doc(hidden)]
+    pub fn enqueue(
         &self,
         toast: Toast,
     ) -> (

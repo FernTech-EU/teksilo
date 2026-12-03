@@ -159,7 +159,7 @@ Animating a layout-participating dimension is more expensive than animating a pa
 
 ### 5.3 Snackbar slide-in
 
-[crates/teksilo-widgets/src/snackbar.rs](../crates/teksilo-widgets/src/snackbar.rs) uses `animate_to` on a slide-offset signal that the paint phase applies as a `y` translation. The snackbar is placed via `OverlayPlacement::BottomCenter` and the animation slides the overlay in from below. At auto-dismiss time, the same signal animates back to its offscreen position before the overlay is removed.
+[crates/teksilo-widgets-dialogs/src/snackbar.rs](../crates/teksilo-widgets-dialogs/src/snackbar.rs) uses `animate_to` on a slide-offset signal that the paint phase applies as a `y` translation. The snackbar is placed via `OverlayPlacement::BottomCenter` and the animation slides the overlay in from below. At auto-dismiss time, the same signal animates back to its offscreen position before the overlay is removed.
 
 ### 5.4 Smooth programmatic scroll
 

@@ -461,7 +461,7 @@ targeted slot, they do **not** auto-unbind conflicting shortcuts.
 Use `ShortcutRegistry::find_conflict(keystroke, excluding_id)` before
 rebinding if you want the "exactly one effective binding per chord"
 invariant; that is what the pre-built
-[`ShortcutSettings`](../crates/teksilo-widgets/src/shortcut_settings.rs)
+[`ShortcutSettings`](../crates/teksilo-widgets-dialogs/src/shortcut_settings.rs)
 widget does when it records a chord. By default it asks first: the
 row shows "Ctrl+S is already used by Save" with Reassign and Cancel,
 and nothing changes until the user answers.
@@ -488,7 +488,7 @@ Re-arming (calling `begin_key_capture` again while a previous handle
 is still alive) creates a fresh slot; the old slot is already orphaned
 so dropping the old handle cancels only the old slot, no race with
 the newer capture. The pre-built
-[`ShortcutSettings`](../crates/teksilo-widgets/src/shortcut_settings.rs)
+[`ShortcutSettings`](../crates/teksilo-widgets-dialogs/src/shortcut_settings.rs)
 widget packages this flow: each chord is a control that records a new
 chord when activated, refuses keys that cannot be shortcuts (a bare
 letter, Shift plus a letter, reserved chords such as Ctrl+Tab), asks
@@ -1296,5 +1296,5 @@ impl Widget for Root {
   [`intent.rs`](../crates/teksilo-core/src/intent.rs),
   [`action.rs`](../crates/teksilo-core/src/action.rs)
 - Derive macro: [`crates/teksilo-macros/src/intent_kind.rs`](../crates/teksilo-macros/src/intent_kind.rs)
-- Pre-built settings widget: [`crates/teksilo-widgets/src/shortcut_settings.rs`](../crates/teksilo-widgets/src/shortcut_settings.rs)
+- Pre-built settings widget: [`crates/teksilo-widgets-dialogs/src/shortcut_settings.rs`](../crates/teksilo-widgets-dialogs/src/shortcut_settings.rs)
 - [Architecture §11](architecture.md#input-and-accessibility): one-paragraph summary pointing back here

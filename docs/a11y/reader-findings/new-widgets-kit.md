@@ -131,7 +131,7 @@ InputDialog's field has no name: the prompt is a separate label, so returning to
   - `FAIL  the focused [entry] has a name / [entry] '' ext=[248, 357, 224, 18] desc=None attrs={} rel=None text={'characters': 12, 'text': 'untitled.txt', 'caret': 12}`
   - `Orca (run 132525-2943801): '13:25:37.617959 - SPEECH OUTPUT: 'Rename document dialog Enter the new file name:'' then '13:25:37.617975 - SPEECH OUTPUT: 'entry untitled.txt selected.''`
   - `Tab wraps to the field: '13:25:50.265227 - SPEECH OUTPUT: 'entry untitled.txt selected.''. 'FAIL  Orca says 'Enter the new file name' / Orca unheard'`
-  - `crates/teksilo-widgets/src/input_dialog.rs:340-342 adds the prompt as a plain TextWidget. input_dialog.rs:383-396 builds TextInput::new(..).on_submit_fn(..) with no .label(). TextInput::label puts access_label on the inner field (text_input/widget_impl.rs:111-114)`
+  - `crates/teksilo-widgets-dialogs/src/input_dialog.rs:340-342 adds the prompt as a plain TextWidget. input_dialog.rs:383-396 builds TextInput::new(..).on_submit_fn(..) with no .label(). TextInput::label puts access_label on the inner field (text_input/widget_impl.rs:111-114)`
   - `run 134832-3927144 'Tab wraps to the field': 'FAIL the focused [entry] has a name / [entry] '' ext=[248,357,224,18] desc=None attrs={} rel=None'; 'FAIL Orca says 'Enter the new file name''`
 - **Reproduced:** 3 of 3 runs of each scenario (6 opens, plus 3 AT-SPI opens); deterministic
 - **Verification:** confirmed. Reproduced: 3 of 3 runs of newkit-dialog-accept and 3 of 3 of newkit-dialog-escape (9 opens, including 3 through an AT-SPI click); deterministic

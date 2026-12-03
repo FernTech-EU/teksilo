@@ -22,9 +22,6 @@ pub use teksilo_widgets_base::{
     overlay_trigger, panel, popover_surface, scroll_area, scroll_bar, shadow, text_base_direction,
     tooltip,
 };
-// The base's internal modules the widgets of this crate use, re-imported under
-// their old names (migration scaffolding, see `common`).
-pub(crate) use teksilo_widgets_base::{modal, severity_badge};
 // The modules of `teksilo-widgets-editors`, at their paths of before the split.
 #[doc(inline)]
 pub use teksilo_widgets_editors::{code_editor, editor_shortcuts, rich_text};
@@ -60,6 +57,15 @@ pub use teksilo_widgets_containers::{
     docking, group_box, group_header, menu_bar, splitter, status_bar, tab_widget, title_bar,
     tool_box, toolbar,
 };
+// The modules of `teksilo-widgets-dialogs`, at their paths of before the split.
+#[cfg(feature = "telemetry")]
+#[doc(inline)]
+pub use teksilo_widgets_dialogs::privacy_settings;
+#[doc(inline)]
+pub use teksilo_widgets_dialogs::{
+    command_palette, dialog, input_dialog, language_switcher, message_box, notification,
+    shortcut_settings, snackbar, stepper, theme_switcher, toast,
+};
 
 #[cfg(test)]
 pub(crate) mod a11y_container_naming;
@@ -69,9 +75,7 @@ mod a11y_field_errors;
 mod a11y_form_naming;
 pub(crate) mod a11y_label_invariant;
 pub(crate) mod a11y_reachability;
-pub mod command_palette;
 pub mod common;
-pub mod dialog;
 pub use teksilo_widgets_collections::{
     ActivateOn, DragTransferMode, RowDragData, RowKeyboard, ViewId,
 };
@@ -80,19 +84,8 @@ pub use teksilo_widgets_collections::{
 pub use teksilo_core::OsHandoff;
 #[doc(hidden)]
 pub use teksilo_widgets_base::common::range_nav::option_blocks_key;
-pub mod input_dialog;
-pub mod language_switcher;
-pub mod message_box;
-pub mod notification;
 pub mod primitives;
-#[cfg(feature = "telemetry")]
-pub mod privacy_settings;
-pub mod shortcut_settings;
-pub mod snackbar;
-pub mod stepper;
 pub mod styles;
-pub mod theme_switcher;
-pub mod toast;
 
 #[cfg(feature = "preview")]
 mod doc_snippets;
@@ -116,15 +109,15 @@ pub fn link_preview_catalog() {
         teksilo_widgets_pickers::preview_catalog::__preview_anchor();
         teksilo_widgets_collections::preview_catalog::__preview_anchor();
         teksilo_widgets_containers::preview_catalog::__preview_anchor();
-        preview_catalog::__preview_anchor();
+        teksilo_widgets_dialogs::preview_catalog::__preview_anchor();
         doc_snippets::__preview_anchor();
     }
 }
 
 // `doc(no_inline)` on the flat names of items defined in teksilo-widgets-base,
 // teksilo-widgets-text, teksilo-widgets-editors, teksilo-widgets-controls,
-// teksilo-widgets-fields, teksilo-widgets-pickers, teksilo-widgets-collections
-// and teksilo-widgets-containers:
+// teksilo-widgets-fields, teksilo-widgets-pickers, teksilo-widgets-collections,
+// teksilo-widgets-containers and teksilo-widgets-dialogs:
 // rustdoc would otherwise give each a page of its own here, since it inlines
 // an item of another crate, where before the split they were listed as
 // re-exports of their module's page, which `doc(inline)` above keeps here.
@@ -171,6 +164,7 @@ pub use color_picker::{ColorPicker, ColorSwatch, DEFAULT_SWATCHES};
 pub use combo_box::ComboBox;
 #[doc(no_inline)]
 pub use command_link_button::CommandLinkButton;
+#[doc(no_inline)]
 pub use command_palette::{CommandPalette, PaletteCommand};
 pub use common::scroll::OverscrollBehavior;
 #[doc(no_inline)]
@@ -191,6 +185,7 @@ pub use date_edit::{DateEdit, WidthPolicy};
 pub use date_range_edit::DateRangeEdit;
 #[doc(no_inline)]
 pub use date_time_edit::DateTimeEdit;
+#[doc(no_inline)]
 pub use dialog::{Dialog, DialogContent};
 #[doc(no_inline)]
 pub use dialog::{ModalContainer, ModalScrim};
@@ -238,7 +233,9 @@ pub use hex_color_input::HexColorInput;
 pub use icon_button::IconButtonSize;
 #[doc(no_inline)]
 pub use icon_button::{BuiltInIcons, IconButton};
+#[doc(no_inline)]
 pub use input_dialog::InputDialog;
+#[doc(no_inline)]
 pub use language_switcher::LanguageSwitcher;
 #[doc(no_inline)]
 pub use link::Link;
@@ -256,10 +253,12 @@ pub use menu_bar::{CollapsePolicy, MenuBar};
 pub use menu_item::MenuItem;
 #[doc(no_inline)]
 pub use menu_list::{MenuList, MenuSeparator};
+#[doc(no_inline)]
 pub use message_box::{
     ButtonRole, EventContextMessageBoxExt, MessageBox, MessageBoxButton, MessageBoxButtons,
     MessageBoxDismissal, MessageBoxResult, MessageBoxSeverity, StandardButton,
 };
+#[doc(no_inline)]
 pub use notification::{
     ARCHIVE_FILE_NAME, ArchivedAction, ArchivedActionStyle, DEFAULT_ARCHIVE_LIMIT,
     NotificationArchive, NotificationArchiveModel, NotificationCenterButton, NotificationEntry,
@@ -297,6 +296,7 @@ pub use primitives::{
 #[doc(no_inline)]
 pub use primitives::{TextFieldHandle, TextInputField};
 #[cfg(feature = "telemetry")]
+#[doc(no_inline)]
 pub use privacy_settings::PrivacySettings;
 #[doc(no_inline)]
 pub use progress_bar::ProgressBar;
@@ -321,9 +321,11 @@ pub use search_field::SearchField;
 pub use segmented_control::{
     Segment, SegmentDisplay, SegmentId, SegmentOverflow, SegmentSizing, SegmentedControl,
 };
+#[doc(no_inline)]
 pub use shortcut_settings::ShortcutSettings;
 #[doc(no_inline)]
 pub use slider::{Slider, SliderValueTooltipPlacement};
+#[doc(no_inline)]
 pub use snackbar::Snackbar;
 pub use spin_box::ButtonLayout as SpinButtonLayout;
 #[doc(no_inline)]
@@ -343,6 +345,7 @@ pub use teksilo_core::focus::TraversalScopePolicy;
 pub use standard_item::{StandardListItem, StandardTreeItem};
 #[doc(no_inline)]
 pub use status_bar::StatusBar;
+#[doc(no_inline)]
 pub use stepper::{
     ChromePosition, Step, StepStatus, Stepper, StepperController, StepperOrientation, Wizard,
 };
@@ -367,16 +370,18 @@ pub use text_base_direction::TextBaseDirection;
 pub use text_input::{TextInput, ValidationState};
 #[doc(no_inline)]
 pub use text_scale_control::TextScaleControl;
+#[doc(no_inline)]
 pub use theme_switcher::ThemeSwitcher;
 #[doc(no_inline)]
 pub use time_edit::{SecondsMode, TimeEdit, TimeFormat};
 #[doc(no_inline)]
 pub use title_bar::{DragRegion, ResizeStrip, TitleBar, WindowControls, WindowFrame};
+#[doc(no_inline)]
 pub use toast::{
     EventContextToastExt, Toast, ToastAction, ToastActionStyle, ToastAudience, ToastDismissCause,
-    ToastHandle, ToastHost, ToastInstallOptions, ToastPriority, ToastRegistry, ToastRoute,
-    ToastSeverity, ToastSurface,
+    ToastHandle, ToastHost, ToastInstallOptions, ToastRegistry, ToastRoute, ToastSurface,
 };
+pub use toast::{ToastPriority, ToastSeverity};
 #[doc(no_inline)]
 pub use toggle::Toggle;
 #[doc(no_inline)]
@@ -430,6 +435,7 @@ macro_rules! locale_sources {
                 member_source(teksilo_widgets_pickers::LOCALES, $tag),
                 member_source(teksilo_widgets_collections::LOCALES, $tag),
                 member_source(teksilo_widgets_containers::LOCALES, $tag),
+                member_source(teksilo_widgets_dialogs::LOCALES, $tag),
                 include_str!(concat!("../locales/", $tag, ".ftl")),
             ],
         )

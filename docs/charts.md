@@ -184,7 +184,7 @@ PieChart::new(model)
 
 The center slot follows the existing `Option<PendingChild>` pattern
 used by [`Card`](../crates/teksilo-widgets-base/src/card.rs),
-[`DialogContent`](../crates/teksilo-widgets/src/dialog.rs), and
+[`DialogContent`](../crates/teksilo-widgets-dialogs/src/dialog.rs), and
 [`GroupBox`](../crates/teksilo-widgets-containers/src/group_box.rs): one builder,
 `.center(impl IntoTeksiChild)`, taking either a widget or a `WidgetId`,
 resolved in `build()` via `ctx.add_boxed`.

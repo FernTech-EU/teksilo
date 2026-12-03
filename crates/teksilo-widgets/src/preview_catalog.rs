@@ -31,23 +31,11 @@
 //!   (intent registry, modal manager, raster resources) the catalog
 //!   does not provide.
 //!
-//! The impls are split by the crate that will own the type they are for,
-//! one file each under `preview_catalog/`, so that extracting a crate moves
-//! one file: `base`, `controls`, `fields`, `pickers`, `collections`,
-//! `containers` and `dialogs`. `text` and `editors` have no entry. This file
-//! keeps the module list and the tests that look entries up across groups.
-
-// The base's entries are in `teksilo-widgets-base`; the groups below reach its
-// shared helpers under their old name, `super::base`.
-use teksilo_widgets_base::preview_catalog as base;
-mod dialogs;
-
-/// Keeps every group's catalog entries in a binary; see
-/// `teksilo_widgets_base::preview_catalog::__preview_anchor`. One anchor per
-/// group file, because each module can be its own object file.
-pub(crate) fn __preview_anchor() {
-    dialogs::__preview_anchor();
-}
+//! The impls live with their types, in the `preview_catalog` module of each
+//! `teksilo-widgets-*` crate that has an entry: `base`, `controls`, `fields`,
+//! `pickers`, `collections`, `containers` and `dialogs` (`text` and `editors`
+//! have none). This file keeps the tests that look entries up across those
+//! crates; `link_preview_catalog` keeps every crate's entries in a binary.
 
 #[cfg(all(test, feature = "preview"))]
 mod build_with_children_tests {

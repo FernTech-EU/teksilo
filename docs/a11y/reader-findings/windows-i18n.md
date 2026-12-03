@@ -172,7 +172,7 @@ Arrowing through the LanguageSwitcher's open list switches the whole application
 - **Evidence (`261a218f`):**
   - `report (winintl-intl-switcher-20260925-143125-582786) 'Down to the next language': '+61.7 ms object:property-change:accessible-name [label] 'Bonjour, Alice !' text='Bonjour, Alice !'' / '+346.8 ms ORCA SAYS: 'français (fr-FR)'' / 'FAIL  no object:property-change:accessible-name event from [label] 'Bonjour''`
   - `same act, first run (140335): '+44.3 ms object:property-change:accessible-name [tool bar] "Barre d'outils"' and 8 × 'Orca ignored an event whose source was defunct'`
-  - `source: crates/teksilo-widgets-collections/src/combo_box.rs:360-370 (on_select fires on 'arrows / type-ahead / Home / End'); crates/teksilo-widgets/src/language_switcher.rs:220 .on_select(|c: &LocaleChoice, ctx| ctx.set_locale(c.tag.clone()))`
+  - `source: crates/teksilo-widgets-collections/src/combo_box.rs:360-370 (on_select fires on 'arrows / type-ahead / Home / End'); crates/teksilo-widgets-dialogs/src/language_switcher.rs:220 .on_select(|c: &LocaleChoice, ctx| ctx.set_locale(c.tag.clone()))`
   - `verify-winintl-intl-switcher-escape-20260925-144811-970825 'Down to français': '+87.9 ms object:property-change:accessible-name [label] 'Bonjour, Alice !''; 'Escape closes the list': 'FAIL the tree holds nodes named ['Hello, Alice!']' / 'missing 'Hello, Alice!''`
   - `verify-winintl-intl-switcher-closed-20260925-144841-970825 'Down on the closed combo box': '+90.9 ms object:property-change:accessible-name [label] 'Bonjour, Alice !'' / '+775.7 ms ORCA SAYS: 'List with 3 items'' / 'français (fr-FR)'; 'Escape': 'pass the tree holds nodes named ['Bonjour, Alice !']'`
 - **Reproduced:** 2 of 2 runs
@@ -205,7 +205,7 @@ LanguageSwitcher's accessible name is a hardcoded English 'Language', while the 
   - `'Space on العربية (Arabe)': 'FAIL  the tree holds [combo box] 'اللغة'' while '+198.3 ms object:property-change:accessible-name [combo box] 'السمة' text='السمة''`
   - `tree after ar-SA: "[combo box] 'Language' {focusable}" beside "[label] 'اللغة:'"`
   - `winintl-intl-switcher-20260925-143125-582786 after the switch to French: '+719.5 ms ORCA SAYS: 'Language combo box.''`
-  - `source: crates/teksilo-widgets/src/language_switcher.rs:206 unwrap_or_else(|| lit!("Language")), :215 .placeholder(lit!("Language"))`
+  - `source: crates/teksilo-widgets-dialogs/src/language_switcher.rs:206 unwrap_or_else(|| lit!("Language")), :215 .placeholder(lit!("Language"))`
   - `winintl-intl-switch-20260925-145045-970825: 'FAIL the tree holds [combo box] 'Langue'' and 'FAIL the tree holds [combo box] 'اللغة''`
   - `winintl-intl-switcher-20260925-144622-819381 after Enter on français: '+793.5 ms ORCA SAYS: 'Language combo box.''`
 - **Reproduced:** 2 of 2 switch runs, 2 of 2 switcher runs; deterministic
@@ -647,7 +647,7 @@ Language names are declared in the UI language: 'العربية' and 'Français'
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/language\_switcher.rs:208-212
 - **Evidence (`261a218f`):**
   - `winintl-intl-switch-20260925-144131-751209 run.json tree: push button 'العربية' interfaces ['Accessible', 'Action', 'Component']; list items 'العربية (ar-SA)', 'français (fr-FR)' interfaces ['Accessible', 'Component'] (switcher 144622)`
-  - `source: crates/teksilo-widgets/src/language_switcher.rs:208-212 (items built as literal strings, no language), examples/internationalization/locales/en-US.ftl:16-17`
+  - `source: crates/teksilo-widgets-dialogs/src/language_switcher.rs:208-212 (items built as literal strings, no language), examples/internationalization/locales/en-US.ftl:16-17`
 - **Reproduced:** deterministic (tree content)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Set each LocaleChoice row's language to its tag (and let apps do the same on a button through access\_customize).

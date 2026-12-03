@@ -15,7 +15,7 @@
 //! 1. **Plain-language Art. 13 notice** — controller, processor name,
 //!    purposes, lawful basis, retention, recipients, withdrawal right.
 //!    All strings flow through `tr_widget!` against keys defined in
-//!    [`crates/teksilo-widgets/locales/en-US.ftl`](../../../locales/en-US.ftl)
+//!    [`crates/teksilo-widgets-dialogs/locales/en-US.ftl`](../../../locales/en-US.ftl)
 //!    and [`fr-FR.ftl`](../../../locales/fr-FR.ftl) under the
 //!    `privacy-*` namespace. Apps install the framework bundle via
 //!    `I18nConfig::framework_locales(teksilo_widgets::framework_locales())`.
@@ -835,15 +835,16 @@ fn build_inspect_accordion(telemetry: &OpenedTelemetry, n: usize) -> Accordion {
 /// `TeksiloAppBuilder::telemetry` registers it, over a stub reporter that
 /// supports every scope. A tree without one only ever builds the
 /// placeholder: no consent row, no `Toggle`.
-#[cfg(test)]
-pub(crate) fn tree_with_telemetry(dir: &std::path::Path) -> teksilo_core::widget_tree::WidgetTree {
+// Used by teksilo-widgets (its label invariant test), whose tests cannot see
+// this crate's `cfg(test)` items.
+#[doc(hidden)]
+pub fn tree_with_telemetry(dir: &std::path::Path) -> teksilo_core::widget_tree::WidgetTree {
     tree_and_telemetry(dir).0
 }
 
 /// [`tree_with_telemetry`], also handing back the [`OpenedTelemetry`] the
 /// tree's app state holds (a clone sharing its consent and reporter) and the
 /// stub adapter behind it, whose `recorded` list is its outbound queue.
-#[cfg(test)]
 pub(crate) fn tree_and_telemetry(
     dir: &std::path::Path,
 ) -> (
@@ -910,7 +911,7 @@ mod tests {
     #[test]
     fn container_has_group_role_and_name() {
         clear();
-        let cfg = I18nConfig::test_only("en-US", &[]).framework_locales(crate::framework_locales());
+        let cfg = I18nConfig::test_only("en-US", &[]).framework_locales(crate::test_locales());
         install(I18nManager::from_config(&cfg));
 
         let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
@@ -930,7 +931,7 @@ mod tests {
         clear();
         let cfg = I18nConfig::test_only("en-US", &[])
             .with_locale("fr-FR", &[])
-            .framework_locales(crate::framework_locales());
+            .framework_locales(crate::test_locales());
         let mgr = I18nManager::from_config(&cfg);
         install(mgr.clone());
 
@@ -959,7 +960,7 @@ mod tests {
     #[test]
     fn reject_all_discards_events_already_queued() {
         clear();
-        let cfg = I18nConfig::test_only("en-US", &[]).framework_locales(crate::framework_locales());
+        let cfg = I18nConfig::test_only("en-US", &[]).framework_locales(crate::test_locales());
         install(I18nManager::from_config(&cfg));
 
         let dir = tempfile::tempdir().unwrap();
@@ -1022,7 +1023,7 @@ mod tests {
     #[test]
     fn each_consent_switch_is_named_by_its_row_label() {
         clear();
-        let cfg = I18nConfig::test_only("en-US", &[]).framework_locales(crate::framework_locales());
+        let cfg = I18nConfig::test_only("en-US", &[]).framework_locales(crate::test_locales());
         install(I18nManager::from_config(&cfg));
 
         let dir = tempfile::tempdir().unwrap();

@@ -21,7 +21,7 @@ fn press(tree: &mut WidgetTree, key: Key, modifiers: Modifiers) {
 #[test]
 fn the_language_switcher_changes_the_language_only_on_enter() {
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (_mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (_mgr, mut tree) = speaking("en-US", crate::test_locales());
     tree.add(LanguageSwitcher::new().locales(vec![
         "en-US".parse().unwrap(),
         "fr-FR".parse().unwrap(),

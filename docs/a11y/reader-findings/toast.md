@@ -56,14 +56,14 @@ Every change to the toast queue announces every toast still on screen again, in 
   - `pass1 toast-persistent 'the info toast times out': pass  the act announces exactly [], each once`
   - `pass2 toast-job-with-info 'Space on Start background job while the info toast is up': pass  no announcement of 'Info notice #1'`
   - `pass2 verify-toast-dismiss-one-of-two 'Space on the second toast's close button': pass  the act announces exactly [], each once`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast/host.rs:264-268, 284-322 (the host re-attaches the surface of every live toast and builds one only for a new toast); crates/teksilo-widgets/src/toast/surface.rs:349-351, 618-622, 648-667
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/host.rs:264-268, 284-322 (the host re-attaches the surface of every live toast and builds one only for a new toast); crates/teksilo-widgets-dialogs/src/toast/surface.rs:349-351, 618-622, 648-667
 - **Evidence (`261a218f`):**
   - `toast-severities (run 20260925-130506), Space on Error: '+44.4 ms object:announcement [status bar] 'Info notice #1' text='Info notice #1'', '+49.7 ms object:announcement [status bar] 'Warning #3' text='Warning #3'', '+50.7 ms object:announcement [notification] 'Build #4 failed' text='Build #4 failed'', '+51.7 ms object:announcement [status bar] 'Saved #2' text='Saved #2''`
   - `orca-debug.out (same run): '13:05:22.919951 - SPEECH OUTPUT: 'Info notice #1'', '13:05:22.927434 - SPEECH OUTPUT: 'Warning #3'', '13:05:22.933556 - SPEECH OUTPUT: 'Build #4 failed'', '13:05:22.941670 - SPEECH OUTPUT: 'Saved #2''`
   - `toast-severities (run 20260925-130112), Space on Success: '+32.3 ms object:announcement [status bar] 'Info notice #1' text='Info notice #1'', '+34.4 ms object:announcement [status bar] 'Saved #2' text='Saved #2'', '+36.5 ms object:children-changed:add [frame] '' -> [status bar] 'Info notice #1'', '+36.8 ms object:children-changed:remove [frame] '' -> [status bar] 'Info notice #1''`
   - `toast-persistent (run 20260925-130310), the info toast times out: '+7144.6 ms object:announcement [notification] 'Sticky error #1' text='Sticky error #1'', '+7147.9 ms object:children-changed:add [frame] '' -> [notification] 'Sticky error #1'', '+7148.3 ms object:children-changed:remove [frame] '' -> [notification] 'Sticky error #1'', '+7172.5 ms ORCA SAYS: 'Sticky error #1''`
-  - `crates/teksilo-widgets/src/toast/host.rs:252-256 binds the registry version at BindingLevel::Rebuild; host.rs:273-319 builds a fresh ToastSurface (a new WidgetId, so a new AccessKit node) for every live entry on every rebuild`
-  - `crates/teksilo-widgets/src/toast/surface.rs:426-446: every surface is a live node (Status polite / Alert assertive) named by its title`
+  - `crates/teksilo-widgets-dialogs/src/toast/host.rs:252-256 binds the registry version at BindingLevel::Rebuild; host.rs:273-319 builds a fresh ToastSurface (a new WidgetId, so a new AccessKit node) for every live entry on every rebuild`
+  - `crates/teksilo-widgets-dialogs/src/toast/surface.rs:426-446: every surface is a live node (Status polite / Alert assertive) named by its title`
   - `accesskit_atspi_common-0.20.0/src/adapter.rs:72-77 emits object:announcement for a live node added with a name; accesskit_consumer-0.39.0/src/tree.rs:80 keeps added_node_ids in a HashSet, which is why several re-added toasts are announced in hash order`
   - `toast-severities-20260925-132559-2986621, Space on Error: '+41.5 ms object:announcement [status bar] 'Info notice #1'', '+45.4 ms object:announcement [notification] 'Build #4 failed'', '+46.4 ms object:announcement [status bar] 'Saved #2'', '+47.5 ms object:announcement [status bar] 'Warning #3''; Orca speaks all four: +83.3 'Info notice #1', +88.5 'Build #4 failed', +94.5 'Saved #2', +99.7 'Warning #3'`
   - `toast-persistent-20260925-132640-3017264, the info toast times out: '+7139.9 ms object:announcement [notification] 'Sticky error #1' text='Sticky error #1'', '+7141.3 ms object:children-changed:remove [frame] '' -> [status bar] 'Info notice #2'', '+7150.4 ms ORCA SAYS: 'Sticky error #1''`
@@ -97,7 +97,7 @@ Background job: the title 'Background job' is announced at each of 20 steps, and
   - `pass2 toast-job 'Space on Start background job, and the job runs to the end': FAIL  Orca says 'All 20 items fetched'`
   - `pass1 toast-job-with-info 'Space on Start background job while the info toast is up': pass  Orca does not say 'Info notice #1'`
   - `pass1 toast-job-cancel-keys 'Space on Start background job, Tab x4 to the toast's Cancel, listen 0.7 s, Space': +1360.9 ms ORCA SAYS (CUT): '35% · Fetching item 7 of 20'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast/surface.rs:648-667 (the progress stays in the description); examples/toast\_demo/src/main.rs:360-370 (progress carried only in .body())
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/surface.rs:648-667 (the progress stays in the description); examples/toast\_demo/src/main.rs:360-370 (progress carried only in .body())
 - **Evidence (`261a218f`):**
   - `toast-job (run 20260925-130854): '20 announcement(s) of exactly 'Background job''; 'Orca said exactly 'Background job' 20 time(s)'`
   - `orca-debug.out (same run): '13:09:02.593028 - SPEECH OUTPUT: 'Background job'' … '13:09:05.644350 - SPEECH OUTPUT: 'Background job'' (20 lines), then '13:09:05.805930 - SPEECH OUTPUT: 'Background job complete''; every one logged as 'NULL SPEECH: speak 'Background job' interrupt=True' with no stop between`
@@ -134,12 +134,12 @@ A toast is announced by its title only: the body is never spoken, and neither is
   - `pass2 toast-severities 'Space on Error': FAIL  Orca says 'Three errors in src/main.rs, two warnings.'`
   - `pass1 toast-persistent 'Space on Persistent error': FAIL  Orca says 'This one persists until you dismiss it.'`
   - `pass1 toast-job 'Space on Start background job, and the job runs to the end': FAIL  Orca says 'All 20 items fetched'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast/surface.rs:187-212 (role and politeness by severity), 648-667 (name is the title, body only in the description)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/surface.rs:187-212 (role and politeness by severity), 648-667 (name is the title, body only in the description)
 - **Evidence (`261a218f`):**
   - `toast-severities (run 20260925-130751): 'FAIL  Orca says 'Take a look when you have a moment.''; 'FAIL  Orca says 'Three errors in src/main.rs, two warnings.''`
   - `toast-severities (run 20260925-130112), Space on Error: 'Orca unheard: 'Three errors in src/main.rs, two warnings.'', while the tree holds the text as a description only: 'pass  the tree holds [notification] 'Build #4 failed'' (in_tree with description_contains)`
   - `toast-persistent (run 20260925-131144): 'FAIL  Orca says 'This one persists until you dismiss it.''`
-  - `crates/teksilo-widgets/src/toast/surface.rs:436-444: name = announcement override or title; body -> set_description only`
+  - `crates/teksilo-widgets-dialogs/src/toast/surface.rs:436-444: name = announcement override or title; body -> set_description only`
   - `accesskit_atspi_common-0.20.0/src/adapter.rs:72-77: the announcement text is the name; /usr/lib/python3/dist-packages/orca/scripts/default.py:1424-1428 onAnnouncement speaks event.any_data and ignores the politeness`
   - `toast-severities-20260925-132559-2986621, Space on Warning: 'FAIL  Orca says 'Take a look when you have a moment.'' (Orca said 'Warning #3', 'Info notice #1', 'Saved #2'); Space on Error: 'FAIL  Orca says 'Three errors in src/main.rs, two warnings.''`
   - `toast-persistent-20260925-132640-3017264: 'FAIL  Orca says 'This one persists until you dismiss it.'' (Orca said 'Sticky error #1')`
@@ -169,7 +169,7 @@ Keyboard focus inside a toast is thrown onto the oldest toast at every queue cha
   - `pass1 toast-focus-second 'AT-SPI click on Success (a third toast arrives)': pass  focus stays, untouched, on [status bar] 'Warning #2'`
   - `pass2 toast-focus-second 'AT-SPI click on Success (a third toast arrives)': pass  focus stays, untouched, on [status bar] 'Warning #2'`
   - `pass1 toast-job-cancel-atspi 'Space on Start background job, then an AT-SPI click on the toast's Cancel (retried if the node is gone)': attempt 1: do_action returned True`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/widget\_tree/layout\_impl.rs:355-393, 421-433, 890-902 (focus is restored into the innermost ancestor that survived); crates/teksilo-widgets/src/toast/host.rs:284-322; crates/teksilo-widgets/src/toast/surface.rs:414-431 (a kept action keeps its widget and focus)
+- **Where (`c198e4d1`):** crates/teksilo-core/src/widget\_tree/layout\_impl.rs:355-393, 421-433, 890-902 (focus is restored into the innermost ancestor that survived); crates/teksilo-widgets-dialogs/src/toast/host.rs:284-322; crates/teksilo-widgets-dialogs/src/toast/surface.rs:414-431 (a kept action keeps its widget and focus)
 - **Evidence (`261a218f`):**
   - `toast-job-cancel-keys (run 20260925-130250): '+1355.4 ms object:state-changed:focused 1 [push button] 'Cancel'', '+1476.4 ms object:announcement [status bar] 'Background job' text='Background job'', '+1479.1 ms object:state-changed:focused 1 [status bar] 'Background job'', '+1479.2 ms object:state-changed:focused 0 [push button] 'Cancel'', '+1479.5 ms object:state-changed:defunct 1 [push button] 'Cancel''`
   - `same run, each later step: '+1630/1634.0 ms object:state-changed:focused 1 [status bar] 'Background job'', '+1634.0 ms object:state-changed:focused 0 [status bar] 'Background job'' (a fresh node every 160 ms); 'FAIL  Orca says 'Background job cancelled''`
@@ -178,7 +178,7 @@ Keyboard focus inside a toast is thrown onto the oldest toast at every queue cha
   - `toast-focus-second (run 20260925-130441): '+28.2 ms object:state-changed:focused 1 [notification] 'Sticky error #1'', '+28.3 ms object:state-changed:focused 0 [status bar] 'Warning #2''`
   - `toast-job-cancel-atspi (run 20260925-131353) steps: 'attempt 1: no node matches {...'name': 'Cancel'}', 'attempt 2: no node matches', 'attempt 3: no node matches', 'attempt 4: do_action returned True', then '+3318.7 ms object:announcement [status bar] 'Background job complete' text='Background job complete''`
   - `crates/teksilo-core/src/widget_tree/layout_impl.rs:355-373 (focus_owner = outermost rebuild root holding focus, here the ToastHost), :405 (pending_focus_restore = Some(root)), :862-868 (focus_ops(first_focusable_descendant(root)), the oldest toast surface)`
-  - `crates/teksilo-widgets/src/toast/host.rs:273-319: every surface, with its buttons, is rebuilt on every queue change`
+  - `crates/teksilo-widgets-dialogs/src/toast/host.rs:273-319: every surface, with its buttons, is rebuilt on every queue change`
   - `toast-job-cancel-keys-20260925-132657-3027627: '+1357.6 ms object:state-changed:focused 1 [push button] 'Cancel'', '+1490.0 ms object:announcement [status bar] 'Background job'', '+1498.0 ms object:state-changed:focused 1 [status bar] 'Background job'', '+1498.0 ms object:state-changed:focused 0 [push button] 'Cancel'', '+1498.1 ms object:state-changed:defunct 1 [push button] 'Cancel''; focus then lands on a new 'Background job' node at every step up to +3082.1 ms; 'FAIL  Orca says 'Background job cancelled''`
   - `toast-job-cancel-keys-20260925-132933-3166981 and -133112-3261187: the same FAIL; each run has anns {'Background job': 20, 'Background job complete': 1}`
   - `toast-focus-second-20260925-132819-3098376 / -133217-3315388 / -133415-3450046: 'FAIL  focus stays, untouched, on [status bar] 'Warning #2''; focus goes to [notification] 'Sticky error #1'`
@@ -208,13 +208,13 @@ A toast that arrives while focus is inside a toast or on the bell is cut by Orca
   - `pass2 toast-focus-survives 'AT-SPI click on Success while focus is on the bell': pass  focus stays, untouched, on [push button] 'Notifications'`
   - `pass2 toast-focus-second 'AT-SPI click on Success (a third toast arrives)': +67.7 ms ORCA SAYS: 'Saved #3'`
   - `pass2 toast-focus-second 'AT-SPI click on Success (a third toast arrives)': pass  Orca's first 'Saved #3' is not cut`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/notification/center\_button.rs:231-330 (the bell no longer follows the archive), 369-418 (UnreadBadge follows it); crates/teksilo-widgets/src/toast/host.rs:284-322
+- **Where (`c198e4d1`):** crates/teksilo-widgets/src/notification/center\_button.rs:231-330 (the bell no longer follows the archive), 369-418 (UnreadBadge follows it); crates/teksilo-widgets-dialogs/src/toast/host.rs:284-322
 - **Evidence (`261a218f`):**
   - `toast-focus-survives (run 20260925-130412), AT-SPI click on Info: '+26.0 ms object:announcement [status bar] 'Info notice #2' text='Info notice #2'', '+29.2 ms object:announcement [notification] 'Sticky error #1' text='Sticky error #1'', '+32.7 ms object:state-changed:focused 1 [notification] 'Sticky error #1'', '+32.7 ms object:state-changed:focused 0 [notification] 'Sticky error #1'', '+57.5 ms ORCA SAYS (CUT): 'Info notice #2'', '+161.9 ms ORCA SAYS: 'notification Sticky error #1.''`
   - `toast-focus-survives (run 20260925-131250), bell act, orca-debug.out: '13:13:13.793470 - SPEECH OUTPUT: 'Saved #3'', '13:13:13.832359 - NULL SPEECH: stop', '13:13:13.832427 - SPEECH OUTPUT: 'Notifications push button.'', '13:13:16.051132 - SPEECH OUTPUT: 'Saved #3'' (the later one comes from Info's expiry)`
   - `toast-focus-survives (run 20260925-130412), bell act: '+51.2 ms object:state-changed:focused 1 [push button] 'Notifications'', '+51.3 ms object:state-changed:focused 0 [push button] 'Notifications'', '+51.4 ms object:state-changed:defunct 1 [push button] 'Notifications''`
   - `toast-focus-second (run 20260925-131319), orca-debug.out: '13:13:40.660994 - SPEECH OUTPUT: 'Saved #3'', '13:13:40.698351 - NULL SPEECH: stop', '13:13:40.698417 - SPEECH OUTPUT: 'notification Sticky error #1.''`
-  - `crates/teksilo-widgets/src/notification/center_button.rs:248-252 binds the archive version at BindingLevel::Rebuild (the bell is rebuilt on every toast, and at each of the job's 20 steps: toast-job-cancel-keys run 20260925-130250 has 'Notifications push button.' at +821.6, +907.6 and +1055.2 ms)`
+  - `crates/teksilo-widgets-dialogs/src/notification/center_button.rs:248-252 binds the archive version at BindingLevel::Rebuild (the bell is rebuilt on every toast, and at each of the job's 20 steps: toast-job-cancel-keys run 20260925-130250 has 'Notifications push button.' at +821.6, +907.6 and +1055.2 ms)`
   - `crates/teksilo-core/src/widget_tree/layout_impl.rs:862-868 re-focuses the fresh node`
   - `toast-focus-survives-20260925-132750-3077511: '+18.8 ms object:announcement [status bar] 'Info notice #2'', '+21.3 ms object:announcement [notification] 'Sticky error #1'', '+23.8 ms object:state-changed:focused 1 [notification] 'Sticky error #1'', '+43.8 ms ORCA SAYS (CUT): 'Info notice #2'', '+115.7 ms ORCA SAYS: 'notification Sticky error #1.''`
   - `same run, bell act: '+28.2 ms object:state-changed:focused 1 [push button] 'Notifications'', '+66.7 ms ORCA SAYS (CUT): 'Saved #3'', '+123.0 ms ORCA SAYS: 'Notifications push button.''; 'Saved #3' is heard whole only at +2286.5 ms, when Info's expiry re-announces the toasts (toast-01)`
@@ -244,13 +244,13 @@ A toast shown while another is up loses the idle time and expires with the older
   - `pass2 toast-lifetime 'Space on Info, AT-SPI click on Success 5 s later, watch both': +15220.2 ms object:children-changed:remove [frame] 'Toast Demo' -> [status bar] 'Saved #2'`
   - `pass2 verify-toast-lifetime-keys 'Space on Info; 5 s later Tab to Success and Space; watch both': pass  'Saved #2' stays about 10 s`
   - `pass1 toast-severities 'the toasts time out one by one': +7545.4 ms object:children-changed:remove [frame] 'Toast Demo' -> [notification] 'Build #4 failed'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast/registry.rs:778-810 (each toast is charged from its own mark); crates/teksilo-widgets/src/toast/host.rs:221-244, 333-375
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/registry.rs:778-810 (each toast is charged from its own mark); crates/teksilo-widgets-dialogs/src/toast/host.rs:221-244, 333-375
 - **Evidence (`261a218f`):**
   - `toast-lifetime (run 20260925-130555): ''Saved #2' first added +5221.2 ms, last removed +10031.2 ms: 4.81 s on the bus'; (run 20260925-130832): ''Saved #2' first added +5230.6 ms, last removed +10028.3 ms: 4.80 s on the bus'; (run 20260925-131806): ''Saved #2' first added +5222.6 ms, last removed +10029.1 ms: 4.81 s on the bus'`
   - `toast-lifetime (run 20260925-130249): '+5216.8 ms object:children-changed:add [frame] '' -> [status bar] 'Saved #2'', '+10029.0 ms object:children-changed:remove [frame] '' -> [status bar] 'Info notice #1'', '+10029.1 ms object:children-changed:remove [frame] '' -> [status bar] 'Saved #2''`
   - `toast-severities (run 20260925-130112), Space on Error: '+121.8 ms object:children-changed:add [frame] '' -> [notification] 'Build #4 failed'', then '+1072.7 ms object:children-changed:remove [frame] '' -> [notification] 'Build #4 failed'' (with the other three toasts, removed within 3 ms of each other)`
-  - `crates/teksilo-widgets/src/toast/host.rs:336-358: last_tick_at is stamped only when None; the frame-tick effect computes dt = now - last tick, i.e. the whole idle stretch since the last frame, and passes it to tick_timers`
-  - `crates/teksilo-widgets/src/toast/registry.rs:710-722: tick_timers subtracts the same dt from every live entry, including one enqueued on this very frame with its full 10 s`
+  - `crates/teksilo-widgets-dialogs/src/toast/host.rs:336-358: last_tick_at is stamped only when None; the frame-tick effect computes dt = now - last tick, i.e. the whole idle stretch since the last frame, and passes it to tick_timers`
+  - `crates/teksilo-widgets-dialogs/src/toast/registry.rs:710-722: tick_timers subtracts the same dt from every live entry, including one enqueued on this very frame with its full 10 s`
   - `toast-lifetime-20260925-132718-3051262 / -132959-3197164 / -133433-3469591: ''Saved #2': added 5.17-5.19 s, removed 9.99 s, on the bus 4.80-4.82 s'`
   - `verify-toast-lifetime-keys-20260925-133020-3208452 / -133455-3500003 / -133521-3534831: ''Saved #2': added 5.62 s, removed 15.26 s, on the bus 9.64 s'`
   - `toast-severities-20260925-133255-3359228: 'Info notice #1' 10.00 s, 'Saved #2' 7.33 s, 'Warning #3' 4.65 s, 'Build #4 failed' 1.99 s, all removed at 10.00 s`
@@ -279,11 +279,11 @@ A timed toast expires with keyboard focus on its action, and focus falls to the 
   - `pass1 toast-error-action 'stay on Show errors, deciding, for 10 s': pass  focus stays, untouched, on [push button] 'Show errors'`
   - `pass2 toast-error-action 'stay on Show errors, deciding, for 10 s': pass  the tree holds [push button] 'Show errors'`
   - `pass2 verify-toast-reach-listening 'Tab x9 to Show errors, 1 s per stop (a reader listening to each)': +8361.5 ms ORCA SAYS: 'Show errors push button.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast/surface.rs:528-551 (focus pause); crates/teksilo-widgets/src/toast/registry.rs:736-772
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/surface.rs:528-551 (focus pause); crates/teksilo-widgets-dialogs/src/toast/registry.rs:736-772
 - **Evidence (`261a218f`):**
   - `toast-error-action (run 20260925-130506): '+4500.5 ms object:state-changed:focusable 1 [frame] ''', '+4501.2 ms object:state-changed:focused 1 [frame] ''', '+4501.3 ms object:state-changed:focused 0 [push button] 'Show errors'', '+4501.4 ms object:state-changed:defunct 1 [push button] 'Show errors'', '+4604.3 ms ORCA SAYS: 'frame.''`
   - `orca-debug.out (run 20260925-131344): '13:13:56.739792 - SPEECH OUTPUT: 'Show errors push button.'', then '13:14:03.223470 - SPEECH OUTPUT: 'frame.''`
-  - `crates/teksilo-widgets/src/toast/host.rs:354-358 and registry.rs:710-713: timers pause only for hover (hover_count) or a held press, never for focus inside a toast; layout_impl.rs:862-868 finds no focusable descendant once the last toast is gone, so focus stays None and lands on the frame`
+  - `crates/teksilo-widgets-dialogs/src/toast/host.rs:354-358 and registry.rs:710-713: timers pause only for hover (hover_count) or a held press, never for focus inside a toast; layout_impl.rs:862-868 finds no focusable descendant once the last toast is gone, so focus stays None and lands on the frame`
   - `toast-error-action-20260925-132844-3120707: '+4498.3 ms object:state-changed:focused 1 [frame] ''', '+4498.3 ms object:state-changed:focused 0 [push button] 'Show errors''; orca-debug.out '13:28:56.557053 SPEECH OUTPUT: 'Show errors push button.'' then '13:29:02.296183 SPEECH OUTPUT: 'frame.''`
   - `toast-error-action-20260925-133208-3309823 and -133548-3567817: 'FAIL  focus stays, untouched, on [push button] 'Show errors''`
   - `toast-job-cancel-keys (3 runs), events.jsonl: focus -> [status bar] 'Background job complete' at completion, then focus -> [frame] '' +4.99/+5.00/+5.00 s later`
@@ -312,7 +312,7 @@ Dismissing a toast (close button or Escape) leaves focus on the unnamed frame
   - `pass2 toast-dismiss 'Escape on the focused toast': +163.7 ms ORCA SAYS: 'Toast Demo frame.'`
   - `pass1 verify-toast-show-errors 'Space on Show errors': +1827.9 ms ORCA SAYS: 'Toast Demo frame.'`
   - `pass2 verify-toast-dismiss-one-of-two 'Space on the second toast's close button': +27.6 ms object:state-changed:focused 1 [notification] 'Sticky error #1'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast/registry.rs:642-661 (dismiss\_entry); crates/teksilo-core/src/widget\_tree/layout\_impl.rs:890-902
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/registry.rs:642-661 (dismiss\_entry); crates/teksilo-core/src/widget\_tree/layout\_impl.rs:890-902
 - **Evidence (`261a218f`):**
   - `toast-dismiss (run 20260925-130322), Space on the close button: '+27.5 ms object:state-changed:focusable 1 [frame] ''', '+27.8 ms object:state-changed:focused 1 [frame] ''', '+27.9 ms object:state-changed:focused 0 [push button] 'Clear'', '+70.8 ms ORCA SAYS: 'frame.''`
   - `same run, Escape on the focused toast: '+7.4 ms object:state-changed:focused 1 [frame] ''', '+7.5 ms object:state-changed:focused 0 [notification] 'Sticky error #2'', '+84.9 ms ORCA SAYS: 'frame.''`
@@ -344,11 +344,11 @@ The toast's close button is named 'Clear'
   - `pass1 toast-dismiss 'Tab to the toast's close button': +64.6 ms ORCA SAYS: 'Clear push button.'`
   - `pass1 toast-dismiss 'Tab to the toast's close button': FAIL  Orca says any of ('Close', 'Dismiss')`
   - `pass2 toast-dismiss 'Tab to the toast's close button': +72.8 ms ORCA SAYS: 'Clear push button.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast/surface.rs:433-451 (IconButton::clear() at 439); crates/teksilo-widgets/src/icon\_button.rs:505-508
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/surface.rs:433-451 (IconButton::clear() at 439); crates/teksilo-widgets/src/icon\_button.rs:505-508
 - **Evidence (`261a218f`):**
   - `toast-dismiss (run 20260925-130322): '+6.0 ms object:state-changed:focused 1 [push button] 'Clear'', '+54.1 ms ORCA SAYS: 'Clear push button.''; 'FAIL  Orca says any of ('Close', 'Dismiss')'`
   - `tree: '[push button] 'Clear' desc='Clear' {focusable}' under every toast`
-  - `crates/teksilo-widgets/src/toast/surface.rs:270 uses IconButton::clear(); crates/teksilo-widgets-controls/src/icon_button.rs:505-508 names it tr_widget!(a11y_builtin_clear()) = 'Clear'`
+  - `crates/teksilo-widgets-dialogs/src/toast/surface.rs:270 uses IconButton::clear(); crates/teksilo-widgets-controls/src/icon_button.rs:505-508 names it tr_widget!(a11y_builtin_clear()) = 'Clear'`
   - `toast-dismiss-20260925-132701-3030915: '+5.3 ms object:state-changed:focused 1 [push button] 'Clear'', '+54.4 ms ORCA SAYS: 'Clear push button.''; 'FAIL  Orca says any of ('Close', 'Dismiss')'`
 - **Reproduced:** 3 of 3 runs (deterministic)
 - **Verification:** confirmed. Reproduced: 3 of 3 (deterministic)
@@ -377,7 +377,7 @@ The bell does not tell a reader how many notifications are unread
 - **Evidence (`261a218f`):**
   - `toast-bell (run 20260925-131212): '+5.7 ms object:state-changed:focused 1 [push button] 'Notifications'', orca-debug.out '13:12:25.559461 - SPEECH OUTPUT: 'Notifications push button.''; 'FAIL  Orca says any of ('2 unread', '2 new', '2 notifications', 'Notifications 2', 'Notifications, 2', '2')'`
   - `tree after the act: '[status bar] 'Status'' > '[push button] 'Open log dialog' {focusable}', '[push button] 'Notifications' desc='Notifications' {focusable,focused}', '[label] '2''`
-  - `crates/teksilo-widgets/src/notification/center_button.rs:255 (bell named by its tooltip only), :337 (Badge::new(lit!(label)) added as a separate sibling); the module doc at center_button.rs:19-21 says the count is not announced`
+  - `crates/teksilo-widgets-dialogs/src/notification/center_button.rs:255 (bell named by its tooltip only), :337 (Badge::new(lit!(label)) added as a separate sibling); the module doc at center_button.rs:19-21 says the count is not announced`
   - `toast-bell-20260925-133334-3406209: '+6.9 ms object:state-changed:focused 1 [push button] 'Notifications'', '+54.2 ms ORCA SAYS: 'Notifications push button.''; tree: '[push button] 'Notifications' desc='Notifications' {focusable}', '[label] '2''`
 - **Reproduced:** 2 of 2 runs (deterministic)
 - **Verification:** confirmed. Reproduced: 2 of 2 toast-bell runs (deterministic)
@@ -408,7 +408,7 @@ The bell's popover is an unnamed dialog, which Orca names 'Today' from its first
 - **Evidence (`261a218f`):**
   - `toast-bell (run 20260925-131212), orca-debug.out: '13:12:29.644675 - SPEECH OUTPUT: 'dialog Today'', '13:12:29.644719 - SPEECH OUTPUT: 'Notifications.'', '13:12:29.644735 - SPEECH OUTPUT: 'list.'', '13:12:29.644753 - SPEECH OUTPUT: 'Mark all read push button.''`
   - `tree: '[dialog] '' {active}' > '[list] 'Notifications'' > ... '[label] 'Today''; 'FAIL  the tree holds [dialog] 'Notifications''`
-  - `crates/teksilo-widgets/src/notification/center_button.rs:288-293 builds the PopoverIconButton without .surface_name(...); crates/teksilo-widgets-controls/src/popover_widget.rs:505-512 provides it (empty by default)`
+  - `crates/teksilo-widgets-dialogs/src/notification/center_button.rs:288-293 builds the PopoverIconButton without .surface_name(...); crates/teksilo-widgets-controls/src/popover_widget.rs:505-512 provides it (empty by default)`
   - `toast-bell-20260925-133334-3406209: '+48.5 ms object:children-changed:add [status bar] 'Status' -> [dialog] ''', '+142.3 ms ORCA SAYS: 'dialog Today''`
 - **Reproduced:** 4 of 4 openings in 3 runs (deterministic)
 - **Verification:** confirmed. Reproduced: Every opening in my runs: toast-bell 2 of 2, toast-bell-escape 2 of 2, verify-toast-popover-toast 3 of 3, verify-toast-popover-mark-read 2 of 2
@@ -436,12 +436,12 @@ The notification log's entries cannot be reached by keyboard, and they are not l
   - `pass1 toast-bell 'Tab, Tab, Tab in the popover': +852.5 ms object:state-changed:focused 1 [push button] 'Info'`
   - `pass2 toast-bell 'Space on the bell': FAIL  the tree holds [list item] 'Warning #2'`
   - `pass2 verify-toast-popover-during-job 'Space on Start background job, Tab x2 to the bell, Space, listen 2 s': +1289.2 ms ORCA SAYS: 'Notifications dialog Today Cancel (no longer available)'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/notification/log.rs:269-330 (rows), 470-500 (sections), 586-589 (the List role on the log root), 608-660 (archived actions as labels)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/notification/log.rs:269-330 (rows), 470-500 (sections), 586-589 (the List role on the log root), 608-660 (archived actions as labels)
 - **Evidence (`261a218f`):**
   - `toast-log-dialog tree (run 20260925-130640): '[dialog] 'Notifications' {active,modal}' > '[list] 'Notifications'' > '[push button] 'Mark all read' {focusable,focused}', '[push button] 'Clear all' {focusable}', '[panel] ''' > '[label] 'Today'', '[unknown] 'Build #2 failed' desc='Three errors in src/main.rs, two warnings.'' > '[label] 'Show errors (no longer available)'', '[unknown] 'Info notice #1' desc='Info notice #1''`
   - `toast-log-dialog (run 20260925-131515), orca-debug.out: '13:15:36.434937 - SPEECH OUTPUT: 'Clear all push button.'', '13:15:37.379696 - SPEECH OUTPUT: 'Mark all read push button.'', '13:15:38.043262 - SPEECH OUTPUT: 'Clear all push button.''; 'FAIL  Orca says any of ('Build #2 failed',)'`
   - `toast-bell (run 20260925-130542), Tab x3 in the popover: '+847.9 ms object:state-changed:focused 1 [push button] 'Info'', '+848.1 ms object:state-changed:defunct 1 [list] 'Notifications'', '+848.3 ms object:state-changed:defunct 1 [unknown] 'Warning #2'', '+848.6 ms object:state-changed:defunct 1 [dialog] ''', '+958.4 ms ORCA SAYS (CUT): 'Toolbar tool bar''`
-  - `crates/teksilo-widgets/src/notification/log.rs:268 and :464 place StandardListItem rows straight into a VStack inside a ScrollArea; crates/teksilo-widgets-collections/src/standard_item.rs:916-930 sets only name and description and leaves role, position and focus to a ListView wrapper that is absent here; log.rs:555-558 names the root a List whose children are not items`
+  - `crates/teksilo-widgets-dialogs/src/notification/log.rs:268 and :464 place StandardListItem rows straight into a VStack inside a ScrollArea; crates/teksilo-widgets-collections/src/standard_item.rs:916-930 sets only name and description and leaves role, position and focus to a ListView wrapper that is absent here; log.rs:555-558 names the root a List whose children are not items`
   - `toast-log-dialog-20260925-133432-3466428 tree: '[list] 'Notifications'' > '[push button] 'Mark all read' {focusable,focused}', '[push button] 'Clear all' {focusable}', '[panel] ''' > '[label] 'Today'', '[unknown] 'Build #2 failed' desc='Three errors in src/main.rs, two warnings.'' > '[label] 'Show errors (no longer available)'', '[unknown] 'Info notice #1' desc='Info notice #1''; Tab x4 only alternates 'Clear all' and 'Mark all read'`
   - `toast-bell-20260925-133334-3406209, second Tab in the popover: '+848.5 ms object:state-changed:focused 1 [push button] 'Info'', '+848.8 ms object:state-changed:defunct 1 [dialog] '''`
 - **Reproduced:** toast-log-dialog 3 of 3 runs; toast-bell 2 of 2 runs (deterministic)
@@ -469,12 +469,12 @@ A focused toast reads its body twice
   - `pass2 toast-focus-second 'Tab x11 to the Warning toast': +2531.1 ms ORCA SAYS: 'Take a look when you have a moment.'`
   - `pass1 toast-focus-survives 'Tab x7 into the sticky toast': +1164.7 ms ORCA SAYS: 'This one persists until you dismiss it.'`
   - `pass2 verify-toast-dismiss-one-of-two 'Space on the second toast's close button': +96.6 ms ORCA SAYS: 'This one persists until you dismiss it.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast/surface.rs:664-666 (body as description) with the CollapsibleBody label built at surface.rs:391-408
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/surface.rs:664-666 (body as description) with the CollapsibleBody label built at surface.rs:391-408
 - **Evidence (`261a218f`):**
   - `toast-dismiss (run 20260925-130322): '+1200.4 ms ORCA SAYS: 'notification Sticky error #1.'', '+1200.5 ms ORCA SAYS: 'This one persists until you dismiss it.'', '+1200.5 ms ORCA SAYS: 'This one persists until you dismiss it.''; 'FAIL  Orca says the body once'`
   - `Orca generator trace (run 20260925-131041): 'unrelatedLabelsOrDescription=[This one persists until you dismiss it.]' then 'description=[This one persists until you dismiss it.]'`
   - `tree: '[notification] 'Build #2 failed' desc='Three errors in src/main.rs, two warnings.' {focusable}' > '[label] 'Three errors in src/main.rs, two warnings.''`
-  - `crates/teksilo-widgets/src/toast/surface.rs:442-444 copies the body into the description while the CollapsibleBody label (surface.rs:218-229) stays visible to AT; /usr/lib/python3/dist-packages/orca/formatting.py:381-382 (notification format)`
+  - `crates/teksilo-widgets-dialogs/src/toast/surface.rs:442-444 copies the body into the description while the CollapsibleBody label (surface.rs:218-229) stays visible to AT; /usr/lib/python3/dist-packages/orca/formatting.py:381-382 (notification format)`
   - `toast-dismiss-20260925-132701-3030915 orca-debug.out: 'unrelatedLabelsOrDescription=[This one persists until you dismiss it.]' then 'description=[This one persists until you dismiss it.]'; '+1167.7 ms ORCA SAYS: 'notification Sticky error #1.'', '+1167.7 ms ORCA SAYS: 'This one persists until you dismiss it.'', '+1167.8 ms ORCA SAYS: 'This one persists until you dismiss it.''`
   - `toast-focus-second-20260925-132819-3098376: 'Warning #2 statusbar.' 'Take a look when you have a moment.' 'Clear push button.' 'Take a look when you have a moment.'`
 - **Reproduced:** every focus on a toast with a body, in 9 runs (deterministic)
@@ -509,13 +509,13 @@ Orca reads a focused toast with an earlier toast's contents (a Cancel button tha
   - `pass2 toast-job-cancel-keys 'Space on Start background job, Tab x4 to the toast's Cancel, listen 0.7 s, Space': +2565.8 ms ORCA SAYS: '30% · Fetching item 6 of 20.'`
   - `pass1 toast-focus-second 'Tab x11 to the Warning toast': +2421.9 ms ORCA SAYS: 'Warning #2 statusbar.' followed by its own 'Take a look when you have a moment.' (the only other status-bar toast any run lists)`
   - `/usr/lib/python3/dist-packages/orca/script_utilities.py:1642-1660 caches pointOfReference['statusBarItems']; scripts/default.py:1885, 1929 reset it only on window activation or deactivation`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast/surface.rs:187-199 (every toast but an error, or a high-priority warning, is Role::Status, an AT-SPI status bar)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/surface.rs:187-199 (every toast but an error, or a high-priority warning, is Role::Status, an AT-SPI status bar)
 - **Evidence (`261a218f`):**
   - `toast-job-cancel-keys (run 20260925-130635), orca-debug.out: '13:06:46.880226 - SPEECH OUTPUT: 'Background job complete statusbar.'', '13:06:46.880247 - SPEECH OUTPUT: 'progress bar.'', '13:06:46.880264 - SPEECH OUTPUT: '30% · Fetching item 6 of 20.'', '13:06:46.880283 - SPEECH OUTPUT: 'Cancel push button.''`
   - `run 20260925-130250, orca-debug.out: 'GENERATION TIME: 0.0048 ----> statusBar=[progress bar PAUSE 30% · Fetching item 6 of 20 PAUSE Cancel push button PAUSE Clear push button PAUSE]', '13:03:02.167808 - AXObject: [push button: 'Clear'] has index -1 ; parent [status bar: 'Background job'] has -1 children'`
   - `toast-job (run 20260925-130617), tree after completion: '[status bar] 'Background job complete' desc='All 20 items fetched' {focusable}' > '[label] 'All 20 items fetched'', '[push button] 'Clear' desc='Clear' {focusable}'; 'pass  the tree holds no [push button] 'Cancel''`
   - `/usr/lib/python3/dist-packages/orca/script_utilities.py:1642-1660 (statusBarItems cached in pointOfReference['statusBarItems']); scripts/default.py:1885, 1929 (reset only on window activation)`
-  - `crates/teksilo-widgets/src/toast/surface.rs:109-119 maps non-error toasts to Role::Status (AT-SPI STATUS_BAR)`
+  - `crates/teksilo-widgets-dialogs/src/toast/surface.rs:109-119 maps non-error toasts to Role::Status (AT-SPI STATUS_BAR)`
   - `toast-job-cancel-keys-20260925-132657-3027627: '+3321.5 ms ORCA SAYS: 'Background job complete statusbar.'', 'progress bar.', '30% · Fetching item 6 of 20.', 'Cancel push button.', 'Clear push button.', 'All 20 items fetched.'; orca-debug.out 'statusBar=[progress bar PAUSE 30% · Fetching item 6 of 20 PAUSE Cancel push button PAUSE Clear push button PAUSE]'`
 - **Reproduced:** 2 of 3 runs of toast-job-cancel-keys (in the third, Orca lagged and dropped the events); deterministic once a status-bar toast has been read in the window
 - **Verification:** confirmed. Reproduced: 3 of 3 toast-job-cancel-keys runs (Orca never lagged in mine)
@@ -539,11 +539,11 @@ A loading toast's spinner is an unnamed progress bar with no value
   - `pass1 fix-toast-job-cancel-keys 'Space on Start background job, Tab x4 to the toast's Cancel, listen 0.7 s, Space': +1148.6 ms ORCA SAYS (CUT): 'progress bar.'`
   - `pass1 toast-job-cancel-keys 'Space on Start background job, Tab x4 to the toast's Cancel, listen 0.7 s, Space': +2560.2 ms ORCA SAYS: 'progress bar.'`
   - `pass1 toast-job 'Space on Start background job, and the job runs to the end': +194.2 ms object:children-changed:add [status bar] 'Background job' -> [progress bar] ''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast.rs:490-494; crates/teksilo-widgets-controls/src/spinner.rs:191-198
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast.rs:490-494; crates/teksilo-widgets-controls/src/spinner.rs:191-198
 - **Evidence (`261a218f`):**
   - `toast-job-cancel-keys (run 20260925-130250): '+1121.8 ms ORCA SAYS (CUT): 'Background job statusbar.'', '+1121.8 ms ORCA SAYS (CUT): 'progress bar.'', '+1121.8 ms ORCA SAYS (CUT): '30% · Fetching item 6 of 20.''`
   - `toast-job-cancel-atspi (run 20260925-130308): '+1204.0 ms object:state-changed:defunct 1 [progress bar] '''`
-  - `crates/teksilo-widgets/src/toast.rs:487-491 Toast::loading adds Spinner::new(16.0) with no label; crates/teksilo-widgets-controls/src/spinner.rs:191-198 sets a name only when a label is given`
+  - `crates/teksilo-widgets-dialogs/src/toast.rs:487-491 Toast::loading adds Spinner::new(16.0) with no label; crates/teksilo-widgets-controls/src/spinner.rs:191-198 sets a name only when a label is given`
   - `toast-job-cancel-keys-20260925-132657-3027627: '+1124.4 ms ORCA SAYS (CUT): 'Background job statusbar.'', '+1124.4 ms ORCA SAYS (CUT): 'progress bar.''`
   - `crates/teksilo-widgets-controls/src/spinner.rs:195 'builder.set_live(teksilo_core::accesskit::Live::Polite)'`
 - **Reproduced:** every job run that focused the toast (3 of 3 keyboard-cancel runs); deterministic
@@ -573,7 +573,7 @@ Names repeated as descriptions: bell, toast close button, log rows without a bod
 - **Evidence (`261a218f`):**
   - `tree-toast-demo launch tree: '[push button] 'Notifications' desc='Notifications' {focusable}'`
   - `toast-log-dialog tree: '[unknown] 'Info notice #1' desc='Info notice #1''`
-  - `crates/teksilo-widgets-controls/src/icon_button.rs:505-508 and 519-522 (clear/bell name themselves through a tooltip, which is also exposed as the description); crates/teksilo-widgets/src/notification/log.rs:298-304 (the row's rich tooltip text is the title when there is no body)`
+  - `crates/teksilo-widgets-controls/src/icon_button.rs:505-508 and 519-522 (clear/bell name themselves through a tooltip, which is also exposed as the description); crates/teksilo-widgets-dialogs/src/notification/log.rs:298-304 (the row's rich tooltip text is the title when there is no body)`
   - `verify-toast-log-clear-all-20260925-133005-3200522 tree: '[push button] 'Notifications' desc='Notifications' {focusable}'`
   - `toast-log-dialog-20260925-133432-3466428 tree: '[unknown] 'Info notice #1' desc='Info notice #1''`
 - **Reproduced:** deterministic, every run
@@ -601,13 +601,13 @@ Any toast shown or updated while the bell's popover is open closes the popover a
   - `pass1 verify-toast-popover-during-job 'Space on Start background job, Tab x2 to the bell, Space, listen 2 s': pass  once on [push button] 'Mark all read', focus stays there`
   - `pass2 verify-toast-popover-during-job 'Space on Start background job, Tab x2 to the bell, Space, listen 2 s': +3262.8 ms ORCA SAYS: 'Background job complete'`
   - `pass2 verify-toast-popover-mark-read 'Space on Mark all read': pass  focus stays, untouched, on [push button] 'Mark all read'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/notification/center\_button.rs:231-330, 369-418; crates/teksilo-widgets/src/notification/log.rs:349-373 (the log reconciles)
+- **Where (`c198e4d1`):** crates/teksilo-widgets/src/notification/center\_button.rs:231-330, 369-418; crates/teksilo-widgets-dialogs/src/notification/log.rs:349-373 (the log reconciles)
 - **Evidence (`261a218f`):**
   - `verify-toast-popover-toast-20260925-132919-3155812, AT-SPI click on Warning: '+23.8 ms object:announcement [status bar] 'Info notice #1'', '+26.0 ms object:announcement [status bar] 'Warning #2'', '+28.1 ms object:children-changed:remove [status bar] 'Status' -> [dialog] ''', '+28.4 ms object:state-changed:focused 1 [push button] 'Notifications'', '+28.5 ms object:state-changed:focused 0 [push button] 'Mark all read'', '+31.7 ms object:children-changed:remove [status bar] 'Status' -> [label] '2''; 'FAIL  a dialog is in the tree after the act'`
   - `same run, orca-debug.out: '13:29:34.452397 SPEECH OUTPUT: 'Info notice #1'', '13:29:34.480224 SPEECH OUTPUT: 'Warning #2'', '13:29:34.600077 NULL SPEECH: stop', '13:29:34.600227 SPEECH OUTPUT: 'Notifications push button.''`
   - `verify-toast-popover-during-job (3 runs): dialog added at +1162/+1176/+1177 ms, removed at +1273/+1283/+1287 ms, focus on a new 'Notifications' 13 more times; utterances: ('Background job', 20), ('Notifications push button.', 16)`
   - `verify-toast-popover-mark-read-20260925-133517-3528908 / -133539-3555899: Space on Mark all read -> '+32.1 ms object:state-changed:focused 1 [push button] 'Notifications'', '+136.5 ms ORCA SAYS: 'Notifications push button.''; 'FAIL  a dialog is in the tree after the act'`
-  - `crates/teksilo-widgets/src/notification/center_button.rs:248-252 binds archive.version_signal() at BindingLevel::Rebuild. The comment at :262-270 already says a rebuild would tear down the PopoverIconButton and its overlay; :292-294 on_close calls mark_all_read. toast/registry.rs:401 pushes to the archive on every in-place update, and notification/archive.rs:340-341 bumps the version on every push.`
+  - `crates/teksilo-widgets-dialogs/src/notification/center_button.rs:248-252 binds archive.version_signal() at BindingLevel::Rebuild. The comment at :262-270 already says a rebuild would tear down the PopoverIconButton and its overlay; :292-294 on_close calls mark_all_read. toast/registry.rs:401 pushes to the archive on every in-place update, and notification/archive.rs:340-341 bumps the version on every push.`
 - **Reproduced:** verify-toast-popover-toast 3 of 3; verify-toast-popover-during-job 3 of 3; verify-toast-popover-mark-read 2 of 2
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Stop rebuilding NotificationCenterButton when the archive changes: bind only the badge text and the accessible count reactively, so an archive change never destroys the PopoverIconButton. Update the log's rows in place (for example through a ListView over the archive). On close, mark read only the entries that were shown while the popover was open.
@@ -631,12 +631,12 @@ The notification log dialog rebuilds its content on every archive change: while 
   - `pass1 verify-toast-log-during-job 'Space on Start background job, Tab to Open log dialog, Space, Tab to Clear all, listen 2.5 s': pass  once on [push button] 'Clear all', focus stays there`
   - `pass1 verify-toast-log-clear-all 'Space on Clear all': +726.0 ms object:announcement [status bar] 'No notifications' text='No notifications'`
   - `pass2 verify-toast-log-clear-all 'Space on Clear all': +50.5 ms ORCA SAYS: 'No notifications'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/notification/log.rs:349-373, 414-432 (Clear all announces 'No notifications'), 595-598
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/notification/log.rs:349-373, 414-432 (Clear all announces 'No notifications'), 595-598
 - **Evidence (`261a218f`):**
   - `verify-toast-log-during-job-20260925-132951-3189779: '+1776.8 ms object:state-changed:focused 1 [push button] 'Clear all'', '+1801.7 ms object:announcement [status bar] 'Background job'', '+1808.2 ms object:state-changed:focused 1 [push button] 'Mark all read'', '+1808.3 ms object:state-changed:focused 0 [push button] 'Clear all'', '+1812.1 ms object:state-changed:defunct 1 [push button] 'Clear all''; 'FAIL  once on [push button] 'Clear all', focus stays there'`
   - `3 runs: 'Clear all' at +1743/+1723/+1732 ms, 'Mark all read' again at +1774/+1772/+1774 ms; utterances ('Background job', 20), ('Mark all read push button.', 15/15/14)`
   - `verify-toast-log-clear-all-20260925-133005-3200522, Space on Clear all: '+33.9 ms object:children-changed:add [list] 'Notifications' -> [label] 'No notifications'', '+34.6 ms object:state-changed:focused 1 [push button] 'Mark all read'', '+96.2 ms ORCA SAYS: 'Mark all read push button.''`
-  - `crates/teksilo-widgets/src/notification/log.rs:356-360 binds archive.version_signal() at BindingLevel::Rebuild; crates/teksilo-core/src/widget_tree/layout_impl.rs:862-868 restores focus to the log's first focusable descendant`
+  - `crates/teksilo-widgets-dialogs/src/notification/log.rs:356-360 binds archive.version_signal() at BindingLevel::Rebuild; crates/teksilo-core/src/widget_tree/layout_impl.rs:862-868 restores focus to the log's first focusable descendant`
 - **Reproduced:** verify-toast-log-during-job 3 of 3; Clear all feedback 1 of 1 (deterministic)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Keep the log's toolbar out of the rebuild, and update the rows in place (a ListView over the archive) rather than rebuilding the whole NotificationLog. Consider archiving an in-place progress update at most once, not at every step. Announce 'Notifications cleared' after Clear all.
@@ -667,11 +667,11 @@ A reader tabbing forward at a listening pace reaches a toast just as it times ou
   - `tiebreak verify-toast-reach-listening events.jsonl: 18:59:00.856645 object:announcement [notification] 'Build #1 failed'; 18:59:10.467322 focus on the toast (9.61 s); 18:59:13.628082 focus to 'Error'; 18:59:13.997287 object:children-changed:remove [frame] 'Toast Demo' -> [notification] 'Build #1 failed' (0.37 s later)`
   - `pass2 verify-toast-reach-listening 'Shift+Tab from the first toolbar button': +29.5 ms object:state-changed:focused 1 [push button] 'Clear'`
   - `pass2 verify-toast-reach-listening 'Shift+Tab from the first toolbar button': +91.4 ms ORCA SAYS: 'notification Build #2 failed.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast/host.rs:472-481 (the host is a bare GenericContainer, no region and no jump key); crates/teksilo-widgets/src/toast.rs:68 (10 s default timer); crates/teksilo-widgets/src/toast/registry.rs:727-755 (focus on or inside a toast pauses the timers)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/host.rs:472-481 (the host is a bare GenericContainer, no region and no jump key); crates/teksilo-widgets-dialogs/src/toast.rs:68 (10 s default timer); crates/teksilo-widgets-dialogs/src/toast/registry.rs:727-755 (focus on or inside a toast pauses the timers)
 - **Evidence (`261a218f`):**
   - `verify-toast-reach-listening-20260925-133634-3613536: '+7266.7 ms object:state-changed:focused 1 [notification] 'Build #1 failed'', '+7639.7 ms object:children-changed:remove [frame] '' -> [notification] 'Build #1 failed'', '+7639.9 ms object:state-changed:focused 1 [frame] '''; 'FAIL  focus lands on [push button] 'Show errors''`
   - `same run, Shift+Tab from Info: '+20.6 ms object:state-changed:focused 1 [push button] 'Clear'', '+80.7 ms ORCA SAYS: 'notification Build #2 failed.''`
-  - `crates/teksilo-widgets/src/toast/host.rs:488-497: the host is a bare GenericContainer, with no region and no jump key`
+  - `crates/teksilo-widgets-dialogs/src/toast/host.rs:488-497: the host is a bare GenericContainer, with no region and no jump key`
 - **Reproduced:** 3 of 3 (toast reached at +7.27 s and gone at +7.64 s in each run; Shift+Tab reached 'Clear' in each run)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Offer a shortcut that moves focus into the toast region (for example F6 or F8, as common toast libraries do), and pause every timer while focus is in the region (toast-07). The root cause is the fixed timeout; this item only shows the timeout is too short to reach a toast at a listening pace.

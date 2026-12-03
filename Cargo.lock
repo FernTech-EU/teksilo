@@ -12246,31 +12246,24 @@ version = "0.30.3"
 dependencies = [
  "accesskit_consumer",
  "jiff",
- "serde",
- "serde_json",
- "slotmap",
  "teksilo-canvas",
  "teksilo-core",
  "teksilo-data",
  "teksilo-i18n",
- "teksilo-platform",
  "teksilo-preview",
- "teksilo-settings",
- "teksilo-telemetry",
  "teksilo-text",
  "teksilo-tokens",
  "teksilo-widgets-base",
  "teksilo-widgets-collections",
  "teksilo-widgets-containers",
  "teksilo-widgets-controls",
+ "teksilo-widgets-dialogs",
  "teksilo-widgets-editors",
  "teksilo-widgets-fields",
  "teksilo-widgets-pickers",
  "teksilo-widgets-testkit",
  "teksilo-widgets-text",
  "tempfile",
- "thiserror 2.0.21",
- "toml 1.1.8+spec-1.1.0",
 ]
 
 [[package]]
@@ -12351,6 +12344,37 @@ dependencies = [
  "teksilo-tokens",
  "teksilo-widgets-base",
  "teksilo-widgets-testkit",
+]
+
+[[package]]
+name = "teksilo-widgets-dialogs"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "jiff",
+ "serde",
+ "serde_json",
+ "slotmap",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-data",
+ "teksilo-i18n",
+ "teksilo-platform",
+ "teksilo-preview",
+ "teksilo-settings",
+ "teksilo-telemetry",
+ "teksilo-text",
+ "teksilo-tokens",
+ "teksilo-widgets-base",
+ "teksilo-widgets-collections",
+ "teksilo-widgets-controls",
+ "teksilo-widgets-editors",
+ "teksilo-widgets-fields",
+ "teksilo-widgets-testkit",
+ "teksilo-widgets-text",
+ "tempfile",
+ "thiserror 2.0.21",
+ "toml 1.1.8+spec-1.1.0",
 ]
 
 [[package]]

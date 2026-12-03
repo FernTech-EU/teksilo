@@ -464,7 +464,7 @@ doc_snippet!(
 // Dialogs, menus, overlay surfaces
 // =========================================================================
 
-doc_snippet!("crates/teksilo-widgets/src/dialog.rs", {
+doc_snippet!("crates/teksilo-widgets-dialogs/src/dialog.rs", {
     // `Dialog` itself is the *trigger* button; the subject of the page is
     // the panel it presents, so the snippet composes the panel directly.
     Box::new(
@@ -486,7 +486,7 @@ doc_snippet!("crates/teksilo-widgets/src/dialog.rs", {
     )
 });
 
-doc_snippet!("crates/teksilo-widgets/src/message_box.rs", {
+doc_snippet!("crates/teksilo-widgets-dialogs/src/message_box.rs", {
     Box::new(
         crate::MessageBox::question(lit!("Replace existing export?"))
             .informative_text(lit!("A file named “crossing.epub” already exists."))
@@ -650,7 +650,7 @@ impl Widget for PaletteScene {
     }
 }
 
-doc_snippet!("crates/teksilo-widgets/src/command_palette.rs", {
+doc_snippet!("crates/teksilo-widgets-dialogs/src/command_palette.rs", {
     Box::new(PaletteScene { root: None })
 });
 
@@ -824,7 +824,7 @@ doc_snippet!(
 // =========================================================================
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/stepper.rs",
+    "crates/teksilo-widgets-dialogs/src/stepper.rs",
     size = (460.0, 90.0),
     {
         use crate::{Step, StepStatus, Stepper};
@@ -850,7 +850,7 @@ doc_snippet!(
 );
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/shortcut_settings.rs",
+    "crates/teksilo-widgets-dialogs/src/shortcut_settings.rs",
     size = (460.0, 220.0),
     { Box::new(crate::ShortcutSettings::new()) }
 );
@@ -860,7 +860,7 @@ doc_snippet!(
 // =========================================================================
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/notification/center_button.rs",
+    "crates/teksilo-widgets-dialogs/src/notification/center_button.rs",
     {
         let archive = Rc::new(crate::NotificationArchiveModel::in_memory());
         archive.push(sample_notification(1, "Export finished", None));
@@ -870,7 +870,7 @@ doc_snippet!(
 );
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/notification/log.rs",
+    "crates/teksilo-widgets-dialogs/src/notification/log.rs",
     size = (400.0, 260.0),
     {
         let archive = Rc::new(crate::NotificationArchiveModel::in_memory());
@@ -1123,7 +1123,7 @@ fn panel_scene(title: &'static str, lines: &'static [&'static str]) -> impl Widg
 // =========================================================================
 
 doc_snippet!(
-    "crates/teksilo-widgets/src/shortcut_settings.rs",
+    "crates/teksilo-widgets-dialogs/src/shortcut_settings.rs",
     size = (720.0, 500.0),
     { Box::new(SeededShortcutSettings::default()) }
 );
