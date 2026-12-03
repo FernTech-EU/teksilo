@@ -66,7 +66,7 @@
 //! block, hand-written local `arb_*` generators (no `prop_compose!`/
 //! `Arbitrary`, no shared generator module — per-file duplication is the
 //! accepted convention here). Override the per-block default of 256 cases
-//! with `PROPTEST_CASES=N cargo test -p teksilo-data --test prop_tree_checked`.
+//! with `PROPTEST_CASES=N cargo test -p teksilo-data --test it prop_tree_checked::`.
 
 use std::collections::{HashMap, HashSet};
 

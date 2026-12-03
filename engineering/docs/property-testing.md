@@ -84,8 +84,8 @@ hand from `proptest::prelude` combinators (`prop_oneof!`, `.prop_map`,
 one set per file.** There is no shared generator module, and that is a
 deliberate choice, not an oversight: `arb_parent_sel`/`arb_insert_ops`
 appear near-verbatim in both
-[`prop_tree_slice.rs`](../../crates/teksilo-data/tests/prop_tree_slice.rs) and
-[`prop_tree_checked.rs`](../../crates/teksilo-data/tests/prop_tree_checked.rs)
+[`prop_tree_slice.rs`](../../crates/teksilo-data/tests/it/prop_tree_slice.rs) and
+[`prop_tree_checked.rs`](../../crates/teksilo-data/tests/it/prop_tree_checked.rs)
 rather than being factored out — per-file duplication is the accepted cost
 of keeping each suite's generators legible and independently auditable
 without chasing a shared abstraction across files.
@@ -103,7 +103,7 @@ panic-freedom sweep over malformed input) opt into 512 or 1024 explicitly,
 with the reason stated next to the override — see
 `from_hex_never_panics_and_stays_in_range` (1024, attacker-adjacent hex
 parsing) or the oracle properties in
-[`prop_sort_filter.rs`](../../crates/teksilo-data/tests/prop_sort_filter.rs)
+[`prop_sort_filter.rs`](../../crates/teksilo-data/tests/it/prop_sort_filter.rs)
 (512, cheap per-case). The manual override for a one-off deeper run is
 `PROPTEST_CASES=N cargo test -p <crate> ...` — every suite's module doc
 states the exact invocation.
@@ -137,7 +137,7 @@ counterexample stays a permanent regression check once found. Two on-disk
 shapes, matching the two file-placement shapes above:
 
 - `tests/*.rs` suites: the regressions file sits next to the test file,
-  e.g. [`crates/teksilo-data/tests/prop_sort_filter.proptest-regressions`](../../crates/teksilo-data/tests/prop_sort_filter.proptest-regressions).
+  e.g. [`crates/teksilo-tokens/tests/prop_color.proptest-regressions`](../../crates/teksilo-tokens/tests/prop_color.proptest-regressions).
 - Suites that are modules of a merged `tests/it/` binary (`tests/it/main.rs`
   declares `mod prop_x;` for `tests/it/prop_x.rs`): proptest walks up from the
   source file to the first directory holding a `main.rs` or `lib.rs`
@@ -145,6 +145,7 @@ shapes, matching the two file-placement shapes above:
   `tests/proptest-regressions/prop_x.txt`. The same holds for any other merged
   binary of the crate (`tests/repo/`, `tests/perf/`), so the stems of one
   crate's merged suites share that directory, e.g.
+  [`crates/teksilo-data/tests/proptest-regressions/prop_sort_filter.txt`](../../crates/teksilo-data/tests/proptest-regressions/prop_sort_filter.txt),
   [`crates/teksilo-core/tests/proptest-regressions/pointer_invariants.txt`](../../crates/teksilo-core/tests/proptest-regressions/pointer_invariants.txt),
   [`crates/teksilo-scene/tests/proptest-regressions/prop_selection_modes.txt`](../../crates/teksilo-scene/tests/proptest-regressions/prop_selection_modes.txt),
   [`crates/teksilo-kde-scheme/tests/proptest-regressions/prop_config.txt`](../../crates/teksilo-kde-scheme/tests/proptest-regressions/prop_config.txt)
@@ -219,7 +220,7 @@ considered reachable.
 **Cost the most expensive combination before writing the generator**, and
 record that reasoning in a comment next to it. Every generator in this
 workspace carries one; see the cost comment on `arb_list_op` in
-[`prop_list_and_selection.rs`](../../crates/teksilo-data/tests/prop_list_and_selection.rs)
+[`prop_list_and_selection.rs`](../../crates/teksilo-data/tests/it/prop_list_and_selection.rs)
 or on `arb_pane_with_wild_bounds` in
 [`distribute.rs`](../../crates/teksilo-widgets/src/splitter/distribute.rs) —
 each states the worst-case element count and the worst-case per-op cost
@@ -324,7 +325,7 @@ Instead: record the shrunk counterexample verbatim (proptest already does
 this in the `.proptest-regressions` file — e.g.
 `cc 48dc58d1... # shrinks to ops = [InsertRoot(0, 0), InsertRoot(1, 3), SetSort(Some(Descending)), Update(7, 3)], mode = HideNonMatching`
 in
-[`prop_sort_filter.proptest-regressions`](../../crates/teksilo-data/tests/prop_sort_filter.proptest-regressions)),
+[`prop_sort_filter.txt`](../../crates/teksilo-data/tests/proptest-regressions/prop_sort_filter.txt)),
 read the implementation the property targets, and decide honestly which of
 the following applies.
 
@@ -347,7 +348,7 @@ property's business, not this one's." Property 5 turned out to state the
 real contract; property 7 was fixed to stop overreaching into it.
 
 The same shape recurs in
-[`prop_sort_filter.rs`](../../crates/teksilo-data/tests/prop_sort_filter.rs)'s
+[`prop_sort_filter.rs`](../../crates/teksilo-data/tests/it/prop_sort_filter.rs)'s
 property 6: a brute-force "matches ∪ descendants" oracle agrees with
 `SortFilterTreeModel` for `HideNonMatching` and `KeepAncestors`, but not for
 `KeepDescendants` — traced by hand (not by running anything) to
@@ -433,7 +434,7 @@ being wrong.
 | `teksilo-tokens` | [`tests/prop_color.rs`](../../crates/teksilo-tokens/tests/prop_color.rs) |
 | `teksilo-kde-scheme` | [`tests/it/prop_config.rs`](../../crates/teksilo-kde-scheme/tests/it/prop_config.rs), [`tests/it/prop_math.rs`](../../crates/teksilo-kde-scheme/tests/it/prop_math.rs) |
 | `teksilo-theme-kde` | [`tests/repo/contrast.rs`](../../crates/teksilo-theme-kde/tests/repo/contrast.rs) |
-| `teksilo-data` | [`tests/prop_list_and_selection.rs`](../../crates/teksilo-data/tests/prop_list_and_selection.rs), [`tests/prop_tree_slice.rs`](../../crates/teksilo-data/tests/prop_tree_slice.rs), [`tests/prop_tree_checked.rs`](../../crates/teksilo-data/tests/prop_tree_checked.rs), [`tests/prop_sort_filter.rs`](../../crates/teksilo-data/tests/prop_sort_filter.rs) |
+| `teksilo-data` | [`tests/it/prop_list_and_selection.rs`](../../crates/teksilo-data/tests/it/prop_list_and_selection.rs), [`tests/it/prop_tree_slice.rs`](../../crates/teksilo-data/tests/it/prop_tree_slice.rs), [`tests/it/prop_tree_checked.rs`](../../crates/teksilo-data/tests/it/prop_tree_checked.rs), [`tests/it/prop_sort_filter.rs`](../../crates/teksilo-data/tests/it/prop_sort_filter.rs) |
 | `teksilo-scene` | [`src/index.rs`](../../crates/teksilo-scene/src/index.rs) (`mod proptests`, inline), [`tests/it/prop_selection_modes.rs`](../../crates/teksilo-scene/tests/it/prop_selection_modes.rs) |
 | `teksilo-widgets` | [`src/common/row_offsets.rs`](../../crates/teksilo-widgets/src/common/row_offsets.rs), [`src/common/row_metrics.rs`](../../crates/teksilo-widgets/src/common/row_metrics.rs), [`src/primitives/column_flow.rs`](../../crates/teksilo-widgets/src/primitives/column_flow.rs), [`src/common/column_geometry.rs`](../../crates/teksilo-widgets/src/common/column_geometry.rs), [`src/splitter/distribute.rs`](../../crates/teksilo-widgets/src/splitter/distribute.rs) (all `mod proptests`, inline) |
 

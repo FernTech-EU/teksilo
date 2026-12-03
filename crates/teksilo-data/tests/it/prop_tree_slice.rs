@@ -32,8 +32,8 @@
 //! right for the worked examples in `mod tests` below and wrong for an
 //! unanticipated tree shape — proptest's shrinking turns a failure here
 //! into a minimal repro instead of a 40-node stack trace. Override the
-//! iteration count with `PROPTEST_CASES=N cargo test -p teksilo-data --test
-//! prop_tree_slice`. Sibling suites in this directory
+//! iteration count with `PROPTEST_CASES=N cargo test -p teksilo-data --test it
+//! prop_tree_slice::`. Sibling suites in this directory
 //! (`prop_list_and_selection.rs`, `prop_sort_filter.rs`,
 //! `prop_tree_checked.rs`) cover the flat-list, sort/filter-projection, and
 //! checkbox-aggregation data models respectively; this file is the

@@ -54,7 +54,7 @@
 //! property per `proptest! {}` block, hand-written local `arb_*` generators
 //! (no shared generator module — per-file duplication is the accepted
 //! convention here). Override the per-block default of 256 cases with
-//! `PROPTEST_CASES=N cargo test -p teksilo-data --test prop_list_and_selection`.
+//! `PROPTEST_CASES=N cargo test -p teksilo-data --test it prop_list_and_selection::`.
 
 use std::cell::RefCell;
 use std::rc::Rc;

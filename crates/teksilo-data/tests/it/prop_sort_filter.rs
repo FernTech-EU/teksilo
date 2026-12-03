@@ -78,13 +78,13 @@
 //!
 //! ## Running
 //!
-//! `cargo test -p teksilo-data --test prop_sort_filter` (add
+//! `cargo test -p teksilo-data --test it prop_sort_filter::` (add
 //! `PROPTEST_CASES=N` to override the per-block case count; two blocks below
 //! opt into 512 cases explicitly since they are cheap and the most valuable).
 //!
 //! ## Sibling suites
 //!
-//! `crates/teksilo-data/tests/prop_tree_slice.rs`,
+//! `prop_tree_slice.rs`,
 //! `prop_list_and_selection.rs`, and `prop_tree_checked.rs` cover the
 //! neighbouring data-model types in this crate; `crates/teksilo-tokens/tests/prop_color.rs`
 //! and `../text-document/crates/*/tests/prop_*.rs` /
