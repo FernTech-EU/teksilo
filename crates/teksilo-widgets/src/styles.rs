@@ -58,6 +58,13 @@ pub use teksilo_widgets_controls::styles::{
     recipe_radio_tile_style, recipe_segmented_control_style, recipe_slider_style,
     recipe_split_button_style, recipe_toggle_style,
 };
+// The recipes of `teksilo-widgets-fields`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_fields::styles::{
+    RecipeSearchFieldStyle, RecipeSpinBoxStyle, SearchFieldRecipe,
+};
+#[doc(inline)]
+pub use teksilo_widgets_fields::styles::{recipe_search_field_style, recipe_spin_box_style};
 
 pub mod recipe_calendar_style;
 pub mod recipe_color_picker_style;
@@ -65,9 +72,7 @@ pub mod recipe_combo_box_style;
 pub mod recipe_date_edit_style;
 pub mod recipe_grid_view_style;
 pub mod recipe_list_container_style;
-pub mod recipe_search_field_style;
 pub mod recipe_snackbar_style;
-pub mod recipe_spin_box_style;
 pub mod recipe_splitter_style;
 pub mod recipe_standard_item_style;
 pub mod recipe_tab_style;
@@ -80,9 +85,7 @@ pub use recipe_combo_box_style::{ComboBoxRecipe, RecipeComboBoxStyle};
 pub use recipe_date_edit_style::{DateEditRecipe, RecipeDateEditStyle};
 pub use recipe_grid_view_style::RecipeGridViewStyle;
 pub use recipe_list_container_style::RecipeListContainerStyle;
-pub use recipe_search_field_style::{RecipeSearchFieldStyle, SearchFieldRecipe};
 pub use recipe_snackbar_style::{RecipeSnackbarStyle, SnackbarRecipe};
-pub use recipe_spin_box_style::RecipeSpinBoxStyle;
 pub use recipe_splitter_style::{RecipeSplitterStyle, SplitterRecipe};
 pub use recipe_standard_item_style::{RecipeStandardItemStyle, StandardItemRecipe};
 pub use recipe_tab_style::{RecipeTabStyle, TabRecipe};

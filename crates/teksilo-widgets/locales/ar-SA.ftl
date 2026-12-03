@@ -16,7 +16,6 @@
 a11y-status-bar-name = الحالة
 a11y-snackbar-name = إشعار
 a11y-language-switcher-name = اللغة
-text-scale-control-name = حجم النص
 a11y-splitter-divider-name = فاصل التقسيم
 a11y-splitter-pane = جزء
 a11y-splitter-collapsed = مطوي
@@ -33,8 +32,6 @@ a11y-stepper-indicator-strip-name = الخطوات
 a11y-stepper-step-announcement = الخطوة { $n } من { $total }، { $title }
 a11y-stepper-content-name = محتوى الخطوة
 tab-close-tooltip = إغلاق علامة التبويب
-a11y-password-reveal = إظهار كلمة المرور أو إخفاؤها
-a11y-caps-lock-on = مفتاح Caps Lock مفعَّل
 notifications-title = الإشعارات
 notifications-empty = لا توجد إشعارات
 notifications-mark-all-read = تحديد الكل كمقروء

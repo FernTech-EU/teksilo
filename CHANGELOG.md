@@ -61,6 +61,14 @@ by crate for clarity, not because crates version independently.
   `teksilo_widgets::styles::RecipeButtonStyle`), so an application changes
   nothing. Its `#[doc(hidden)]` items are shared with the other widget crates
   and are not an API.
+- **`teksilo-widgets-fields`, the fifth crate split out of
+  `teksilo-widgets`.** It holds the text-entry controls: `TextInput`,
+  `PasswordField`, `SearchField`, `SpinBox`, `FilePickerField` and
+  `TextScaleControl`, with their styles. `teksilo-widgets` re-exports it at
+  the same paths (`teksilo_widgets::text_input::TextInput`,
+  `teksilo_widgets::SpinBox`, `teksilo_widgets::styles::RecipeSpinBoxStyle`),
+  so an application changes nothing. Its `#[doc(hidden)]` items are shared
+  with the other widget crates and are not an API.
 
 ### Changed
 
@@ -96,7 +104,10 @@ by crate for clarity, not because crates version independently.
   `teksilo_widgets_editors::code_editor::widget::CodeEditor`, and for
   `teksilo-widgets-controls`: a `Button` is
   `teksilo_widgets_controls::button::Button`, a `Checkbox`
-  `teksilo_widgets_controls::checkbox::Checkbox`.
+  `teksilo_widgets_controls::checkbox::Checkbox`, and for
+  `teksilo-widgets-fields`: a `TextInput` is
+  `teksilo_widgets_fields::text_input::TextInput`, a `SpinBox`
+  `teksilo_widgets_fields::spin_box::SpinBox`.
 
 #### Internationalization
 

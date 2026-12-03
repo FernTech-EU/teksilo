@@ -30,7 +30,6 @@
 a11y-status-bar-name = Status
 a11y-snackbar-name = Snackbar
 a11y-language-switcher-name = Language
-text-scale-control-name = Text scale
 a11y-splitter-divider-name = Splitter divider
 a11y-splitter-pane = Pane
 a11y-splitter-collapsed = Collapsed
@@ -47,8 +46,6 @@ a11y-stepper-indicator-strip-name = Steps
 a11y-stepper-step-announcement = Step { $n } of { $total }, { $title }
 a11y-stepper-content-name = Step content
 tab-close-tooltip = Close tab
-a11y-password-reveal = Toggle password visibility
-a11y-caps-lock-on = Caps Lock is on
 notifications-title = Notifications
 notifications-empty = No notifications
 notifications-mark-all-read = Mark all read

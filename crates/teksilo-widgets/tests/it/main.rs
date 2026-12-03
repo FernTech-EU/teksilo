@@ -10,7 +10,6 @@
 //! The allocation probes are not here: they install a counting global
 //! allocator, which is binary-wide, so they live in `tests/alloc_probes/`.
 
-mod accessibility_info_values;
 mod accumulator_plurals;
 mod aria_ordinal_conventions;
 mod commit_before_a_command;
@@ -20,7 +19,6 @@ mod data_view_selection;
 mod density_projection;
 mod density_projection_gaps;
 mod disabled_ancestor;
-mod focus_requests;
 mod inventory_paths;
 mod keyed_list_selection_prune_cost;
 mod locale_parity;

@@ -355,7 +355,9 @@ impl TextInput {
     /// everything; this one gives way to a row label (`FormLayout`, an
     /// `access_labelled_by`), so a date field in a "Birthday" row reads
     /// "Birthday".
-    pub(crate) fn default_name(mut self, name: impl Into<LocalizedString>) -> Self {
+    // Used by teksilo-widgets (`DateEdit`, `TimeEdit`).
+    #[doc(hidden)]
+    pub fn default_name(mut self, name: impl Into<LocalizedString>) -> Self {
         self.default_name = Some(name.into());
         self
     }

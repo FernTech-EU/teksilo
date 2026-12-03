@@ -297,8 +297,8 @@ name survives a refactor that renumbers a file, which is the same reason
 | File | Site | Dimension | Value | Class | P20 treatment |
 | --- | --- | --- | ---: | --- | --- |
 | `crates/teksilo-widgets/src/title_bar/window_frame.rs` | `WindowFrame::new` | resize-strip `thickness` field default | `6.0` | Grab | named `WINDOW_FRAME_RESIZE_THICKNESS`; visual fixed at 6 dp, grab via `hit_outset` (24 dp, 44 at Touch) — and the corner grips on the same hook reach **nothing**, which is an allow-listed finding in the target-conformance gate, pinned by `a_window_corner_grip_is_boxed_in_by_its_own_edge_strips` |
-| `crates/teksilo-widgets/src/spin_box.rs` | `build_step_buttons` | `button_width` for the step buttons | `18.0` | Target | named `SPIN_BOX_STEP_BUTTON_WIDTH`; visual fixed at 18 dp, and **no hit mechanism reaches it** — an allow-listed SC 2.5.8 failure, conformance by *Equivalent* (**corrected by P40** — see [Corrections P40](#corrections-p40-made-to-this-document)) |
-| `crates/teksilo-widgets/src/spin_box/step_button.rs` | `StepButton::new` | step-button `width` | `18.0` | Target | named `SPIN_BOX_STEP_BUTTON_WIDTH`; visual fixed at 18 dp, and **no hit mechanism reaches it** — an allow-listed SC 2.5.8 failure, conformance by *Equivalent* (**corrected by P40** — see [Corrections P40](#corrections-p40-made-to-this-document)) |
+| `crates/teksilo-widgets-fields/src/spin_box.rs` | `build_step_buttons` | `button_width` for the step buttons | `18.0` | Target | named `SPIN_BOX_STEP_BUTTON_WIDTH`; visual fixed at 18 dp, and **no hit mechanism reaches it** — an allow-listed SC 2.5.8 failure, conformance by *Equivalent* (**corrected by P40** — see [Corrections P40](#corrections-p40-made-to-this-document)) |
+| `crates/teksilo-widgets-fields/src/spin_box/step_button.rs` | `StepButton::new` | step-button `width` | `18.0` | Target | named `SPIN_BOX_STEP_BUTTON_WIDTH`; visual fixed at 18 dp, and **no hit mechanism reaches it** — an allow-listed SC 2.5.8 failure, conformance by *Equivalent* (**corrected by P40** — see [Corrections P40](#corrections-p40-made-to-this-document)) |
 
 `table_view/header.rs` splits one header cell into a label zone and a filter zone by
 coordinate inside a single node (`filter_zone_width`, read in `HeaderCell::build` and
@@ -332,20 +332,20 @@ change marks the tree at `BindingLevel::Rebuild`. It is not a fixed 24 dp.
 | `crates/teksilo-widgets/src/date_range_edit.rs` | 602 | `MinSize::new(0.0, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets/src/date_time_edit.rs` | 737 | `MinSize::new(0.0, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets/src/docking/panel.rs` | 989 | `MinSize::new(0.0, ACCORDION_FILL_HEADER_EXTENT)` | 30 | Target | scales with `target_size` — `accordion::accordion_fill_header_extent(&InputTokens)` |
-| `crates/teksilo-widgets/src/password_field.rs` | 519 | `MinSize::new(24.0, 24.0)` (reveal toggle) | 24 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
-| `crates/teksilo-widgets/src/password_field.rs` | 576 | `MinSize::new(min_w, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
+| `crates/teksilo-widgets-fields/src/password_field.rs` | 519 | `MinSize::new(24.0, 24.0)` (reveal toggle) | 24 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
+| `crates/teksilo-widgets-fields/src/password_field.rs` | 576 | `MinSize::new(min_w, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets-controls/src/radio_button.rs` | 270 | `MinSize::new(RADIO_HIT_AREA, RADIO_HIT_AREA)` | 24 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
-| `crates/teksilo-widgets/src/search_field.rs` | 554 | `MinSize::new(0.0, 0.0)` | 0 | Decoration | fixed — a zero floor used as a layout pass-through, not a target |
+| `crates/teksilo-widgets-fields/src/search_field.rs` | 554 | `MinSize::new(0.0, 0.0)` | 0 | Decoration | fixed — a zero floor used as a layout pass-through, not a target |
 | `crates/teksilo-widgets-controls/src/split_button.rs` | 617 | `MinSize::new(SPLIT_BUTTON_MIN_WIDTH, SPLIT_BUTTON_HEIGHT)` | 72 × 24 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
-| `crates/teksilo-widgets/src/spin_box.rs` | 1224 | `MinSize::new(min_width, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
+| `crates/teksilo-widgets-fields/src/spin_box.rs` | 1224 | `MinSize::new(min_width, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets-controls/src/styles/recipe_button_style.rs` | 141 | `MinSize::new(recipe.min_size.width, recipe.min_size.height)` | 72 × 24 | Target | scales with `target_size` — the one recipe-driven site |
 | `crates/teksilo-widgets/src/styles/recipe_combo_box_style.rs` | 96 | `MinSize::new(0.0, height)` from `COMBO_BOX_HEIGHT` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets/src/styles/recipe_combo_box_style.rs` | 172 | `MinSize::new(0.0, height)` from `COMBO_BOX_HEIGHT` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets-controls/src/styles/recipe_split_button_style.rs` | 85 | `MinSize::new(total_min_width, SPLIT_BUTTON_HEIGHT)` | 24 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets-text/src/styles/recipe_text_input_style.rs` | 117 | `MinSize::new(0.0, height)` from `TEXT_FIELD_HEIGHT` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets-text/src/styles/recipe_text_input_style.rs` | 175 | `MinSize::new(0.0, height)` from `TEXT_FIELD_HEIGHT` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
-| `crates/teksilo-widgets/src/text_input.rs` | `TextInput::build` (was line 746) | `MinSize::new(16.0, 16.0)` (clear button) — **call site removed** | 16 | Target | the `MinSize` is gone: the slot is now `crate::common::interaction::HitTarget::fixed(16.0, 16.0)` declaring a `Widget::hit_outset`, so the paint stays 16 dp at every density and the 24 dp target is made up between the pointer and the arena (**corrected by P40** — see [Corrections P40](#corrections-p40-made-to-this-document)) |
-| `crates/teksilo-widgets/src/text_input.rs` | 810 | `MinSize::new(min_w, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
+| `crates/teksilo-widgets-fields/src/text_input.rs` | `TextInput::build` (was line 746) | `MinSize::new(16.0, 16.0)` (clear button) — **call site removed** | 16 | Target | the `MinSize` is gone: the slot is now `crate::common::interaction::HitTarget::fixed(16.0, 16.0)` declaring a `Widget::hit_outset`, so the paint stays 16 dp at every density and the 24 dp target is made up between the pointer and the arena (**corrected by P40** — see [Corrections P40](#corrections-p40-made-to-this-document)) |
+| `crates/teksilo-widgets-fields/src/text_input.rs` | 810 | `MinSize::new(min_w, field_dims::TEXT_FIELD_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets/src/tool_box.rs` | 722 | `MinSize::new(TOOL_BOX_HEADER_MIN_HEIGHT, 0.0)` | 28 | Target | scales with `target_size` (rotated header) — `density_min_size(.., &InputTokens)` |
 | `crates/teksilo-widgets/src/tool_box.rs` | 724 | `MinSize::new(0.0, TOOL_BOX_HEADER_MIN_HEIGHT)` | 28 | Target | scales with `target_size` — `density_min_size(.., &InputTokens)` |
 
@@ -571,15 +571,15 @@ Five recipes carry no dimension constant of their own:
 | `crates/teksilo-widgets-base/src/styles/recipe_scroll_bar_style.rs` | 48 | `OVERRIDE_THUMB_ALPHA_HOVER` | `0.72` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets-base/src/styles/recipe_scroll_bar_style.rs` | 49 | `OVERRIDE_THUMB_ALPHA_PRESSED` | `0.92` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets-base/src/styles/recipe_scroll_bar_style.rs` | 50 | `OVERRIDE_TRACK_ALPHA` | `0.12` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
-| `crates/teksilo-widgets/src/styles/recipe_search_field_style.rs` | 20 | `GLYPH_SIZE` | `14.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
-| `crates/teksilo-widgets/src/styles/recipe_search_field_style.rs` | 23 | `GLYPH_SLOT_WIDTH` | `22.0` | Decoration | fixed — glyph slot; the field carries the target |
-| `crates/teksilo-widgets/src/styles/recipe_search_field_style.rs` | 26 | `INPUT_PANEL_GAP` | `2.0` | Spacing | scales with `spacing_factor` — `SearchFieldRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_search_field_style.rs` | 28 | `PANEL_PADDING` | `4.0` | Spacing | scales with `spacing_factor` — `SearchFieldRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_search_field_style.rs` | 30 | `PANEL_CORNER_RADIUS` | `6.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
-| `crates/teksilo-widgets/src/styles/recipe_search_field_style.rs` | 32 | `ROW_CORNER_RADIUS` | `2.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
-| `crates/teksilo-widgets/src/styles/recipe_search_field_style.rs` | 33 | `ROW_PADDING_HORIZONTAL` | `10.0` | Spacing | scales with `spacing_factor` — `SearchFieldRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_search_field_style.rs` | 34 | `ROW_PADDING_VERTICAL` | `4.0` | Spacing | scales with `spacing_factor` — `SearchFieldRecipe::for_tokens` |
-| `crates/teksilo-widgets/src/styles/recipe_search_field_style.rs` | 35 | `ROW_HEIGHT` | `26.0` | Target | scales with `target_size` — `SearchFieldRecipe::for_tokens` |
+| `crates/teksilo-widgets-fields/src/styles/recipe_search_field_style.rs` | 20 | `GLYPH_SIZE` | `14.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
+| `crates/teksilo-widgets-fields/src/styles/recipe_search_field_style.rs` | 23 | `GLYPH_SLOT_WIDTH` | `22.0` | Decoration | fixed — glyph slot; the field carries the target |
+| `crates/teksilo-widgets-fields/src/styles/recipe_search_field_style.rs` | 26 | `INPUT_PANEL_GAP` | `2.0` | Spacing | scales with `spacing_factor` — `SearchFieldRecipe::for_tokens` |
+| `crates/teksilo-widgets-fields/src/styles/recipe_search_field_style.rs` | 28 | `PANEL_PADDING` | `4.0` | Spacing | scales with `spacing_factor` — `SearchFieldRecipe::for_tokens` |
+| `crates/teksilo-widgets-fields/src/styles/recipe_search_field_style.rs` | 30 | `PANEL_CORNER_RADIUS` | `6.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-fields/src/styles/recipe_search_field_style.rs` | 32 | `ROW_CORNER_RADIUS` | `2.0` | Decoration | fixed — corner radius is shape identity, not a hit target |
+| `crates/teksilo-widgets-fields/src/styles/recipe_search_field_style.rs` | 33 | `ROW_PADDING_HORIZONTAL` | `10.0` | Spacing | scales with `spacing_factor` — `SearchFieldRecipe::for_tokens` |
+| `crates/teksilo-widgets-fields/src/styles/recipe_search_field_style.rs` | 34 | `ROW_PADDING_VERTICAL` | `4.0` | Spacing | scales with `spacing_factor` — `SearchFieldRecipe::for_tokens` |
+| `crates/teksilo-widgets-fields/src/styles/recipe_search_field_style.rs` | 35 | `ROW_HEIGHT` | `26.0` | Target | scales with `target_size` — `SearchFieldRecipe::for_tokens` |
 | `crates/teksilo-widgets-controls/src/styles/recipe_segmented_control_style.rs` | 28 | `SEGMENTED_CONTROL_HEIGHT` | `24.0` | Target | **projected but unread — this row's original claim was half true.** `for_tokens` really does yield `height = 24 -> 44`, but **nothing reads `recipe.height`** (`recipe_combo_box_style.rs` and `recipe_text_input_style.rs` read theirs; this one has no reader), and `segmented_control.rs`'s `layout_response` floors on the raw `SEGMENTED_CONTROL_HEIGHT` const instead. Measured: 36 dp at all three densities. Same class as the four projected-but-unread recipe fields the P25 note records; conformance is separately measured by P40, which lists two segmented-control fixtures. |
 | `crates/teksilo-widgets-controls/src/styles/recipe_segmented_control_style.rs` | 29 | `SEGMENTED_CONTROL_PADDING_HORIZONTAL` | `12.0` | Spacing | scales with `spacing_factor` — `SegmentedControlRecipe::for_tokens` |
 | `crates/teksilo-widgets-controls/src/styles/recipe_segmented_control_style.rs` | 30 | `SEGMENTED_CONTROL_PADDING_VERTICAL` | `6.0` | Spacing | scales with `spacing_factor` — `SegmentedControlRecipe::for_tokens` |
@@ -819,13 +819,13 @@ from its *items* — `DockRailItemSize` resolves through `IconButtonRecipe`, whi
 | `crates/teksilo-widgets-controls/src/segmented_control.rs` | 114 | `FALLBACK_LINE_HEIGHT` | `16.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets-controls/src/segmented_control.rs` | 118 | `OVERFLOW_ICON_SIZE` | `12.0` | Decoration | fixed — glyph metric; follows text scale, not target density |
 | `crates/teksilo-widgets-base/src/shadow.rs` | 55 | `SUB_PERCEPTUAL` | `1.0 / 255.0` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
-| `crates/teksilo-widgets/src/spin_box.rs` | 214 | `MIN_WIDTH_WITH_BUTTONS` | `72.0` | Target | scales with `target_size` — `min_width_with_buttons(&InputTokens)` |
-| `crates/teksilo-widgets/src/spin_box.rs` | 217 | `MIN_WIDTH_NO_BUTTONS` | `48.0` | Target | scales with `target_size` — `min_width_no_buttons(&InputTokens)` |
-| `crates/teksilo-widgets/src/spin_box.rs` | 221 | `DEFAULT_PREFERRED_WIDTH` | `120.0` | Target | scales with `target_size` — `default_preferred_width(&InputTokens)` |
-| `crates/teksilo-widgets/src/spin_box/step_button.rs` | 43 | `INITIAL_DELAY_SECS` | `0.400` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
-| `crates/teksilo-widgets/src/spin_box/step_button.rs` | 46 | `MIN_INTERVAL_SECS` | `0.045` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
-| `crates/teksilo-widgets/src/spin_box/step_button.rs` | 48 | `START_INTERVAL_SECS` | `0.120` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
-| `crates/teksilo-widgets/src/spin_box/step_button.rs` | 52 | `ACCELERATION` | `0.88` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
+| `crates/teksilo-widgets-fields/src/spin_box.rs` | 214 | `MIN_WIDTH_WITH_BUTTONS` | `72.0` | Target | scales with `target_size` — `min_width_with_buttons(&InputTokens)` |
+| `crates/teksilo-widgets-fields/src/spin_box.rs` | 217 | `MIN_WIDTH_NO_BUTTONS` | `48.0` | Target | scales with `target_size` — `min_width_no_buttons(&InputTokens)` |
+| `crates/teksilo-widgets-fields/src/spin_box.rs` | 221 | `DEFAULT_PREFERRED_WIDTH` | `120.0` | Target | scales with `target_size` — `default_preferred_width(&InputTokens)` |
+| `crates/teksilo-widgets-fields/src/spin_box/step_button.rs` | 43 | `INITIAL_DELAY_SECS` | `0.400` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
+| `crates/teksilo-widgets-fields/src/spin_box/step_button.rs` | 46 | `MIN_INTERVAL_SECS` | `0.045` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
+| `crates/teksilo-widgets-fields/src/spin_box/step_button.rs` | 48 | `START_INTERVAL_SECS` | `0.120` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
+| `crates/teksilo-widgets-fields/src/spin_box/step_button.rs` | 52 | `ACCELERATION` | `0.88` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets-controls/src/spinner.rs` | 42 | `DEFAULT_SIZE` | `20.0` | Decoration | fixed — decorative geometry, no hit consequence |
 | `crates/teksilo-widgets-controls/src/spinner.rs` | 44 | `DEFAULT_ARC_FRACTION` | `0.25` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |
 | `crates/teksilo-widgets-controls/src/spinner.rs` | 45 | `DEFAULT_STROKE_FRACTION` | `0.12` | — not a dimension | fixed — unitless (ratio / alpha / duration / epsilon) |

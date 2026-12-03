@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+[package]
+name = "teksilo-widgets-fields"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "The text-entry controls of Teksilo's widgets: TextInput, PasswordField, SearchField, SpinBox, FilePickerField, TextScaleControl. Use it through teksilo-widgets."
+documentation = "https://docs.rs/teksilo-widgets-fields"
+readme = "README.md"
+keywords = ["gui", "widgets", "text-input", "spin-box", "desktop"]
+categories = ["gui"]
+
+[features]
+# Preview catalog impls: the `WidgetCatalog` implementations of this crate's
+# widgets, registered with `inventory` so the `teksilo-preview-ui` previewer
+# finds them at link time. Off by default; `teksilo-widgets/preview` turns it
+# on.
+preview = ["dep:teksilo-preview", "teksilo-widgets-base/preview"]
+
+[dependencies]
+# The base layer: primitives, tooltips, menus and the interaction helpers the
+# fields are built from.
+teksilo-widgets-base = { workspace = true }
+# The text field engine every field here wraps (`TextInputField`), its recipe
+# and the edit sources.
+teksilo-widgets-text = { workspace = true }
+# The buttons the fields embed: the clear, search, reveal, browse and step
+# buttons, and the built-in icon set.
+teksilo-widgets-controls = { workspace = true }
+teksilo-core = { workspace = true }
+teksilo-tokens = { workspace = true }
+teksilo-canvas = { workspace = true }
+teksilo-i18n = { workspace = true }
+# `FilePickerField` reaches native file dialogs through
+# `teksilo_platform::file_dialog::EventContextFileDialogExt`. The `file-dialog`
+# feature brings in just the trait surface: no rfd, no async-std.
+teksilo-platform = { workspace = true, features = ["file-dialog"] }
+teksilo-preview = { workspace = true, optional = true }
+# Declared directly (not `workspace = true`) to set `default-features = false`:
+# which Noto fallback fonts ship is the application's call (see the same entry
+# in teksilo-widgets).
+teksilo-text = { path = "../teksilo-text", version = "0.30.3", default-features = false }
+
+[dev-dependencies]
+# The helpers the unit tests share. Versioned, so the packaged crate keeps the
+# edge and its unit tests still build from crates.io.
+teksilo-widgets-testkit = { workspace = true }
+accesskit_consumer = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true

@@ -150,10 +150,10 @@ TOLERANCE = 1.0
 #: the type has moved there.
 BUTTON = "teksilo_widgets_controls::button::Button"
 BREEZE_BUTTON_CHROME = "teksilo_theme_kde::styles::chrome::BreezeButtonChrome"
-TEXT_INPUT = "teksilo_widgets::text_input::TextInput"
+TEXT_INPUT = "teksilo_widgets_fields::text_input::TextInput"
 FIELD_CHROME = "teksilo_theme_kde::styles::text_input::BreezeFieldChrome"
 COMBO = "teksilo_widgets::combo_box::ComboBox<"
-SPIN = "teksilo_widgets::spin_box::SpinBox<"
+SPIN = "teksilo_widgets_fields::spin_box::SpinBox<"
 CHECKBOX = "teksilo_widgets_controls::checkbox::Checkbox"
 RADIO = "teksilo_widgets_controls::radio_button::RadioButton"
 SWITCH_BODY = "teksilo_theme_kde::styles::toggle::BreezeSwitchBody"

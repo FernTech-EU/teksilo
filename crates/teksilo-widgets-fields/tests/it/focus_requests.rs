@@ -23,9 +23,9 @@ use teksilo_core::widget_builder::WidgetBuilder;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_i18n::lit;
 use teksilo_tokens::PointerKind;
-use teksilo_widgets::button::Button;
-use teksilo_widgets::primitives::{FixedSize, RectWidget, Switcher, TextWidget, VStack};
-use teksilo_widgets::text_input::TextInput;
+use teksilo_widgets_base::primitives::{FixedSize, RectWidget, Switcher, TextWidget, VStack};
+use teksilo_widgets_controls::button::Button;
+use teksilo_widgets_fields::text_input::TextInput;
 
 fn size() -> SizeProposal {
     SizeProposal::exact(400.0, 300.0)

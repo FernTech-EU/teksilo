@@ -15,7 +15,6 @@
 a11y-status-bar-name = 상태
 a11y-snackbar-name = 스낵바
 a11y-language-switcher-name = 언어
-text-scale-control-name = 텍스트 크기
 a11y-splitter-divider-name = 분할 구분선
 a11y-splitter-pane = 창
 a11y-splitter-collapsed = 축소됨
@@ -32,8 +31,6 @@ a11y-stepper-indicator-strip-name = 단계
 a11y-stepper-step-announcement = { $total }단계 중 { $n }단계, { $title }
 a11y-stepper-content-name = 단계 내용
 tab-close-tooltip = 탭 닫기
-a11y-password-reveal = 암호 표시/숨기기
-a11y-caps-lock-on = Caps Lock이 켜져 있습니다
 notifications-title = 알림
 notifications-empty = 알림 없음
 notifications-mark-all-read = 모두 읽음으로 표시

@@ -570,7 +570,7 @@ Wrapped text fields announce twice: HexColorInput and SearchField nest a named e
   - `color census 'Tab 4': said=['Brand color entry #CC6633', 'Brand color entry #CC6633 selected.']; 'Tab 10': said=['Hex entry #8844BBFF', 'Hex entry #8844BBFF selected.']`
   - `text census 'Tab 7': focus=[entry] '' said=['entry', 'entry Type a fruit — Apple, Banana, …']`
   - `tree: '[entry] 'Brand color' {editable,selectable-text,single-line}' > '[entry] 'Brand color' {editable,focusable,...}'`
-  - `crates/teksilo-widgets/src/hex_color_input.rs:599-609 wrapper sets Role::TextInput + name + value; crates/teksilo-widgets/src/search_field.rs:772-776 wrapper sets Role::SearchInput`
+  - `crates/teksilo-widgets/src/hex_color_input.rs:599-609 wrapper sets Role::TextInput + name + value; crates/teksilo-widgets-fields/src/search_field.rs:772-776 wrapper sets Role::SearchInput`
   - `c1/catalog-b-color-20260925-133721-3644770 first walk Tab 4: said=['Brand color entry #CC6633', 'Brand color entry #CC6633 selected.']`
   - `b2/catalog-b-text-fields-20260925-133350-3421224 'type 'ap' into the SearchField': '+41.1 ms object:children-changed:add [entry] '' -> [list box] ''' … 'FAIL Orca says one of ['Apple', 'Apricot', 'suggestion', 'result'] / Orca said nothing'`
 - **Reproduced:** 4 of 4 runs (c1, c5 color; c1, c4 text)
@@ -720,7 +720,7 @@ Decorative chrome reaches AT: an unnamed separator after every SpinBox, and an e
 - **Evidence (`261a218f`):**
   - `color tree: '[spin button] '' ... value={'current': 136.0, ...}' then '[separator] '''`
   - `text tree: '[entry] 'Username' ...' then '[status bar] '''`
-  - `crates/teksilo-widgets/src/styles/recipe_spin_box_style.rs:76 Divider::vertical() inside the SpinBox chrome`
+  - `crates/teksilo-widgets-fields/src/styles/recipe_spin_box_style.rs:76 Divider::vertical() inside the SpinBox chrome`
   - `a3/catalog-b-color-fr-20260925-133212-3311510 tree: '[spin button] '' … value={'current': 136.0 …}' then '[separator] '''; '[entry] 'Hex'' > '[entry] 'Hex'', '[status bar] '''`
 - **Reproduced:** every color and text census (structural)
 - **Verification:** confirmed. Reproduced: every color/text tree (c1, a3/v2/v3 color-fr); structural

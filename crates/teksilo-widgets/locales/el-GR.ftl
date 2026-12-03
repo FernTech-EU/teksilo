@@ -18,7 +18,6 @@
 a11y-status-bar-name = Κατάσταση
 a11y-snackbar-name = Ειδοποίηση
 a11y-language-switcher-name = Γλώσσα
-text-scale-control-name = Μέγεθος κειμένου
 a11y-splitter-divider-name = Διαχωριστικό
 a11y-splitter-pane = Τμήμα
 a11y-splitter-collapsed = Συμπτυγμένο
@@ -35,8 +34,6 @@ a11y-stepper-indicator-strip-name = Βήματα
 a11y-stepper-step-announcement = Βήμα { $n } από { $total }, { $title }
 a11y-stepper-content-name = Περιεχόμενο βήματος
 tab-close-tooltip = Κλείσιμο καρτέλας
-a11y-password-reveal = Εμφάνιση ή απόκρυψη κωδικού πρόσβασης
-a11y-caps-lock-on = Το Caps Lock είναι ενεργό
 notifications-title = Ειδοποιήσεις
 notifications-empty = Δεν υπάρχουν ειδοποιήσεις
 notifications-mark-all-read = Σήμανση όλων ως αναγνωσμένων

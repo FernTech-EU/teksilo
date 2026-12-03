@@ -5,7 +5,7 @@
 
 Seven widgets hold one bounded number and let the keyboard move it,
 [`Slider`](../crates/teksilo-widgets-controls/src/slider.rs),
-[`SpinBox`](../crates/teksilo-widgets/src/spin_box.rs),
+[`SpinBox`](../crates/teksilo-widgets-fields/src/spin_box.rs),
 [`ScrollBar`](../crates/teksilo-widgets-base/src/scroll_bar.rs), the colour picker's
 [hue](../crates/teksilo-widgets/src/color_picker/hue_strip.rs) and
 [alpha](../crates/teksilo-widgets/src/color_picker/alpha_strip.rs) strips, a

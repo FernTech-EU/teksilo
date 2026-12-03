@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 FernTech
 
-//! The catalog entries of the types that will belong to the
-//! `teksilo-widgets-fields` crate (design: `WidgetCatalog` is foreign, so each
-//! impl must sit with its type).
+//! The catalog entries of the types of the `teksilo-widgets-fields` crate
+//! (design: `WidgetCatalog` is foreign, so each impl must sit with its type).
+//!
+//! Not an API: the whole module is `#[doc(hidden)]` (used by teksilo-widgets).
 
-use super::base::icons;
 use crate::password_field::{PasswordField, RevealMode};
 use crate::primitives::FixedSize;
 use crate::primitives::text_input_field::EchoMode;
@@ -18,6 +18,7 @@ use teksilo_i18n::lit;
 use teksilo_preview::{
     KnobOverrides, KnobSpec, KnobValues, PreviewVariant, WidgetCatalog, register_widget_catalog_at,
 };
+use teksilo_widgets_base::preview_catalog::icons;
 
 /// Maps a `variant` enum-knob index to `TextInputVariant` (declaration order).
 fn text_input_variant(idx: usize) -> TextInputVariant {
@@ -70,7 +71,7 @@ impl WidgetCatalog for TextInput {
         Some(icons::text_input())
     }
 }
-register_widget_catalog_at!("crates/teksilo-widgets/src/text_input.rs", TextInput);
+register_widget_catalog_at!("crates/teksilo-widgets-fields/src/text_input.rs", TextInput);
 
 // ---------------------------------------------------------------------------
 // TextScaleControl
@@ -96,7 +97,7 @@ impl WidgetCatalog for TextScaleControl {
     }
 }
 register_widget_catalog_at!(
-    "crates/teksilo-widgets/src/text_scale_control.rs",
+    "crates/teksilo-widgets-fields/src/text_scale_control.rs",
     TextScaleControl
 );
 
@@ -179,14 +180,16 @@ impl WidgetCatalog for PasswordField {
     }
 }
 register_widget_catalog_at!(
-    "crates/teksilo-widgets/src/password_field.rs",
+    "crates/teksilo-widgets-fields/src/password_field.rs",
     PasswordField
 );
 
 /// Keeps this group's catalog entries in a binary: called through
 /// `teksilo_widgets::link_preview_catalog` (see
 /// `teksilo_widgets_base::preview_catalog::__preview_anchor`).
+// Used by teksilo-widgets.
+#[doc(hidden)]
 #[inline(never)]
-pub(super) fn __preview_anchor() {
+pub fn __preview_anchor() {
     std::hint::black_box(());
 }

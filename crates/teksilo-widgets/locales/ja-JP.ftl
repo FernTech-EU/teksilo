@@ -17,7 +17,6 @@
 a11y-status-bar-name = ステータス
 a11y-snackbar-name = 通知
 a11y-language-switcher-name = 言語
-text-scale-control-name = 文字サイズ
 a11y-splitter-divider-name = 分割バー
 a11y-splitter-pane = ペイン
 a11y-splitter-collapsed = 折りたたみ済み
@@ -34,8 +33,6 @@ a11y-stepper-indicator-strip-name = ステップ
 a11y-stepper-step-announcement = ステップ { $n }（全{ $total }ステップ）、{ $title }
 a11y-stepper-content-name = ステップの内容
 tab-close-tooltip = タブを閉じる
-a11y-password-reveal = パスワードの表示/非表示の切り替え
-a11y-caps-lock-on = Caps Lock がオンになっています
 notifications-title = 通知
 notifications-empty = 通知はありません
 notifications-mark-all-read = すべて既読にする

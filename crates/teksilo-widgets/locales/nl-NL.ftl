@@ -17,7 +17,6 @@
 a11y-status-bar-name = Status
 a11y-snackbar-name = Melding
 a11y-language-switcher-name = Taal
-text-scale-control-name = Tekstgrootte
 a11y-splitter-divider-name = Splitsbalk
 a11y-splitter-pane = Deelvenster
 a11y-splitter-collapsed = Samengevouwen
@@ -34,8 +33,6 @@ a11y-stepper-indicator-strip-name = Stappen
 a11y-stepper-step-announcement = Stap { $n } van { $total }, { $title }
 a11y-stepper-content-name = Inhoud van de stap
 tab-close-tooltip = Tabblad sluiten
-a11y-password-reveal = Wachtwoord tonen of verbergen
-a11y-caps-lock-on = Caps Lock staat aan
 notifications-title = Meldingen
 notifications-empty = Geen meldingen
 notifications-mark-all-read = Alles als gelezen markeren

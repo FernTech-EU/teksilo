@@ -17,7 +17,6 @@
 a11y-status-bar-name = Status
 a11y-snackbar-name = Varsel
 a11y-language-switcher-name = Språk
-text-scale-control-name = Tekststørrelse
 a11y-splitter-divider-name = Skillelinje
 a11y-splitter-pane = Rute
 a11y-splitter-collapsed = Skjult
@@ -34,8 +33,6 @@ a11y-stepper-indicator-strip-name = Trinn
 a11y-stepper-step-announcement = Trinn { $n } av { $total }, { $title }
 a11y-stepper-content-name = Trinninnhold
 tab-close-tooltip = Lukk fane
-a11y-password-reveal = Vis eller skjul passord
-a11y-caps-lock-on = Caps Lock er på
 notifications-title = Varsler
 notifications-empty = Ingen varsler
 notifications-mark-all-read = Merk alle som lest

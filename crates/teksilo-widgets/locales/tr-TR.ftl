@@ -17,7 +17,6 @@
 a11y-status-bar-name = Durum
 a11y-snackbar-name = Bildirim
 a11y-language-switcher-name = Dil
-text-scale-control-name = Metin boyutu
 a11y-splitter-divider-name = Bölme ayırıcısı
 a11y-splitter-pane = Bölme
 a11y-splitter-collapsed = Daraltılmış
@@ -34,8 +33,6 @@ a11y-stepper-indicator-strip-name = Adımlar
 a11y-stepper-step-announcement = Adım { $n }, toplam { $total }, { $title }
 a11y-stepper-content-name = Adım içeriği
 tab-close-tooltip = Sekmeyi kapat
-a11y-password-reveal = Parola görünürlüğünü aç/kapat
-a11y-caps-lock-on = Caps Lock açık
 notifications-title = Bildirimler
 notifications-empty = Bildirim yok
 notifications-mark-all-read = Tümünü okundu olarak işaretle

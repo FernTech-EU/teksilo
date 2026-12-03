@@ -19,7 +19,6 @@
 a11y-status-bar-name = Estado
 a11y-snackbar-name = Notificación
 a11y-language-switcher-name = Idioma
-text-scale-control-name = Tamaño del texto
 a11y-splitter-divider-name = Separador de paneles
 a11y-splitter-pane = Panel
 a11y-splitter-collapsed = Contraído
@@ -36,8 +35,6 @@ a11y-stepper-indicator-strip-name = Pasos
 a11y-stepper-step-announcement = Paso { $n } de { $total }, { $title }
 a11y-stepper-content-name = Contenido del paso
 tab-close-tooltip = Cerrar pestaña
-a11y-password-reveal = Mostrar u ocultar la contraseña
-a11y-caps-lock-on = Bloq Mayús está activado
 notifications-title = Notificaciones
 notifications-empty = No hay notificaciones
 notifications-mark-all-read = Marcar todo como leído

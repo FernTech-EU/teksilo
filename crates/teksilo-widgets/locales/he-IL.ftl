@@ -16,7 +16,6 @@
 a11y-status-bar-name = מצב
 a11y-snackbar-name = התראה
 a11y-language-switcher-name = שפה
-text-scale-control-name = גודל הטקסט
 a11y-splitter-divider-name = מפריד חלוניות
 a11y-splitter-pane = חלונית
 a11y-splitter-collapsed = מכווץ
@@ -33,8 +32,6 @@ a11y-stepper-indicator-strip-name = שלבים
 a11y-stepper-step-announcement = שלב { $n } מתוך { $total }, { $title }
 a11y-stepper-content-name = תוכן השלב
 tab-close-tooltip = סגירת הלשונית
-a11y-password-reveal = הצגה או הסתרה של הסיסמה
-a11y-caps-lock-on = מקש Caps Lock פעיל
 notifications-title = התראות
 notifications-empty = אין התראות
 notifications-mark-all-read = סימון הכול כנקרא

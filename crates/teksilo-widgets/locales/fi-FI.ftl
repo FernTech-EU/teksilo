@@ -16,7 +16,6 @@
 a11y-status-bar-name = Tila
 a11y-snackbar-name = Ilmoitus
 a11y-language-switcher-name = Kieli
-text-scale-control-name = Tekstin koko
 a11y-splitter-divider-name = Jakaja
 a11y-splitter-pane = Ruutu
 a11y-splitter-collapsed = Kutistettu
@@ -33,8 +32,6 @@ a11y-stepper-indicator-strip-name = Vaiheet
 a11y-stepper-step-announcement = Vaihe { $n }, yhteensä { $total }, { $title }
 a11y-stepper-content-name = Vaiheen sisältö
 tab-close-tooltip = Sulje välilehti
-a11y-password-reveal = Näytä tai piilota salasana
-a11y-caps-lock-on = Caps Lock on käytössä
 notifications-title = Ilmoitukset
 notifications-empty = Ei ilmoituksia
 notifications-mark-all-read = Merkitse kaikki luetuiksi

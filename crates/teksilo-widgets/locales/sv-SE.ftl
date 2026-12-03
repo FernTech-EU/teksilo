@@ -17,7 +17,6 @@
 a11y-status-bar-name = Status
 a11y-snackbar-name = Avisering
 a11y-language-switcher-name = Språk
-text-scale-control-name = Textstorlek
 a11y-splitter-divider-name = Avdelare
 a11y-splitter-pane = Ruta
 a11y-splitter-collapsed = Komprimerad
@@ -34,8 +33,6 @@ a11y-stepper-indicator-strip-name = Steg
 a11y-stepper-step-announcement = Steg { $n } av { $total }, { $title }
 a11y-stepper-content-name = Stegets innehåll
 tab-close-tooltip = Stäng fliken
-a11y-password-reveal = Visa eller dölj lösenordet
-a11y-caps-lock-on = Caps Lock är aktiverat
 notifications-title = Aviseringar
 notifications-empty = Inga aviseringar
 notifications-mark-all-read = Markera alla som lästa

@@ -15,9 +15,9 @@ use teksilo_core::presets::intui;
 use teksilo_core::signal::{Prop, Signal};
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_i18n::lit;
-use teksilo_widgets::slider::Slider;
-use teksilo_widgets::text_input::TextInput;
-use teksilo_widgets::*;
+use teksilo_widgets_controls::button::Button;
+use teksilo_widgets_controls::slider::Slider;
+use teksilo_widgets_fields::text_input::TextInput;
 
 fn tree() -> WidgetTree {
     WidgetTree::new().with_theme(intui::light())

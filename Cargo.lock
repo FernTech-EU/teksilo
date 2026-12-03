@@ -12264,6 +12264,7 @@ dependencies = [
  "teksilo-widgets-base",
  "teksilo-widgets-controls",
  "teksilo-widgets-editors",
+ "teksilo-widgets-fields",
  "teksilo-widgets-testkit",
  "teksilo-widgets-text",
  "tempfile",
@@ -12320,6 +12321,24 @@ dependencies = [
  "teksilo-text",
  "teksilo-tokens",
  "teksilo-widgets-base",
+ "teksilo-widgets-testkit",
+ "teksilo-widgets-text",
+]
+
+[[package]]
+name = "teksilo-widgets-fields"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-i18n",
+ "teksilo-platform",
+ "teksilo-preview",
+ "teksilo-text",
+ "teksilo-tokens",
+ "teksilo-widgets-base",
+ "teksilo-widgets-controls",
  "teksilo-widgets-testkit",
  "teksilo-widgets-text",
 ]

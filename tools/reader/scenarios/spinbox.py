@@ -4,7 +4,7 @@
 """spin-box: every SpinBox of the gallery, as a screen reader meets it.
 
 Where each piece of a reader's experience is produced
-(`crates/teksilo-widgets/src/spin_box.rs`):
+(`crates/teksilo-widgets-fields/src/spin_box.rs`):
 
 * The editing field is the spin button: the `access_customize` in `build`
   gives the `TextInputField` `Role::SpinButton`, the label as its name, the

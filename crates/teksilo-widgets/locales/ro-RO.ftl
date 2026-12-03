@@ -17,7 +17,6 @@
 a11y-status-bar-name = Stare
 a11y-snackbar-name = Notificare
 a11y-language-switcher-name = Limbă
-text-scale-control-name = Dimensiunea textului
 a11y-splitter-divider-name = Separator de panouri
 a11y-splitter-pane = Panou
 a11y-splitter-collapsed = Restrâns
@@ -34,8 +33,6 @@ a11y-stepper-indicator-strip-name = Pași
 a11y-stepper-step-announcement = Pasul { $n } din { $total }, { $title }
 a11y-stepper-content-name = Conținutul pasului
 tab-close-tooltip = Închidere filă
-a11y-password-reveal = Afișare sau ascundere parolă
-a11y-caps-lock-on = Caps Lock este activat
 notifications-title = Notificări
 notifications-empty = Nicio notificare
 notifications-mark-all-read = Marcare toate ca citite

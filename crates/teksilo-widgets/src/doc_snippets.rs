@@ -83,7 +83,7 @@ fn tile(title: &str, height: f32) -> impl Widget + 'static {
 // Fields & pickers
 // =========================================================================
 
-doc_snippet!("crates/teksilo-widgets/src/spin_box.rs", {
+doc_snippet!("crates/teksilo-widgets-fields/src/spin_box.rs", {
     Box::new(
         SpinBox::new(Signal::new(12.5_f64), 0.0_f64, 100.0_f64)
             .single_step(0.5)
@@ -92,7 +92,7 @@ doc_snippet!("crates/teksilo-widgets/src/spin_box.rs", {
     )
 });
 
-doc_snippet!("crates/teksilo-widgets/src/file_picker_field.rs", {
+doc_snippet!("crates/teksilo-widgets-fields/src/file_picker_field.rs", {
     Box::new(
         FilePickerField::new(Signal::new("/home/ada/notes/chapter-01.md".to_string()))
             .kind(FilePickerKind::OpenFile)
@@ -1214,7 +1214,7 @@ doc_snippet!(
     }
 );
 
-doc_snippet!("crates/teksilo-widgets/src/search_field.rs", {
+doc_snippet!("crates/teksilo-widgets-fields/src/search_field.rs", {
     Box::new(
         crate::primitives::MaxSize::width(320.0).child(
             SearchField::new(Signal::new("bézier".to_string()))

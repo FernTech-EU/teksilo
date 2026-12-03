@@ -162,14 +162,14 @@ Themed framing, sectioning, and window-level structure.
 
 ## Text input family
 
-- [TextInput](../crates/teksilo-widgets/src/text_input.rs), styled single-line input on top of `TextInputField`; `ValidationState`. Save its text in `on_commit_fn` (runs on a real blur and before a command from a control that takes no focus, once per edit); `on_blur_fn` only says focus left.
+- [TextInput](../crates/teksilo-widgets-fields/src/text_input.rs), styled single-line input on top of `TextInputField`; `ValidationState`. Save its text in `on_commit_fn` (runs on a real blur and before a command from a control that takes no focus, once per edit); `on_blur_fn` only says focus left.
 - [RichTextEditor](../crates/teksilo-widgets-editors/src/rich_text.rs), full editing surface with IME, formatting commands, undo/redo, intrinsic-mode sizing (`min_lines` / `max_lines`, and `fit_width` for a width that follows the text); also runs read-only as the rich-text viewer (`ScrollPolicy`).
 - [CodeEditor / PlainTextEditor](../crates/teksilo-widgets-editors/src/code_editor/widget.rs), multi-line source / plain-text editors over one core: gutter, current-line band, injected language-agnostic indentation / comment / bracket handling, multiple carets, caret-anchored completion, paragraph/run accessibility. See [docs/code-editor.md](code-editor.md).
 - [LogView](../crates/teksilo-widgets-editors/src/code_editor/log_view.rs), read-only, append-only, tail-following streaming view scaling to 100k+ lines via windowed layout; derived follow-tail, scrollback cap, injected per-line severity colour, windowed accessibility. See [docs/log-view.md](log-view.md).
-- [SpinBox](../crates/teksilo-widgets/src/spin_box.rs), numeric input with `WrapMode`, `StepType`, `ButtonLayout`, `WheelMode`, `WidthPolicy`.
-- [SearchField](../crates/teksilo-widgets/src/search_field.rs), TextInput preset with leading magnifier glyph and clear-X; `Role::SearchInput`.
-- [PasswordField](../crates/teksilo-widgets/src/password_field.rs), secure entry with an embedded reveal toggle, character masking, Caps Lock warning, and clipboard protection. `EchoMode` (Masked / NoEcho / RevealWhileTyping), `RevealMode` (Toggle / Hold / None), `AtRevealPolicy` (SwapRole / AlwaysProtected). Masks at the text-engine layer (`Role::PasswordInput`; plaintext never reaches the shaper, glyph atlas, or AT value while masked). On Linux the keys typed into it reach the AT-SPI registry without their characters (keycode and modifiers only; see `teksilo_platform::key_report`). Demo: `cargo run -p password-field`.
-- [FilePickerField](../crates/teksilo-widgets/src/file_picker_field.rs), TextInput + Browse button wired to the native file dialog; `FilePickerKind::OpenFile / PickFolder / SaveFile`.
+- [SpinBox](../crates/teksilo-widgets-fields/src/spin_box.rs), numeric input with `WrapMode`, `StepType`, `ButtonLayout`, `WheelMode`, `WidthPolicy`.
+- [SearchField](../crates/teksilo-widgets-fields/src/search_field.rs), TextInput preset with leading magnifier glyph and clear-X; `Role::SearchInput`.
+- [PasswordField](../crates/teksilo-widgets-fields/src/password_field.rs), secure entry with an embedded reveal toggle, character masking, Caps Lock warning, and clipboard protection. `EchoMode` (Masked / NoEcho / RevealWhileTyping), `RevealMode` (Toggle / Hold / None), `AtRevealPolicy` (SwapRole / AlwaysProtected). Masks at the text-engine layer (`Role::PasswordInput`; plaintext never reaches the shaper, glyph atlas, or AT value while masked). On Linux the keys typed into it reach the AT-SPI registry without their characters (keycode and modifiers only; see `teksilo_platform::key_report`). Demo: `cargo run -p password-field`.
+- [FilePickerField](../crates/teksilo-widgets-fields/src/file_picker_field.rs), TextInput + Browse button wired to the native file dialog; `FilePickerKind::OpenFile / PickFolder / SaveFile`.
 - [InputDialog](../crates/teksilo-widgets/src/input_dialog.rs), single-field input modal: title + prompt + TextInput + Cancel/OK; `on_result` delivers `Some(value)` / `None`.
 
 ### Date and time
@@ -305,7 +305,7 @@ Pre-built UI for common app-level concerns.
 
 - [ShortcutSettings](../crates/teksilo-widgets/src/shortcut_settings.rs), full keyboard-shortcut rebind UI: chords drawn as key caps that record a new chord when clicked, search by name or by keys, confirmation before a chord moves from another command, per-row and global reset, one Tab stop with arrow-key navigation. See [shortcut-intent-action.md](shortcut-intent-action.md).
 - [PrivacySettings](../crates/teksilo-widgets/src/privacy_settings.rs) **(`telemetry` feature)**, consent toggles for telemetry adapters; ties into the [telemetry.md](telemetry.md) consent gate.
-- [TextScaleControl](../crates/teksilo-widgets/src/text_scale_control.rs), a specialized `SpinBox` (80 %–200 %) for the global "grow all text" accessibility setting; binds the persisted `TEXT_SCALE_KEY`, applies app-wide on edit. See [text-scale.md](text-scale.md).
+- [TextScaleControl](../crates/teksilo-widgets-fields/src/text_scale_control.rs), a specialized `SpinBox` (80 %–200 %) for the global "grow all text" accessibility setting; binds the persisted `TEXT_SCALE_KEY`, applies app-wide on edit. See [text-scale.md](text-scale.md).
 - [ThemeSwitcher](../crates/teksilo-widgets/src/theme_switcher.rs), drop-in app-theme picker for settings screens & toolbars (native / OS-follow themes, persistence); applies app-wide on select.
 - [LanguageSwitcher](../crates/teksilo-widgets/src/language_switcher.rs), drop-in UI-language picker for settings screens; switches the active locale app-wide. See [i18n.md](i18n.md).
 

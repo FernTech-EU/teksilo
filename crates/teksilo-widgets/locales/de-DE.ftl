@@ -18,7 +18,6 @@
 a11y-status-bar-name = Status
 a11y-snackbar-name = Benachrichtigung
 a11y-language-switcher-name = Sprache
-text-scale-control-name = Textgröße
 a11y-splitter-divider-name = Trennleiste
 a11y-splitter-pane = Bereich
 a11y-splitter-collapsed = Eingeklappt
@@ -35,8 +34,6 @@ a11y-stepper-indicator-strip-name = Schritte
 a11y-stepper-step-announcement = Schritt { $n } von { $total }, { $title }
 a11y-stepper-content-name = Schrittinhalt
 tab-close-tooltip = Registerkarte schließen
-a11y-password-reveal = Kennwort ein-/ausblenden
-a11y-caps-lock-on = Feststelltaste ist aktiviert
 notifications-title = Benachrichtigungen
 notifications-empty = Keine Benachrichtigungen
 notifications-mark-all-read = Alle als gelesen markieren

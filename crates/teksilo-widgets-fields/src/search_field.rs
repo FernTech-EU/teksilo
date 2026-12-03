@@ -22,7 +22,7 @@
 //!     .on_submit_fn(|ctx| ctx.send_intent(AppIntent::Search))
 //! ```
 //!
-//! ## Design — comparison with searchable [`ComboBox`](crate::combo_box::ComboBox)
+//! ## Design — comparison with searchable `ComboBox`
 //!
 //! A searchable `ComboBox` and a `SearchField` are visually similar
 //! but semantically different:

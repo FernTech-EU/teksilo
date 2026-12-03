@@ -307,7 +307,7 @@ Both rich text panes are unnamed, and RichTextEditor offers no way to name its t
   - `source: crates/teksilo-widgets-editors/src/rich_text/body.rs:760-846 the body never sets a name; rich_text.rs:4281-4291 the wrapper is a GenericContainer; accesskit_consumer filters.rs:30-33 excludes any GenericContainer`
   - `text-editor-structure-20260925-144117-792254: 'the editor and the preview are named' FAIL: 2 of 2 fail, [entry] '' / [document frame] ''`
   - `text-viewer-20260925-144733-954413 tree-launch.txt: [document frame] '' {focusable}`
-  - `crates/teksilo-core/src/widget.rs:496-524 (accessibility_proxy); crates/teksilo-widgets/src/spin_box.rs:1832`
+  - `crates/teksilo-core/src/widget.rs:496-524 (accessibility_proxy); crates/teksilo-widgets-fields/src/spin_box.rs:1832`
 - **Reproduced:** every run (tree audit at launch in all rich-text-editor runs; viewer 2 of 2)
 - **Verification:** corrected by the verifier. Reproduced: Every run: tree audit at launch in all 25 rich-text-editor runs, the text-editor-structure tree check 2 of 2, and the viewer 2 of 2. Both panes and the viewer's document are unnamed, and RichTextEditor has no label builder (extract\_widget\_api lists none). One statement is wrong: 'an .access\_label on the wrapper … reaches no reader'. The wrapper holds keyboard focus whenever the editor does, and common\_filter always includes a focused node (filters.rs:18-20). A label on the wrapper would therefore be spoken on Tab arrival as '&lt;label&gt; section'. It would sit on the wrong node, never on the text node a screen-reader focus request lands on, and it would be lost on every return (text-02). The fix can use the existing hook: implement Widget::accessibility\_proxy (widget.rs:496-524) on RichTextEditor so that builder overrides and labelled\_by land on the body. That is the SpinBox pattern (spin\_box.rs:1832). A dedicated .label() could then forward to it.
 - **Fix idea:** Add RichTextEditor::label(impl Into&lt;LocalizedString&gt;) (and forward access\_label/labelled\_by) to the body node that carries the role, then name the two panes in rich-text-editor and the viewer's document.
@@ -754,7 +754,7 @@ SearchField publishes a second, non-focusable entry holding the same text around
 - **Where (`c198e4d1`):** crates/teksilo-widgets/src/search\_field.rs:772-803
 - **Evidence (`261a218f`):**
   - `text-editor-tab-in-20260925-143636-700740 tree-launch.txt: [entry] '' {editable,selectable-text,single-line} text='heading' / [entry] '' {editable,focusable,focused,selectable-text,single-line} text='heading' / [status bar] ''`
-  - `source: crates/teksilo-widgets/src/search_field.rs:772-803 (Role::SearchInput on the non-focusable outer node; its text comes from the inner field's runs, found at any depth)`
+  - `source: crates/teksilo-widgets-fields/src/search_field.rs:772-803 (Role::SearchInput on the non-focusable outer node; its text comes from the inner field's runs, found at any depth)`
 - **Reproduced:** every rich-text-editor launch (25 of 25)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Make the outer node a GenericContainer and move the search role and popup semantics onto the focused field through Widget::accessibility\_proxy, as SpinBox does.

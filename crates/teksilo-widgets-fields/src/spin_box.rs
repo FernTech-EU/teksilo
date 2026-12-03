@@ -654,7 +654,8 @@ impl<T: SpinValue> SpinBox<T> {
     /// `QSpinBox` sizeHint and Int UI form density.
     ///
     /// ```rust
-    /// # use teksilo_widgets::SpinBox;
+    /// # extern crate teksilo_widgets_fields as teksilo_widgets;
+    /// # use teksilo_widgets::spin_box::SpinBox;
     /// # use teksilo_core::signal::Signal;
     /// # let v = Signal::new(0_i32);
     /// let _w = SpinBox::new(v.clone(), 0, 9999).width(80.0);        // narrow
@@ -674,7 +675,8 @@ impl<T: SpinValue> SpinBox<T> {
     /// right under runtime theme switches and HiDPI scale changes.
     ///
     /// ```rust
-    /// # use teksilo_widgets::SpinBox;
+    /// # extern crate teksilo_widgets_fields as teksilo_widgets;
+    /// # use teksilo_widgets::spin_box::SpinBox;
     /// # use teksilo_core::signal::Signal;
     /// # let port = Signal::new(8080_i32);
     /// # let pct = Signal::new(0_i32);

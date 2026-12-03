@@ -17,7 +17,6 @@
 a11y-status-bar-name = Stav
 a11y-snackbar-name = Oznámení
 a11y-language-switcher-name = Jazyk
-text-scale-control-name = Velikost textu
 a11y-splitter-divider-name = Rozdělovač
 a11y-splitter-pane = Podokno
 a11y-splitter-collapsed = Sbaleno
@@ -34,8 +33,6 @@ a11y-stepper-indicator-strip-name = Kroky
 a11y-stepper-step-announcement = Krok { $n } z { $total }, { $title }
 a11y-stepper-content-name = Obsah kroku
 tab-close-tooltip = Zavřít kartu
-a11y-password-reveal = Zobrazit nebo skrýt heslo
-a11y-caps-lock-on = Caps Lock je zapnutý
 notifications-title = Oznámení
 notifications-empty = Žádná oznámení
 notifications-mark-all-read = Označit vše jako přečtené

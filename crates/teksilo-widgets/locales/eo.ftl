@@ -6,7 +6,6 @@
 a11y-status-bar-name = Stato
 a11y-snackbar-name = Sciiga breto
 a11y-language-switcher-name = Lingvo
-text-scale-control-name = Tekstogrando
 a11y-splitter-divider-name = Panela dividilo
 a11y-splitter-pane = Panelo
 a11y-splitter-collapsed = Faldita
@@ -23,8 +22,6 @@ a11y-stepper-indicator-strip-name = Paŝoj
 a11y-stepper-step-announcement = Paŝo { $n } el { $total }, { $title }
 a11y-stepper-content-name = Enhavo de la paŝo
 tab-close-tooltip = Fermi langeton
-a11y-password-reveal = Ŝalti videblecon de la pasvorto
-a11y-caps-lock-on = Majuskla reĝimo estas ŝaltita
 notifications-title = Sciigoj
 notifications-empty = Neniuj sciigoj
 notifications-mark-all-read = Marki ĉiujn kiel legitajn

@@ -17,7 +17,6 @@
 a11y-status-bar-name = Állapot
 a11y-snackbar-name = Értesítés
 a11y-language-switcher-name = Nyelv
-text-scale-control-name = Szövegméret
 a11y-splitter-divider-name = Elválasztó
 a11y-splitter-pane = Ablaktábla
 a11y-splitter-collapsed = Összecsukva
@@ -34,8 +33,6 @@ a11y-stepper-indicator-strip-name = Lépések
 a11y-stepper-step-announcement = { $n }. lépés, összesen { $total }, { $title }
 a11y-stepper-content-name = Lépés tartalma
 tab-close-tooltip = Lap bezárása
-a11y-password-reveal = Jelszó megjelenítése vagy elrejtése
-a11y-caps-lock-on = A Caps Lock be van kapcsolva
 notifications-title = Értesítések
 notifications-empty = Nincsenek értesítések
 notifications-mark-all-read = Összes megjelölése olvasottként

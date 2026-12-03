@@ -29,6 +29,7 @@ preview = [
     "dep:teksilo-preview",
     "teksilo-widgets-base/preview",
     "teksilo-widgets-controls/preview",
+    "teksilo-widgets-fields/preview",
 ]
 # Telemetry support. Gates the `PrivacySettings` widget (the only
 # widget that binds to `teksilo-telemetry` types) and its `serde_json`
@@ -48,6 +49,9 @@ teksilo-widgets-editors = { workspace = true }
 # The self-contained interactive controls. Their public modules are
 # re-exported at their paths of before the split.
 teksilo-widgets-controls = { workspace = true }
+# The text-entry controls. Their public modules are re-exported at their paths
+# of before the split.
+teksilo-widgets-fields = { workspace = true }
 teksilo-core = { workspace = true }
 teksilo-data = { workspace = true }
 # `notification::archive` uses `PersistedListModel` for the persistent

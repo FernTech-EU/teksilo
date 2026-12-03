@@ -132,7 +132,7 @@ pre-release-hook = [
 && cargo check --workspace \
 && cargo clippy --workspace --all-targets -- -D warnings -A deprecated \
 && rm -rf target/doc \
-&& cargo doc -p teksilo-widgets -p teksilo-widgets-base -p teksilo-widgets-text -p teksilo-widgets-editors -p teksilo-widgets-controls -p teksilo-data -p teksilo-settings -p teksilo-scene --no-deps \
+&& cargo doc -p teksilo-widgets -p teksilo-widgets-base -p teksilo-widgets-text -p teksilo-widgets-editors -p teksilo-widgets-controls -p teksilo-widgets-fields -p teksilo-data -p teksilo-settings -p teksilo-scene --no-deps \
 && python3 tools/extract_widget_api.py --catalog-all --api-dir target/doc \
 && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items -j 4 \
 && { python3 tools/build_corpus.py --check --quiet || python3 tools/build_corpus.py; } \

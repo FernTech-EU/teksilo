@@ -2171,7 +2171,7 @@ fn switch_language(mgr: &teksilo_i18n::I18nManager, tree: &mut WidgetTree, tag: 
 #[test]
 fn a_french_decimal_typed_after_a_switch_to_french_is_the_decimal_point() {
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (mgr, mut tree) = speaking("en-US", crate::test_locales());
     let value = Signal::new(440.0_f64);
     let spin = tree.add(SpinBox::new(value.clone(), 0.1, 20_000.0).label(lit!("Frequency")));
     tick(&mut tree);
@@ -2192,7 +2192,7 @@ fn a_french_decimal_typed_after_a_switch_to_french_is_the_decimal_point() {
 fn focus_a_step_and_leaving_keep_the_language_switched_to() {
     use teksilo_widgets_testkit::heard_test::{Heard, Listener};
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (mgr, mut tree) = speaking("en-US", crate::test_locales());
     let gain = Signal::new(0.0_f64);
     let spin = tree.add(
         SpinBox::new(gain, -60.0, 12.0)
@@ -2237,7 +2237,7 @@ fn focus_a_step_and_leaving_keep_the_language_switched_to() {
 fn a_grouped_number_stays_french_as_focus_arrives_and_steps() {
     use teksilo_widgets_testkit::heard_test::{Heard, Listener};
     use teksilo_widgets_testkit::locale_switch_test::speaking;
-    let (mgr, mut tree) = speaking("en-US", crate::framework_locales());
+    let (mgr, mut tree) = speaking("en-US", crate::test_locales());
     let spin = tree.add(
         SpinBox::new(Signal::new(1_234_567_i64), 0, 99_999_999)
             .use_grouping(true)

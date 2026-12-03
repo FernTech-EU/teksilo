@@ -25,8 +25,6 @@ pub use teksilo_widgets_base::{
 // The base's internal modules the widgets of this crate use, re-imported under
 // their old names (migration scaffolding, see `common`).
 pub(crate) use teksilo_widgets_base::{menu_context, modal, severity_badge};
-// `edit_source` of `teksilo-widgets-text`, likewise.
-pub(crate) use teksilo_widgets_text::edit_source;
 // The modules of `teksilo-widgets-editors`, at their paths of before the split.
 #[doc(inline)]
 pub use teksilo_widgets_editors::{code_editor, editor_shortcuts, rich_text};
@@ -36,6 +34,11 @@ pub use teksilo_widgets_controls::{
     avatar, badge, banner, breadcrumb, button, checkbox, command_link_button, drop_target,
     drop_zone, icon_button, link, popover_widget, progress_bar, radio_button, radio_group,
     radio_tile, radio_tile_group, segmented_control, slider, spinner, split_button, toggle,
+};
+// The modules of `teksilo-widgets-fields`, at their paths of before the split.
+#[doc(inline)]
+pub use teksilo_widgets_fields::{
+    file_picker_field, password_field, search_field, spin_box, text_input, text_scale_control,
 };
 
 #[cfg(test)]
@@ -65,7 +68,6 @@ pub use teksilo_core::OsHandoff;
 #[doc(hidden)]
 pub use teksilo_widgets_base::common::range_nav::option_blocks_key;
 pub(crate) mod drag_preview;
-pub mod file_picker_field;
 pub mod font_picker;
 pub mod grid_view;
 pub mod group_box;
@@ -79,15 +81,12 @@ pub mod list_view;
 pub mod menu_bar;
 pub mod message_box;
 pub mod notification;
-pub mod password_field;
 pub mod primitives;
 #[cfg(feature = "telemetry")]
 pub mod privacy_settings;
 pub mod repeater;
-pub mod search_field;
 pub mod shortcut_settings;
 pub mod snackbar;
-pub mod spin_box;
 pub mod splitter;
 pub mod standard_item;
 pub mod status_bar;
@@ -95,8 +94,6 @@ pub mod stepper;
 pub mod styles;
 pub mod tab_widget;
 pub mod table_view;
-pub mod text_input;
-pub mod text_scale_control;
 pub mod theme_switcher;
 pub mod time_edit;
 pub mod title_bar;
@@ -125,13 +122,15 @@ pub fn link_preview_catalog() {
     {
         teksilo_widgets_base::preview_catalog::__preview_anchor();
         teksilo_widgets_controls::preview_catalog::__preview_anchor();
+        teksilo_widgets_fields::preview_catalog::__preview_anchor();
         preview_catalog::__preview_anchor();
         doc_snippets::__preview_anchor();
     }
 }
 
 // `doc(no_inline)` on the flat names of items defined in teksilo-widgets-base,
-// teksilo-widgets-text, teksilo-widgets-editors and teksilo-widgets-controls:
+// teksilo-widgets-text, teksilo-widgets-editors, teksilo-widgets-controls and
+// teksilo-widgets-fields:
 // rustdoc would otherwise give each a page of its own here, since it inlines
 // an item of another crate, where before the split they were listed as
 // re-exports of their module's page, which `doc(inline)` above keeps here.
@@ -203,6 +202,7 @@ pub use docking::{
 pub use drop_target::{DropRegionSpec, DropTarget};
 #[doc(no_inline)]
 pub use drop_zone::DropZone;
+#[doc(no_inline)]
 pub use file_picker_field::{FilePickerField, FilePickerKind};
 #[doc(no_inline)]
 pub use focus_scope::FocusScope;
@@ -261,6 +261,7 @@ pub use overlay_trigger::OverlayTrigger;
 pub use panel::Panel;
 #[doc(no_inline)]
 pub use password_field::{AtRevealPolicy, EchoMode};
+#[doc(no_inline)]
 pub use password_field::{PasswordField, RevealMode};
 #[doc(no_inline)]
 pub use popover_surface::PopoverSurface;
@@ -303,6 +304,7 @@ pub use scroll_area::{ScrollArea, ScrollBarMode, ScrollBarPolicy};
 #[doc(no_inline)]
 pub use scroll_bar::ScrollBar;
 pub use scroll_bar::ScrollBarOrientation;
+#[doc(no_inline)]
 pub use search_field::SearchField;
 #[doc(no_inline)]
 pub use segmented_control::{
@@ -312,9 +314,9 @@ pub use shortcut_settings::ShortcutSettings;
 #[doc(no_inline)]
 pub use slider::{Slider, SliderValueTooltipPlacement};
 pub use snackbar::Snackbar;
-pub use spin_box::{
-    ButtonLayout as SpinButtonLayout, SpinBox, SpinValue, StepType, WheelMode, WrapMode,
-};
+pub use spin_box::ButtonLayout as SpinButtonLayout;
+#[doc(no_inline)]
+pub use spin_box::{SpinBox, SpinValue, StepType, WheelMode, WrapMode};
 #[doc(no_inline)]
 pub use spinner::Spinner;
 #[doc(no_inline)]
@@ -344,7 +346,9 @@ pub use table_view::{
 pub use teksilo_tokens::Orientation;
 #[doc(no_inline)]
 pub use text_base_direction::TextBaseDirection;
+#[doc(no_inline)]
 pub use text_input::{TextInput, ValidationState};
+#[doc(no_inline)]
 pub use text_scale_control::TextScaleControl;
 pub use theme_switcher::ThemeSwitcher;
 pub use time_edit::{SecondsMode, TimeEdit, TimeFormat};
@@ -400,6 +404,7 @@ macro_rules! locale_sources {
                 member_source(teksilo_widgets_base::LOCALES, $tag),
                 member_source(teksilo_widgets_editors::LOCALES, $tag),
                 member_source(teksilo_widgets_controls::LOCALES, $tag),
+                member_source(teksilo_widgets_fields::LOCALES, $tag),
                 include_str!(concat!("../locales/", $tag, ".ftl")),
             ],
         )
