@@ -97,7 +97,10 @@ constructor parameters. `layout_tree` returns the **full** widget tree including
 the layout primitives the accessibility tree prunes (`Padding` / `Expand` /
 `FixedSize`), each with its bounds — position plus size is a widget's full
 geometry, and this is the tool for size / overlap / off-screen / clipping
-questions the semantic tree cannot answer. Both also give each widget's declared
+questions the semantic tree cannot answer. A node's `type` is the widget's Rust
+type name, which names the crate that defines it rather than the path the app
+imports (`teksilo_widgets_controls::button::Button` for `teksilo::widgets::Button`):
+match on its last segment. Both also give each widget's declared
 `cursor` (`col_resize`, `pointer`, …; absent when it declares none). `list_windows` enumerates windows, and
 **every** tool takes an optional `window_id`.
 
