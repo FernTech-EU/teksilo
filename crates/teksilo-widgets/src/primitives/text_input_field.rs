@@ -102,7 +102,7 @@ use teksilo_text::{CursorAffinity, CursorDisplay, RichTextEngine, SharedTypesett
 use teksilo_tokens::{HAlignment, InputTokens, TextStyle, TypographyTokens};
 
 use crate::EditSource;
-use crate::button::InteractionState;
+use crate::common::interaction::InteractionState;
 use crate::menu_item::MenuItem;
 use crate::menu_list::{MenuList, MenuSeparator};
 use crate::rich_text::paint::{PaintParams, paint_frame};

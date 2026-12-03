@@ -30,6 +30,31 @@ use teksilo_core::build_context::BuildContext;
 use teksilo_core::signal::Signal;
 use teksilo_core::widget::EventContext;
 
+/// Internal interaction state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InteractionState {
+    Idle,
+    Hovered,
+    Pressed,
+    Focused,
+    Disabled,
+}
+
+impl InteractionState {
+    /// The framework-wide [`WidgetState`](teksilo_core::styles::WidgetState)
+    /// this state corresponds to (same five states).
+    pub(crate) fn widget_state(self) -> teksilo_core::styles::WidgetState {
+        use teksilo_core::styles::WidgetState;
+        match self {
+            Self::Idle => WidgetState::Idle,
+            Self::Hovered => WidgetState::Hovered,
+            Self::Pressed => WidgetState::Pressed,
+            Self::Focused => WidgetState::Focused,
+            Self::Disabled => WidgetState::Disabled,
+        }
+    }
+}
+
 /// Mirror the framework press onto a control's own pressed signal.
 ///
 /// Keeps the control's existing `Signal<bool>` identity — a Tier-3 style that

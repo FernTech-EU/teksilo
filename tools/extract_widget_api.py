@@ -116,6 +116,7 @@ copy it yourself if you want those links live in a local preview.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import difflib
 import json
 import re
@@ -638,6 +639,10 @@ class Item:
     assigns: str = ""
     ctor_body: "tuple[str, str] | None" = None
     default_inits: "dict[str, str] | None" = None
+    # The file that declares the item, when that is not the file whose entry
+    # lists it: an item a `#[doc(inline)] pub use` documents at the re-export
+    # (see `_inline_reexports`). Import paths are computed from it.
+    source: "Path | None" = None
 
 
 @dataclass
@@ -1490,7 +1495,131 @@ def _parse_impl_body(
     return methods
 
 
-def parse_file(path: Path, module_name: str, cfg: list[str]) -> ParsedFile:
+# ----------------------------------------------------------------------------
+# `#[doc(inline)]` re-exports: an item documented where it is re-exported
+# ----------------------------------------------------------------------------
+#
+# A page is a file. An item that has to be declared in one file (a lower
+# module other modules build on) but belongs, for a reader, to another (the
+# widget whose API it is) is re-exported there with `#[doc(inline)] pub use`,
+# which is also what tells rustdoc to document it at the re-export. This tool
+# follows the same attribute: the item is listed in the re-exporting file, at
+# the position of the `pub use`, with its import paths computed from the file
+# that declares it, and is left out of that declaring file's entry, page and
+# lookups. Only a top-level statement of a scannable file counts (never a crate
+# root's re-export list), only a name re-exported under its own name, and only
+# an item the import resolver can find in a file this tool reads.
+
+_DOC_INLINE_RE = re.compile(r"#\[\s*doc\s*\(\s*inline\s*\)\s*\]")
+
+
+def _file_of_module(ident: str, modpath: "tuple[str, ...]") -> "Path | None":
+    """The file holding a module: its own file, or the ancestor file that
+    declares it inline."""
+    for k in range(len(modpath), -1, -1):
+        found = _module_file(ident, modpath[:k])
+        if found is not None:
+            return found
+    return None
+
+
+def _inline_reexport_targets(path: Path, stmt: str) -> "list[tuple[str, Path]]":
+    """(name, declaring file) for each item a `pub use` statement in `path`
+    re-exports under its own name."""
+    loc = _item_location(path)
+    if loc is None or "use" not in stmt:
+        return []
+    ident, modpath = loc
+    body = stmt[stmt.index("use") + 3:].rstrip().rstrip(";")
+    out: list[tuple[str, Path]] = []
+    for segs, alias in _split_use_tree(body):
+        hit = _resolve_use(_UseEntry(alias, segs, (ident, modpath), (), False))
+        if not hit or hit[0] != "item" or hit[3] != alias:
+            continue
+        target = _file_of_module(hit[1], hit[2])
+        if target is not None and target.resolve() != path.resolve():
+            out.append((alias, target))
+    return out
+
+
+_DECLARED_FILES: "dict[Path, ParsedFile]" = {}
+
+
+def _declared_item(target: Path, name: str) -> "Item | None":
+    """The item `name` as its declaring file parses it, marked with that file
+    as its source."""
+    key = target.resolve()
+    pf = _DECLARED_FILES.get(key)
+    if pf is None:
+        pf = parse_file(target, target.stem, [], keep_inlined=True)
+        _DECLARED_FILES[key] = pf
+    for it in pf.items:
+        if it.name == name and it.kind != "external":
+            return dataclasses.replace(it, source=target)
+    return None
+
+
+_INLINE_REEXPORTS: "dict[Path, set[str]] | None" = None
+# Re-exporting file -> the names it documents that way, in file order.
+_INLINE_HOMES: "dict[Path, list[str]]" = {}
+
+
+def _inline_homes(path: Path) -> "list[str]":
+    """The names a `#[doc(inline)]` re-export in `path` documents there."""
+    _inline_reexports()
+    return _INLINE_HOMES.get(path.resolve(), [])
+
+
+def _inline_reexports() -> "dict[Path, set[str]]":
+    """Declaring file -> the names a `#[doc(inline)]` re-export in another
+    file documents, over every crate this tool reads."""
+    global _INLINE_REEXPORTS
+    if _INLINE_REEXPORTS is not None:
+        return _INLINE_REEXPORTS
+    found: dict[Path, set[str]] = {}
+    for _ident, (_crate, src) in list(_imports().roots.items()):
+        if not src.is_dir():
+            continue
+        for path in sorted(src.rglob("*.rs")):
+            if not _is_scannable(path):
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            if "doc(inline)" not in text:
+                continue
+            raw = text.splitlines()
+            cleaned = preprocess(raw)
+            attrs: list[str] = []
+            i = 0
+            while i < len(raw):
+                line = raw[i]
+                if line.startswith("#["):
+                    attr, end = consume_attribute(raw, cleaned, i)
+                    attrs.append(attr)
+                    i = end + 1
+                    continue
+                if DOC_OUTER.match(line):
+                    i += 1
+                    continue
+                if line.startswith("pub use ") and any(_DOC_INLINE_RE.search(a) for a in attrs):
+                    stmt, end = consume_stmt(raw, cleaned, i)
+                    for name, target in _inline_reexport_targets(path, stmt):
+                        found.setdefault(target.resolve(), set()).add(name)
+                        _INLINE_HOMES.setdefault(path.resolve(), []).append(name)
+                    i = end + 1
+                    attrs = []
+                    continue
+                attrs = []
+                i += 1
+    _INLINE_REEXPORTS = found
+    return found
+
+
+def parse_file(
+    path: Path, module_name: str, cfg: list[str], keep_inlined: bool = False
+) -> ParsedFile:
     raw = path.read_text(encoding="utf-8").splitlines()
     cleaned = preprocess(raw)
     n = len(raw)
@@ -1750,16 +1879,36 @@ def parse_file(path: Path, module_name: str, cfg: list[str]) -> ParsedFile:
             i = end_line + 1
             continue
 
+        if (
+            line.startswith("pub use ")
+            and any(_DOC_INLINE_RE.search(a) for a in attr_buf)
+        ):
+            sig, end_line = consume_stmt(raw, cleaned, i)
+            for name, target in _inline_reexport_targets(path, sig):
+                item = _declared_item(target, name)
+                if item is not None and name not in item_by_name:
+                    items.append(item)
+                    item_by_name[name] = item
+            clear()
+            i = end_line + 1
+            continue
+
         # Anything else (use, mod, private items…) — drop pending metadata.
         clear()
         i += 1
 
     # Drop `external` placeholder items that never received any methods —
-    # they're types defined elsewhere that we don't care about.
+    # they're types defined elsewhere that we don't care about. Also dropped,
+    # unless this parse is the one fetching them: the items a
+    # `#[doc(inline)]` re-export in another file documents.
+    documented_elsewhere = (
+        set() if keep_inlined else _inline_reexports().get(path.resolve(), set())
+    )
     items = [
         it
         for it in items
-        if it.kind != "external" or it.methods
+        if (it.kind != "external" or it.methods)
+        and it.name not in documented_elsewhere
     ]
     for it in items:
         it.default_inits = default_inits_by_type.get(it.name)
@@ -1943,7 +2092,9 @@ def build_registry() -> Registry:
     for fp in files:
         module_to_file.setdefault(fp.stem.lower(), fp)
         text = fp.read_text(encoding="utf-8")
-        names = [m.group(1) for m in type_re.finditer(text)]
+        elsewhere = _inline_reexports().get(fp.resolve(), set())
+        names = [m.group(1) for m in type_re.finditer(text) if m.group(1) not in elsewhere]
+        names += [n for n in _inline_homes(fp) if n not in names]
         type_display[fp] = names
         widget_impls = (
             {m.group(1) for m in WIDGET_IMPL_RE.finditer(text)} if SPEC.is_widget else set()
@@ -3151,7 +3302,7 @@ def import_line(path: Path, item: Item) -> "str | None":
     """The `**Import:**` line for an item defined in `path`, in Markdown."""
     if item.hidden or item.kind not in ("struct", "enum", "trait", "type", "const", "fn", "macro"):
         return None
-    loc = _item_location(path)
+    loc = _item_location(item.source or path)
     if loc is None:
         return None
     ident, modpath = loc
@@ -3538,7 +3689,7 @@ def format_json(pfs: list[ParsedFile]) -> str:
     def imports_of(path: Path, it: Item) -> "list[dict] | None":
         if it.hidden or it.kind not in ("struct", "enum", "trait", "type", "const", "fn", "macro"):
             return None
-        loc = _item_location(path)
+        loc = _item_location(it.source or path)
         if loc is None:
             return None
         modpath = () if it.kind == "macro" else _definition_module(loc[0], loc[1], it.name)
@@ -5021,6 +5172,24 @@ def _test_split_impls() -> None:
     assert _impl_group_title("Searchable-mode builders.") == (None, "Searchable-mode builders.")
 
 
+def _test_inline_reexports() -> None:
+    """An item re-exported with `#[doc(inline)] pub use` is documented at the
+    re-export, with its import paths, and nowhere else."""
+    reg = _registry_for("widgets")
+    button = reg.module_to_file["button"]
+    declared = WIDGETS_SRC / "common" / "interaction.rs"
+    pf = parse_file(button, button.stem, [])
+    found = [it for it in pf.items if it.name == "InteractionState"]
+    assert len(found) == 1 and found[0].kind == "enum", "not folded into button.rs"
+    assert found[0].source is not None and found[0].source.resolve() == declared.resolve()
+    assert {v.name for v in found[0].variants} >= {"Idle", "Pressed"}, "variants lost"
+    line = import_line(button, found[0]) or ""
+    assert "teksilo::widgets::button::InteractionState" in line, line
+    there = parse_file(declared, declared.stem, [])
+    assert all(it.name != "InteractionState" for it in there.items), "listed twice"
+    assert resolve_name(reg, "InteractionState") == button, "lookup does not land on the re-export"
+
+
 def run_self_tests() -> int:
     """Smoke tests for the catalog generator (`--test`). stdlib-only, runs
     against the live source tree."""
@@ -5033,6 +5202,7 @@ def run_self_tests() -> int:
     _test_builder_defaults()
     _test_import_paths()
     _test_split_impls()
+    _test_inline_reexports()
     _test_prune()
     _test_density_images()
     _test_hidden_items_on_catalog_pages()

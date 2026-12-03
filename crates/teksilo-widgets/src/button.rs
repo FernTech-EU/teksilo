@@ -90,30 +90,8 @@ use crate::primitives::{HStack, TextWidget, VStack};
 pub use teksilo_core::styles::ButtonVariant;
 use teksilo_i18n::LocalizedString;
 
-/// Internal interaction state.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum InteractionState {
-    Idle,
-    Hovered,
-    Pressed,
-    Focused,
-    Disabled,
-}
-
-impl InteractionState {
-    /// The framework-wide [`WidgetState`](teksilo_core::styles::WidgetState)
-    /// this state corresponds to (same five states).
-    pub(crate) fn widget_state(self) -> teksilo_core::styles::WidgetState {
-        use teksilo_core::styles::WidgetState;
-        match self {
-            Self::Idle => WidgetState::Idle,
-            Self::Hovered => WidgetState::Hovered,
-            Self::Pressed => WidgetState::Pressed,
-            Self::Focused => WidgetState::Focused,
-            Self::Disabled => WidgetState::Disabled,
-        }
-    }
-}
+#[doc(inline)]
+pub use crate::common::interaction::InteractionState;
 
 /// Build the interaction handler set shared by every activatable button
 /// (`Button`, `IconButton`, `CommandLinkButton`, and any future sibling).
