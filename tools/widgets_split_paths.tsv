@@ -2,9 +2,33 @@
 # SPDX-FileCopyrightText: 2026 FernTech
 #
 # Old path (in the single teksilo-widgets crate) TAB new path (in its
-# teksilo-widgets-* crate), for every source file of the widget crates; `-`
-# for a file new in the split. Generated and checked by
-# tools/widgets_split_paths.py, which documents the format and the rules.
+# teksilo-widgets-* crate), for every file of the widget crates' src/,
+# resources/ and proptest-regressions/; `-` for a file new in the split.
+# Generated and checked by tools/widgets_split_paths.py, which documents the
+# format and the rules.
+crates/teksilo-widgets/proptest-regressions/common/row_metrics.txt	crates/teksilo-widgets-collections/proptest-regressions/common/row_metrics.txt
+crates/teksilo-widgets/proptest-regressions/common/row_offsets.txt	crates/teksilo-widgets-collections/proptest-regressions/common/row_offsets.txt
+crates/teksilo-widgets/proptest-regressions/splitter/distribute.txt	crates/teksilo-widgets-containers/proptest-regressions/splitter/distribute.txt
+crates/teksilo-widgets/resources/icons/builtin-add.svg	crates/teksilo-widgets-controls/resources/icons/builtin-add.svg
+crates/teksilo-widgets/resources/icons/builtin-bell.svg	crates/teksilo-widgets-controls/resources/icons/builtin-bell.svg
+crates/teksilo-widgets/resources/icons/builtin-browse.svg	crates/teksilo-widgets-controls/resources/icons/builtin-browse.svg
+crates/teksilo-widgets/resources/icons/builtin-clear.svg	crates/teksilo-widgets-controls/resources/icons/builtin-clear.svg
+crates/teksilo-widgets/resources/icons/builtin-copy.svg	crates/teksilo-widgets-controls/resources/icons/builtin-copy.svg
+crates/teksilo-widgets/resources/icons/builtin-expand.svg	crates/teksilo-widgets-controls/resources/icons/builtin-expand.svg
+crates/teksilo-widgets/resources/icons/builtin-eye-off.svg	crates/teksilo-widgets-controls/resources/icons/builtin-eye-off.svg
+crates/teksilo-widgets/resources/icons/builtin-eye.svg	crates/teksilo-widgets-controls/resources/icons/builtin-eye.svg
+crates/teksilo-widgets/resources/icons/builtin-keyboard.svg	crates/teksilo-widgets-controls/resources/icons/builtin-keyboard.svg
+crates/teksilo-widgets/resources/icons/builtin-menu.svg	crates/teksilo-widgets-controls/resources/icons/builtin-menu.svg
+crates/teksilo-widgets/resources/icons/builtin-more.svg	crates/teksilo-widgets-controls/resources/icons/builtin-more.svg
+crates/teksilo-widgets/resources/icons/builtin-reset.svg	crates/teksilo-widgets-controls/resources/icons/builtin-reset.svg
+crates/teksilo-widgets/resources/icons/builtin-search.svg	crates/teksilo-widgets-controls/resources/icons/builtin-search.svg
+crates/teksilo-widgets/resources/icons/severity-disc.svg	crates/teksilo-widgets-base/resources/icons/severity-disc.svg
+crates/teksilo-widgets/resources/icons/severity-error.svg	crates/teksilo-widgets-base/resources/icons/severity-error.svg
+crates/teksilo-widgets/resources/icons/severity-info.svg	crates/teksilo-widgets-base/resources/icons/severity-info.svg
+crates/teksilo-widgets/resources/icons/severity-question.svg	crates/teksilo-widgets-base/resources/icons/severity-question.svg
+crates/teksilo-widgets/resources/icons/severity-success.svg	crates/teksilo-widgets-base/resources/icons/severity-success.svg
+crates/teksilo-widgets/resources/icons/severity-triangle.svg	crates/teksilo-widgets-base/resources/icons/severity-triangle.svg
+crates/teksilo-widgets/resources/icons/severity-warning.svg	crates/teksilo-widgets-base/resources/icons/severity-warning.svg
 crates/teksilo-widgets/src/a11y_container_naming.rs	crates/teksilo-widgets/src/a11y_container_naming.rs
 crates/teksilo-widgets/src/a11y_field_errors.rs	crates/teksilo-widgets/src/a11y_field_errors.rs
 crates/teksilo-widgets/src/a11y_form_naming.rs	crates/teksilo-widgets/src/a11y_form_naming.rs

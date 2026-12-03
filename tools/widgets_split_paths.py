@@ -18,6 +18,14 @@ member crate's `lib.rs`, a test-kit module written from inline code) has `-`
 as its old path, so every file of the widget crates is accounted for. Lines
 starting with `#` are comments.
 
+The map covers each widget crate's `src/` and the two trees beside it that
+its sources read: `resources/` (files a module `include_str!`s, which a
+published crate must package) and `proptest-regressions/` (the regression
+seeds of the property tests in `src/`, which proptest finds beside the
+source file's path). The modules the facade rebuilds from its members' parts
+(`common`, `primitives`, `styles`, design section 5.3) keep a file at their
+old path as well as at their new one.
+
 The new path of every file with an old path follows from `crate_of()` and
 `new_path()` below: the module assignment of the design (section 3.3 of
 widgets-split-design.md), as corrected by the preparation steps on the
@@ -62,7 +70,23 @@ REPO_ROOT = SCRIPT_DIR.parent
 MAP_FILE = SCRIPT_DIR / "widgets_split_paths.tsv"
 
 FACADE = "crates/teksilo-widgets"
-OLD_SRC = FACADE + "/src/"
+OLD_ROOT = FACADE + "/"
+OLD_SRC = OLD_ROOT + "src/"
+# The trees of a widget crate the map accounts for, beside `src/`.
+DATA_DIRS = ("resources/", "proptest-regressions/")
+TREES = ("src/",) + DATA_DIRS
+
+# The modules whose file the facade keeps at the old path, rebuilt from the
+# member crates' parts (design section 5.3), while the base crate holds its
+# own part at the new path. Both paths exist, both are this line's.
+REBUILT = {"common.rs", "primitives.rs", "styles.rs"}
+
+# A resource goes with the lowest crate that includes it: by its path under
+# `resources/`, the module whose `include_str!` reads it.
+RESOURCE_USERS = {
+    "icons/severity-": "severity_badge",
+    "icons/builtin-": "icon_button",
+}
 
 CRATES = (
     "base", "text", "editors", "controls", "fields", "pickers",
@@ -186,6 +210,19 @@ def crate_dir(crate: str) -> str:
 
 def new_path(old: str) -> str:
     """The new path of a file by its old one (both repository-relative)."""
+    if old.startswith(OLD_ROOT + "resources/"):
+        rel = old[len(OLD_ROOT + "resources/"):]
+        users = [m for prefix, m in RESOURCE_USERS.items() if rel.startswith(prefix)]
+        if not users:
+            raise KeyError(f"{old}: no module includes it (add it to RESOURCE_USERS)")
+        return f"{crate_dir(crate_of(users[0] + '.rs'))}/resources/{rel}"
+    if old.startswith(OLD_ROOT + "proptest-regressions/"):
+        rel = old[len(OLD_ROOT + "proptest-regressions/"):]
+        if not rel.endswith(".txt"):
+            raise KeyError(f"{old}: not a proptest regression file")
+        source = new_path(OLD_SRC + rel[: -len(".txt")] + ".rs")
+        krate, _, src_rel = source.partition("/src/")
+        return f"{krate}/proptest-regressions/{src_rel[: -len('.rs')]}.txt"
     rel = old[len(OLD_SRC):]
     crate = crate_of(rel)
     if crate == "testkit":
@@ -221,9 +258,10 @@ HEADER = """\
 # SPDX-FileCopyrightText: 2026 FernTech
 #
 # Old path (in the single teksilo-widgets crate) TAB new path (in its
-# teksilo-widgets-* crate), for every source file of the widget crates; `-`
-# for a file new in the split. Generated and checked by
-# tools/widgets_split_paths.py, which documents the format and the rules.
+# teksilo-widgets-* crate), for every file of the widget crates' src/,
+# resources/ and proptest-regressions/; `-` for a file new in the split.
+# Generated and checked by tools/widgets_split_paths.py, which documents the
+# format and the rules.
 """
 
 
@@ -233,10 +271,12 @@ def widget_crate_dirs(root: Path) -> "list[Path]":
 
 
 def source_files(root: Path) -> "list[str]":
-    """Every file under the widget crates' `src/`, repository-relative."""
+    """Every file under the widget crates' `src/` and data trees, repository-relative."""
     out = []
     for d in widget_crate_dirs(root):
-        out += [p.relative_to(root).as_posix() for p in (d / "src").rglob("*") if p.is_file()]
+        for tree in TREES:
+            if (d / tree).is_dir():
+                out += [p.relative_to(root).as_posix() for p in (d / tree).rglob("*") if p.is_file()]
     return sorted(out)
 
 
@@ -251,8 +291,8 @@ def check(root: Path, map_path: Path) -> "list[str]":
             if r.old in seen_old:
                 errors.append(f"line {r.line}: {r.old} is mapped twice (also line {seen_old[r.old].line})")
             seen_old[r.old] = r
-            if not r.old.startswith(OLD_SRC):
-                errors.append(f"line {r.line}: old path {r.old} is not under {OLD_SRC}")
+            if not any(r.old.startswith(OLD_ROOT + t) for t in TREES):
+                errors.append(f"line {r.line}: old path {r.old} is not under {OLD_ROOT}{{{','.join(TREES)}}}")
             else:
                 try:
                     want = new_path(r.old)
@@ -267,7 +307,7 @@ def check(root: Path, map_path: Path) -> "list[str]":
         here = [p for p in (r.old, r.new) if p != "-" and (root / p).is_file()]
         if not here and r.old != "-":
             errors.append(f"line {r.line}: neither {r.old} nor {r.new} exists")
-        if len(here) == 2 and r.old != r.new:
+        if len(here) == 2 and r.old != r.new and r.old.removeprefix(OLD_SRC) not in REBUILT:
             errors.append(f"line {r.line}: both {r.old} and {r.new} exist")
     for f in source_files(root):
         mine = claims.get(f, [])
@@ -281,7 +321,7 @@ def check(root: Path, map_path: Path) -> "list[str]":
 def write(root: Path, map_path: Path) -> int:
     rows = read_map(map_path) if map_path.exists() else []
     olds = {r.old for r in rows if r.old != "-"}
-    olds |= {f for f in source_files(root) if f.startswith(OLD_SRC)}
+    olds |= {f for f in source_files(root) if f.startswith(OLD_ROOT)}
     lines = [(old, new_path(old)) for old in sorted(olds)]
     lines += sorted((r.old, r.new) for r in rows if r.old == "-")
     map_path.write_text(HEADER + "".join(f"{a}\t{b}\n" for a, b in lines), encoding="utf-8")
@@ -289,29 +329,33 @@ def write(root: Path, map_path: Path) -> int:
     return 0
 
 
-# `teksilo-widgets/src/` then a file or directory path. The lookbehind keeps
-# `teksilo-widgets-base/src/` and longer names out.
-MENTION_RE = re.compile(r"(?<![\w-])teksilo-widgets/src/([A-Za-z0-9_/]*(?:\.rs\b)?)")
+# `teksilo-widgets/` then one of the trees the map covers and a file or
+# directory path in it. The lookbehind keeps `teksilo-widgets-base/src/` and
+# longer names out.
+MENTION_RE = re.compile(
+    r"(?<![\w-])teksilo-widgets/((?:src|resources|proptest-regressions)/[A-Za-z0-9_/-]*(?:\.(?:rs|svg|txt)\b)?)"
+)
+FILE_SUFFIXES = (".rs", ".svg", ".txt")
 
 
 def rewrite_text(text: str, moves: "dict[str, str]", olds: "set[str]") -> "tuple[str, list[str]]":
     """`text` with the mentions of moved files and directories rewritten, and
     the mentions left alone that name a moved or partly moved path.
 
-    `moves` maps the old `src/`-relative path of each moved file to its new
-    repository-relative path; `olds` holds every old `src/`-relative path in
-    the map."""
+    `moves` maps the old crate-relative path of each moved file
+    (`src/button.rs`) to its new repository-relative path; `olds` holds every
+    old crate-relative path in the map."""
     unresolved: list[str] = []
 
     def repl(m: "re.Match[str]") -> str:
         rel = m.group(1)
-        if rel.endswith(".rs"):
+        if rel.endswith(FILE_SUFFIXES):
             if rel in moves:
                 return moves[rel].removeprefix("crates/")
             if rel not in olds:
                 unresolved.append(f"{rel}: not in the map")
             return m.group(0)
-        prefix = rel if rel.endswith("/") or not rel else rel + "/"
+        prefix = rel if rel.endswith("/") else rel + "/"
         under = [o for o in olds if o.startswith(prefix)]
         moved = [o for o in under if o in moves]
         if not moved:
@@ -322,7 +366,7 @@ def rewrite_text(text: str, moves: "dict[str, str]", olds: "set[str]") -> "tuple
         ):
             new_src = dirs.pop().removeprefix("crates/")
             return new_src + rel
-        unresolved.append(f"{rel or '(src root)'}: a directory whose files are in several crates or not all moved")
+        unresolved.append(f"{rel}: a directory whose files are in several crates or not all moved")
         return m.group(0)
 
     return MENTION_RE.sub(repl, text), unresolved
@@ -330,9 +374,9 @@ def rewrite_text(text: str, moves: "dict[str, str]", olds: "set[str]") -> "tuple
 
 def rewrite(root: Path, map_path: Path, files: "list[str]", dry_run: bool) -> int:
     rows = read_map(map_path)
-    olds = {r.old[len(OLD_SRC):] for r in rows if r.old != "-"}
+    olds = {r.old[len(OLD_ROOT):] for r in rows if r.old != "-"}
     moves = {
-        r.old[len(OLD_SRC):]: r.new
+        r.old[len(OLD_ROOT):]: r.new
         for r in rows
         if r.old != "-" and r.old != r.new
         and (root / r.new).is_file() and not (root / r.old).is_file()
@@ -374,6 +418,21 @@ def _self_test() -> int:
     assert new_path(OLD_SRC + "rich_text/paint.rs") == FACADE + "-text/src/text_paint/paint.rs"
     assert new_path(OLD_SRC + "lib.rs") == OLD_SRC + "lib.rs"
     assert new_path(OLD_SRC + "common/heard_test.rs") == FACADE + "-testkit/src/heard_test.rs"
+    assert new_path(OLD_ROOT + "resources/icons/severity-info.svg") == FACADE + "-base/resources/icons/severity-info.svg"
+    assert new_path(OLD_ROOT + "resources/icons/builtin-add.svg") == FACADE + "-controls/resources/icons/builtin-add.svg"
+    assert new_path(OLD_ROOT + "proptest-regressions/splitter/distribute.txt") == (
+        FACADE + "-containers/proptest-regressions/splitter/distribute.txt"
+    )
+    assert new_path(OLD_ROOT + "proptest-regressions/rich_text/paint.txt") == (
+        FACADE + "-text/proptest-regressions/text_paint/paint.txt"
+    )
+    for bad in ("resources/fonts/x.ttf", "proptest-regressions/button.rs"):
+        try:
+            new_path(OLD_ROOT + bad)
+        except KeyError:
+            pass
+        else:
+            raise AssertionError(f"{bad} must not get a new path")
     try:
         crate_of("nowhere.rs")
     except KeyError:
@@ -389,8 +448,10 @@ def _self_test() -> int:
             (root / rel).write_text("// x\n", encoding="utf-8")
 
         for rel in ("lib.rs", "button.rs", "primitives/hstack.rs", "primitives/vstack.rs",
-                    "primitives/text_input_field.rs"):
+                    "primitives/text_input_field.rs", "styles.rs"):
             touch(OLD_SRC + rel)
+        touch(OLD_ROOT + "resources/icons/severity-info.svg")
+        touch(OLD_ROOT + "proptest-regressions/primitives/hstack.txt")
         touch(FACADE + "-testkit/src/heard_test.rs")
         touch(FACADE + "-testkit/src/lib.rs")
         touch(FACADE + "-previewer/src/main.rs")  # not a widget crate: never read
@@ -444,9 +505,9 @@ def _self_test() -> int:
             encoding="utf-8",
         )
         rows = read_map(m)
-        olds = {r.old[len(OLD_SRC):] for r in rows if r.old != "-"}
+        olds = {r.old[len(OLD_ROOT):] for r in rows if r.old != "-"}
         moves = {
-            r.old[len(OLD_SRC):]: r.new for r in rows
+            r.old[len(OLD_ROOT):]: r.new for r in rows
             if r.old != r.new and r.old != "-" and (root / r.new).is_file() and not (root / r.old).is_file()
         }
         out, unresolved = rewrite_text(doc.read_text(), moves, olds)
@@ -461,16 +522,54 @@ def _self_test() -> int:
         (root / (OLD_SRC + "primitives/text_input_field.rs")).rename(
             root / (FACADE + "-text/src/primitives/text_input_field.rs")
         )
-        moves[("primitives/text_input_field.rs")] = FACADE + "-text/src/primitives/text_input_field.rs"
+        moves[("src/primitives/text_input_field.rs")] = FACADE + "-text/src/primitives/text_input_field.rs"
         out, unresolved = rewrite_text("crates/teksilo-widgets/src/primitives/ x", moves, olds)
         assert out.startswith("crates/teksilo-widgets/src/primitives/"), out
         # A directory that moved whole is rewritten.
         only_base = {k: v for k, v in moves.items() if "text_input_field" not in k}
         out, _ = rewrite_text(
             "see crates/teksilo-widgets/src/primitives/.", only_base,
-            {o for o in olds if o.startswith("primitives/") and "text_input" not in o},
+            {o for o in olds if o.startswith("src/primitives/") and "text_input" not in o},
         )
         assert out == "see crates/teksilo-widgets-base/src/primitives/.", out
+
+        # The data trees follow their rules, and a rebuilt hub module may be at
+        # both paths: the facade's own file at the old one, the base's part at
+        # the new one.
+        (root / (FACADE + "-text/src/primitives/text_input_field.rs")).rename(
+            root / (OLD_SRC + "primitives/text_input_field.rs")
+        )
+        for rel in ("resources/icons/severity-info.svg", "proptest-regressions/primitives/hstack.txt"):
+            (root / (FACADE + "-base/" + rel)).parent.mkdir(parents=True, exist_ok=True)
+            (root / (OLD_ROOT + rel)).rename(root / (FACADE + "-base/" + rel))
+        touch(FACADE + "-base/src/styles.rs")
+        assert check(root, m) == [], check(root, m)
+        touch(FACADE + "-base/src/primitives.rs")
+        assert any("primitives.rs is not in the map" in e for e in check(root, m)), check(root, m)
+        (root / (FACADE + "-base/src/primitives.rs")).unlink()
+        touch(OLD_ROOT + "resources/icons/severity-info.svg")
+        assert any("both" in e and "severity-info.svg" in e for e in check(root, m)), check(root, m)
+        (root / (OLD_ROOT + "resources/icons/severity-info.svg")).unlink()
+        touch(OLD_ROOT + "resources/icons/unknown.svg")
+        assert any("unknown.svg is not in the map" in e for e in check(root, m)), check(root, m)
+        (root / (OLD_ROOT + "resources/icons/unknown.svg")).unlink()
+        rows = read_map(m)
+        moves = {
+            r.old[len(OLD_ROOT):]: r.new for r in rows
+            if r.old != r.new and r.old != "-" and (root / r.new).is_file() and not (root / r.old).is_file()
+        }
+        olds = {r.old[len(OLD_ROOT):] for r in rows if r.old != "-"}
+        out, unresolved = rewrite_text(
+            "crates/teksilo-widgets/resources/icons/severity-info.svg, "
+            "crates/teksilo-widgets/proptest-regressions/primitives/hstack.txt, "
+            "crates/teksilo-widgets/src/styles.rs", moves, olds,
+        )
+        assert out == (
+            "crates/teksilo-widgets-base/resources/icons/severity-info.svg, "
+            "crates/teksilo-widgets-base/proptest-regressions/primitives/hstack.txt, "
+            "crates/teksilo-widgets/src/styles.rs"
+        ), out
+        assert unresolved == [], unresolved
     print("widgets_split_paths.py self-tests passed.")
     return 0
 
