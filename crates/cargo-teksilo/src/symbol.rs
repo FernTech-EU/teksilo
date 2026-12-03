@@ -525,6 +525,73 @@ mod tests {
         assert!(!text.contains("teksilo_widgets_base::"), "{text}");
     }
 
+    /// This checkout's own widget crates, staged as a consumer's lock
+    /// resolves them: a base widget, a widget of another member crate and a
+    /// recipe style are each found in the member that defines it and imported
+    /// through the facade, as the published crates will answer.
+    #[test]
+    fn the_checkouts_member_crates_answer_through_the_facade() {
+        let Some(python) = find_python() else {
+            return;
+        };
+        let crates_dir = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+        let mut resolved = vec![];
+        for entry in std::fs::read_dir(crates_dir).unwrap() {
+            let dir = entry.unwrap().path();
+            let name = dir.file_name().unwrap().to_string_lossy().into_owned();
+            let library = name == "teksilo-widgets"
+                || (name.starts_with("teksilo-widgets-")
+                    && name != "teksilo-widgets-previewer"
+                    && name != "teksilo-widgets-testkit");
+            if library {
+                resolved.push(ResolvedCrate {
+                    name,
+                    version: guard::TOOL_VERSION.into(),
+                    dir,
+                });
+            }
+        }
+        assert_eq!(resolved.len(), 10, "the facade and its nine members");
+        let stage = tempfile::tempdir().unwrap();
+        let tool = stage_monorepo(stage.path(), &resolution_of(resolved)).unwrap();
+        for (name, member_file, import) in [
+            (
+                "Card",
+                "crates/teksilo-widgets-base/src/card.rs",
+                "use teksilo_widgets::Card;",
+            ),
+            (
+                "Splitter",
+                "crates/teksilo-widgets-containers/src/splitter.rs",
+                "use teksilo_widgets::Splitter;",
+            ),
+            (
+                "RecipeButtonStyle",
+                "crates/teksilo-widgets-controls/src/styles/recipe_button_style.rs",
+                "use teksilo_widgets::styles::RecipeButtonStyle;",
+            ),
+        ] {
+            let output = Command::new(&python)
+                .arg(&tool)
+                .arg(name)
+                .current_dir(stage.path())
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "{name}: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            let text = String::from_utf8_lossy(&output.stdout);
+            assert!(text.contains(member_file), "{name}: {text}");
+            assert!(text.contains(import), "{name}: {text}");
+            // An import a reader copies never names a member crate.
+            for line in text.lines().filter(|l| l.contains("Import:")) {
+                assert!(!line.contains("teksilo_widgets_"), "{name}: {line}");
+            }
+        }
+    }
+
     #[test]
     fn a_crate_with_no_source_on_disk_is_skipped_not_fatal() {
         let stage = tempfile::tempdir().unwrap();
