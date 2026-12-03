@@ -587,7 +587,8 @@ impl MenuList {
         self
     }
 
-    /// Add a non-interactive section caption (typically a [`crate::GroupHeader`]).
+    /// Add a non-interactive section caption (typically a
+    /// [`GroupHeader`](crate::group_header::GroupHeader)).
     /// Skipped by Arrow/Home/End navigation and type-ahead, exactly like
     /// [`separator`](Self::separator). The caller passes any `impl Widget`, but it
     /// must expose its own accessible name/role via `accessibility()` (as

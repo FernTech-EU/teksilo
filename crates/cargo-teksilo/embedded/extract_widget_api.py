@@ -4135,13 +4135,64 @@ def _first_sentence(text: str, limit: int = 160) -> str:
             sentence = joined[:i]
             break
     sentence = sentence.strip()
-    if len(sentence) > limit:
-        # At a word boundary, and never inside a code span left open.
-        cut = sentence[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:—- ")
+    if _rendered_len(sentence) > limit:
+        # At a word boundary outside any link, and never inside a code span
+        # left open.
+        cut = _cut_rendered(sentence, limit - 1).rstrip(",;:—- ")
         if cut.count("`") % 2:
             cut = cut[: cut.rindex("`")].rstrip(",;:—- ")
         sentence = cut + "…"
     return sentence
+
+
+# A Markdown link in doc text: inline `[label](target)`, full reference
+# `[label][ref]`, or a backticked shortcut reference `` [`X`] `` (the
+# rustdoc intra-doc form). A reader sees the label only.
+_LINK_SPAN_RE = re.compile(
+    r"\[([^\]]+)\]\([^)]*\)|\[([^\]]+)\]\[[^\]]*\]|\[(`[^`\]]+`)\](?![(\[])"
+)
+
+
+def _link_spans(text: str) -> "list[tuple[int, int, int, int]]":
+    """(start, end, label start, label end) of each link in `text`."""
+    out = []
+    for m in _LINK_SPAN_RE.finditer(text):
+        g = next(i for i in (1, 2, 3) if m.group(i) is not None)
+        out.append((m.start(), m.end(), m.start(g), m.end(g)))
+    return out
+
+
+def _rendered_len(text: str) -> int:
+    """The length of `text` as read: a link counts as its label, so where its
+    target points (which a module move rewrites) does not change a brief."""
+    return len(text) - sum((e - s) - (le - ls) for s, e, ls, le in _link_spans(text))
+
+
+def _cut_rendered(text: str, budget: int) -> str:
+    """The longest prefix of `text` that ends at a space outside every link
+    and whose rendered length (`_rendered_len`) stays within `budget`, the
+    space excluded; the prefix up to the last such space when the text is
+    plain, exactly as cutting the raw text at `budget` characters did."""
+    spans = _link_spans(text)
+    hidden = [False] * len(text)
+    inside = [False] * len(text)
+    for s, e, ls, le in spans:
+        for i in range(s, e):
+            inside[i] = True
+            hidden[i] = not ls <= i < le
+    shown = 0
+    end = len(text)
+    for i, ch in enumerate(text):
+        if not hidden[i]:
+            if shown == budget:
+                end = i
+                break
+            shown += 1
+    head = text[:end]
+    for i in range(len(head) - 1, -1, -1):
+        if head[i] == " " and not inside[i]:
+            return head[:i]
+    return head
 
 
 # Doc text swept from Rust source carries link targets that don't resolve inside
@@ -5712,6 +5763,23 @@ def run_self_tests() -> int:
         "A flexible gap that claims all the space"
     ), "a brief must join the lines its sentence was wrapped on"
     assert _first_sentence("Keys, e.g. `a.b`, stay. Next.") == "Keys, e.g. `a.b`, stay"
+    # A brief is cut by what a reader sees: a link counts as its label, so
+    # moving its target to a longer path changes nothing, and a cut never
+    # falls inside a link.
+    words = "word " * 30
+    for target in ("crate::X", "crate::some::much::longer::module::path::X", "https://x.io/a/b"):
+        linked = f"See [`Item`]({target}) and {words}end"
+        assert _first_sentence(linked) == (
+            _first_sentence(f"See [`Item`](crate::X) and {words}end")
+            .replace("(crate::X)", f"({target})")
+        ), (target, _first_sentence(linked))
+        assert _rendered_len(_first_sentence(linked)) <= 160, _first_sentence(linked)
+    plain = "alpha " * 40
+    assert _first_sentence(plain) == plain[:159].rsplit(" ", 1)[0] + "…", "plain text cut moved"
+    straddling = "x" * 150 + " [`a long label`](crate::a::b) tail"
+    cut = _first_sentence(straddling)
+    assert cut == "x" * 150 + "…", cut
+    assert _rendered_len("[`A`](crate::a::b) [b][r] [`C`] d") == len("`A` b `C` d")
     for bad in ("](crate::", "](Self::", "](self)", "](TreeView)", "](../crates/", "[`Ref`]:"):
         assert bad not in nz, f"{bad} survived: {nz}"
     assert "`HStack`" in nz and "see `Ref`." in nz, nz

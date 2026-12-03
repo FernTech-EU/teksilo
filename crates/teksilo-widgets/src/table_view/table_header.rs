@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 FernTech
 
-//! [`TableHeader`] — the column header strip of [`TableView`](crate::TableView)
-//! and [`TreeTableView`](crate::TreeTableView), and a widget of its own for an
+//! [`TableHeader`] — the column header strip of [`TableView`](crate::table_view::TableView)
+//! and [`TreeTableView`](crate::tree_table_view::TreeTableView), and a widget of its own for an
 //! application that lays out its own rows under columns: a section list with
 //! full-width group rows, an album card beside its tracks.
 //!
