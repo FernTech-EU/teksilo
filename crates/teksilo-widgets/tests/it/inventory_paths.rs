@@ -91,6 +91,20 @@ fn assert_paths_resolve(doc: &str, allow_missing: &[&str]) {
         }
     }
 
+    // A widget source the split moved to a `teksilo-widgets-*` crate is
+    // named with where it went and the command that rewrites the document.
+    let moved = split_moves(&root);
+    let missing: Vec<String> = missing
+        .into_iter()
+        .map(|p| match moved.iter().find(|(old, _)| *old == p) {
+            Some((_, new)) => format!(
+                "{p} (moved to {new}: run `python3 tools/widgets_split_paths.py \
+                 --rewrite engineering/docs/{doc}`)"
+            ),
+            None => p,
+        })
+        .collect();
+
     assert!(
         missing.is_empty(),
         "{} references {} path(s) that no longer exist:\n  {}",
@@ -98,6 +112,20 @@ fn assert_paths_resolve(doc: &str, allow_missing: &[&str]) {
         missing.len(),
         missing.join("\n  ")
     );
+}
+
+/// (old path, new path) of every widget source file that has moved to its
+/// crate, from the split's path map (`tools/widgets_split_paths.tsv`).
+fn split_moves(root: &Path) -> Vec<(String, String)> {
+    let Ok(map) = std::fs::read_to_string(root.join("tools/widgets_split_paths.tsv")) else {
+        return Vec::new();
+    };
+    map.lines()
+        .filter(|line| !line.starts_with('#'))
+        .filter_map(|line| line.split_once('\t'))
+        .filter(|(old, new)| old != new && root.join(new).is_file())
+        .map(|(old, new)| (old.to_string(), new.to_string()))
+        .collect()
 }
 
 #[test]

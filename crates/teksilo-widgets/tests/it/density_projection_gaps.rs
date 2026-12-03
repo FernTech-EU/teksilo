@@ -241,16 +241,25 @@ fn has_reader(src: &str, field: &str) -> bool {
     false
 }
 
-/// Every projected field in `crates/teksilo-widgets/src/styles/`, and whether
-/// anything reads it.
+/// Every projected field in the widget crates' `src/styles/` directories
+/// (`crates/teksilo-widgets*/src/styles/`), and whether anything reads it.
 fn derive() -> (Vec<Projected>, Vec<Projected>) {
     let root = repo_root();
-    let dir = root.join("crates/teksilo-widgets/src/styles");
-    let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)
-        .unwrap_or_else(|e| panic!("{} is unreadable: {e}", dir.display()))
-        .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| p.extension().is_some_and(|x| x == "rs"))
-        .collect();
+    let mut files: Vec<PathBuf> = Vec::new();
+    for src in crate::widget_crates::source_roots() {
+        let Ok(entries) = std::fs::read_dir(src.join("styles")) else {
+            continue;
+        };
+        files.extend(
+            entries
+                .filter_map(|e| e.ok().map(|e| e.path()))
+                .filter(|p| p.extension().is_some_and(|x| x == "rs")),
+        );
+    }
+    assert!(
+        !files.is_empty(),
+        "no styles/ directory in any widget crate, so this test would check nothing"
+    );
     files.sort();
 
     let mut all: Vec<Projected> = Vec::new();

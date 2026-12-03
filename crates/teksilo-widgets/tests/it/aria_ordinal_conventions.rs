@@ -73,13 +73,16 @@ fn bypasses(text: &str) -> Vec<&'static str> {
 
 #[test]
 fn no_widget_writes_an_aria_ordinal_through_inner_mut() {
+    // Every widget crate's sources, not only this one's: the widgets are
+    // being split over `teksilo-widgets-*` crates.
     let mut sources = Vec::new();
-    rust_sources(Path::new("src"), &mut sources);
+    for root in crate::widget_crates::source_roots() {
+        rust_sources(&root, &mut sources);
+    }
     assert!(
         !sources.is_empty(),
-        "found no sources under src/ — this test runs with the package root as \
-         its working directory, so a change to that would silently make it pass \
-         over nothing"
+        "found no sources under the widget crates' src/ directories, so this \
+         test would pass over nothing"
     );
 
     let mut offenders = Vec::new();

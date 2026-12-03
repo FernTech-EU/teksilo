@@ -42,3 +42,4 @@ mod text_surface_filters;
 mod text_surface_registry;
 mod touch_menus_and_reveal;
 mod tree_table_reader;
+mod widget_crates;
