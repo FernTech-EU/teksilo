@@ -42,7 +42,7 @@ teksilo-platform = { workspace = true }
 # Declared directly (not `workspace = true`) to set `default-features = false`:
 # which Noto fallback fonts ship is the application's call (see the same entry
 # in teksilo-widgets).
-teksilo-text = { path = "../teksilo-text", version = "0.30.3", default-features = false }
+teksilo-text = { path = "../teksilo-text", version = "0.31.0", default-features = false }
 
 [dev-dependencies]
 # The helpers the unit tests share. Versioned, so the packaged crate keeps the

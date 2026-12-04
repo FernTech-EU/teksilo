@@ -13,6 +13,8 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-04
+
 ### Added
 
 #### Widgets
@@ -8387,7 +8389,8 @@ building them exposed.
 Entries before this file was introduced are not backfilled; see `git log`
 for the full history.
 
-[Unreleased]: https://github.com/FernTech-EU/teksilo/compare/v0.30.3...HEAD
+[Unreleased]: https://github.com/FernTech-EU/teksilo/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/FernTech-EU/teksilo/compare/v0.30.3...v0.31.0
 [0.30.3]: https://github.com/FernTech-EU/teksilo/compare/v0.30.2...v0.30.3
 [0.30.2]: https://github.com/FernTech-EU/teksilo/compare/v0.30.1...v0.30.2
 [0.30.1]: https://github.com/FernTech-EU/teksilo/compare/v0.30.0...v0.30.1
