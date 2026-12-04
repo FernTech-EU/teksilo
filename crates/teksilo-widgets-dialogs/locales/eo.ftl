@@ -1,0 +1,169 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+# teksilo-widgets-dialogs: the Esperanto messages of the widgets in this crate.
+# teksilo_widgets::framework_locales() registers them with the rest of the
+# framework bundle; the header of crates/teksilo-widgets/locales/eo.ftl says
+# how an application registers and overrides it.
+
+a11y-snackbar-name = Sciiga breto
+a11y-language-switcher-name = Lingvo
+a11y-stepper-indicator-strip-name = Paŝoj
+a11y-stepper-step-announcement = Paŝo { $n } el { $total }, { $title }
+a11y-stepper-content-name = Enhavo de la paŝo
+notifications-title = Sciigoj
+notifications-empty = Neniuj sciigoj
+notifications-mark-all-read = Marki ĉiujn kiel legitajn
+notifications-clear = Viŝi ĉiujn
+notifications-filter-placeholder = Serĉi sciigojn
+notifications-bucket-today = Hodiaŭ
+notifications-bucket-yesterday = Hieraŭ
+notifications-bucket-this-week = Ĉi-semajne
+notifications-bucket-earlier = Antaŭe
+notifications-archive-replay-disabled = (ne plu disponebla)
+a11y-shortcut-settings-name = Agordoj de klavkombinoj
+
+# MessageBox standard button labels.
+messagebox-btn-close = Fermi
+messagebox-btn-yes = Jes
+messagebox-btn-no = Ne
+messagebox-btn-yes-to-all = Jes al ĉiuj
+messagebox-btn-no-to-all = Ne al ĉiuj
+messagebox-btn-save = Konservi
+messagebox-btn-save-all = Konservi ĉiujn
+messagebox-btn-discard = Forĵeti
+messagebox-btn-apply = Apliki
+messagebox-btn-reset = Reagordi
+messagebox-btn-restore-defaults = Restarigi defaŭltojn
+messagebox-btn-abort = Ĉesigi
+messagebox-btn-retry = Reprovi
+messagebox-btn-ignore = Ignori
+messagebox-btn-open = Malfermi
+messagebox-btn-help = Helpo
+messagebox-show-details = Montri detalojn
+
+# PrivacySettings widget.
+privacy-not-configured = Telemetrio ne estas agordita por ĉi tiu aplikaĵo.
+privacy-a11y-group-name = Agordoj pri privateco kaj telemetrio
+privacy-heading = Privateco kaj telemetrio
+privacy-notice-controller = Datumojn prilaboras { $processor }; la teknika prilaboranto estas { $adapter } (finpunkto: { $endpoint }).
+privacy-notice-purposes = Celoj: plibonigi la aplikaĵon — kiuj funkcioj estas uzataj, kie eraroj koncentriĝas, sur kiuj platformoj ĝi funkcias. Neniu dokumenta enhavo, neniu tonduja enhavo, neniuj klavpremoj, neniuj ekrankopioj.
+privacy-notice-lawful-anonymous = Jura bazo: nia legitima intereso pri produkta plibonigo (GDPR art. 6(1)(f); escepto de CNIL pri mezurado de uzantaro).
+privacy-notice-lawful-pseudonymous = Jura bazo: via eksplicita konsento (GDPR art. 6(1)(a)).
+privacy-notice-retention = Konservado: datumoj sur la servilo estas konservataj dum maksimume { $days } tagoj.
+privacy-notice-withdrawal-right = Rajto retiri konsenton: vi povas malŝalti ajnan suban ŝaltilon iam ajn, alklaki «Retiri konsenton» por ĉesigi ĉian kolektadon, aŭ en pseŭdonima reĝimo «Forviŝi miajn datumojn» por forigi la rikordojn de la servilo.
+privacy-notice-policy-link = Plena privateca politiko: { $url }
+
+privacy-scope-section-heading = Kion la aplikaĵo povas kunhavigi?
+privacy-scope-anonymous-metrics-label = Anonimaj uzstatistikoj
+privacy-scope-anonymous-metrics-description = Nombroj de uzoj de butonoj, menueroj kaj klavkombinoj, kune kun la aplikaĵa versio kaj operaciumo.
+privacy-scope-crash-reports-label = Kraŝraportoj
+privacy-scope-crash-reports-description = Stakspuroj kaj procezaj metadatumoj kiam la aplikaĵo kraŝas. Neniu dokumenta enhavo, neniuj dosiervojoj.
+privacy-scope-feature-flags-label = Funkcioŝaltiloj
+privacy-scope-feature-flags-description = Permesas al la aplikaĵo ricevi ĝisdatigojn de funkcioŝaltiloj (ekz. laŭgradan disponigon de novaj iloj).
+
+privacy-btn-reject-all = Rifuzi ĉion
+privacy-btn-accept-all = Akcepti ĉion
+privacy-btn-erase = Forviŝi miajn datumojn
+privacy-btn-erase-tooltip = Petas la servilon forigi ĉiun eventon registritan por ĉi tiu instalo, poste retiras la konsenton loke.
+privacy-btn-fetch = Akiri miajn datumojn
+privacy-btn-fetch-tooltip = Akiras ĉiun eventon, kiun la servilo registris sub via instala identigilo. Vi povas konservi la rezulton kiel JSON.
+privacy-btn-withdraw = Retiri konsenton
+privacy-btn-withdraw-tooltip = Ĉesigas kolektadon de novaj datumoj. Jam registritaj datumoj sur la servilo restas konservitaj — unue uzu «Forviŝi miajn datumojn» se vi volas forigi ilin.
+privacy-btn-switch-to-anonymous = Ŝanĝi al anonima reĝimo
+privacy-btn-switch-to-pseudonymous = Ŝanĝi al pseŭdonima reĝimo
+
+privacy-identity-heading = Viaj datumoj sur la servilo
+privacy-identity-install-id = Instala identigilo: { $id }
+privacy-identity-retention = La servilo konservas viajn rikordojn dum maksimume { $days } tagoj.
+
+privacy-mode-heading = Privateca reĝimo
+privacy-mode-current-anonymous = Nun: anonima (sen instala identigilo)
+privacy-mode-current-pseudonymous = Nun: pseŭdonima (kun instala identigilo)
+privacy-mode-blurb-anonymous = Anonima reĝimo ne transdonas identigilon de la aparato. La ŝanĝo forviŝos viajn ekzistantajn rikordojn sur la servilo kaj forĵetos la lokan instalan UUID — tio ne estas malfarebla.
+privacy-mode-blurb-pseudonymous = Pseŭdonima reĝimo generas hazardan instalan UUID. Vi povos akiri aŭ forviŝi viajn rikordojn sur la servilo. Ĝi postulas eksplicitan konsenton kaj denove petas ĝin ĉe ŝanĝo.
+
+privacy-confirm-mode-switch-title = Ĉu ŝanĝi la privatecan reĝimon?
+privacy-confirm-mode-switch-leaving-pseudonymous = Tio petos la servilon forviŝi ĉiun eventon registritan sub via instala identigilo, forĵetos la lokan instalan UUID, reagordos vian konsentodecidon kaj ŝanĝos la privatecan reĝimon. Ĉu vi volas daŭrigi?
+privacy-confirm-mode-switch-leaving-anonymous = Tio reagordos vian konsentodecidon kaj ŝanĝos la privatecan reĝimon. Oni denove petos vian konsenton antaŭ ol kolekti novajn datumojn. Ĉu daŭrigi?
+privacy-confirm-erase-title = Ĉu forviŝi viajn datumojn?
+privacy-confirm-erase-text = Tio sendas forigpeton por ĉiu evento registrita sub via instala identigilo, forĵetas ĉion ankoraŭ en la loka bufro kaj retiras la konsenton, tiel ke neniuj pliaj datumoj estos kolektataj. La ago ne estas malfarebla.
+privacy-confirm-withdraw-title = Ĉu retiri konsenton?
+privacy-confirm-withdraw-text = Neniuj pliaj analizaj eventoj estos kolektataj de ĉi tiu aplikaĵo. Jam registritaj datumoj sur la servilo restas konservitaj — uzu «Forviŝi miajn datumojn» antaŭ ol retiri la konsenton se vi volas forigi ankaŭ ilin.
+
+privacy-fetch-success-title = Viaj datumoj sur la servilo
+privacy-fetch-success-text = Akiris { $count } eventojn por ĉi tiu instalo.
+privacy-fetch-saved-to = Konservita en: { $path }
+privacy-fetch-write-error = Ne eblis skribi la dosieron { $path }: { $error }
+privacy-fetch-error-title = Ne eblis akiri viajn datumojn
+
+privacy-inspect-title = Inspekti senditajn datumojn ({ $count } eventoj en la bufro)
+privacy-inspect-empty = Neniuj eventoj ankoraŭ estis elsenditaj dum ĉi tiu seanco. Provu interagi kun la aplikaĵo — alklakoj, menuoj kaj klavkombinoj ĉiuj aperas ĉi tie.
+privacy-inspect-summary = Montrante la lastajn { $count } eventojn, la plej novajn unue.
+
+# ThemeSwitcher / FontPicker.
+theme-switcher-label = Etoso
+theme-switcher-light = Hela
+theme-switcher-dark = Malhela
+theme-switcher-system = Sistema
+
+settings-write-failed-toast-title = Ne eblis konservi la agordojn
+settings-write-failed-toast-body = Ne eblis konservi { $file } post { $attempts } provoj; { $dropped } atendoviciaj ŝanĝoj estis forĵetitaj. { $message }
+
+# Window menu / toast disclosure.
+toast-show-more = Montri pli
+toast-show-less = Montri malpli
+toast-copy-body = Kopii
+toast-body-copied = Kopiita
+
+# CommandPalette / GridView / CodeEditor.
+command-palette-placeholder = Tajpu komandon
+command-palette-empty = Neniu kongrua komando
+command-palette-category = { $category }:
+command-palette-title = Komandpaletro
+command-palette-result-count =
+    { $count ->
+        [0] Neniu kongrua komando
+        [one] 1 komando
+       *[other] { $count } komandoj
+    }
+
+shortcut-settings-uncategorized = Ĝeneralaj
+shortcut-settings-search-placeholder = Serĉi komandojn aŭ klavojn
+shortcut-settings-search-label = Serĉi klavkombinojn
+shortcut-settings-find-by-keys = Trovi per klavoj
+shortcut-settings-find-hint = Premu la serĉatajn klavojn. { $escape } ĉesigas.
+shortcut-settings-modified-only = Nur ŝanĝitaj
+shortcut-settings-reset-all = Restarigi ĉiujn…
+shortcut-settings-reset-all-prompt = Ĉu restarigi ĉiujn klavkombinojn al la defaŭltoj?
+shortcut-settings-reset-all-confirm = Restarigi ĉiujn
+shortcut-settings-cancel = Nuligi
+shortcut-settings-reassign = Reasigni
+shortcut-settings-reset = Restarigi defaŭlton
+shortcut-settings-add-alternative = Aldoni alternativan klavkombinon
+shortcut-settings-not-set = Ne agordita
+shortcut-settings-recording = Premu klavojn…
+shortcut-settings-recording-hint = Premu la novan klavkombinon. { $escape } nuligas, { $delete } forigas ĝin.
+shortcut-settings-conflict = { $chord } jam estas uzata de { $command }.
+shortcut-settings-needs-modifier = { $chord } bezonas modifilan klavon: aldonu { $first } aŭ { $second }.
+shortcut-settings-reserved = { $chord } estas rezervita kaj ne asigneblas.
+shortcut-settings-unusable = { $chord } ne uzeblas kiel klavkombino.
+shortcut-settings-empty = Neniu klavkombino montrebla.
+shortcut-settings-no-match = Neniu klavkombino kongruas kun “{ $query }”.
+shortcut-settings-no-chord-match = Neniu klavkombino uzas { $chord }.
+shortcut-settings-none-modified = Neniu klavkombino estis ŝanĝita.
+a11y-shortcut-settings-primary = { $command }: { $chord }
+a11y-shortcut-settings-primary-unset = { $command }: neniu klavkombino
+a11y-shortcut-settings-alternative = { $command }, alternativa: { $chord }
+a11y-shortcut-settings-add-alternative = { $command }: aldoni alternativan klavkombinon
+a11y-shortcut-settings-reset = Restarigi { $command } al la defaŭlto
+a11y-shortcut-settings-recording = Registrado de klavkombino por { $command }
+a11y-shortcut-settings-modified = Ŝanĝita kompare kun la defaŭlto.
+a11y-shortcut-settings-removed-from = { $chord } forigita de { $command }.
+a11y-shortcut-settings-reset-all-done = Ĉiuj klavkombinoj revenis al la defaŭltoj.
+a11y-shortcut-settings-find-result =
+    { $count ->
+        [0] Neniu klavkombino uzas { $chord }.
+        [one] Unu klavkombino uzas { $chord }.
+       *[other] { $count } klavkombinoj uzas { $chord }.
+    }

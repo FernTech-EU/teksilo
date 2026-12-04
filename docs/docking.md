@@ -3,12 +3,12 @@
 
 # Docking: building a VS Code-style shell
 
-[`DockingLayout`](../crates/teksilo-widgets/src/docking.rs) gives you the shape
+[`DockingLayout`](../crates/teksilo-widgets-containers/src/docking.rs) gives you the shape
 every IDE, DAW and 3D tool has: one **centre** that is always there (your
 editor, your canvas, your document), surrounded by four **sides** the user can
 resize, collapse, re-tab and drag panels between.
 
-You describe it twice and only twice: a [`DockingModel`](../crates/teksilo-widgets/src/docking/model.rs)
+You describe it twice and only twice: a [`DockingModel`](../crates/teksilo-widgets-containers/src/docking/model.rs)
 that owns the layout *state*, and a list of `DockWidget` declarations that say
 what each panel is called and how to build its content. Everything else, the
 tab strips, the activity rail, the splitters, the drag targets, the context
@@ -36,10 +36,10 @@ keyboard- and screen-reader-navigable structure you did not write.
 [§1](#1-the-minimal-case-in-context) puts them in a widget that runs.
 
 Verified against teksilo 0.13.1. Sources:
-[`docking.rs`](../crates/teksilo-widgets/src/docking.rs),
-[`docking/model.rs`](../crates/teksilo-widgets/src/docking/model.rs),
-[`docking/panel.rs`](../crates/teksilo-widgets/src/docking/panel.rs),
-[`docking/activity_bar.rs`](../crates/teksilo-widgets/src/docking/activity_bar.rs).
+[`docking.rs`](../crates/teksilo-widgets-containers/src/docking.rs),
+[`docking/model.rs`](../crates/teksilo-widgets-containers/src/docking/model.rs),
+[`docking/panel.rs`](../crates/teksilo-widgets-containers/src/docking/panel.rs),
+[`docking/activity_bar.rs`](../crates/teksilo-widgets-containers/src/docking/activity_bar.rs).
 Exact public surface: [the generated catalog page](widgets/docking.md).
 Runnable demo: [`examples/docking`](../examples/docking/src/main.rs),
 `cargo run -p docking`.
@@ -293,7 +293,7 @@ a tab rather than as a bespoke title bar, which is also what lets a sole-pane
 dock go headerless in [§6](#6-dock-headers-and-view-actions).
 
 **Rail** is the VS Code activity bar, the
-[`DockActivityBar`](../crates/teksilo-widgets/src/docking/activity_bar.rs) widget: a
+[`DockActivityBar`](../crates/teksilo-widgets-containers/src/docking/activity_bar.rs) widget: a
 vertical icon column outboard of the content, always visible. Clicking an inactive item selects it and shows the
 side; clicking the *active* item hides the side again. Switch a side into it by
 giving it a rail thickness:

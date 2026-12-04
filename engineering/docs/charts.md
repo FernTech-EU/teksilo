@@ -153,9 +153,9 @@ PieChart::new(model)
 ```
 
 The center slot follows the existing `Option<PendingChild>` pattern
-used by [`Card`](../../crates/teksilo-widgets/src/card.rs),
-[`DialogContent`](../../crates/teksilo-widgets/src/dialog.rs), and
-[`GroupBox`](../../crates/teksilo-widgets/src/group_box.rs): one builder,
+used by [`Card`](../../crates/teksilo-widgets-base/src/card.rs),
+[`DialogContent`](../../crates/teksilo-widgets-dialogs/src/dialog.rs), and
+[`GroupBox`](../../crates/teksilo-widgets-containers/src/group_box.rs): one builder,
 `.center(impl IntoTeksiChild)`, taking either a widget or a `WidgetId`,
 resolved in `build()` via `ctx.add_boxed`.
 
@@ -503,8 +503,8 @@ ancestor.
 All three charts are **proposal-driven**: `layout_response` returns
 whatever the parent proposes, with a 320×200 (line / bar) or 320×220
 (pie) fallback when the proposal is unbounded. This matches
-[`ProgressBar`](../../crates/teksilo-widgets/src/progress_bar.rs) and
-[`ScrollArea`](../../crates/teksilo-widgets/src/scroll_area.rs) — charts
+[`ProgressBar`](../../crates/teksilo-widgets-controls/src/progress_bar.rs) and
+[`ScrollArea`](../../crates/teksilo-widgets-base/src/scroll_area.rs) — charts
 fit any container.
 
 Inside `paint`, the bounds are carved into a plot rect by
@@ -590,7 +590,7 @@ All three charts — `BarChart`, `LineChart`, `PieChart` — draw the same
 **readout**: a tooltip card plus a highlight on the datum it describes,
 painted **inline inside their own `paint()`** and clipped to the plot
 rect. This is deliberately different from
-[`TooltipWidget`](../../crates/teksilo-widgets/src/tooltip.rs):
+[`TooltipWidget`](../../crates/teksilo-widgets-base/src/tooltip.rs):
 
 - The readout tracks the pointer across the plot to the datum under or
   nearest to it, changing content without an enter/leave event.
@@ -889,7 +889,7 @@ per-call .style(impl ChartStyle)  >  theme.style_slots.chart  >  RecipeChartStyl
 (`SharedChartStyle`).
 
 **Layering note:** `RecipeChartStyle`, the shipped default, lives in
-**`teksilo-charts` itself, not `teksilo-widgets/src/styles/*`** — the
+**`teksilo-charts` itself, not a widget crate's `styles` module** — the
 one place this default breaks the convention every other `Recipe*Style`
 follows (see §1 and [styling-system.md](../../docs/styling-system.md)). The
 reason is layering, not oversight: `teksilo-charts` deliberately does

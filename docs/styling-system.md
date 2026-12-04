@@ -14,7 +14,8 @@ Tier 3:  Style protocols  (`trait FooStyle { fn make_body(...) -> WidgetId }`)
 ```
 
 The default implementations of Tier 3 (the `Recipe*Style` types
-shipped in `teksilo-widgets/src/styles/`) read Tier 2 recipes; the
+shipped in the widget crates' `styles` modules,
+`crates/teksilo-widgets-*/src/styles/`) read Tier 2 recipes; the
 default recipes read Tier 0 tokens. So Tier 3 *contains* Tiers 0-2 for
 the IntUI preset, but the trait protocol at Tier 3 is the escape
 hatch that lets apps replace the entire chrome of any widget without
@@ -426,7 +427,7 @@ per-call .style(...)  >  theme.style_slots.button  >  RecipeButtonStyle::default
 ```
 
 Tested end-to-end in
-[`teksilo-widgets/src/button.rs`](../crates/teksilo-widgets/src/button.rs)
+[`teksilo-widgets-controls/src/button.rs`](../crates/teksilo-widgets-controls/src/button.rs)
 under `theme_slot_supplies_button_style_when_no_override` /
 `per_call_style_override_wins_over_theme_slot`.
 

@@ -17,7 +17,7 @@ provides stable identifiers for their lifetime.
 
 Use [layout primitives](layout-primitives.md) for composition and
 [events and gestures](events-and-gestures.md) for input handling.
-[`Button`](../crates/teksilo-widgets/src/button.rs) is a concrete example of a
+[`Button`](../crates/teksilo-widgets-controls/src/button.rs) is a concrete example of a
 composed control with theme, focus, and accessibility behavior.
 
 ## State and updates

@@ -4,13 +4,13 @@
 # Bounded-scalar keyboard navigation
 
 Seven widgets hold one bounded number and let the keyboard move it,
-[`Slider`](../crates/teksilo-widgets/src/slider.rs),
-[`SpinBox`](../crates/teksilo-widgets/src/spin_box.rs),
-[`ScrollBar`](../crates/teksilo-widgets/src/scroll_bar.rs), the colour picker's
-[hue](../crates/teksilo-widgets/src/color_picker/hue_strip.rs) and
-[alpha](../crates/teksilo-widgets/src/color_picker/alpha_strip.rs) strips, a
-[`Splitter` handle](../crates/teksilo-widgets/src/splitter/handle.rs) and a
-[dock resize handle](../crates/teksilo-widgets/src/docking/resize_handle.rs).
+[`Slider`](../crates/teksilo-widgets-controls/src/slider.rs),
+[`SpinBox`](../crates/teksilo-widgets-fields/src/spin_box.rs),
+[`ScrollBar`](../crates/teksilo-widgets-base/src/scroll_bar.rs), the colour picker's
+[hue](../crates/teksilo-widgets-pickers/src/color_picker/hue_strip.rs) and
+[alpha](../crates/teksilo-widgets-pickers/src/color_picker/alpha_strip.rs) strips, a
+[`Splitter` handle](../crates/teksilo-widgets-containers/src/splitter/handle.rs) and a
+[dock resize handle](../crates/teksilo-widgets-containers/src/docking/resize_handle.rs).
 This page is their keyboard contract, and the places Teksilo knowingly departs
 from a platform.
 
@@ -21,10 +21,10 @@ answered `Ctrl+Home` and reported the key handled, swallowing a chord the
 application had bound.
 
 The chord table lives in one module,
-[`common/range_nav.rs`](../crates/teksilo-widgets/src/common/range_nav.rs), as a
+[`common/range_nav.rs`](../crates/teksilo-widgets-base/src/common/range_nav.rs), as a
 pure function over `(key, modifiers, kind, axis, direction)`. Each widget keeps
 only its own arithmetic. It is the bounded-scalar sibling of
-[`common/list_nav.rs`](../crates/teksilo-widgets/src/common/list_nav.rs) and
+[`common/list_nav.rs`](../crates/teksilo-widgets-collections/src/common/list_nav.rs) and
 [data-view-keyboard.md](data-view-keyboard.md), deliberately the same shape.
 
 ## The three topologies
@@ -72,7 +72,7 @@ give `Shift` their own meaning (the date and time editors use it as a ×10
 multiplier) read it themselves.
 
 This is the same rule, for the same reason, as
-[`list_nav::tree_chord`](../crates/teksilo-widgets/src/common/list_nav.rs) and
+[`list_nav::tree_chord`](../crates/teksilo-widgets-collections/src/common/list_nav.rs) and
 `MenuList`'s type-ahead guard, and it is now literally the same function,
 `range_nav::is_accelerator_chord`. It had been spelled out at five call sites,
 and they had already diverged.
@@ -122,8 +122,8 @@ the vertical bar beside it.
 
 ## Why this carries no platform branch
 
-Like [`list_nav`](../crates/teksilo-widgets/src/common/list_nav.rs) and unlike
-[`text_nav`](../crates/teksilo-widgets/src/common/text_nav.rs), there is nothing
+Like [`list_nav`](../crates/teksilo-widgets-collections/src/common/list_nav.rs) and unlike
+[`text_nav`](../crates/teksilo-widgets-base/src/common/text_nav.rs), there is nothing
 to branch on. Qt's `QAbstractSlider::keyPressEvent`, GTK4's `GtkScale`, the
 Win32 trackbar and `<input type=range>` in both WebKit and Blink bind these keys
 identically on all three platforms; none has a platform guard.
@@ -291,7 +291,7 @@ changes.
 
 `range_move` takes `rtl` as a parameter rather than reading a `cfg!` constant,
 so both branches are reachable from one host's test run, the same split
-[`text_nav`](../crates/teksilo-widgets/src/common/text_nav.rs) and
+[`text_nav`](../crates/teksilo-widgets-base/src/common/text_nav.rs) and
 `list_nav::mac_alias` already use. The chord table is unit-tested in isolation;
 the widget end goes through `WidgetTree::press_key(key, modifiers)`, with
 `WidgetTree::set_layout_direction` covering the mirrored case.

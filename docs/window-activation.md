@@ -257,8 +257,8 @@ let _ = tree.render();
 
 A fresh tree starts active (`is_window_active() == true`). See the tests in
 `crates/teksilo-core/src/dim_when_inactive.rs`,
-`crates/teksilo-widgets/src/rich_text/tests.rs`, and the
-`window_active`-named tests under `teksilo-widgets`.
+`crates/teksilo-widgets-editors/src/rich_text/tests.rs`, and the
+`window_active`-named tests of the `teksilo-widgets-*` crates.
 
 ## Demo
 

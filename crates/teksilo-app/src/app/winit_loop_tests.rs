@@ -792,6 +792,42 @@ fn owners_followed_through_the_window_manager(
     })
 }
 
+/// Wait until the window system reports each of `windows` minimised, or
+/// each of them not, as the window manager has it: a request to minimise
+/// or restore a window goes to the window manager, which answers in its own
+/// process, so the X server can still report the old state for a while
+/// after the request has been sent. Fails the test after
+/// [`PRELUDE_TIMEOUT`].
+fn wait_for_window_manager(
+    app: &mut TeksiloAppHandler,
+    windows: &[crate::TeksiloWindowId],
+    minimised: bool,
+) {
+    let deadline = Instant::now() + PRELUDE_TIMEOUT;
+    loop {
+        let states: Vec<Option<bool>> = windows
+            .iter()
+            .map(|id| {
+                app.wm
+                    .get_by_teksilo_mut(*id)
+                    .expect("the window is open")
+                    .platform_window
+                    .window()
+                    .is_minimized()
+            })
+            .collect();
+        if states.iter().all(|state| *state == Some(minimised)) {
+            return;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "the window manager did not {} {windows:?}: the window system reports {states:?}",
+            if minimised { "minimise" } else { "restore" }
+        );
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
 /// The one managed window's winit id, when there is exactly one.
 fn only_window(app: &TeksiloAppHandler) -> WindowId {
     let ids: Vec<WindowId> = app.wm.windows_map().keys().copied().collect();
@@ -2649,10 +2685,20 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
         // The dialog follows its owner, from what the manager knows of the
         // owner (the window-state watch keeps it, see the prelude's claim):
         // asked to minimise with it, but not counted minimised, so still
-        // drawn, until its own state says the window manager did (none runs
-        // here); restored and raised with it. Deleting `about_to_wait`'s
-        // `follow_owners` raises nothing; marking the dialog minimised as
-        // it is asked fails the first assertion.
+        // drawn, until its own state says the window manager did (the
+        // watch's wake is not handled inside this step); restored and raised
+        // with it. Deleting `about_to_wait`'s `follow_owners` raises nothing;
+        // marking the dialog minimised as it is asked fails the first
+        // assertion.
+        //
+        // The requests are real, so where a window manager runs (openbox in
+        // CI) it answers them, in its own process and in its own time, and
+        // openbox iconifies a transient from the top of its chain: the
+        // owner goes with the dialog. Leaving the block before it has
+        // answered both let the restore land after the `Resized` below,
+        // which then read the owner as minimised and kept its size (CI, the
+        // v0.28.1 and v0.29.0 tag runs). So the block waits for each answer;
+        // with no window manager there is none to wait for.
         {
             use crate::window_manager::activation_log::{self, Activation};
             let dialog_winit = app.wm.winit_id_for_teksilo(modal_child).expect("open");
@@ -2675,10 +2721,18 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
                 "a dialog asked to minimise with its owner counts as minimised only once \
              the window manager says it is"
             );
+            let wm_runs = teksilo_platform::x11::ewmh::capabilities().ewmh_wm_present;
+            if wm_runs {
+                wait_for_window_manager(app, &[modal_child], true);
+            }
             activation_log::take();
             set_owner_minimised(app, false);
             app.about_to_wait(event_loop);
             assert!(!dialog_minimised(app));
+            if wm_runs {
+                let owner = app.wm.teksilo_id_for_winit(window).expect("the owner");
+                wait_for_window_manager(app, &[modal_child, owner], false);
+            }
             assert_eq!(
                 activation_log::take(),
                 [(dialog_winit, Activation::Raised)],
@@ -4315,34 +4369,59 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
                     managed.autosize_centre.expect("centred over its owner"),
                 )
             };
+            // The centre is the owner's, which was opened at (100, 100) and
+            // 700 x 500: a frame caught mid-move by the window manager read
+            // as about 2^32 tall put it near y = 2^31 (see
+            // `window_manager::believable_frame`).
+            assert!(
+                (300.0..=600.0).contains(&centre.0) && (250.0..=500.0).contains(&centre.1),
+                "the dialog is centred on its owner, not on {centre:?}"
+            );
             app.window_event(event_loop, dialog_winit, WindowEvent::RedrawRequested);
             // The frame, not the content, is centred over the owner's frame:
             // the corner asked for is the frame's (on macOS too, see
             // `create_window`), so a corner computed from the content's size
             // puts the dialog half its title bar low. Its frame's insets are
-            // what the window system reports for it: none yet here, the
-            // window manager not having framed it within the turn, so on
-            // X11 this holds the content's centre; `centred_on`'s own tests
-            // hold the insets.
+            // the ones the window manager gives it, `_NET_FRAME_EXTENTS`,
+            // read once it has framed the dialog (with none running, there
+            // is no frame). Not winit's outer size: until its event loop
+            // handles the window manager's `ConfigureNotify`, winit keeps a
+            // frame it measured while the window manager was still framing,
+            // moving or resizing the window, and that frame can be any size
+            // (CI and here: 202 px tall for a 27 px one, and about 2^32 for
+            // the owner, which put the centre near y = 2^31). The product
+            // read the same value, so the two agreed or not with the window
+            // manager's timing (see `window_system::frame_extents`).
+            // `centred_on`'s own tests hold the arithmetic.
+            let dialog_xid = xid(app, dialog);
+            let wm_runs = teksilo_platform::x11::ewmh::capabilities().ewmh_wm_present;
+            let extents = if wm_runs {
+                let deadline = Instant::now() + PRELUDE_TIMEOUT;
+                loop {
+                    if let Some(extents) = teksilo_platform::x11::ewmh::frame_extents(dialog_xid)
+                        .expect("read _NET_FRAME_EXTENTS")
+                    {
+                        break extents;
+                    }
+                    assert!(
+                        Instant::now() < deadline,
+                        "the window manager did not frame the dialog"
+                    );
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+            } else {
+                [0; 4]
+            };
             let managed = app.wm.get_by_teksilo_mut(dialog).expect("open");
             let size = managed.state.size().get();
             assert!(
                 size.0 > requested,
                 "the dialog grew wider than requested: {size:?} for {requested}"
             );
-            let window = managed.platform_window.window();
-            let sf = window.scale_factor();
+            let sf = managed.platform_window.window().scale_factor();
             let insets = (
-                window
-                    .outer_size()
-                    .width
-                    .saturating_sub(window.inner_size().width) as f64
-                    / sf,
-                window
-                    .outer_size()
-                    .height
-                    .saturating_sub(window.inner_size().height) as f64
-                    / sf,
+                (extents[0] + extents[1]) as f64 / sf,
+                (extents[2] + extents[3]) as f64 / sf,
             );
             let corner = managed.state.position().get();
             let frame_centre = (

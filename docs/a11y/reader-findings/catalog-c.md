@@ -72,14 +72,14 @@ The Settings tab crashes the app in every debug build: a PrivacySettings Toggle 
   - `pass2 catalog-c-settings-open 'Down arrow from Touch to Settings': +182.4 ms object:state-changed:focused 1 [page tab] 'Settings' / +234.3 ms ORCA SAYS: 'Settings page tab.' / pass the application is still running`
   - `pass1 fix-settings-crash-consent 'Tab to the first consent switch': +72.7 ms object:state-changed:focused 1 [toggle button] 'Anonymous usage metrics' / +276.0 ms ORCA SAYS: 'Anonymous usage metrics toggle button not pressed.' / pass the tree holds [toggle button] 'Crash reports' / pass the tree holds [toggle button] 'Feature flags'`
   - `pass2 fix-settings-crash-consent 'Tab to the first consent switch': +100.7 ms object:state-changed:focused 1 [toggle button] 'Anonymous usage metrics' / +466.6 ms ORCA SAYS: 'Anonymous usage metrics toggle button not pressed.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/privacy\_settings.rs:438-439; crates/teksilo-widgets/src/toggle.rs:445-450
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/privacy\_settings.rs:438-439; crates/teksilo-widgets-controls/src/toggle.rs:445-450
 - **Evidence (`261a218f`):**
-  - `app.log: thread 'main' (2545233) panicked at crates/teksilo-widgets/src/toggle.rs:449:9:`
+  - `app.log: thread 'main' (2545233) panicked at crates/teksilo-widgets-controls/src/toggle.rs:449:9:`
   - `app.log: Toggle is missing an accessible label, screen readers will announce "switch" with no context. Call .label(...) when constructing the widget.`
   - `launch: +2990.3 ms object:children-changed:remove [application] 'widget-catalog' -> [frame] ''`
   - `launch: +3021.5 ms object:state-changed:defunct 1 [frame] ''`
-  - `settings-open, act 'Down arrow from Touch to Settings': COULD NOT RUN:  the application exited (101); app.log: thread 'main' (2845691) panicked at crates/teksilo-widgets/src/toggle.rs:449:9:`
-  - `crates/teksilo-widgets/src/privacy_settings.rs:436-437: let toggle_id = ctx.add(Toggle::new(signal).enabled(enabled)); ctx.access_labelled_by(toggle_id, label_id); (no .labelled_externally(), which toggle.rs:139-160 documents for exactly this case)`
+  - `settings-open, act 'Down arrow from Touch to Settings': COULD NOT RUN:  the application exited (101); app.log: thread 'main' (2845691) panicked at crates/teksilo-widgets-controls/src/toggle.rs:449:9:`
+  - `crates/teksilo-widgets-dialogs/src/privacy_settings.rs:436-437: let toggle_id = ctx.add(Toggle::new(signal).enabled(enabled)); ctx.access_labelled_by(toggle_id, label_id); (no .labelled_externally(), which crates/teksilo-widgets-controls/src/toggle.rs:139-160 documents for exactly this case)`
   - `git log -S 'access_labelled_by(toggle_id': introduced by 3a1d372a feat(a11y): text ranges on every label`
   - `catalog-c-settings-launch-20260925-132927-3163104/report.txt: +2391.5 ms object:children-changed:remove [application] 'widget-catalog' -> [frame] ''; +2425.0 ms object:state-changed:defunct 1 [frame] ''`
   - `catalog-c-settings-open-20260925-133706-3631049: act 'Down arrow from Touch to Settings' ERR the application exited (101)`
@@ -147,7 +147,7 @@ A rich tooltip opened by keyboard focus is never spoken while it shows; its text
   - `pass1 catalog-c-overlays-tooltips 'Escape closes the rich tooltip': +143.6 ms object:property-change:accessible-description [push button] 'Hover or hold — level 1' text='Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.' / +152.9 ms ORCA SAYS: 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
   - `pass2 catalog-c-overlays-tooltips 'focus Hover or hold — level 1 and stay (rich tooltip)': +123.6 ms ORCA SAYS: 'Hover or hold — level 1 push button.' / +567.9 ms add [tool tip] / +2575.0 ms accessible-role [dialog] / no description change`
   - `pass1 tabwalk-widget-catalog-overlays Tab 17: +71.6 ms object:property-change:accessible-description [push button] 'Hover or hold — level 2' text='Level 2 of the cascade. Hover the [final link](:tip-c) for one more.' / +72.7 ms object:state-changed:focused 1 [push button] 'Hover or hold — level 3' / +119.1 ms ORCA SAYS (CUT): 'Level 2 of the cascade. Hover the [final link](:tip-c) for one more.' / +413.1 ms ORCA SAYS: 'Hover or hold — level 3 push button.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tooltip/rich.rs:186-196, 255-262, 559-561; crates/teksilo-core/src/widget\_tree/accessibility\_description\_impl.rs:335-339 (rule 2 hold-back); docs/tooltips.md:563-572
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/tooltip/rich.rs:186-196, 255-262, 559-561; crates/teksilo-core/src/widget\_tree/accessibility\_description\_impl.rs:335-339 (rule 2 hold-back); docs/tooltips.md:563-572
 - **Evidence (`261a218f`):**
   - `act 'focus Hover or hold — level 1 and stay': +558.7 ms object:children-changed:add [frame] '' -> [tool tip] 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
   - `  +2565.9 ms object:property-change:accessible-role [dialog] 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
@@ -183,12 +183,12 @@ Rich tooltip text reaches the reader with its raw link markup ('\[next link\](:t
   - `pass2 catalog-c-overlays-tooltips 'Escape closes the rich tooltip': +171.6 ms ORCA SAYS: 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
   - `pass1 catalog-c-tooltip-tab-away 'wait 1 s on Hover or hold — level 2 (tooltip up, not sticky), Tab': +1061.7 ms ORCA SAYS: 'Level 2 of the cascade. Hover the [final link](:tip-c) for one more. dialog Each nested tooltip parents its overlay to the previous one (OverlayLayer::InTree).'`
   - `pass1 tabwalk-widget-catalog-overlays Tab 17: +119.1 ms ORCA SAYS (CUT): 'Level 2 of the cascade. Hover the [final link](:tip-c) for one more.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tooltip/rich.rs:559-561
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/tooltip/rich.rs:559-561
 - **Evidence (`261a218f`):**
   - `+558.7 ms object:children-changed:add [frame] '' -> [tool tip] 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
   - `+144.1 ms ORCA SAYS: 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
   - `overlays-tabwalk Tab 17: ORCA SAYS 'Level 2 of the cascade. Hover the [final link](:tip-c) for one more.'`
-  - `crates/teksilo-widgets/src/tooltip/rich.rs:559-561: if let Some(content) = self.content.as_ref() { builder.set_name(content.text.resolve_now()); }`
+  - `crates/teksilo-widgets-base/src/tooltip/rich.rs:559-561: if let Some(content) = self.content.as_ref() { builder.set_name(content.text.resolve_now()); }`
   - `catalog-c-overlays-tooltips-20260925-133201-3303311: Escape act ORCA SAYS: 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
   - `catalog-c-overlays-tabwalk-20260925-133734-3659642 Tab 18: ORCA SAYS 'Level 2 of the cascade. Hover the [final link](:ti…'`
 - **Reproduced:** 3 of 3 tooltips runs, every tab walk through the rich column; deterministic
@@ -214,12 +214,12 @@ Composite tooltips are named 'Tooltip', so every composite trigger's description
   - `pass2 catalog-c-overlays-tooltips 'Tab into the sticky composite tooltip': +124.8 ms ORCA SAYS: 'Tooltip dialog Treasury report This quarter: +423 coins.'`
   - `pass1 tabwalk-widget-catalog-overlays Tab 6: +140.4 ms ORCA SAYS: 'Theme combo box.' / +140.4 ms ORCA SAYS: 'Tooltip.'`
   - `pass1 catalog-c-settings-launch tree-launch.txt: [combo box] 'Theme' desc='Tooltip' {focusable}`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tooltip/composite.rs:431-438; docs/tooltips.md:625
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/tooltip/composite.rs:431-438; docs/tooltips.md:625
 - **Evidence (`261a218f`):**
   - `launch tree: [push button] 'Province info' desc='Tooltip' {focusable} / [push button] 'Tabbed details' desc='Tooltip' / [push button] 'With internal Button' desc='Tooltip' / [combo box] 'Theme' desc='Tooltip'`
   - `act 'focus Province info and stay': +789.3 ms ORCA SAYS: 'Province info push button.' / +789.3 ms ORCA SAYS: 'Tooltip.' / +1046.9 ms object:children-changed:add [frame] '' -> [tool tip] 'Tooltip'`
   - `act 'Tab into the sticky composite tooltip': +87.1 ms ORCA SAYS: 'Tooltip dialog Treasury report This quarter: +423 coins.'`
-  - `crates/teksilo-widgets/src/tooltip/composite.rs:431-438: .unwrap_or_else(|| teksilo_i18n::tr_widget!(a11y_tooltip_name()).resolve_now())`
+  - `crates/teksilo-widgets-base/src/tooltip/composite.rs:431-438: .unwrap_or_else(|| teksilo_i18n::tr_widget!(a11y_tooltip_name()).resolve_now())`
   - `tree-launch.txt: [combo box] 'Theme' desc='Tooltip'; [push button] 'Province info' desc='Tooltip'; 'Tabbed details' desc='Tooltip'; 'With internal Button' desc='Tooltip'`
   - `catalog-c-overlays-tooltips-20260925-132947-3179986: +157.0 ms ORCA SAYS: 'Province info push button.' / 'Tooltip.' / +764.6 ms add [tool tip] 'Tooltip'`
 - **Reproduced:** 3 of 3 tooltips runs and every tab walk; deterministic
@@ -245,7 +245,7 @@ Opening the 'Tabbed details' composite tooltip moves Orca's locus of focus to a 
   - `pass2 catalog-c-overlays-tooltips same act: +779.1 ms object:selection-changed [page tab list] '' / +973.9 ms ORCA SAYS: 'Stats page tab.'`
   - `pass1 verify-catalog-c-bounce-cold 'cold: focus Province info, wait 1.5 s (tooltip up), Tab': +1761.4 ms object:selection-changed [page tab list] '' / +1809.5 ms ORCA SAYS: 'Stats page tab.'`
   - `accesskit_atspi_common-0.21.0/src/adapter.rs:79-81: if let Some(true) = node.is_selected() { self.enqueue_selection_changed_if_needed(node); }`
-- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/adapter.rs:79-81; /usr/lib/python3/dist-packages/orca/scripts/default.py:1540-1602; crates/teksilo-widgets/src/tab\_widget (selected tab published inside an unfocused transient overlay)
+- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/adapter.rs:79-81; /usr/lib/python3/dist-packages/orca/scripts/default.py:1540-1602; crates/teksilo-widgets-containers/src/tab\_widget (selected tab published inside an unfocused transient overlay)
 - **Evidence (`261a218f`):**
   - `+1394.9 ms object:selection-changed [page tab list] ''`
   - `+1451.0 ms ORCA SAYS: 'Stats page tab.'`
@@ -275,14 +275,14 @@ A popover with no focusable content takes focus on an unnamed, role-less wrapper
   - `pass1 catalog-c-overlays-dialogs 'Space on Anchor (popover)': +58.7 ms object:children-changed:add [panel] '' -> [dialog] 'Anchor' / +60.0 ms object:state-changed:focused 1 [dialog] 'Anchor' / +107.0 ms ORCA SAYS: 'Anchor dialog Popover content Click outside to dismiss.'`
   - `pass2 catalog-c-overlays-dialogs 'Space on Anchor (popover)': +59.2 ms object:state-changed:focused 1 [dialog] 'Anchor' / +115.8 ms ORCA SAYS: 'Anchor dialog Popover content Click outside to dismiss.'`
   - `pass1 verify-catalog-c-popover 'Space on Anchor again': +50.1 ms object:state-changed:focused 1 [dialog] 'Anchor' / +94.5 ms ORCA SAYS: 'Anchor dialog Popover content Click outside to dismiss.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/popover\_widget.rs:641-657
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/popover\_widget.rs:641-657
 - **Evidence (`261a218f`):**
   - `+64.5 ms object:children-changed:add [panel] '' -> [unknown] ''`
   - `+65.7 ms object:state-changed:focused 1 [unknown] ''`
   - `orca-debug.out 13:13:13.664324 - FOCUS MANAGER: Changing locus of focus from [push button: 'Anchor'] to [unknown]. Notify: True`
   - `orca-debug.out 13:13:13.705399 - SPEECH GENERATOR: Results for [unknown] are pauses only`
   - `tree: [unknown] '' {focusable,focused} > [dialog] '' > [label] 'Popover content' / [label] 'Click outside to dismiss.'`
-  - `crates/teksilo-widgets/src/popover_widget.rs:683-684 (let focus_id = content_id;) and 569-651 (PopoverBody, no accessibility())`
+  - `crates/teksilo-widgets-controls/src/popover_widget.rs:683-684 (let focus_id = content_id;) and 569-651 (PopoverBody, no accessibility())`
   - `catalog-c-overlays-dialogs-20260925-133059-3247045: +79.8 ms object:children-changed:add [panel] '' -> [unknown] '' / +81.3 ms object:state-changed:focused 1 [unknown] '' (no ORCA SAYS)`
   - `orca-debug.out 13:31:10.156759 - SPEECH GENERATOR: Results for [unknown] are pauses only`
   - `tree-Space-on-Anchor--popover-.txt: [unknown] '' {focusable,focused} > [dialog] '' > [label] 'Popover content' / [label] 'Click outside to dismiss.'`
@@ -315,7 +315,7 @@ Tab inside an open popover with no focusable content closes it and throws focus 
   - `pass1 verify-catalog-c-popover 'Escape at once': +193.7 ms object:state-changed:focused 1 [push button] 'Anchor' / +287.9 ms ORCA SAYS: 'Teksilo — Widget Catalog' / +287.9 ms ORCA SAYS: 'Anchor push button.'`
   - `pass2 verify-catalog-c-popover 'Escape at once': +217.2 ms object:state-changed:focused 1 [push button] 'Anchor' / +315.4 ms ORCA SAYS: 'Teksilo — Widget Catalog' / +315.4 ms ORCA SAYS: 'Anchor push button.'`
   - `tiebreak verify-catalog-c-popover 'Escape at once': +130.7 ms object:state-changed:focused 1 [push button] 'Anchor' / +250.1 ms ORCA SAYS: 'Teksilo — Widget Catalog' / +250.2 ms ORCA SAYS: 'Anchor push button.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/popover\_widget.rs:650-658; crates/teksilo-core/src/widget\_tree/focus\_impl.rs:967-975 (the edge fallback, no longer reached from an open popover)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/popover\_widget.rs:650-658; crates/teksilo-core/src/widget\_tree/focus\_impl.rs:967-975 (the edge fallback, no longer reached from an open popover)
 - **Evidence (`261a218f`):**
   - `+30.7 ms object:children-changed:remove [panel] '' -> [unknown] ''`
   - `+31.2 ms object:state-changed:focused 1 [push button] 'Menu'`
@@ -346,13 +346,13 @@ The snackbar announces the generic word 'Snackbar', never its message
 - **Evidence (`c198e4d1`):**
   - `pass1 catalog-c-overlays-notices 'Space on Show snackbar (first time)': +55.1 ms object:announcement [notification] 'Snackbar' text='Snackbar' / +66.8 ms ORCA SAYS: 'Snackbar' / FAIL the bus carries an announcement of 'File saved successfully'`
   - `pass2 catalog-c-overlays-notices same act: +65.4 ms object:announcement [notification] 'Snackbar' text='Snackbar' / +71.5 ms ORCA SAYS: 'Snackbar'`
-- **Where (`c198e4d1`):** examples/widget\_catalog/src/tabs/overlays.rs:384-397; crates/teksilo-widgets/src/snackbar.rs:236-241
+- **Where (`c198e4d1`):** examples/widget\_catalog/src/tabs/overlays.rs:384-397; crates/teksilo-widgets-dialogs/src/snackbar.rs:236-241
 - **Evidence (`261a218f`):**
   - `+325.8 ms object:announcement [notification] 'Snackbar' text='Snackbar'`
   - `+375.5 ms ORCA SAYS: 'Snackbar'`
   - `FAIL the bus carries an announcement of 'File saved successfully'`
   - `examples/widget_catalog/src/tabs/overlays.rs:387-397 (Snackbar::new(...).content(...).trigger(...).auto_dismiss_after(...), no .announcement)`
-  - `crates/teksilo-widgets/src/snackbar.rs:236-241 (unwrap_or_else(|| tr_widget!(a11y_snackbar_name())))`
+  - `crates/teksilo-widgets-dialogs/src/snackbar.rs:236-241 (unwrap_or_else(|| tr_widget!(a11y_snackbar_name())))`
   - `catalog-c-overlays-notices-20260925-132928-3163533: +78.7 ms object:announcement [notification] 'Snackbar' text='Snackbar' / +87.5 ms ORCA SAYS: 'Snackbar'`
 - **Reproduced:** 5 of 5 notices runs; deterministic
 - **Verification:** confirmed. Reproduced: 3 of 3 overlays-notices runs + 3 of 3 verify-catalog-c-notices (outer-trigger show); deterministic
@@ -376,13 +376,13 @@ Every snackbar after the first is announced from a defunct node and dropped by O
   - `pass1 catalog-c-overlays-notices 'Space on Show snackbar (second time)': +86.5 ms object:announcement [notification] 'Snackbar' text='Snackbar' / +100.9 ms ORCA SAYS: 'Snackbar' (no defunct observation)`
   - `pass2 catalog-c-overlays-notices 'Space on Show snackbar (second time)': +78.2 ms object:announcement [notification] 'Snackbar' / +89.9 ms ORCA SAYS: 'Snackbar'`
   - `pass1 and pass2 catalog-c-overlays-notices orca-debug.out: 0 lines 'Ignoring defunct object: [notification', 3 lines SPEECH OUTPUT: 'Snackbar'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/snackbar.rs:64-92, 408-418; crates/teksilo-core/src/accessibility/adapter\_ids.rs (a node that comes back gets a new platform id)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/snackbar.rs:64-92, 408-418; crates/teksilo-core/src/accessibility/adapter\_ids.rs (a node that comes back gets a new platform id)
 - **Evidence (`261a218f`):**
   - `act 'Space on Show snackbar (second time)': +75.5 ms object:announcement [notification] 'Snackbar' text='Snackbar'`
   - `observed 'Snackbar' came from a node the bus had already been told was defunct, which Orca drops; path /org/a11y/atspi/accessible/0/79228451076681882632059879424`
   - `orca-debug.out 13:14:38.198462 EVENT MANAGER: Ignoring defunct object: [notification: 'Snackbar']`
   - `first show's end: +3250.4 ms object:state-changed:defunct 1 [notification] 'Snackbar'`
-  - `crates/teksilo-widgets/src/snackbar.rs:395-406 (content_id created once in build) and 63-92 (present_snackbar re-activates the same content_id)`
+  - `crates/teksilo-widgets-dialogs/src/snackbar.rs:395-406 (content_id created once in build) and 63-92 (present_snackbar re-activates the same content_id)`
   - `catalog-c-overlays-notices-20260925-132928-3163533 act 'Space on Show snackbar (second time)': +60.7 ms object:announcement [notification] 'Snackbar' path /org/a11y/atspi/accessible/0/79228451076681882632059879424 / orca 13:29:44.903996 EVENT MANAGER: Ignoring defunct object: [notification: 'Snackbar']`
   - `first show: +3064.2 ms object:state-changed:defunct 1 [notification] 'Snackbar'`
 - **Reproduced:** 5 of 5 runs (3 by Space in this session, 2 earlier by AT-SPI click); deterministic
@@ -408,12 +408,12 @@ Snackbar with a custom Button trigger: a screen reader's activation of the focus
   - `pass2 catalog-c-overlays-notices 'AT-SPI click on the focused Show snackbar': +70.9 ms object:announcement [notification] 'Snackbar' / +79.7 ms ORCA SAYS: 'Snackbar'`
   - `pass1 verify-catalog-c-notices 'AT-SPI click on the outer trigger node File saved successfully': COULD NOT RUN: RunError: no node matches {'cmd': 'action', 'action': 'click', 'role': 'push button', 'name': 'File saved successfully'}`
   - `pass1 catalog-c-overlays-notices tree-launch.txt: [push button] 'Show snackbar' {focusable} (no parent push button)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/overlay\_trigger.rs:257, 277-285, 334-340; crates/teksilo-widgets/src/snackbar.rs:446-451
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/overlay\_trigger.rs:257, 277-285, 334-340; crates/teksilo-widgets-dialogs/src/snackbar.rs:446-451
 - **Evidence (`261a218f`):**
   - `act 'AT-SPI click on the focused Show snackbar': == harness:action click [push button] 'Show snackbar' / FAIL some announcement reaches the bus: no object:announcement in the act`
   - `launch tree: [push button] 'File saved successfully' (states enabled, sensitive, no focusable; actions click) > [push button] 'Show snackbar' {focusable}`
   - `earlier run: AT-SPI click on [push button] 'File saved successfully' -> +67.5 ms object:announcement [notification] 'Snackbar'`
-  - `crates/teksilo-widgets/src/button.rs:454-464 (Click -> act_access -> Handled); crates/teksilo-widgets/src/snackbar.rs:475-500 (on_access_activate on the OverlayTrigger's own node, .name(label))`
+  - `crates/teksilo-widgets-controls/src/button.rs:454-464 (Click -> act_access -> Handled); crates/teksilo-widgets-dialogs/src/snackbar.rs:475-500 (on_access_activate on the OverlayTrigger's own node, .name(label))`
   - `verify-catalog-c-notices-20260925-133807-3691376: 'AT-SPI click on the focused inner Show snackbar button': no announcement / 'AT-SPI click on the outer trigger node': +69.1 ms object:announcement [notification] 'Snackbar' / +78.8 ms ORCA SAYS: 'Snackbar'`
   - `tree-launch.txt: [push button] 'File saved successfully' > [push button] 'Show snackbar' {focusable}`
 - **Reproduced:** 5 of 5 runs; deterministic
@@ -437,11 +437,11 @@ A toast's body is never announced, only its title
 - **Evidence (`c198e4d1`):**
   - `pass1 catalog-c-overlays-notices 'Space on toast trigger Warning': +93.2 ms object:announcement [status bar] 'Warning' text='Warning' / +102.7 ms ORCA SAYS: 'Warning' / FAIL Orca says 'Take a look when you have a moment.'`
   - `pass2 catalog-c-overlays-notices 'Space on toast trigger Error': +91.8 ms object:announcement [notification] 'Build failed' text='Build failed' / +116.0 ms ORCA SAYS: 'Build failed' / FAIL Orca says 'Three errors, two warnings.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast/surface.rs:648-667
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/surface.rs:648-667
 - **Evidence (`261a218f`):**
   - `+185.1 ms object:announcement [status bar] 'Warning' text='Warning' / +325.6 ms ORCA SAYS: 'Warning' / FAIL Orca says 'Take a look when you have a moment.'`
   - `+449.0 ms object:announcement [notification] 'Build failed' text='Build failed' / FAIL Orca says 'Three errors, two warnings.'`
-  - `crates/teksilo-widgets/src/toast/surface.rs:426-446 (set_name(title); set_description(body))`
+  - `crates/teksilo-widgets-dialogs/src/toast/surface.rs:426-446 (set_name(title); set_description(body))`
   - `catalog-c-overlays-notices-20260925-132928-3163533: +92.8 ms object:announcement [status bar] 'Warning' text='Warning' / +104.4 ms ORCA SAYS: 'Warning' (body unheard); +99.8 ms object:announcement [notification] 'Build failed' / +118.4 ms ORCA SAYS: 'Build failed'`
 - **Reproduced:** 5 of 5 notices runs; deterministic
 - **Verification:** confirmed. Reproduced: 3 of 3 overlays-notices runs; deterministic
@@ -464,12 +464,12 @@ Showing a toast re-announces every toast already on screen
 - **Evidence (`c198e4d1`):**
   - `pass1 catalog-c-overlays-notices 'Space on toast trigger Success': +67.5 ms object:announcement [status bar] 'Saved' text='Saved' / +83.4 ms ORCA SAYS: 'Saved' / pass no toast already on screen is announced again`
   - `pass2 catalog-c-overlays-notices 'Space on toast trigger Error': +91.8 ms object:announcement [notification] 'Build failed' / +3094.1 ms object:children-changed:remove [frame] 'Teksilo — Widget Catalog' -> [status bar] 'Warning' (expiry, no new announcement) / pass no toast already on screen is announced again`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast/host.rs:283-310, 487
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/host.rs:283-310, 487
 - **Evidence (`261a218f`):**
   - `act 'Space on toast trigger Success': +244.2 ms object:announcement [status bar] 'Info notice' text='Info notice' / +262.8 ms object:announcement [status bar] 'Saved' text='Saved' / +370.3 ms ORCA SAYS: 'Info notice' / +393.1 ms ORCA SAYS: 'Saved'`
   - `announcement source paths: first 'Info notice' from .../79228451224255835221736292352, re-announcement from .../237684776252784510408824193024 (a new node)`
   - `act 'Error' (run 131038): ann=['Warning', 'Build failed'] said=['Warning', 'Build failed']`
-  - `crates/teksilo-widgets/src/toast/host.rs:252-256 (registry.version_signal() bound at BindingLevel::Rebuild)`
+  - `crates/teksilo-widgets-dialogs/src/toast/host.rs:252-256 (registry.version_signal() bound at BindingLevel::Rebuild)`
   - `catalog-c-overlays-notices-20260925-132928-3163533 'Space on toast trigger Success': +63.7 ms object:announcement [status bar] 'Info notice' / +65.9 ms object:announcement [status bar] 'Saved' / +66.8 ms remove [status bar] 'Info notice' / ORCA SAYS 'Info notice', 'Saved'`
   - `same run, between acts at 13:30:54.568: object:announcement [status bar] 'Working…'; focused 1 [status bar] 'Working…' (new node); defunct 1 [status bar] 'Working…' (old); Orca 13:30:54.402085 re-speaks 'Working…'`
 - **Reproduced:** 'Success' re-announcing 'Info notice': 5 of 5 notices runs; some other re-announcement in 5 of 5
@@ -498,12 +498,12 @@ The notification bell is destroyed and rebuilt on every toast: focus is re-fired
   - `judge remeasure-catalog-c-1-log-toast 'a toast arrives (AT-SPI click on Success) while the log is open and focus is on 'Clear all'': +281.2 ms object:announcement [status bar] 'Saved' text='Saved' / +291.9 ms object:children-changed:add [panel] '' -> [label] '2' / +294.0 ms object:children-changed:add [list] 'Notifications' -> [panel] '' / +315.3 ms ORCA SAYS: 'Saved' / pass focus does not move / pass none of ['Notifications', 'Clear all'] goes defunct`
   - `tiebreak remeasure-catalog-c-1-log-toast 'a toast arrives (AT-SPI click on Success) while the log is open and focus is on 'Clear all'': +68.8 ms object:announcement [status bar] 'Saved' text='Saved' / +70.6 ms object:children-changed:add [list] 'Notifications' -> [panel] '' / +72.7 ms object:children-changed:add [panel] '' -> [label] '2' / +73.3 ms object:property-change:accessible-parent [unknown] 'Info notice' -> [panel] '' / +83.1 ms ORCA SAYS: 'Saved' / pass focus does not move / pass none of ['Notifications', 'Clear all'] goes defunct`
   - `tiebreak remeasure-catalog-c-1-log-toast tree after the toast: [dialog] 'Notifications' {active} > [list] 'Notifications' > [push button] 'Clear all' {focusable,focused}, [panel] '' > [label] 'Today', [unknown] 'Saved' desc='Saved', [unknown] 'Info notice' desc='Info notice'; [label] '2' beside the bell`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/notification/center\_button.rs:230-241, 369-392
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/notification/center\_button.rs:230-241, 369-392
 - **Evidence (`261a218f`):**
   - `run 125949: +86.5 ms object:announcement [status bar] 'Working…' / +89.0 ms object:announcement [status bar] 'Info notice' / +90.8 ms object:state-changed:focused 1 [push button] 'Notifications' / +91.1 ms object:state-changed:defunct 1 [push button] 'Notifications' / +104.6 ms ORCA SAYS (CUT): 'Working…' / +109.4 ms ORCA SAYS (CUT): 'Info notice' / +208.6 ms ORCA SAYS: 'Notifications push button.'`
   - `run 132036 (log open, focus on 'Clear all'): +91.7 ms object:state-changed:focused 1 [push button] 'Notifications' / +92.0 ms object:state-changed:defunct 1 [dialog] '' / +92.1 ms object:state-changed:defunct 1 [push button] 'Notifications' / +104.4 ms ORCA SAYS (CUT): 'Info notice' / +183.0 ms ORCA SAYS: 'Notifications push button.'`
   - `every toast act: object:state-changed:defunct 1 [push button] 'Notifications'`
-  - `crates/teksilo-widgets/src/notification/center_button.rs:248-252 (archive.version_signal().bind_to(..., BindingLevel::Rebuild))`
+  - `crates/teksilo-widgets-dialogs/src/notification/center_button.rs:248-252 (archive.version_signal().bind_to(..., BindingLevel::Rebuild))`
   - `verify-catalog-c-notices-20260925-133807-3691376: +63.3 ms object:announcement [status bar] 'Info notice' / +65.2 ms focused 1 [push button] 'Notifications' (new path …/237684704052228205909639168000) / +65.5 ms defunct [push button] 'Notifications' (old …/79228379042146274796260818944) / +74.5 ms ORCA SAYS (CUT): 'Info notice' / +132.1 ms ORCA SAYS: 'Notifications push button.'`
   - `catalog-c-overlays-notices-20260925-132928-3163533: +175.3 ms remove [panel] '' -> [dialog] '' / +175.4 ms focused 1 [push button] 'Notifications' / +175.5 ms focused 0 [push button] 'Clear all'`
 - **Reproduced:** Bell replaced on every toast: 5 of 5 runs. Announcement cut with focus on the bell: 3 of 3 runs where focus was on it (125949, 122002 earlier, 132036)
@@ -528,11 +528,11 @@ The bell never tells a reader how many notifications are unread
   - `pass1 catalog-c-overlays-notices 'focus the Notifications bell': +97.9 ms ORCA SAYS: 'Notifications push button.' / FAIL Orca says '5'`
   - `pass2 catalog-c-overlays-notices same act: +119.0 ms ORCA SAYS: 'Notifications push button.'`
   - `pass1 catalog-c-overlays-notices tree-Space-on-toast-trigger--Loading-.txt: [push button] 'Notifications' desc='Notifications' {focusable} / [label] '5'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/notification/center\_button.rs:14-21, 286-304, 369-420
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/notification/center\_button.rs:14-21, 286-304, 369-420
 - **Evidence (`261a218f`):**
   - `+99.5 ms ORCA SAYS: 'Notifications push button.' / FAIL Orca says '5'`
   - `tree: [push button] 'Notifications' desc='Notifications' {focusable} ... [label] '5' (sibling, not a child)`
-  - `crates/teksilo-widgets/src/notification/center_button.rs:14-21 ('The badge count is not separately announced')`
+  - `crates/teksilo-widgets-dialogs/src/notification/center_button.rs:14-21 ('The badge count is not separately announced')`
   - `tree-Space-on-toast-trigger--Loading-.txt: [push button] 'Notifications' desc='Notifications' {focusable} / [label] '5'`
 - **Reproduced:** 5 of 5 notices runs; deterministic
 - **Verification:** confirmed. Reproduced: 3 of 3 overlays-notices runs; deterministic
@@ -556,12 +556,12 @@ Notification log: an unnamed dialog whose 'list' holds its toolbar buttons and r
   - `pass1 catalog-c-overlays-notices 'Space on the Notifications bell': +61.5 ms object:children-changed:add [panel] '' -> [dialog] 'Notifications' / +170.4 ms ORCA SAYS: 'Notifications dialog Today Show errors (no longer available)' / 'Notifications.' / 'list.' / 'Mark all read push button.' / FAIL no node with the role 'unknown' under 'Notifications' in the tree: [unknown] 'Working…' desc='Working…', [unknown] 'Build failed' desc='Three errors, two warnings.'`
   - `pass1 catalog-c-overlays-notices tree-Space-on-the-Notifications-bell.txt: [dialog] 'Notifications' {active} > [list] 'Notifications' > [push button] 'Mark all read' / [push button] 'Clear all' / [panel] '' > [label] 'Today' / [unknown] 'Working…' …`
   - `pass2 catalog-c-overlays-notices 'Tab from the log's last control': +30.6 ms object:children-changed:remove [panel] '' -> [dialog] 'Notifications' / +31.2 ms object:state-changed:focused 1 [status bar] 'Working…' / +104.8 ms ORCA SAYS: 'Working… statusbar.' / FAIL focus stays inside the log`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/notification/log.rs:586-589, 268-300; crates/teksilo-widgets/src/popover\_widget.rs:641-649 (the surface named by its trigger)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/notification/log.rs:586-589, 268-300; crates/teksilo-widgets-controls/src/popover\_widget.rs:641-649 (the surface named by its trigger)
 - **Evidence (`261a218f`):**
   - `+189.0 ms ORCA SAYS: 'dialog Today Show errors (no longer available)' / 'Notifications.' / 'list.' / 'Mark all read push button.'`
   - `tree: [dialog] '' {active} > [list] 'Notifications' > [push button] 'Mark all read' {focusable,focused} / [push button] 'Clear all' / [panel] '' > [label] 'Today' / [unknown] 'Build failed' desc='Three errors, two warnings.' / [unknown] 'Warning' desc='Take a look when you have a moment.'`
   - `act 'Tab from the log's last control': +46.1 ms object:state-changed:focused 1 [status bar] 'Working…' / +47.9 ms object:state-changed:defunct 1 [dialog] '' / +119.6 ms ORCA SAYS: 'Working… statusbar.'`
-  - `crates/teksilo-widgets/src/notification/log.rs:556-557 (Role::List on the root that also holds the toolbar); center_button.rs builds the PopoverIconButton with no surface name`
+  - `crates/teksilo-widgets-dialogs/src/notification/log.rs:556-557 (Role::List on the root that also holds the toolbar); center_button.rs builds the PopoverIconButton with no surface name`
   - `catalog-c-overlays-notices-20260925-133537-3552653 tree: [dialog] '' {active} > [list] 'Notifications' > [push button] 'Mark all read' / [push button] 'Clear all' / [panel] '' > [label] 'Today' / [unknown] 'Working…' desc='Working…' / [unknown] 'Build failed' desc='Three errors, two warnings.'`
   - `catalog-c-overlays-notices-20260925-132928-3163533 'Tab from the log's last control': +33.6 ms remove [panel] '' -> [dialog] '' / +34.0 ms focused 1 [status bar] 'Working…' / ORCA SAYS: 'Working… statusbar.'`
 - **Reproduced:** Unnamed dialog and unknown entries: 5 of 5 runs. Tab leaving and closing the log: 3 of 3 runs (131038, 131420, 132036)
@@ -586,7 +586,7 @@ Escape on a focused toast drops focus to the window itself ('frame.')
   - `pass1 verify-catalog-c-notices 'Escape on the focused toast': +60.5 ms object:children-changed:remove [frame] 'Teksilo — Widget Catalog' -> [status bar] 'Working…' / +60.6 ms object:state-changed:focused 1 [status bar] 'Info notice' / +123.7 ms ORCA SAYS: 'Info notice statusbar.'`
   - `pass2 catalog-c-overlays-notices 'Escape on the toast that took focus': +37.3 ms object:state-changed:focused 1 [status bar] 'Info notice' / +72.1 ms ORCA SAYS: 'Info notice statusbar.'`
   - `judge remeasure-catalog-c-1-last-toast 'Escape on the focused toast, the only one on screen': +119.8 ms object:state-changed:focused 1 [frame] 'Teksilo — Widget Catalog' / +120.2 ms object:state-changed:defunct 1 [status bar] 'Working…' / +342.7 ms ORCA SAYS: 'Teksilo — Widget Catalog frame.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toast/surface.rs:592-608; crates/teksilo-core/src/widget\_tree/layout\_impl.rs:421-433
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/toast/surface.rs:592-608; crates/teksilo-core/src/widget\_tree/layout\_impl.rs:421-433
 - **Evidence (`261a218f`):**
   - `run 131038: +27.1 ms object:state-changed:focused 1 [frame] '' / +27.1 ms object:state-changed:focused 0 [push button] 'Clear' / +76.7 ms ORCA SAYS: 'frame.'`
   - `run 131420: +30.6 ms object:state-changed:focused 1 [frame] '' / +30.7 ms object:state-changed:defunct 1 [push button] 'Clear' / +30.8 ms object:state-changed:defunct 1 [status bar] 'Working…' / +72.0 ms ORCA SAYS: 'frame.'`
@@ -613,11 +613,11 @@ Accordion content sits inside the Accordion's own button node, so a MessageBox's
   - `pass1 catalog-c-overlays-dialogs 'Shift+Tab to Show details': +86.7 ms ORCA SAYS: 'Show details push button.' / FAIL Orca says 'collapsed'`
   - `pass1 catalog-c-overlays-dialogs 'Space on Show details': +139.1 ms object:children-changed:add [panel] '' -> [label] 'This is a Dialog (presented via MessageBox::information).' (no ORCA SAYS) / FAIL the details are not inside the button: [alert] 'Dialog example' > [push button] 'Show details' > [landmark] 'Show details' > [panel] '' > [label] 'This is a Dialog (presented via MessageBox::information).'`
   - `pass2 catalog-c-overlays-dialogs 'Space on Show details': +90.8 ms object:children-changed:add [panel] '' -> [label] 'This is a Dialog (presented via MessageBox::information).' / FAIL Orca says 'expanded'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/accordion.rs:667-682
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/accordion.rs:667-682
 - **Evidence (`261a218f`):**
   - `FAIL the details are not inside the button: [alert] 'Dialog example' > [push button] 'Show details' > [landmark] 'Show details' > [panel] '' > [label] 'This is a Dialog (presented via MessageBox::information).'`
   - `act 'Space on Show details': +82.0 ms object:children-changed:add [panel] '' -> [label] 'This is a Dialog (presented via MessageBox::information).' (no Orca speech in the act)`
-  - `crates/teksilo-widgets/src/accordion.rs:668-682 (Role::Button + set_expanded + push_controlled on the root; children() returns header and body); crates/teksilo-widgets/src/message_box.rs:937-952 (detailed text in an Accordion)`
+  - `crates/teksilo-widgets-base/src/accordion.rs:668-682 (Role::Button + set_expanded + push_controlled on the root; children() returns header and body); crates/teksilo-widgets-dialogs/src/message_box.rs:937-952 (detailed text in an Accordion)`
   - `catalog-c-overlays-dialogs-20260925-133059-3247045 'Space on Show details': +104.5 ms object:children-changed:add [panel] '' -> [label] 'This is a Dialog (presented via MessageBox::information).' (no ORCA SAYS) / FAIL the details are not inside the button`
 - **Reproduced:** 4 of 4 overlays-dialogs runs; deterministic
 - **Verification:** confirmed. Reproduced: 3 of 3 overlays-dialogs runs; deterministic
@@ -707,7 +707,7 @@ Expanding or collapsing a tree row destroys the focused row and re-creates it
   - `pass2 catalog-c-data-views 'Left then Left (to the parent, then collapse)': +215.2 ms ORCA SAYS (CUT): 'Documents.' / +368.1 ms ORCA SAYS: 'Documents.'`
   - `pass1 catalog-c-data-views 'Down in the TreeView': +74.7 ms object:state-changed:defunct 1 [tree item] 'Documents' (6 nodes defunct on a plain Down)`
   - `judge remeasure-catalog-c-2-treetable-grid 'Right on the row': +81.1 ms object:state-changed:focused 1 [table cell] '' / +84.1 ms object:state-changed:focused 0 [table cell] '' / +93.1 ms object:state-changed:defunct 1 [table cell] '' (30 nodes defunct)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tree\_view/body\_pane.rs:143-149 (the pane rebuilds on its version signal); crates/teksilo-widgets/src/tree\_table\_view/body\_pane.rs:202; crates/teksilo-widgets/src/tree\_table\_view.rs
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/tree\_view/body\_pane.rs:143-149 (the pane rebuilds on its version signal); crates/teksilo-widgets-collections/src/tree\_table\_view/body\_pane.rs:202; crates/teksilo-widgets-collections/src/tree\_table\_view.rs
 - **Evidence (`261a218f`):**
   - `+74.1 ms object:state-changed:focused 1 [tree item] 'Documents' / +74.2 ms object:state-changed:focused 0 [tree item] 'Documents'`
   - `FAIL no object:state-changed:defunct event from [tree item] '*' / orca-debug.out 13:09:09.618033 EVENT MANAGER: Ignoring defunct object: [tree item: 'Documents']`
@@ -736,14 +736,14 @@ StandardListItem and StandardTreeItem have no role: 'unknown' nodes everywhere t
   - `pass1 catalog-c-data-views tree-Right--expand-Documents-.txt: [list item] 'Row 1' {selectable} attrs={'posinset': '1', 'setsize': '10'} > [unknown] 'Row 1' attrs={'setsize': '10'}; [unknown] 'First item'; [unknown] 'Root'; [tree item] 'Documents' > [unknown] 'Documents'`
   - `pass1 catalog-c-data-views launch tree audit: unknown-role: [unknown] 'Row 1': a node whose role the adapter could not map`
   - `pass1 and pass2 catalog-c-overlays-notices tree-Space-on-the-Notifications-bell.txt: [unknown] 'Build failed' desc='Three errors, two warnings.' / [unknown] 'Saved' desc='Saved'`
-  - `crates/teksilo-widgets/src/standard_item.rs:916-935 (set_name / set_description, no set_role)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/standard\_item.rs:916-935
+  - `crates/teksilo-widgets-collections/src/standard_item.rs:916-935 (set_name / set_description, no set_role)`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/standard\_item.rs:916-935
 - **Evidence (`261a218f`):**
   - `[list item] 'Row 1' {selectable} attrs={'posinset': '1', 'setsize': '10'} > [unknown] 'Row 1' attrs={'setsize': '10'}`
   - `[unknown] 'First item' / [unknown] 'Second item' / [unknown] 'Root' / [unknown] 'Child A' (standalone section)`
   - `[tree item] 'Documents' > [unknown] 'Documents'`
   - `launch audit: unknown-role: [unknown] 'Row 1': a node whose role the adapter could not map`
-  - `crates/teksilo-widgets/src/standard_item.rs:916-935 (set_name / set_description, no set_role)`
+  - `crates/teksilo-widgets-collections/src/standard_item.rs:916-935 (set_name / set_description, no set_role)`
   - `tree-focus-the-ListView.txt: [list item] 'Row 1' {selectable} attrs={'setsize': '10', 'posinset': '1'} > [unknown] 'Row 1'; [unknown] 'First item' / 'Second item' / 'Root'`
 - **Reproduced:** every tree taken of the Data tab and every open log (8 runs); deterministic
 - **Verification:** confirmed. Reproduced: 2 of 2 data-views trees + 3 of 3 notification-log trees; deterministic
@@ -802,7 +802,7 @@ Tab never leaves the TableView (it walks cells); nothing tells a reader that Ctr
   - `judge remeasure-catalog-c-2-table-exit 'Ctrl+Tab from a cell': +57.1 ms object:state-changed:focused 1 [push button] 'Filter'`
   - `judge remeasure-catalog-c-2-table-exit 'Tab from where Ctrl+Tab landed': +134.2 ms object:state-changed:focused 1 [table cell] '' / +299.5 ms ORCA SAYS: 'Admin.'`
   - `judge remeasure-catalog-c-2-table-exit 'Ctrl+Tab again' (from the Filter button): +198.5 ms object:state-changed:focused 1 [tree table] '' / +332.6 ms ORCA SAYS: 'tree table.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/keyboard.rs:429-460; crates/teksilo-widgets/src/table\_view/column.rs:185-192
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/keyboard.rs:429-460; crates/teksilo-widgets-collections/src/table\_view/column.rs:185-192
 - **Evidence (`261a218f`):**
   - `data-tabwalk: Tab 16 [table cell] '' :: Admin. / Tab 17 :: $45000. / ... / Tab 30 [table cell] '' :: Finn.`
   - `act 'Ctrl+Tab leaves the table': +1643.0 ms object:state-changed:focused 1 [tree table] '' / ORCA SAYS: 'tree table.'`
@@ -828,11 +828,11 @@ Slider value changes from the keyboard are not published until some other event 
 - **Evidence (`c198e4d1`):**
   - `pass1 catalog-c-touch 'Right on the slider': +45.0 ms object:property-change:accessible-value [slider] 'Value' / +65.1 ms ORCA SAYS: '41'`
   - `pass2 catalog-c-touch 'Right on the slider': +39.5 ms object:property-change:accessible-value [slider] 'Value' / +48.1 ms ORCA SAYS: '41'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/slider.rs:342-360 (the value bound at BindingLevel::AccessibilityOnly), 794
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/slider.rs:342-360 (the value bound at BindingLevel::AccessibilityOnly), 794
 - **Evidence (`261a218f`):**
   - `act 'Right on the slider': FAIL the slider's new value reaches the bus: no accessible-value change on a slider in the act / FAIL Orca says '41'`
   - `act 'Tab to the splitter handle': +50.5 ms object:property-change:accessible-value [slider] 'Value' / +60.6 ms object:state-changed:focused 1 [separator] 'Splitter divider' / +72.8 ms ORCA SAYS (CUT): '41'`
-  - `crates/teksilo-widgets/src/slider.rs:786-799 (accessibility reads self.value.get()); grep 'AccessibilityOnly' finds no binding in slider.rs`
+  - `crates/teksilo-widgets-controls/src/slider.rs:786-799 (accessibility reads self.value.get()); grep 'AccessibilityOnly' finds no binding in slider.rs`
   - `catalog-c-touch-20260925-132932-3164675 'Right on the slider': FAIL no accessible-value change on a slider / 'Tab to the splitter handle': +43.8 ms object:property-change:accessible-value [slider] 'Value' / +48.8 ms focused 1 [separator] / +85.5 ms ORCA SAYS (CUT): '41'`
 - **Reproduced:** 4 of 4 runs (3 current touch runs plus 1 earlier with two Right presses, both unpublished)
 - **Verification:** confirmed. Reproduced: 3 of 3 touch runs
@@ -857,7 +857,7 @@ A ListView with no selection model does not expose its keyboard row: arrow keys 
   - `pass1 catalog-c-touch 'Down again': no focus change on the bus in this act`
   - `pass2 catalog-c-touch 'Down in the reorderable list' and 'Down again': no focus change on the bus in this act`
   - `pass1 catalog-c-touch 'Alt+Down: move the current row down (1st move)': +166.4 ms object:state-changed:focused 1 [list item] 'row 2' / +392.3 ms ORCA SAYS: 'row 2.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/list\_view/widget\_impl.rs:438-472, 996-1063; examples/widget\_catalog/src/tabs/touch.rs:112-124
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/list\_view/widget\_impl.rs:438-472, 996-1063; examples/widget\_catalog/src/tabs/touch.rs:112-124
 - **Evidence (`261a218f`):**
   - `act 'Down in the reorderable list': FAIL focus lands on [list item] 'row 1': no focus change on the bus in this act / FAIL Orca says 'row 1': Orca unheard`
   - `act 'Down again': no focus change on the bus in this act`
@@ -887,12 +887,12 @@ ListView keyboard reorder: 'Moved to N of M' is emitted in the same update as th
   - `pass1 catalog-c-touch 'Alt+Down: move it again (2nd move)': +106.9 ms object:state-changed:focused 1 [list item] 'row 2' / +116.1 ms object:announcement [status bar] 'Moved to 4 of 30' / +254.4 ms ORCA SAYS: 'row 2.' / +262.5 ms ORCA SAYS: 'Moved to 4 of 30'`
   - `pass2 catalog-c-touch 'Alt+Down: move the current row down (1st move)': +151.0 ms object:state-changed:focused 1 [list item] 'row 2' / +164.2 ms object:announcement [status bar] 'Moved to 3 of 30' / +476.2 ms ORCA SAYS: 'Moved to 3 of 30'`
   - `pass2 catalog-c-touch 'Alt+Down: move it again (2nd move)': +139.0 ms object:announcement [status bar] 'Moved to 4 of 30' / +292.5 ms ORCA SAYS: 'Moved to 4 of 30'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/list\_view/widget\_impl.rs:237-264; crates/teksilo-core/src/announcer.rs:71-105 (a message waits for an update that leaves focus where it is); crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:346
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/list\_view/widget\_impl.rs:237-264; crates/teksilo-core/src/announcer.rs:71-105 (a message waits for an update that leaves focus where it is); crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:346
 - **Evidence (`261a218f`):**
   - `+148.8 ms object:announcement [status bar] 'Moved to 3 of 30' text='Moved to 3 of 30' / +149.4 ms object:state-changed:focused 1 [list item] 'row 2' / observed 'Moved to 3 of 30' reached the bus 0.5 ms before the act's focus change`
   - `run 131516: ORCA SAYS (CUT): 'Moved to 3 of 30' then 'row 2.'`
   - `2nd move: observed 'Moved to 4 of 30' came from a node the bus had already been told was defunct; path /org/a11y/atspi/accessible/0/18446744073709551616 (K2)`
-  - `crates/teksilo-widgets/src/list_view/widget_impl.rs:240-262 (fi.set(Some(dest)) then ctx.announce(utterance) in one handler)`
+  - `crates/teksilo-widgets-collections/src/list_view/widget_impl.rs:240-262 (fi.set(Some(dest)) then ctx.announce(utterance) in one handler)`
   - `catalog-c-touch-20260925-132932-3164675: 13:29:51.466970 object:announcement 'Moved to 3 of 30' / 13:29:51.483932 focused 1 [list item] 'row 2' / orca 13:29:51.557389 SPEECH OUTPUT 'Moved to 3 of 30' / 13:29:51.687837 NULL SPEECH: stop`
   - `catalog-c-touch-20260925-133151-3296560 1st move: orca 13:32:10.463750 EVENT MANAGER: Ignoring defunct object: [DEAD]`
 - **Reproduced:** announced-before-focus: 6 of 6 moves over 3 runs; the first move's text heard whole in 0 of 3
@@ -946,7 +946,7 @@ The DropTarget offers a reader no way to drop without dragging, and is an unname
   - `pass1 catalog-c-dragdrop 'look for a non-drag route to the DropTarget': FAIL the DropTarget is focusable or offers an action: found [label] 'DropTarget — wraps a Panel; drop a file to see the border highlight' / ancestor [panel] '' states=['enabled', 'sensitive', 'showing', 'visible'] actions=[]`
   - `pass2 catalog-c-dragdrop 'Tab on past the zones': +34.0 ms object:state-changed:focused 1 [push button] 'Menu'`
   - `pass1 catalog-c-dragdrop 'Tab to the second Browse… button': +128.2 ms ORCA SAYS: 'Drop images here panel.' / 'Browse… push button.'`
-- **Where (`c198e4d1`):** examples/widget\_catalog/src/tabs/dragdrop.rs:69-86; crates/teksilo-widgets/src/drop\_target.rs
+- **Where (`c198e4d1`):** examples/widget\_catalog/src/tabs/dragdrop.rs:69-86; crates/teksilo-widgets-controls/src/drop\_target.rs
 - **Evidence (`261a218f`):**
   - `act 'Tab on past the zones': +50.8 ms object:state-changed:focused 1 [push button] 'Menu' / +313.9 ms ORCA SAYS: 'landmark Window title bar'`
   - `FAIL the DropTarget is focusable or offers an action: found [label] 'DropTarget — wraps a Panel; drop a file to see the border highlight' / ancestor [panel] '' states=['enabled', 'sensitive', 'showing', 'visible'] actions=[]`
@@ -975,11 +975,11 @@ Each DropZone's empty live status label emits an empty announcement at launch
   - `pass1 catalog-c-dragdrop 'the launch's announcements': FAIL no empty announcement reached the bus: 15:54:51.048311 object:announcement [label] '' text='' path /org/a11y/atspi/accessible/0/79228404111271470967541465088 / 15:54:51.059776 object:announcement [label] '' text=''`
   - `pass2 catalog-c-dragdrop 'the launch's announcements': 15:59:46.201603 object:announcement [label] '' text='' / 15:59:46.208840 object:announcement [label] '' text=''`
   - `accesskit_atspi_common-0.21.0/src/adapter.rs:72-78 still announces any live node added with a name`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/drop\_zone.rs:385-392; accesskit\_atspi\_common-0.21.0/src/adapter.rs:72-78
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/drop\_zone.rs:385-392; accesskit\_atspi\_common-0.21.0/src/adapter.rs:72-78
 - **Evidence (`261a218f`):**
   - `13:10:41.920283 object:announcement [label] '' text='' path /org/a11y/atspi/accessible/0/79228404074377982820122361856`
   - `13:10:41.932532 object:announcement [label] '' text='' path /org/a11y/atspi/accessible/0/79228403742336589493350432768`
-  - `crates/teksilo-widgets/src/drop_zone.rs:385-392 (TextWidget::new(lit!(String::new())).access_live(Live::Polite))`
+  - `crates/teksilo-widgets-controls/src/drop_zone.rs:385-392 (TextWidget::new(lit!(String::new())).access_live(Live::Polite))`
   - `catalog-c-dragdrop-20260925-133326-3402266: FAIL no empty announcement reached the bus; launch observed announced-before-focus x2`
 - **Reproduced:** 3 of 3 launches on the tab (tree, dragdrop, dragdrop-tabwalk)
 - **Verification:** confirmed. Reproduced: 2 of 2 dragdrop runs + 1 of 1 walk
@@ -1033,12 +1033,12 @@ Content a demo hides stays in the tree: collapsed (Collapse), faded out (Fade), 
   - `pass1 catalog-c-animations 'Space on Expanded: collapse the Collapse demo': FAIL the tree holds no [label] 'Collapsing content': found [label] 'Collapsing content'`
   - `pass1 catalog-c-animations 'Space: slide the cell out': FAIL the tree holds no [*] 'snackbar': found [label] 'snackbar'`
   - `pass2 catalog-c-animations: the same three FAILs`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/animations/collapse.rs:197-203; crates/teksilo-widgets/src/animations/slide.rs:227-229; crates/teksilo-widgets/src/animations/fade.rs:164-171; examples/widget\_catalog/src/tabs/animations.rs:38-39
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/animations/collapse.rs:197-203; crates/teksilo-widgets-base/src/animations/slide.rs:227-229; crates/teksilo-widgets-base/src/animations/fade.rs:164-171; examples/widget\_catalog/src/tabs/animations.rs:38-39
 - **Evidence (`261a218f`):**
   - `act 'Space on Expanded: collapse': ORCA SAYS 'not pressed' / FAIL the tree holds no [label] 'Collapsing content': found [label] 'Collapsing content'`
   - `act 'Space: fade the cell out': FAIL the tree holds no [*] 'fading': found [label] 'fading'`
   - `act 'Space: slide the cell out': FAIL the tree holds no [*] 'snackbar': found [label] 'snackbar'`
-  - `crates/teksilo-widgets/src/animations/collapse.rs:197-203; crates/teksilo-widgets/src/animations/fade.rs:164-171`
+  - `crates/teksilo-widgets-base/src/animations/collapse.rs:197-203; crates/teksilo-widgets-base/src/animations/fade.rs:164-171`
   - `catalog-c-animations-20260925-133629-3610390 tree-Space--slide-the-cell-out.txt: [toggle button] 'Expanded' {focusable} (collapsed) > [panel] '' > [label] 'Collapsing content'; [label] 'fading'; [label] 'snackbar'`
 - **Reproduced:** 2 of 2 current runs plus 1 earlier; deterministic
 - **Verification:** corrected by the verifier. Reproduced: 2 of 2 animations runs Reproduced: 'fading', 'Collapsing content' and 'snackbar' all stay in the tree after hiding. Layer correction: only Fade documents that callers must pair it with visible\_when (fade.rs:164-171). Slide's accessibility() says only 'The child owns its own a11y' (slide.rs:227-229) and documents no pairing, so Slide is framework, like Collapse (collapse.rs:197-203). Accordion's own collapsed body does leave the tree (its details label is added on expand), so only a bare Collapse leaks.
@@ -1062,7 +1062,7 @@ Cycle swaps its child in and out of the tree every 1.5 s while nothing happens
   - `pass1 catalog-c-animations 'idle 6 s on the tab (Cycle and Pulse running)': +152.3 ms object:children-changed:add [panel] '' -> [label] 'Tip 2 — try Ctrl+P' / +153.6 ms object:children-changed:remove [panel] '' -> [label] 'Tip 1 — drag the divider' / +153.8 ms object:state-changed:defunct 1 [label] 'Tip 1 — drag the divider'; repeats at +1661.2, +3174.6, +4683.0 ms`
   - `pass2 catalog-c-animations idle act: +98.7 ms add 'Tip 3 — F12 opens the inspector' / +101.0 ms remove 'Tip 2 — try Ctrl+P' / +101.3 ms defunct 'Tip 2 — try Ctrl+P'; repeats at +1600.5, +3124.3, +4631.5 ms`
   - `pass1 and pass2 catalog-c-animations: pass Orca stays quiet / FAIL the tree holds still`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/animations/cycle.rs:116-140
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/animations/cycle.rs:116-140
 - **Evidence (`261a218f`):**
   - `+418.3 ms object:children-changed:add [panel] '' -> [label] 'Tip 1 — drag the divider'`
   - `+418.6 ms object:children-changed:remove [panel] '' -> [label] 'Tip 3 — F12 opens the inspector'`
@@ -1121,7 +1121,7 @@ A re-shown tooltip or popover reuses its accessibility node, which AT-SPI alread
   - `pass1 verify-catalog-c-tooltip-reshow 'second show': +764.4 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Tooltip' / +807.0 ms object:property-change:accessible-role [tool tip] 'Tooltip'`
   - `pass1 verify-catalog-c-popover 'Space on Anchor again': +50.1 ms object:state-changed:focused 1 [dialog] 'Anchor' / +94.5 ms ORCA SAYS: 'Anchor dialog Popover content Click outside to dismiss.'`
   - `pass2 catalog-c-tooltip-tab-away 'wait 3 s on 'Hover or hold — level 1' (tooltip sticky), Tab': +3037.6 ms object:state-changed:focused 1 [tool tip] 'Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.' / +3064.7 ms ORCA SAYS: 'tool tip Level 1 of the cascade. Hover the [next link](:tip-b) to open level 2.'`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/adapter\_ids.rs:1-38, 128 (AdapterIds::deliver hands a returning node a new id); crates/teksilo-core/src/build\_context.rs:763-872; crates/teksilo-core/src/widget\_tree/overlay\_impl.rs:498-545, 2150; crates/teksilo-widgets/src/popover\_widget.rs:712
+- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/adapter\_ids.rs:1-38, 128 (AdapterIds::deliver hands a returning node a new id); crates/teksilo-core/src/build\_context.rs:763-872; crates/teksilo-core/src/widget\_tree/overlay\_impl.rs:498-545, 2150; crates/teksilo-widgets-controls/src/popover\_widget.rs:712
 - **Evidence (`261a218f`):**
   - `verify-catalog-c-tooltip-reshow (3 runs): first show 13:37:37.342407 children-changed:add -> [tool tip] path …/79228451076681882632059879424; 13:37:43.341874 state-changed:defunct [dialog] same path; second show 13:37:51.390212 add -> [dialog] same path; 13:37:53.895115 focused 1 [dialog] same path; orca 13:37:53.897356 EVENT MANAGER: Ignoring defunct object: [dialog: 'Tooltip']; Orca says only 'With internal Button push button.' 'Tooltip.'`
   - `first show in the same runs: ORCA SAYS 'Tooltip dialog Treasury report This quarter: +423 coins.' (3 of 3)`
@@ -1157,7 +1157,7 @@ TableView, TreeTableView and GridView replace every visible row and cell node, a
   - `judge remeasure-catalog-c-2-treetable-grid 'Down in the TreeTableView' +210.9 ms ORCA SAYS: 'Cargo.toml.' / 'Down again' +215.0 ms ORCA SAYS: 'docs.' (single spaced moves read cleanly)`
   - `judge remeasure-catalog-c-2-treetable-grid 'Right again in the GridView': +85.9 ms object:state-changed:focused 1 [table cell] '' / +86.6 ms object:state-changed:defunct 1 [label] 'Sunset' (2 defunct, no tile cell) / +443.4 ms ORCA SAYS: 'Harbor.'`
   - `judge remeasure-catalog-c-2-treetable-grid 'Down in the GridView': 2 defunct ([label] 'Harbor' and one gone node) / pass no object:state-changed:defunct event from [table cell] '*'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/table\_view/widget\_impl.rs:19 and :205 (a selection change bumps the Rebuild version of the whole table, headers included); crates/teksilo-widgets/src/table\_view/body\_pane.rs:213; crates/teksilo-widgets/src/tree\_table\_view/widget\_impl.rs:19; crates/teksilo-widgets/src/tree\_table\_view/body\_pane.rs:202
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/table\_view/widget\_impl.rs:19 and :205 (a selection change bumps the Rebuild version of the whole table, headers included); crates/teksilo-widgets-collections/src/table\_view/body\_pane.rs:213; crates/teksilo-widgets-collections/src/tree\_table\_view/widget\_impl.rs:19; crates/teksilo-widgets-collections/src/tree\_table\_view/body\_pane.rs:202
 - **Evidence (`261a218f`):**
   - `catalog-c-data-views-20260925-133029-3216175 'Down in the TableView': 90 object:state-changed:defunct (label 36, table cell 36, table row 13, column header 3, push button 1, panel 1)`
   - `same run 'Tab from a cell': 83 defunct; orca 13:31:18.207587 EVENT MANAGER: Ignoring defunct object: [table cell]`

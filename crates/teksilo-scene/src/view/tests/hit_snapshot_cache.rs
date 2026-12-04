@@ -216,7 +216,7 @@ fn a_zoom_reuses_the_snapshots_and_they_still_answer() {
 /// reuse the snapshots; and the row it is previewing must be patched exactly
 /// once when the gesture finally commits.
 ///
-/// `tests/transform_scaling_probe.rs` makes the first half of that claim in
+/// `tests/perf/transform_scaling_probe.rs` makes the first half of that claim in
 /// nanoseconds. This is its exact half, which the pan and zoom cases above
 /// each already have: without it the wall-clock gate is the only thing
 /// standing between a per-sample O(N) rebuild and a release, and it is a

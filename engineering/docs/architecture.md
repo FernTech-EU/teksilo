@@ -198,7 +198,7 @@ The framework processes the tree through well-defined passes (event, layout, acc
 
 ## 5. Widget Extensibility
 
-The unified `Widget` trait has a single `build(&mut self, ctx)` for composition, a single `paint()` for own-visuals, and both are optional with sensible defaults. Leaf widgets implement `layout_response` + `paint`; container widgets implement `layout_response` + `place_children` + `children`; composing widgets implement `build` + `layout_response` (delegating to the child); hybrid widgets (Card, ScrollArea) implement `build` + `paint`. Reference: CLAUDE.md "Unified Widget Trait" and [`crates/teksilo-widgets/src/button.rs`](../../crates/teksilo-widgets/src/button.rs).
+The unified `Widget` trait has a single `build(&mut self, ctx)` for composition, a single `paint()` for own-visuals, and both are optional with sensible defaults. Leaf widgets implement `layout_response` + `paint`; container widgets implement `layout_response` + `place_children` + `children`; composing widgets implement `build` + `layout_response` (delegating to the child); hybrid widgets (Card, ScrollArea) implement `build` + `paint`. Reference: CLAUDE.md "Unified Widget Trait" and [`crates/teksilo-widgets-controls/src/button.rs`](../../crates/teksilo-widgets-controls/src/button.rs).
 
 ### 5.1 The Slot System
 
@@ -558,11 +558,14 @@ teksilo-core ← accesskit
     │
     ├── teksilo-platform ← winit, accesskit_winit  (+ teksilo-render)
     │
-teksilo-widgets (core, data, settings, telemetry, i18n, text,
-                 platform — the file-dialog and native-menu surfaces)
+teksilo-widgets-* (core, data, settings, telemetry, i18n, text,
+                   platform — the file-dialog and native-menu surfaces;
+                   nine member crates, base at the bottom)
+    ↑
+teksilo-widgets (the facade: re-exports every widget path)
     ↑
 teksilo-app (wires the text backend into Canvas, teksilo-text,
-             teksilo-widgets, teksilo-platform, teksilo-i18n,
+             teksilo-widgets-base, teksilo-platform, teksilo-i18n,
              teksilo-settings — auto-restores/saves window geometry;
              optionally teksilo-telemetry, teksilo-webview)
     ↑
@@ -573,7 +576,7 @@ teksilo (umbrella, re-exports)
 
 The RichTextEditor widget (in `teksilo-widgets`) reaches `text-document` and `text-typeset` through `teksilo-text`'s re-exports (`teksilo_text::text_document`, `teksilo_text::RichTextEngine`). The application owns the `TextDocument` instance and passes it to the widget — Teksilo never owns or wraps the document model. The application reaches the model directly for highlighter, cursors and import/export — through `teksilo::text_document`, or its own `text-document` dependency, which Cargo deduplicates.
 
-Platform-specific code (winit, wgpu, accesskit_winit) is confined to `teksilo-render` and `teksilo-platform`. `teksilo-widgets` links `teksilo-platform` for two trait surfaces (file dialogs, native menu), but the widget tree itself never touches a window or a GPU and stays headlessly testable.
+Platform-specific code (winit, wgpu, accesskit_winit) is confined to `teksilo-render` and `teksilo-platform`. The widget crates link `teksilo-platform` for two trait surfaces (file dialogs, native menu), but the widget tree itself never touches a window or a GPU and stays headlessly testable.
 
 ### 25.2 The teksilo Umbrella
 
@@ -583,7 +586,7 @@ The standard application developer depends on a single crate: `teksilo`. It re-e
 
 ## 26. Button — Reference Widget Design
 
-The button serves as the reference implementation exercising most architectural features: composition of primitives, interaction state as a `Signal<InteractionState>`, role-based color resolution per visual state, attached handler activation from multiple input paths, AccessKit role and actions. A new widget author implementing their first custom widget should read [`crates/teksilo-widgets/src/button.rs`](../../crates/teksilo-widgets/src/button.rs) — it's the authoritative exemplar, and concrete code is more useful than prose at this point. See also [`reactive-theme.md`](../../docs/reactive-theme.md) for the `Signal<Role>` pattern Button uses for its visual states.
+The button serves as the reference implementation exercising most architectural features: composition of primitives, interaction state as a `Signal<InteractionState>`, role-based color resolution per visual state, attached handler activation from multiple input paths, AccessKit role and actions. A new widget author implementing their first custom widget should read [`crates/teksilo-widgets-controls/src/button.rs`](../../crates/teksilo-widgets-controls/src/button.rs) — it's the authoritative exemplar, and concrete code is more useful than prose at this point. See also [`reactive-theme.md`](../../docs/reactive-theme.md) for the `Signal<Role>` pattern Button uses for its visual states.
 
 What Button exercises:
 
@@ -625,6 +628,6 @@ For a one-shot dump suitable for downstream tooling: `python3 tools/extract_widg
 
 ## 29. V2 Widget Authoring Model
 
-The unified `Widget` trait, `Signal<T>` reactivity, attached handlers, `BuildContext::signal` / `effect` / `animated_signal` / `app_state` / `subscribe_event`, the four widget shapes (leaf / container / composing / hybrid), and the `take_widget` / `restore_widget` arena extraction pattern that makes `build(&mut self)` borrow-safe — all documented in CLAUDE.md "Unified Widget Trait" plus the focused docs ([`events-and-gestures.md`](../../docs/events-and-gestures.md), [`reactive-theme.md`](../../docs/reactive-theme.md), [`animation.md`](../../docs/animation.md)). The V2 model is what the entire widget library is written against; reading [`crates/teksilo-widgets/src/button.rs`](../../crates/teksilo-widgets/src/button.rs) is the fastest way to see all of it together in one widget.
+The unified `Widget` trait, `Signal<T>` reactivity, attached handlers, `BuildContext::signal` / `effect` / `animated_signal` / `app_state` / `subscribe_event`, the four widget shapes (leaf / container / composing / hybrid), and the `take_widget` / `restore_widget` arena extraction pattern that makes `build(&mut self)` borrow-safe — all documented in CLAUDE.md "Unified Widget Trait" plus the focused docs ([`events-and-gestures.md`](../../docs/events-and-gestures.md), [`reactive-theme.md`](../../docs/reactive-theme.md), [`animation.md`](../../docs/animation.md)). The V2 model is what the entire widget library is written against; reading [`crates/teksilo-widgets-controls/src/button.rs`](../../crates/teksilo-widgets-controls/src/button.rs) is the fastest way to see all of it together in one widget.
 
 The `teksu!` DSL desugars to V2 builder calls one-to-one at macro-expansion time — no runtime, no virtual tree. References: [`teksu-macro-reference.md`](../../docs/teksu-macro-reference.md) (user-facing, and normative for behaviour) and [`teksu-language-spec-v3.md`](teksu-language-spec-v3.md) (design rationale).

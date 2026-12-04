@@ -303,12 +303,12 @@ The ChartStyle and chart-kind toggles say the selected option is 'not selected'
   - `pass1 fix-segmented-charts 'Right: Lines': pass [radio button] 'Lines' is checked; pass [radio button] 'Bars' is not checked; pass no object:selection-changed event from [*] '*'`
   - `pass1 tabwalk-chart-demo tree-launch.txt: [radio button] 'Bars' {checkable,checked}`
   - `pass1 charts-bar-keys 'launch': the only speech is ORCA SAYS: 'Teksilo — Chart Demo frame.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/segmented\_control/cell.rs:285-294 (RadioButton with set\_toggled, no set\_selected)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/segmented\_control/cell.rs:285-294 (RadioButton with set\_toggled, no set\_selected)
 - **Evidence (`261a218f`):**
   - `tabwalk-chart-demo-20260925-135407-4053592/report.txt 'Tab 3': 'object:state-changed:focused 1 [radio button] 'Default'', 'ORCA SAYS: 'Default.'', 'ORCA SAYS: 'not selected radio button''`
   - `charts-style-toggle-20260925-141053-145354 'Right: Gradient theme': 'object:state-changed:selected 1 [radio button] 'Gradient theme'', 'SAYS: 'Gradient theme.'', 'SAYS: 'not selected radio button''`
   - `tree-launch.txt: '[radio button] 'Default' {selectable,selected}' (no checked)`
-  - `crates/teksilo-widgets/src/segmented_control/cell.rs:285-287 builder.set_role(RadioButton); builder.set_selected(self.selected.get() == self.index) with no set_toggled`
+  - `crates/teksilo-widgets-controls/src/segmented_control/cell.rs:285-287 builder.set_role(RadioButton); builder.set_selected(self.selected.get() == self.index) with no set_toggled`
   - `verify-charts-quiet-bar-20260925-144821-978687 'Right: Paused': 'ORCA SAYS: 'Paused.'' then 'not selected radio button'; tree-launch.txt '[radio button] 'Bars' {selectable,selected}', '[radio button] 'Default' {selectable,selected}'`
   - `verify-charts-reshown-visited-20260925-145257-1104833 'Shift+Tab to the style toggle, Right: Gradient theme': 'Gradient theme.', 'not selected radio button'`
 - **Reproduced:** deterministic: every run (16)
@@ -454,7 +454,7 @@ The example's segmented controls have no group name; 'Feed', 'Rollup bucket' and
 - **Evidence (`261a218f`):**
   - `tree-launch.txt: '[panel] '' {focusable}' parent of each radio-button set; '[label] 'Feed'', '[label] 'Rollup bucket'', '[label] 'fn'' as siblings`
   - `examples/chart_demo/src/main.rs:535-553 and 804-810 SegmentedControl::indexed(...).segments(...) with no .label(...) / .access_label(...)`
-  - `crates/teksilo-widgets/src/segmented_control.rs:1360-1363 names the RadioGroup from its label when one is given`
+  - `crates/teksilo-widgets-controls/src/segmented_control.rs:1360-1363 names the RadioGroup from its label when one is given`
 - **Reproduced:** deterministic
 - **Verification:** confirmed. Reproduced: deterministic (tree)
 - **Fix idea:** Give each SegmentedControl a label (SegmentedControl's label / .access\_label(tr!(...))).
@@ -513,12 +513,12 @@ The chart-kind control ('Bars') goes silent once the reader has visited the live
   - `pass1 verify-charts-quiet-donut 'Tab six times to the chart kind': +1005.4 ms object:state-changed:focused 1 [radio button] 'Bars', +1255.9 ms ORCA SAYS: 'Bars.'`
   - `pass2 verify-charts-quiet-donut 'Tab six times to the chart kind': +1037.4 ms ORCA SAYS: 'Bars.', +1037.5 ms ORCA SAYS: 'selected radio button'`
   - `orca-debug.out of all four runs: 0 'Ignoring defunct' lines`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/scroll\_area.rs:1305 (clips\_children, unchanged) together with crates/teksilo-core/src/accessibility/adapter\_ids.rs:128 (a new id for a node that comes back)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/scroll\_area.rs:1305 (clips\_children, unchanged) together with crates/teksilo-core/src/accessibility/adapter\_ids.rs:128 (a new id for a node that comes back)
 - **Evidence (`261a218f`):**
   - `verify-charts-reshown-visited-20260925-145257-1104833 events.jsonl: '14:53:07.768831 object:state-changed:defunct 1 radio button 'Bars'', '14:53:07.773449 object:children-changed:remove panel '' -> panel ...8540050432', later '14:53:49.402376 object:children-changed:add panel '' -> panel ...8540050432' (same path)`
   - `same run 'Shift+Tab twice to the chart kind (scrolled out and back)': '+240.4 ms object:state-changed:focused 1 [radio button] 'Bars'', 'FAIL Orca says 'Bars'' 'Orca unheard', '14:54:09.524382 EVENT MANAGER: Ignoring defunct object: [radio button: 'Bars']'; next act 'Right: Lines': 'Lines.' spoken`
   - `same in -145249-1096180 and -145253-1097743 (3 of 3), and in verify-charts-quiet-donut-20260925-144824-979341 'Tab six times to the chart kind': '14:48:48.312277 EVENT MANAGER: Ignoring defunct object: [radio button: 'Bars']' (4 of 4)`
-  - `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/accesskit_consumer-0.39.0/src/filters.rs:64-86 (clipped-subtree exclusion); crates/teksilo-widgets/src/scroll_area.rs:1303-1305 (ScrollView + set_clips_children)`
+  - `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/accesskit_consumer-0.39.0/src/filters.rs:64-86 (clipped-subtree exclusion); crates/teksilo-widgets-base/src/scroll_area.rs:1303-1305 (ScrollView + set_clips_children)`
 - **Reproduced:** 4 of 4 runs that scroll down then return
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** The same fresh-id-on-re-entry fix as charts-M1. Teksilo cannot see the consumer's filter decision directly, so it could bump a node's AT generation when the ScrollArea moves the node's box out of and back into the viewport. The alternative is to stop setting clips\_children, which loses AccessKit's off-screen semantics.

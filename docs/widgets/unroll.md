@@ -57,6 +57,7 @@ its end value instead of tweening (the external driver's owner is
 responsible for its own reduced-motion policy).
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::animations::{Unroll, UnrollFrom};
 # use teksilo_widgets::primitives::TextWidget;
 # use teksilo_core::signal::Signal;

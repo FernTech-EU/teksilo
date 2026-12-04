@@ -37,18 +37,11 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
-  # Full DWARF (`debuginfo=2`, the dev-profile default) is the largest single
-  # thing in a `target/` dir, and no job here reads it: a panic backtrace needs
-  # function names and file:line, which is precisely what line tables carry.
-  # `profile.test` inherits `profile.dev`, so this one variable covers every
-  # test binary as well. It lives here and not in Cargo.toml so that a local
-  # `cargo test` keeps the full debug info a debugger actually wants.
-  CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 jobs:
   ci:
     name: CI
-    needs: [test-linux, test-x11, test-cross, test-automation, check, rustfmt, clippy, loom, docs, spdx, lockfile]
+    needs: [test-linux, test-x11, test-cross, test-automation, check, rustfmt, clippy, loom, docs, spdx, lockfile, semver]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -64,7 +57,8 @@ jobs:
              [[ "${{ needs.loom.result }}" != "success" ]] || \
              [[ "${{ needs.docs.result }}" != "success" ]] || \
              [[ "${{ needs.spdx.result }}" != "success" ]] || \
-             [[ "${{ needs.lockfile.result }}" != "success" ]]; then
+             [[ "${{ needs.lockfile.result }}" != "success" ]] || \
+             [[ "${{ needs.semver.result }}" != "success" ]]; then
             echo "One or more jobs failed"
             exit 1
           fi
@@ -151,12 +145,18 @@ jobs:
       - name: Test
         run: cargo test --workspace
 
+      # Every feature of the umbrella crate is optional, and nothing in the
+      # workspace builds it with none: a re-export that names an optional
+      # crate without its feature gate compiles everywhere else.
+      - name: Check teksilo (--no-default-features)
+        run: cargo check -p teksilo --no-default-features
+
       # teksilo-theme-kde's two font features are off by default and nothing
       # in the workspace turns them on, so the workspace steps above build and
       # test only the build without them. `bundled-fonts` embeds the faces and
       # adds `font_registrar()`, `system-fonts` only names the families. With
       # both on, every item and test gated on either feature compiles and
-      # runs (tests/fonts.rs checks the registrar's faces under the first);
+      # runs (tests/it/fonts.rs checks the registrar's faces under the first);
       # the workspace steps cover the ones gated on neither.
       - name: Check and test teksilo-theme-kde (bundled-fonts, system-fonts)
         run: |
@@ -339,13 +339,36 @@ jobs:
         with:
           shared-key: ${{ matrix.name }}
 
-      # This job runs the trybuild fixtures, so it grows a `target/tests` that
-      # trips an un-awaited probe in rust-cache's post step; see the action.
+      # The trybuild fixtures run on Linux only (see `teksi_trybuild.rs`), but a
+      # cache restored from a run that still had them carries a `target/tests`,
+      # which trips an un-awaited probe in rust-cache's post step; see the action.
       - name: Rust-cache nested-target probe dir
         uses: ./.github/actions/rust-cache-probe-dir
 
+      # A test process that dies of an access violation leaves only its exit
+      # code in the log (v0.30.2: `live_mips`, 0xc0000005, on WARP), which
+      # cannot tell a fault in Microsoft's software rasterizer from one in
+      # wgpu or in our code. Windows Error Reporting writes a minidump of
+      # any process that crashes once this key exists; the failure steps at
+      # the end of the job name the faulting module and keep the dumps.
+      - name: Keep crash dumps (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps'
+          New-Item -Path $key -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpFolder -PropertyType ExpandString -Value "$env:RUNNER_TEMP\crash-dumps" -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpType -PropertyType DWord -Value 1 -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpCount -PropertyType DWord -Value 10 -Force | Out-Null
+
+      # `cargo test --no-run`, as in test-linux and for the reasons given
+      # there. It also has to be the same command as the Test step: with
+      # `cargo build --all-targets` here, the Test step compiled every
+      # workspace crate a second time before its first test (10 minutes on
+      # each OS, run 46886210589). The bench targets this no longer builds
+      # are covered by the `check (debug)` and `check (release)` jobs.
       - name: Build
-        run: cargo build --workspace --all-targets
+        run: cargo test --workspace --no-run
 
       - name: Test
         run: cargo test --workspace
@@ -374,6 +397,23 @@ jobs:
         run: |
           cargo test -p teksilo-platform --features single-instance --lib single_instance
           cargo test -p teksilo-app --features single-instance --lib single_instance
+
+      - name: Name the faulting module of a crashed test (Windows)
+        if: failure() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000 } -MaxEvents 10 -ErrorAction SilentlyContinue |
+            Format-List TimeCreated, Message
+          Get-ChildItem "$env:RUNNER_TEMP\crash-dumps" -ErrorAction SilentlyContinue
+
+      - name: Upload crash dumps (Windows)
+        if: failure() && runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: crash-dumps-windows
+          path: ${{ runner.temp }}/crash-dumps
+          if-no-files-found: ignore
+          retention-days: 14
 
   # The automation bridge is the one subsystem whose *transport* differs per OS
   # — a Unix socket on Linux/macOS, a named pipe on Windows — so it is the one
@@ -995,6 +1035,49 @@ jobs:
 
       - name: Check SPDX headers
         run: python3 tools/check_spdx_headers.py --check
+
+  # The versioning rule (CONTRIBUTING.md, "Versions and releases"): a release
+  # that breaks the public API of any published crate moves the minor number.
+  # `tools/semver-check.sh` compares each crate's API with its last release on
+  # crates.io. Between releases a breaking change is a notice (it is allowed,
+  # and tells the maintainer what the next release has to be); on a tag, where
+  # the manifests carry the version being published, the same finding fails.
+  #
+  # Three shards because the tool builds rustdoc JSON for each crate twice
+  # (this checkout and the published baseline): 28 minutes for the 38 crates
+  # in one process on a 24-core machine (2026-12-03). The script splits the
+  # sorted crate list itself, so a new crate needs no edit here.
+  semver:
+    name: Semver (${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Free disk space
+        uses: ./.github/actions/free-disk-space
+
+      - name: Install Linux system dependencies
+        uses: ./.github/actions/install-linux-deps
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-semver-checks
+        uses: taiki-e/install-action@cargo-semver-checks
+
+      - name: Compare the public API with the last release
+        run: |
+          mode=()
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            mode=(--release)
+          fi
+          tools/semver-check.sh --shard "${{ matrix.shard }}/3" "${mode[@]}"
 
   # A developer's gitignored `.cargo/config.toml` patches text-document and
   # text-typeset to the sibling checkouts, and a build with that patch active

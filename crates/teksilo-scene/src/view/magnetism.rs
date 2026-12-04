@@ -182,7 +182,9 @@ pub(super) fn handle_connect_key(
 ) -> bool {
     // Toggle connect mode on the configured key, from any state, but not with
     // Alt held: on macOS Option+M types "µ" and arrives as the `M` key.
-    if key_matches(key, &cfg.connect_key) && !teksilo_widgets::option_blocks_key(modifiers) {
+    if key_matches(key, &cfg.connect_key)
+        && !teksilo_widgets_base::common::range_nav::option_blocks_key(modifiers)
+    {
         let now = !connect_mode.get();
         connect_mode.set(now);
         if now {

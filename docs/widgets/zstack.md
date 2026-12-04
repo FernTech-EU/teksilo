@@ -49,8 +49,9 @@ Propagates shrink weight and minimum size when any child opts in, so
 wrapping a shrinkable single-line label in a `ZStack` stays shrinkable.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{ZStack, TextWidget};
-# use teksilo_widgets::RectWidget;
+# use teksilo_widgets::primitives::RectWidget;
 # use teksilo_i18n::lit;
 # use teksilo_tokens::SurfaceRole;
 let _card = ZStack::new()

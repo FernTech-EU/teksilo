@@ -87,8 +87,13 @@ backs toolbar chevrons and menu buttons, which carry no such
 convention, so the drop-down fields bind it themselves.
 
 ```rust
-# use teksilo_widgets::{Button, ButtonVariant, IconButton, MenuList, MenuItem, PopoverButton, PopoverIconButton};
-# use teksilo_widgets::primitives::TextWidget;
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::button::{Button, ButtonVariant};
+# use teksilo_widgets::icon_button::IconButton;
+# use teksilo_widgets_base::menu_list::MenuList;
+# use teksilo_widgets_base::menu_item::MenuItem;
+# use teksilo_widgets::popover_widget::{PopoverButton, PopoverIconButton};
+# use teksilo_widgets_base::primitives::TextWidget;
 # use teksilo_i18n::lit;
 // Text trigger (HasPopup::Dialog by default, no caret):
 let _w = PopoverButton::new(Button::new(lit!("Choose…")).variant(ButtonVariant::Plain))

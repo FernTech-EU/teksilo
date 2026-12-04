@@ -58,7 +58,7 @@ Keyboard focus into a RichTextEditor (editor or read-only viewer) lands on an un
   - `pass2 text-viewer 'Tab into the viewer': +13.9 ms object:state-changed:focused 1 [document frame] 'Sample document'`
   - `pass1 text-ime 'Tab to the rich editor': +29.2 ms object:state-changed:focused 1 [entry] '' (focus is on the entry; its missing name is text-08)`
   - `pass1 text-editor-shift-tab stops: [document frame] 'Preview'; [separator] 'Splitter divider'; [entry] 'Editor'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/rich\_text.rs:4321-4336 (wrapper stays a GenericContainer, accessibility\_proxy returns the body); crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:160-169 (focus published on the proxy)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/rich\_text.rs:4321-4336 (wrapper stays a GenericContainer, accessibility\_proxy returns the body); crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:160-169 (focus published on the proxy)
 - **Evidence (`261a218f`):**
   - `text-editor-tab-in-20260925-142522-443443 act 'Tab from the search field into the editor': 14:25:31.543160 object:state-changed:focused 1 [section] ''`
   - `same act: 14:25:31.544409 object:state-changed:focused 0 [entry] ''`
@@ -67,7 +67,7 @@ Keyboard focus into a RichTextEditor (editor or read-only viewer) lands on an un
   - `text-viewer-20260925-142451-427749 'Tab into the viewer': 14:25:05.337266 object:state-changed:focused 1 [section] '' / 14:25:05.389799 - SPEECH OUTPUT: 'section.'; 'Down in the viewer': no text-caret-moved, Orca silent`
   - `text-ime-20260925-142728-476941 'Tab to the rich editor': object:state-changed:focused 1 [section] '' ; 14:28:28.486562 - SPEECH OUTPUT: 'section.'`
   - `Contrast, same editor after AT-SPI grab_focus on the entry: 'object:state-changed:focused 1 [entry]' then every Down/Right emits object:text-caret-moved and Orca reads it (text-editor-caret, 3 runs)`
-  - `source: crates/teksilo-widgets/src/rich_text.rs:3853 '.focusable(true)' is on the wrapper; rich_text.rs:4281-4291 the wrapper's accessibility() is Role::GenericContainer; rich_text/body.rs:760-772 the text role lives on the non-focusable RichTextEditorBody`
+  - `source: crates/teksilo-widgets-editors/src/rich_text.rs:3853 '.focusable(true)' is on the wrapper; rich_text.rs:4281-4291 the wrapper's accessibility() is Role::GenericContainer; rich_text/body.rs:760-772 the text role lives on the non-focusable RichTextEditorBody`
   - `source: crates/teksilo-core/src/widget_tree/accessibility_emit_impl.rs:126-139 TreeUpdate.focus = the focused widget's own node; accessibility_emit_impl.rs:229-235 the focused node is exempt from presentational pruning; accesskit_consumer filters.rs:18-20 a focused node is always included; accesskit_atspi_common node.rs:173 GenericContainer -> AtspiRole::Section`
   - `source: accesskit_atspi_common-0.20.0 adapter.rs:216-219 'if !old_node.is_focused() || ... { return; }' so caret and selection events are only emitted for the focused node`
   - `text-editor-tab-in-20260925-143636-700740: 14:36:46.114282 object:state-changed:focused 1 [section] '' (path …276401635328); orca 14:36:46.142283 - SPEECH OUTPUT: 'section.'; 'Down in the editor': no event on the bus, yet the probe afterwards shows caret 28, line 'Showcase', so the caret did move`
@@ -100,7 +100,7 @@ Coming back to an editor or viewer is silent: the wrapper node is removed when f
   - `pass2 text-editor-tab-in 'Ctrl+Shift+Tab back into the editor': +85.9 ms object:state-changed:focused 1 [entry] 'Editor' / +133.7 ms ORCA SAYS: 'Editor entry Showcase.'`
   - `pass1 text-viewer 'Tab into the viewer a second time': +12.8 ms object:state-changed:focused 1 [document frame] 'Sample document' / +52.4 ms ORCA SAYS: 'Sample document document frame This window holds a single RichTextEditor::read_only bound to a TextDocument loaded from an embedded '`
   - `pass1 verify-text-ctxmenu 'Escape closes the menu': +63.6 ms object:state-changed:focused 1 [entry] 'Editor' / +264.7 ms ORCA SAYS: 'Editor entry RichTextEditor — Capability '`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/rich\_text.rs:4321-4336; crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:160-169; crates/teksilo-core/src/accessibility/adapter\_ids.rs (a node that comes back gets a new id)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/rich\_text.rs:4321-4336; crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:160-169; crates/teksilo-core/src/accessibility/adapter\_ids.rs (a node that comes back gets a new id)
 - **Evidence (`261a218f`):**
   - `text-editor-tab-in-20260925-142522-443443 'Ctrl+Tab out of the editor': 14:25:47.250823 object:state-changed:defunct 1 [section] '' ; 14:25:47.251042 object:state-changed:focused 1 [separator] 'Splitter divider' ; 14:25:47.297698 - SPEECH OUTPUT: 'vertical splitter Splitter divider.'`
   - `'Ctrl+Shift+Tab back into the editor': 14:25:51.193556 object:state-changed:focused 1 [section] '' ; orca-debug.out 14:25:51.195193 - EVENT MANAGER: Ignoring defunct object: [section] ; no SPEECH OUTPUT but the key echo 'tab' (14:25:51.136250)`
@@ -151,14 +151,14 @@ No character separates paragraphs in the text a reader gets: the end of one para
   - `pass1 text-editor-typing 'Enter: a new paragraph': +376.9 ms object:text-caret-moved [entry] 'Editor' only; FAIL characters before 7596, after 7596`
   - `pass2 text-editor-typing 'Enter: a new paragraph': FAIL characters before 7596, after 7596`
   - `pass1 text-viewer 'scene: set the caret to 587': +66.7 ms ORCA SAYS: "string. It is the live target of Milestone 8a of §27.10 of the Teksilo architecture.What works todayCrisp glyph rendering at any display DPI …"`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/rich\_text/body/flow\_walk.rs:348-364, :436-446; crates/teksilo-core/src/accessibility/text\_runs.rs:22-25 (the emitter's hard-break contract)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/rich\_text/body/flow\_walk.rs:348-364, :436-446; crates/teksilo-core/src/accessibility/text\_runs.rs:22-25 (the emitter's hard-break contract)
 - **Evidence (`261a218f`):**
   - `text-editor-caret-20260925-142559-454805 'Down onto the heading's short last line': 14:26:24.439739 object:text-caret-moved 36 [entry] '' ; orca 14:26:24.448607 - SPEECH OUTPUT: 'This window hosts two RichTextEditor widgets bound to the same TextDocument. The ' ; next act 'Up': 14:26:28.428806 object:text-caret-moved 14 [entry] ''`
   - `'End: end of the first paragraph': 14:26:37.598712 object:text-caret-moved 36 [entry] '' ; 14:26:37.604748 - DEFAULT: Presenting result of line boundary nav ; 14:26:37.610556 - SPEECH OUTPUT: 'T' ; probe: char at caret {'text': 'T', 'start': 36, 'end': 37}, text 28..44 'ShowcaseThis win'`
   - `'Right across the paragraph break': 14:26:41.549424 object:text-caret-moved 36 [entry] '' ; 14:26:41.554005 - DEFAULT: Event is for last saved cursor position ; FAIL 'the caret offset moves on': caret before 36, after 36`
   - `'the word at the paragraph break': FAIL 'the text holds a separator': text 28..40: 'ShowcaseThis' ; FAIL 'the paragraph at the heading is the heading alone': paragraph start 0 end 2981`
   - `text-editor-typing-20260925-141942-298240 'Enter: a new paragraph': 14:19:53.671020 object:text-caret-moved 7596 [entry] '' ; 14:19:53.676658 - DEFAULT: Event is for last saved cursor position ; FAIL 'the text grows by a line break': characters before 7596, after 7596 ; FAIL no object:text-changed:insert`
-  - `source: crates/teksilo-widgets/src/rich_text/body/flow_walk.rs:348-364,397 each block's runs come from block.text, which carries no trailing break; crates/teksilo-core/src/accessibility/text_runs.rs:22-25 the emitter's own contract is 'a hard break is one character at the end of its line's last run'; accesskit_consumer-0.39.0 text.rs:71-72 is_paragraph_end = line end whose run value ends_with('\n')`
+  - `source: crates/teksilo-widgets-editors/src/rich_text/body/flow_walk.rs:348-364,397 each block's runs come from block.text, which carries no trailing break; crates/teksilo-core/src/accessibility/text_runs.rs:22-25 the emitter's own contract is 'a hard break is one character at the end of its line's last run'; accesskit_consumer-0.39.0 text.rs:71-72 is_paragraph_end = line end whose run value ends_with('\n')`
   - `text-editor-caret-20260925-143658-708310: 14:37:18.095782 object:text-caret-moved 36 [entry]; 14:37:18.106593 - SPEECH OUTPUT: 'This window hosts two RichTextEditor widgets bound to the same TextDocument. The '; Up then 14:37:22.100610 caret 14 (the caret was on 'Showcase')`
   - `same run: End 14:37:31.227074 caret-moved 36; 14:37:31.235624 DEFAULT: Presenting result of line boundary nav; 14:37:31.239826 SPEECH OUTPUT: 'T'; Right 14:37:35.217671 caret-moved 36; 14:37:35.221555 DEFAULT: Event is for last saved cursor position`
   - `runs -143929-762087 and -145121-1065362: identical failures; the probe gives paragraph {'start': 0, 'end': 2981} and text 28..40 'ShowcaseThis'`
@@ -201,14 +201,14 @@ Lists reach the reader as plain paragraphs: no bullet, no number, no depth, no l
   - `pass2 text-editor-structure: 16:57:39.888615 Orca said: 'First item at indent 0'; 16:57:53.192471 Orca said: 'Nested decimal at indent 1'`
   - `pass1 text-viewer 'Down onto a bullet item': +43.7 ms ORCA SAYS: 'Mouse wheel scrolling.'; pass2 16:59:05.246968 Orca said: 'Mouse wheel scrolling.'`
   - `pass1 and pass2 verify-text-list-indent 'Tab on a list item: indent it': FAIL something on the bus changes for the new depth: no event; Orca said nothing in this act`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/rich\_text/body/flow\_walk.rs:371-395
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/rich\_text/body/flow\_walk.rs:371-395
 - **Evidence (`261a218f`):**
   - `text-editor-structure-20260925-142333-394383 'Down onto the first bullet item': 14:23:48.811838 object:text-caret-moved 1855 [entry] '' ; 14:23:48.828225 - SPEECH OUTPUT: 'First item at indent 0' ; FAIL Orca says '•' or 'bullet' or 'list item'`
   - `'Down onto the first numbered item': 14:23:55.343473 object:text-caret-moved 2092 [entry] '' ; 14:23:55.358705 - SPEECH OUTPUT: 'First numbered item' ; FAIL`
   - `'Down onto a nested numbered item': SPEECH OUTPUT 'Nested decimal at indent 1' ; FAIL Orca says '1.' or 'nesting level' or 'level 2'`
   - `'the document's structure in the tree': FAIL 'the lists are lists (a list or list item node)': no such node`
   - `text-viewer-20260925-142451-427749 'Down onto a bullet item': 14:25:37.736876 - SPEECH OUTPUT: 'Mouse wheel scrolling.' ; FAIL Orca says the bullet`
-  - `source: crates/teksilo-widgets/src/rich_text/body/flow_walk.rs:371-395 only a cell, a heading or a blockquote gets a node between the editor and its runs; the list marker is painted only, never emitted as text`
+  - `source: crates/teksilo-widgets-editors/src/rich_text/body/flow_walk.rs:371-395 only a cell, a heading or a blockquote gets a node between the editor and its runs; the list marker is painted only, never emitted as text`
   - `text-editor-structure-20260925-144117-792254 and -145023-1040636: 'Down onto the first bullet item' SAYS 'First item at indent 0'; 'Down onto a nested numbered item' SAYS 'Nested decimal at indent 1'; tree check: no list or list item node`
   - `text-viewer-20260925-144733-954413: 14:48:19.153794 Orca said 'Mouse wheel scrolling.' (FAIL: Orca says the bullet)`
   - `verify-text-list-indent-20260925-144433-867525: 'Tab on a list item': no event; the line before and after is 'Second item, mixing bold and italic in the same line', count 7596 -> 7596`
@@ -235,15 +235,15 @@ Links in rich text are not exposed: no link node, no Hypertext, read as plain te
   - `pass2 text-editor-format: the same FAIL`
   - `pass1 and pass2 text-editor-structure 'the document's structure in the tree': FAIL the links are links: no such node in the tree after the act`
   - `pass1 text-editor-structure note: Down onto a line with a link: line 'switches to the monospace family. Links like the text-document repo carry an '`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/rich\_text/body/flow\_walk.rs:348-397; crates/teksilo-widgets/src/rich\_text/mouse.rs:459-490; precedent crates/teksilo-widgets/src/primitives/text\_widget.rs:1036-1046
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/rich\_text/body/flow\_walk.rs:348-397; crates/teksilo-widgets-editors/src/rich\_text/mouse.rs:459-490; precedent crates/teksilo-widgets-base/src/primitives/text\_widget.rs:1036-1046
 - **Evidence (`261a218f`):**
   - `text-editor-format-20260925-142932-527100: FAIL 'the editor offers its links (Hypertext)': hypertext links: None, attrs at the link: {'attrs': {}, 'start': 0, 'end': 7596}`
   - `text-editor-structure-20260925-142333-394383 'Down onto a line with a link': 14:24:08.411046 object:text-caret-moved 1056 [entry] '' ; 14:24:08.423619 - SPEECH OUTPUT: 'switches to the monospace family. Links like the text-document repo carry an '`
   - `text-editor-structure-20260925-141819-270614 tree check FAIL 'the links are links': no such node`
-  - `source: crates/teksilo-widgets/src/rich_text/body/flow_walk.rs:352-357 the TextGeometry handed to the run emitter has 'links: Vec::new()'; no Role::Link node is pushed for fragments carrying anchor_href`
+  - `source: crates/teksilo-widgets-editors/src/rich_text/body/flow_walk.rs:352-357 the TextGeometry handed to the run emitter has 'links: Vec::new()'; no Role::Link node is pushed for fragments carrying anchor_href`
   - `text-editor-format-20260925-144049-785272 and -144314-834725: 'the editor offers its links (Hypertext)' FAIL: hypertext links: None, attrs at the link: {'attrs': {}, 'start': 0, 'end': 7596}`
   - `text-editor-structure-20260925-145023-1040636: 'Down onto a line with a link' SAYS 'switches to the monospace family. Links like the text-document repo carry an '`
-  - `crates/teksilo-widgets/src/primitives/text_widget.rs:1036-1046 (push_link_child from geometry.links: the working precedent)`
+  - `crates/teksilo-widgets-base/src/primitives/text_widget.rs:1036-1046 (push_link_child from geometry.links: the working precedent)`
 - **Reproduced:** text-editor-format 2 of 2 runs; text-editor-structure 2 of 2 runs (tree), 1 of 1 (line read)
 - **Verification:** corrected by the verifier. Reproduced: text-editor-format: 2 of 2 runs (hypertext links: None, empty attributes). text-editor-structure: 2 of 2 runs (no link node; the line is read as plain text). The defect reproduces. The fix idea needs correcting. 'Fill TextGeometry.links so the emitter can link runs' would do nothing: TextRunSource::from\_geometry and push\_text\_runs never read geometry.links (text\_runs.rs has no consumer of it). The only consumer is TextWidget, which pushes a Role::Link child for each markup link with builder.push\_link\_child (text\_widget.rs:1036-1046), and that is the precedent to follow. The claim that the editor supports pointer activation is also narrower than stated. mouse.rs:459-490 follows a link only on Ctrl+click in an editor or a plain click in a viewer, there is no keyboard route, and this example installs no on\_link\_activated, so its links do nothing even by pointer. The rich-text-viewer sample contains no links, so the viewer's links could not be tested.
 - **Fix idea:** Emit a Role::Link node (with URL and a Click action routed to the link-activation callback) around the runs of an anchor\_href fragment, with a text container below it per the flow\_walk rule, or fill TextGeometry.links so the emitter can link runs.
@@ -266,12 +266,12 @@ Character formatting (bold, italic, underline, spelling marks) is not exposed as
   - `pass1 text-editor-format 'the attributes of the bold word 'two'': FAIL {'attrs': {}, 'start': 0, 'end': 7596}`
   - `pass1 text-editor-format 'Ctrl+B on the selected word': FAIL the Text interface now says the word is bold: {'attrs': {}, 'start': 0, 'end': 7596}`
   - `pass2 text-editor-format: the same two FAILs`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/rich\_text/body/flow\_walk.rs:348-364; crates/teksilo-core/src/accessibility/text\_runs.rs:228-302 (from\_geometry sets attrs: TextRunAttributes::default() at :298)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/rich\_text/body/flow\_walk.rs:348-364; crates/teksilo-core/src/accessibility/text\_runs.rs:228-302 (from\_geometry sets attrs: TextRunAttributes::default() at :298)
 - **Evidence (`261a218f`):**
   - `text-editor-format-20260925-142932-527100: FAIL 'the attribute run at 'two' says it is bold': {'attrs': {}, 'start': 0, 'end': 7596}`
   - `'Ctrl+B on the selected word': 14:29:48.402520 object:state-changed:pressed 1 [toggle button] 'Bold (Ctrl+B)' ; FAIL 'the Text interface now says the word is bold': {'attrs': {}, 'start': 0, 'end': 7596}`
   - `run note: attributes at 'window' after Italic: {'attrs': {}, 'start': 0, 'end': 7596}`
-  - `source: crates/teksilo-widgets/src/rich_text/body/flow_walk.rs:364 TextRunSource::from_geometry(...) is never given attributes; crates/teksilo-core/src/accessibility/text_runs.rs:292 from_geometry sets attrs: TextRunAttributes::default(); only inline objects get TextRunAttributes (flow_walk.rs, the image/footnote branch); rich_text/body.rs:786-796 the AT walk deliberately skips highlight overlays, so spelling is never exposed`
+  - `source: crates/teksilo-widgets-editors/src/rich_text/body/flow_walk.rs:364 TextRunSource::from_geometry(...) is never given attributes; crates/teksilo-core/src/accessibility/text_runs.rs:292 from_geometry sets attrs: TextRunAttributes::default(); only inline objects get TextRunAttributes (flow_walk.rs, the image/footnote branch); rich_text/body.rs:786-796 the AT walk deliberately skips highlight overlays, so spelling is never exposed`
   - `text-editor-format-20260925-144314-834725: 'the attribute run at 'two' says it is bold' FAIL {'attrs': {}, 'start': 0, 'end': 7596}; 14:43:31.073533 object:state-changed:pressed 1 [toggle button] 'Bold (Ctrl+B)', then attributes at 'window' still {'attrs': {}, 'start': 0, 'end': 7596}`
   - `accesskit_atspi_common-0.20.0/src/text_attributes.rs ATTRIBUTE_GETTERS: family-name, size, weight, style, strikethrough, underline, bg-color, fg-color, language, justification (no spelling key)`
 - **Reproduced:** 2 of 2 runs (text-editor-format)
@@ -298,16 +298,16 @@ Both rich text panes are unnamed, and RichTextEditor offers no way to name its t
   - `pass1 text-editor-tab-in launch: object:children-changed:add [frame] 'Teksilo — Rich Text Editor' -> [entry] 'Editor' and -> [document frame] 'Preview'`
   - `pass1 text-viewer 'the viewer in the tree': pass the document is named`
   - `pass2 text-viewer 'Tab into the viewer': +13.9 ms object:state-changed:focused 1 [document frame] 'Sample document'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/rich\_text.rs:325-336 (label), :4331-4336 (accessibility\_proxy)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/rich\_text.rs:325-336 (label), :4331-4336 (accessibility\_proxy)
 - **Evidence (`261a218f`):**
   - `tree-rich-text-editor-20260925-135811-4106847 audit: "unnamed-control: [entry] '': a focusable entry with no name (its text is 'RichTextEditor — Capability ShowcaseThis window hosts…')"`
   - `text-editor-structure-20260925-141819-270614: FAIL 'the editor and the preview are named': 2 of 2 fail, e.g. [entry] '' … [document frame] ''`
   - `text-editor-caret-20260925-142559-454805 grab_focus scene: SPEECH OUTPUT 'entry RichTextEditor — Capability '`
   - `text-viewer-20260925-142451-427749 grab_focus scene: SPEECH OUTPUT 'document frame This window holds a single RichTextEditor::read_only bound to a TextDocument loaded from an embedded '`
-  - `source: crates/teksilo-widgets/src/rich_text/body.rs:760-846 the body never sets a name; rich_text.rs:4281-4291 the wrapper is a GenericContainer; accesskit_consumer filters.rs:30-33 excludes any GenericContainer`
+  - `source: crates/teksilo-widgets-editors/src/rich_text/body.rs:760-846 the body never sets a name; rich_text.rs:4281-4291 the wrapper is a GenericContainer; accesskit_consumer filters.rs:30-33 excludes any GenericContainer`
   - `text-editor-structure-20260925-144117-792254: 'the editor and the preview are named' FAIL: 2 of 2 fail, [entry] '' / [document frame] ''`
   - `text-viewer-20260925-144733-954413 tree-launch.txt: [document frame] '' {focusable}`
-  - `crates/teksilo-core/src/widget.rs:496-524 (accessibility_proxy); crates/teksilo-widgets/src/spin_box.rs:1832`
+  - `crates/teksilo-core/src/widget.rs:496-524 (accessibility_proxy); crates/teksilo-widgets-fields/src/spin_box.rs:1832`
 - **Reproduced:** every run (tree audit at launch in all rich-text-editor runs; viewer 2 of 2)
 - **Verification:** corrected by the verifier. Reproduced: Every run: tree audit at launch in all 25 rich-text-editor runs, the text-editor-structure tree check 2 of 2, and the viewer 2 of 2. Both panes and the viewer's document are unnamed, and RichTextEditor has no label builder (extract\_widget\_api lists none). One statement is wrong: 'an .access\_label on the wrapper … reaches no reader'. The wrapper holds keyboard focus whenever the editor does, and common\_filter always includes a focused node (filters.rs:18-20). A label on the wrapper would therefore be spoken on Tab arrival as '&lt;label&gt; section'. It would sit on the wrong node, never on the text node a screen-reader focus request lands on, and it would be lost on every return (text-02). The fix can use the existing hook: implement Widget::accessibility\_proxy (widget.rs:496-524) on RichTextEditor so that builder overrides and labelled\_by land on the body. That is the SpinBox pattern (spin\_box.rs:1832). A dedicated .label() could then forward to it.
 - **Fix idea:** Add RichTextEditor::label(impl Into&lt;LocalizedString&gt;) (and forward access\_label/labelled\_by) to the body node that carries the role, then name the two panes in rich-text-editor and the viewer's document.
@@ -364,13 +364,13 @@ TextInput caret moves never reach the reader: arrows and Home are silent and the
   - `pass1 text-ime 'type c at the start': +20.0 ms object:text-changed:insert [entry] '' text='c'; pass the Text interface's caret follows the insertion (1)`
   - `pass2 text-ime 'Left in the TextInput': +18.6 ms object:text-caret-moved [entry] '' / +42.0 ms ORCA SAYS: 'b'; 'Home in the TextInput': +13.1 ms object:text-caret-moved [entry] '' / +21.9 ms ORCA SAYS: 'a'`
   - `pass1 text-ime 'scene: Ctrl+A BackSpace': +28.8 ms object:text-selection-changed [entry] ''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:491-510 (caret and anchor bound at AccessibilityOnly)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/text\_input\_field/widget\_impl.rs:491-510 (caret and anchor bound at AccessibilityOnly)
 - **Evidence (`261a218f`):**
   - `text-ime-20260925-142728-476941 'Left in the TextInput (Orca told of the key)': no event on the bus; FAIL 'a object:text-caret-moved event from [entry]'; FAIL "Orca says exactly 'b'"; note 'the TextInput after Left: caret 2'`
   - `'Home in the TextInput': no event; FAIL "the Text interface's caret is at 0": caret 2`
   - `'type c at the start': 14:28:07.447250 object:text-changed:insert 0 [entry] '' text='c' ; 14:28:07.447626 object:text-caret-moved 1 [entry] '' ; probe text 'cab', caret 1`
   - `text-ime-20260925-142333-394397 'Left in the TextInput': no object:text-caret-moved, Orca said nothing`
-  - `source: crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:452-481 binds text_signal at AccessibilityOnly, but cursor_position is only mirrored by an effect (widget_impl.rs:193-205) and never bound, so a caret-only move never marks the AT tree dirty; rich_text/body.rs:190-214 documents and fixes exactly this for the rich editor ('a screen reader hears the caret frozen at the last edit')`
+  - `source: crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:452-481 binds text_signal at AccessibilityOnly, but cursor_position is only mirrored by an effect (widget_impl.rs:193-205) and never bound, so a caret-only move never marks the AT tree dirty; crates/teksilo-widgets-editors/src/rich_text/body.rs:190-214 documents and fixes exactly this for the rich editor ('a screen reader hears the caret frozen at the last edit')`
   - `text-ime-20260925-143803-736718 events: 14:38:30.161657 text-changed:insert 1 'b'; no event for Left or Home; 14:38:41.976983 object:text-changed:insert 0 1 'c' (the real caret was 0 while AT-SPI reported 2)`
   - `text-ime-20260925-144619-914950 and -144833-983323: 'the Text interface's caret is at 0' FAIL caret 2`
   - `verify-text-search-20260925-144407-857015: after Ctrl+A,t,e,h the first event is at +287.1 ms: text-changed:delete 'heading', and there is no selection event for Ctrl+A itself`
@@ -431,12 +431,12 @@ The formatting toolbar cannot be reached by keyboard, yet AT-SPI reports every b
   - `pass2 text-editor-shift-tab: the same stops`
   - `pass1 and pass2 text-editor-format 'Tab from the editor to the toolbar': FAIL focus lands on [toggle button] '*': +66.4 ms object:state-changed:focused 1 [separator] 'Splitter divider'`
   - `pass1 tabwalk-rich-text-editor tree-launch.txt: [toggle button] 'Bold (Ctrl+B)' desc='Bold (Ctrl+B)' {focusable}`
-- **Where (`c198e4d1`):** examples/rich\_text\_editor/src/format\_toolbar.rs:586-609; crates/teksilo-widgets/src/icon\_button.rs:895
+- **Where (`c198e4d1`):** examples/rich\_text\_editor/src/format\_toolbar.rs:586-609; crates/teksilo-widgets-controls/src/icon\_button.rs:895
 - **Evidence (`261a218f`):**
   - `text-editor-shift-tab-20260925-142442-423219 focus sequence: 14:24:50.454661 focused 1 [check box] 'Spell'; 14:24:52.369099 [check box] 'Syntax'; 14:24:54.285472 [combo box] 'Font family'; 14:24:56.234522 [combo box] 'Heading level'; 14:24:58.137966 [combo box] 'Theme'; 14:25:00.053856 [section] ''; 14:25:01.965348 [separator] 'Splitter divider'; 14:25:03.882786 [section] ''`
   - `FAIL 'a formatting toggle (Bold) is among the Shift+Tab stops'`
   - `tree-rich-text-editor-20260925-135811-4106847 tree-launch.txt: [toggle button] 'Bold (Ctrl+B)' desc='Bold (Ctrl+B)' {focusable}`
-  - `source: examples/rich_text_editor/src/format_toolbar.rs:593 and :606 '.focusable(false)' on every toggle_btn/plain_btn; crates/teksilo-widgets/src/icon_button.rs:895 adds Action::Focus unconditionally, and accesskit_consumer node.rs:111-113 derives focusable from it`
+  - `source: examples/rich_text_editor/src/format_toolbar.rs:593 and :606 '.focusable(false)' on every toggle_btn/plain_btn; crates/teksilo-widgets-controls/src/icon_button.rs:895 adds Action::Focus unconditionally, and accesskit_consumer node.rs:111-113 derives focusable from it`
   - `text-editor-shift-tab-20260925-144539-894036 focus sequence: 14:45:48.255973 Spell, 14:45:50.174052 Syntax, 14:45:52.101514 Font family, 14:45:54.020026 Heading level, 14:45:55.935639 Theme, 14:45:57.855839 section (preview), 14:45:59.772444 Splitter divider, 14:46:01.704094 section (editor); Shift+Tab 9 and 10 left focus in the editor`
 - **Reproduced:** 1 of 1 Shift+Tab walk and 1 of 1 Tab walk; the Tab order is deterministic (source)
 - **Verification:** confirmed. Reproduced: Shift+Tab walk: 1 of 1 run (the order is deterministic). Ctrl+Tab from the AT-focused editor never reached a toolbar button: 2 of 2 runs of text-editor-format.
@@ -459,11 +459,11 @@ Ctrl+B / Italic change formatting with no feedback a reader can get
 - **Evidence (`c198e4d1`):**
   - `pass1 text-editor-format 'Ctrl+B on the selected word (Orca told of the key)': FAIL the reader hears that bold is now on: Orca said nothing in this act`
   - `pass2 text-editor-format 'Ctrl+B on the selected word': FAIL the reader hears that bold is now on: Orca said nothing in this act; FAIL {'attrs': {}, 'start': 0, 'end': 7596}`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/rich\_text/keyboard.rs:502-514
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/rich\_text/keyboard.rs:502-514
 - **Evidence (`261a218f`):**
   - `text-editor-format-20260925-142932-527100 'Ctrl+B on the selected word': 14:29:48.402520 object:state-changed:pressed 1 [toggle button] 'Bold (Ctrl+B)' ; orca 14:29:48.071943 - SPEECH OUTPUT: 'B' (key echo) ; FAIL 'the reader hears that bold is now on': Orca said nothing`
   - `'activate Italic through AT-SPI': object:state-changed:pressed 1 [toggle button] 'Italic (Ctrl+I)' (pass), nothing spoken`
-  - `source: crates/teksilo-widgets/src/rich_text/keyboard.rs handles Ctrl+B/I/U with no announcement; no ctx.announce anywhere in rich_text`
+  - `source: crates/teksilo-widgets-editors/src/rich_text/keyboard.rs handles Ctrl+B/I/U with no announcement; no ctx.announce anywhere in rich_text`
   - `text-editor-format-20260925-144314-834725: 14:43:31.073533 object:state-changed:pressed 1 [toggle button] 'Bold (Ctrl+B)'; 'the reader hears that bold is now on' FAIL: Orca said nothing in this act (key echo excluded)`
 - **Reproduced:** 2 of 2 runs
 - **Verification:** confirmed. Reproduced: 2 of 2 runs of text-editor-format
@@ -487,11 +487,11 @@ Headings in rich text are unnamed and carry no level on AT-SPI
   - `pass1 text-editor-structure 'the document's structure in the tree': FAIL every heading has a name: 38 of 38 fail, e.g. [heading] '' attrs=None children=[('label', 'Heading scale')]`
   - `pass1 text-editor-structure: FAIL every heading has a level: 38 of 38 fail`
   - `pass2 text-editor-structure: the same two FAILs, 38 of 38`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/rich\_text/body/flow\_walk.rs:383-389; accesskit\_consumer-0.39.1 src/node.rs:720-733 (name from descendants excludes Heading); accesskit\_atspi\_common-0.21.0 src/node.rs:417-439 (attributes() exports no 'level')
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/rich\_text/body/flow\_walk.rs:383-389; accesskit\_consumer-0.39.1 src/node.rs:720-733 (name from descendants excludes Heading); accesskit\_atspi\_common-0.21.0 src/node.rs:417-439 (attributes() exports no 'level')
 - **Evidence (`261a218f`):**
   - `text-editor-structure-20260925-142333-394383: FAIL 'every heading has a name': 38 of 38 fail, e.g. [heading] '' attrs=None children=[('label', 'Heading scale')]`
   - `FAIL 'every heading has a level': 38 of 38 fail`
-  - `source: crates/teksilo-widgets/src/rich_text/body/flow_walk.rs:384-385 push_paragraph_child + set_paragraph_as_heading, no label or labelled_by; accesskit_consumer node.rs:720-733 name-from-descendants only for Button/CheckBox/Link/MenuItem…/RadioButton, not Heading; accesskit_atspi_common node.rs:415-437 attributes() exports no 'level' (upstream)`
+  - `source: crates/teksilo-widgets-editors/src/rich_text/body/flow_walk.rs:384-385 push_paragraph_child + set_paragraph_as_heading, no label or labelled_by; accesskit_consumer node.rs:720-733 name-from-descendants only for Button/CheckBox/Link/MenuItem…/RadioButton, not Heading; accesskit_atspi_common node.rs:415-437 attributes() exports no 'level' (upstream)`
   - `text-editor-structure-20260925-144117-792254: 'every heading has a name' FAIL 38 of 38, e.g. [heading] '' children=[('label', 'RichTextEditor — Capability Showcase')]; 'every heading has a level' FAIL 38 of 38`
 - **Reproduced:** 2 of 2 runs (tree)
 - **Verification:** confirmed. Reproduced: 2 of 2 runs of text-editor-structure (38 of 38 headings have no name and no level). The viewer tree shows the same.
@@ -517,11 +517,11 @@ The Heading level, Font family and Theme combo boxes never tell the reader their
   - `pass1 text-editor-shift-tab 'Shift+Tab 5': +145.6 ms ORCA SAYS: 'Theme combo box.'`
   - `pass2 text-editor-shift-tab: +112.1 ms ORCA SAYS: 'Font family combo box.'; +112.7 ms ORCA SAYS: 'Heading level combo box.'; +418.0 ms ORCA SAYS: 'Theme combo box.'`
   - `pass1 text-viewer 'Tab to the Theme combo box': +91.8 ms ORCA SAYS: 'Theme combo box.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box.rs:1338-1344 (set\_value(label)); accesskit\_atspi\_common-0.21.0 src/node.rs:38-44 (name from value only for a label), :480-482 and :589-591 (Value interface only for a numeric value)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box.rs:1338-1344 (set\_value(label)); accesskit\_atspi\_common-0.21.0 src/node.rs:38-44 (name from value only for a label), :480-482 and :589-591 (Value interface only for a numeric value)
 - **Evidence (`261a218f`):**
   - `text-editor-shift-tab-20260925-142442-423219 orca-debug.out: 14:24:54.342404 - SPEECH OUTPUT: 'Font family combo box.' ; 14:24:56.273016 - SPEECH OUTPUT: 'Heading level combo box.' ; 14:24:58.214976 - SPEECH OUTPUT: 'Theme combo box.'`
   - `tree-launch.txt: [combo box] 'Heading level' {focusable} (no value, no text; selected_children 0)`
-  - `source: crates/teksilo-widgets/src/combo_box.rs:1249-1263 set_value(label); accesskit_atspi_common-0.20.0 node.rs:38-44 name from value only when label_comes_from_value (Role::Label); no string-value export for other roles`
+  - `source: crates/teksilo-widgets-collections/src/combo_box.rs:1249-1263 set_value(label); accesskit_atspi_common-0.20.0 node.rs:38-44 name from value only when label_comes_from_value (Role::Label); no string-value export for other roles`
   - `text-editor-shift-tab-20260925-144539-894036 orca: 14:45:52.181230 SPEECH OUTPUT: 'Font family combo box.'; 14:45:54.071655 'Heading level combo box.'; 14:45:56.006126 'Theme combo box.'`
 - **Reproduced:** 1 of 1 walk; deterministic
 - **Verification:** confirmed. Reproduced: 1 of 1 Shift+Tab walk. The Theme combo read 'Theme combo box.' with no value in every text-viewer (2) and text-editor-format (2) run. Deterministic.
@@ -579,7 +579,7 @@ After a screen reader moves focus into the editor, Ctrl+Tab jumps to the window'
   - `pass2 verify-text-traversal 'Ctrl+Shift+Tab after a focus request on the text': +86.0 ms object:state-changed:focused 1 [entry] '' / +160.7 ms ORCA SAYS: 'entry heading selected.'`
   - `pass1 text-editor-format 'Tab from the editor to the toolbar' (after a grab_focus on the entry): +66.4 ms object:state-changed:focused 1 [separator] 'Splitter divider'`
   - `pass2 text-editor-format 'Tab from the editor to the toolbar' (after a grab_focus on the entry): +75.3 ms object:state-changed:focused 1 [separator] 'Splitter divider'`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/widget\_tree/pointer\_router.rs:1207-1221 and crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:1087-1103 (focusable\_composite\_behind); crates/teksilo-widgets/src/rich\_text/body.rs:839
+- **Where (`c198e4d1`):** crates/teksilo-core/src/widget\_tree/pointer\_router.rs:1207-1221 and crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:1087-1103 (focusable\_composite\_behind); crates/teksilo-widgets-editors/src/rich\_text/body.rs:839
 - **Evidence (`261a218f`):**
   - `text-editor-format-20260925-142932-527100: 14:29:55.985205 object:state-changed:focused 1 [combo box] 'Theme' ; 14:29:55.985587 object:state-changed:focused 0 [entry] '' ; 14:29:56.049042 - SPEECH OUTPUT: 'Theme combo box.'`
   - `contrast text-editor-tab-in-20260925-142522-443443 'Ctrl+Tab out of the editor': 14:25:47.251042 object:state-changed:focused 1 [separator] 'Splitter divider'`
@@ -608,11 +608,11 @@ Every TextInput/SearchField carries an always-present, empty, unnamed status bar
 - **Evidence (`c198e4d1`):**
   - `pass1 text-ime launch: +387.4 ms object:children-changed:add [frame] 'Teksilo — IME Playground' -> [status bar] ''; +391.9 ms object:children-changed:add [frame] 'Teksilo — IME Playground' -> [status bar] ''`
   - `pass1 tabwalk-rich-text-editor tree-launch.txt: [entry] '' {editable,selectable-text,single-line} text='heading' / [entry] '' {editable,focusable,focused,selectable-text,single-line} text='heading' / [status bar] ''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/validation\_strip.rs:148-165
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/validation\_strip.rs:148-165
 - **Evidence (`261a218f`):**
   - `tabwalk-ime-playground-20260925-141044-142257 launch: +408.5 ms object:children-changed:add [frame] '' -> [status bar] '' ; +411.3 ms object:children-changed:add [frame] '' -> [status bar] ''`
   - `tree-rich-text-editor-20260925-135811-4106847 tree-launch.txt: [entry] '' … / [entry] '' {…focused…} / [status bar] ''`
-  - `source: crates/teksilo-widgets/src/primitives/validation_strip.rs:149 builder.set_role(Role::Status) whether or not a message is shown`
+  - `source: crates/teksilo-widgets-text/src/primitives/validation_strip.rs:149 builder.set_role(Role::Status) whether or not a message is shown`
   - `text-ime-20260925-143803-736718 launch: +430.6 ms and +435.4 ms object:children-changed:add [frame] '' -> [status bar] ''`
   - `text-editor-tab-in-20260925-143636-700740 tree-launch.txt: [entry] '' … / [status bar] '' inside the search field`
 - **Reproduced:** every launch
@@ -640,13 +640,13 @@ Shift+F10 moves the caret to the middle of the editor or field and drops the sel
   - `pass1 verify-text-ctxmenu-caret notes: caret after Shift+F10, Escape: 0; selection before Shift+F10: [[0, 28]]; selection after Shift+F10, Escape: [[0, 28]] caret 28`
   - `pass1 verify-text-ctxmenu-field 'type x after closing the menu': +34.4 ms object:text-changed:insert [entry] '' text='x'; note: field text after x: 'xabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij'`
   - `pass2 fix-context-menu-caret-editor and verify-text-ctxmenu-field: the same passes`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/widget\_tree/pointer\_router.rs:1292-1316 (the keyboard trigger); crates/teksilo-widgets/src/rich\_text/context\_menu.rs:114-127; crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:866-875
+- **Where (`c198e4d1`):** crates/teksilo-core/src/widget\_tree/pointer\_router.rs:1292-1316 (the keyboard trigger); crates/teksilo-widgets-editors/src/rich\_text/context\_menu.rs:114-127; crates/teksilo-widgets-text/src/primitives/text\_input\_field/widget\_impl.rs:866-875
 - **Evidence (`261a218f`):**
   - `verify-text-ctxmenu-caret-20260925-144603-905511: 14:46:14.264312 caret-moved 0; Shift+F10 14:46:16.639943 object:text-caret-moved 645; 14:46:31.177793 object:text-changed:insert 645 'RichTextEditor'; orca 14:46:31.222699 AXText: Text of [entry] (598-684): 'squiggle is visible: you will definately recievRichTextEditore teh sepe…'`
   - `verify-text-ctxmenu-caret-20260925-144841-989699: selection [[0, 14]] before; Shift+F10 14:49:16.204173 object:text-selection-changed + caret-moved 645; orca 14:49:16.221092 SPEECH OUTPUT: 'Text unselected.'; after Escape selections [] caret 645`
   - `verify-text-ctxmenu-caret-20260925-145227-1091797: the same (645, paste at 645, 14:52:59.754902 'Text unselected.')`
   - `verify-text-ctxmenu-field-20260925-145430-1150948 and -145502-1162551: TextInput after Home, Shift+F10: object:text-caret-moved 51`
-  - `source: crates/teksilo-core/src/widget_tree/pointer_router.rs:1264-1284 (the keyboard menu is anchored at the centre of the target's bounds); crates/teksilo-widgets/src/rich_text/context_menu.rs:105-123 (default_factory calls reposition_caret_for_context_menu for every invocation); rich_text/mouse.rs:1013-1038 (a hit outside the selection collapses it); primitives/text_input_field/widget_impl.rs:806-817 + mouse.rs:295 (the same in the field)`
+  - `source: crates/teksilo-core/src/widget_tree/pointer_router.rs:1264-1284 (the keyboard menu is anchored at the centre of the target's bounds); crates/teksilo-widgets-editors/src/rich_text/context_menu.rs:105-123 (default_factory calls reposition_caret_for_context_menu for every invocation); rich_text/mouse.rs:1013-1038 (a hit outside the selection collapses it); crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:806-817 + mouse.rs:295 (the same in the field)`
 - **Reproduced:** RichTextEditor caret jump and paste 3 of 3 runs; selection lost 2 of 2 runs; TextInput caret jump 2 of 2 runs. Deterministic.
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Anchor a keyboard-opened menu at the target's focus\_reveal\_rect (RichTextEditor already returns the caret rect there, rich\_text.rs:4268), and pass the factory whether it was opened by keyboard or by pointer. Reposition the caret only for a pointer. Test: Ctrl+Home, Shift+F10, Paste inserts at 0, and a selection survives Shift+F10.
@@ -669,11 +669,11 @@ Closing a TextInput's context menu with Escape selects the whole field, so the n
   - `pass1 verify-text-ctxmenu-field 'scene: Escape': +32.5 ms object:state-changed:focused 1 [entry] '' / +195.0 ms ORCA SAYS: 'entry abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij.'`
   - `pass1 verify-text-ctxmenu-field 'type x after closing the menu': +34.4 ms object:text-changed:insert [entry] '' text='x'; pass x goes in at the start of the field (offset 0), where the caret was`
   - `pass2 verify-text-ctxmenu-field 'scene: Escape': +59.5 ms ORCA SAYS: 'entry abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij.'; 'type x': +15.8 ms object:text-changed:insert [entry] '' text='x'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:753-762 (select-all only when focus does not come back from the field's own menu)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/text\_input\_field/widget\_impl.rs:753-762 (select-all only when focus does not come back from the field's own menu)
 - **Evidence (`261a218f`):**
   - `verify-text-ctxmenu-field-20260925-145430-1150948 'scene: Escape': object:text-selection-changed + caret-moved 60 on [entry]; ORCA SAYS 'entry abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij selected.'; 'type x': 14:54:48.304558 object:text-changed:delete 0 60 'abcdefghij…', 14:54:48.304815 insert 0 'x'; Orca 'Selection deleted.'; field text after: 'x'`
   - `verify-text-ctxmenu-field-20260925-145502-1162551: identical (14:55:20.202479 delete 0 60, insert 'x')`
-  - `source: crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:700-709: every focus gain without a hovering pointer counts as a keyboard arrival and calls cursor.select(SelectionType::Document), including focus coming back from the field's own menu. The focus-loss branch at :711-722 preserves the selection precisely for that menu.`
+  - `source: crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:700-709: every focus gain without a hovering pointer counts as a keyboard arrival and calls cursor.select(SelectionType::Document), including focus coming back from the field's own menu. The focus-loss branch at :711-722 preserves the selection precisely for that menu.`
 - **Reproduced:** 2 of 2 runs
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Select all only when focus arrives by Tab traversal. Restore the previous caret and selection when focus returns from the field's own overlay.
@@ -698,12 +698,12 @@ The editor's context menu cannot be operated by a reader: focus lands on an unna
   - `pass1 verify-text-ctxmenu 'Down in the context menu': +124.9 ms object:state-changed:focused 1 [menu item] 'Cut' / +446.6 ms ORCA SAYS: 'Cut grayed.'`
   - `pass2 verify-text-ctxmenu 'Shift+F10 in the editor': +549.0 ms ORCA SAYS: 'menu.'; 'Down in the context menu': +65.5 ms object:state-changed:focused 1 [menu item] 'Cut' / +225.0 ms ORCA SAYS: 'Cut grayed.'`
   - `pass1 and pass2 verify-text-ctxmenu-caret tree audit: unnamed-control menu a focusable menu with no name`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:1121-1156 (a menu is named only after an opener, and names no row until one is highlighted); crates/teksilo-widgets/src/rich\_text/context\_menu.rs:136-166
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:1121-1156 (a menu is named only after an opener, and names no row until one is highlighted); crates/teksilo-widgets-editors/src/rich\_text/context\_menu.rs:136-166
 - **Evidence (`261a218f`):**
   - `verify-text-ctxmenu-20260925-144245-823122: 14:42:58.514007 object:state-changed:focused 1 [menu] ''; orca 14:42:58.605091 SPEECH OUTPUT: 'menu.'; act 'Down in the context menu': no event on the bus, only the key echo`
   - `verify-text-ctxmenu-20260925-144936-1017457: the same (14:49:51.754848 'menu.', Down silent)`
   - `verify-text-ctxmenu-caret-20260925-144841-989699 tree-Shift-F10-with-the-first-word-selected.txt: [menu item] 'Cut' and 'Copy' states ['enabled','sensitive','showing','visible'], although the selection had just collapsed ('Text unselected.' 14:49:16.221092)`
-  - `source: crates/teksilo-widgets/src/rich_text/context_menu.rs:127-160 (Cut/Copy .enabled(has_selection))`
+  - `source: crates/teksilo-widgets-editors/src/rich_text/context_menu.rs:127-160 (Cut/Copy .enabled(has_selection))`
 - **Reproduced:** 2 of 2 runs (menu focus and silent Down); 2 of 2 (disabled rows exposed as enabled)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Fixed with the menus package's MenuList/MenuItem findings. Nothing specific to the editor.
@@ -726,11 +726,11 @@ The Highlighter search tells a reader nothing: no match count, and the matches a
   - `pass1 verify-text-search 'select the query and type 'teh'': FAIL an announcement or a status tells how many matches: no announcement and no name change`
   - `pass1 verify-text-search 'the match, as the Text interface answers': FAIL {'attrs': {}, 'start': 0, 'end': 7596}`
   - `pass2 verify-text-search: the same two FAILs`
-- **Where (`c198e4d1`):** examples/rich\_text\_editor/src/highlight\_controls.rs:180-217; crates/teksilo-widgets/src/rich\_text/body.rs:786-796
+- **Where (`c198e4d1`):** examples/rich\_text\_editor/src/highlight\_controls.rs:180-217; crates/teksilo-widgets-editors/src/rich\_text/body.rs:786-796
 - **Evidence (`261a218f`):**
   - `verify-text-search-20260925-144407-857015: 'an announcement or a status tells how many matches' FAIL: no announcement and no name change; the only events are text-changed:delete 'heading', insert 't','e','h' on the search [entry]`
   - `same run: attributes at the 'teh' match: {'attrs': {}, 'start': 0, 'end': 7596}`
-  - `source: examples/rich_text_editor/src/highlight_controls.rs:180-212 builds a FindSession (which has match_count()) and exposes nothing; crates/teksilo-widgets/src/rich_text/body.rs:786-796 leaves highlight overlays out of the AT walk by design`
+  - `source: examples/rich_text_editor/src/highlight_controls.rs:180-212 builds a FindSession (which has match_count()) and exposes nothing; crates/teksilo-widgets-editors/src/rich_text/body.rs:786-796 leaves highlight overlays out of the AT walk by design`
 - **Reproduced:** 1 of 1 run (deterministic: nothing in the source produces a count)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Example: show the match count in a live Status label (or ctx.announce it). Framework: optionally expose find highlights as a bg-color text attribute on the editable pane.
@@ -751,10 +751,10 @@ SearchField publishes a second, non-focusable entry holding the same text around
 - **Measured again:** every rich-text-editor launch in both passes (tree-launch.txt)
 - **Evidence (`c198e4d1`):**
   - `pass1 tabwalk-rich-text-editor tree-launch.txt: [entry] '' {editable,selectable-text,single-line} text='heading' / [entry] '' {editable,focusable,focused,selectable-text,single-line} text='heading' / [status bar] ''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/search\_field.rs:772-803
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/search\_field.rs:772-803
 - **Evidence (`261a218f`):**
   - `text-editor-tab-in-20260925-143636-700740 tree-launch.txt: [entry] '' {editable,selectable-text,single-line} text='heading' / [entry] '' {editable,focusable,focused,selectable-text,single-line} text='heading' / [status bar] ''`
-  - `source: crates/teksilo-widgets/src/search_field.rs:772-803 (Role::SearchInput on the non-focusable outer node; its text comes from the inner field's runs, found at any depth)`
+  - `source: crates/teksilo-widgets-fields/src/search_field.rs:772-803 (Role::SearchInput on the non-focusable outer node; its text comes from the inner field's runs, found at any depth)`
 - **Reproduced:** every rich-text-editor launch (25 of 25)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Make the outer node a GenericContainer and move the search role and popup semantics onto the focused field through Widget::accessibility\_proxy, as SpinBox does.

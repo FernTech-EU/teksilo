@@ -32,7 +32,10 @@
 cargo build                          # Build all crates
 cargo test                           # Run all tests (headless, no GPU/display needed)
 cargo test -p teksilo-core           # Test a single crate
-cargo test -p teksilo-widgets        # Includes layout integration tests
+cargo test -p teksilo-widgets        # The facade: tests that span the widget crates
+cargo test -p teksilo-widgets-base   # A widget's tests are in its member crate (base, text,
+                                     # editors, controls, fields, pickers, collections,
+                                     # containers, dialogs); base has the layout tests
 cargo doc --no-deps --open           # Generate docs
 cargo run -p <example>               # Run a demo (see examples/ for the list)
 cargo run -p <example> --release     # Release mode
@@ -61,7 +64,8 @@ python3 tools/extract_widget_api.py Button -f json -o out.json
 python3 tools/bench_examples.py                            # Benchmarks + report
 ```
 
-`tools/extract_widget_api.py` parses widget sources in `crates/teksilo-widgets/src/` and emits
+`tools/extract_widget_api.py` parses widget sources in `crates/teksilo-widgets/src/` and the member crates'
+`crates/teksilo-widgets-*/src/`, and emits
 the `//!` module header, public `struct`/`enum`/`type`/`const` declarations with `///` docs, and
 `pub fn` builder methods from inherent `impl` blocks. It skips `impl Widget for Foo` plumbing and
 `pub(crate)` items. Accepts type names or module names.
@@ -88,7 +92,7 @@ These are the explicit rules the codebase is meant to follow. Flag deviations.
   `Display` / `std::error::Error` / `From`.
 - **Clean-room KDE code:** `teksilo-kde-scheme` is written from
   `engineering/docs/kde-breeze-spec.md` only, never from KDE or Qt source.
-  `crates/teksilo-kde-scheme/tests/clean_room_vocabulary.rs` fails on upstream identifiers in
+  `crates/teksilo-kde-scheme/tests/repo/clean_room_vocabulary.rs` fails on upstream identifiers in
   the scanned directories; flag a new KDE crate missing from its `SCANNED` list, a word removed
   from its list, and code whose structure mirrors upstream rather than the specification.
 
@@ -111,9 +115,12 @@ teksilo-telemetry       Product-analytics primitives built on teksilo-settings
 teksilo-analytics-*     Telemetry adapters: plausible, teksilo (gRPC), otlp
 teksilo-telemetry-codegen   Proc-macro generating typed emit_* fns from a YAML manifest
 cargo-teksilo-telemetry-lint   CLI schema-drift linter
-teksilo-widgets         Widgets + layout primitives
+teksilo-widgets         Facade: re-exports every widget path; defines no widget
+teksilo-widgets-*       The widgets and layout primitives, in nine member crates: base, text,
+                        editors, controls, fields, pickers, collections, containers, dialogs
+teksilo-widgets-testkit Test helpers of the widget crates (dev-dependency only)
 teksilo-charts          BarChart, LineChart, PieChart; no dep on teksilo-widgets
-teksilo-scene           Pannable/zoomable scene viewport; depends on teksilo-widgets
+teksilo-scene           Pannable/zoomable scene viewport; depends on teksilo-widgets-base
 teksilo-text            TextBackend impl via text-typeset (external crates.io sibling)
 teksilo-i18n            Fluent-rs runtime + locale-aware formatters (ICU4X-backed)
 teksilo-i18n-macros     tr! / tr_widget! / tr_signal! proc macros
@@ -148,7 +155,10 @@ teksilo-fmt / cargo-teksilo-fmt / teksilo-fmt-lsp
 Stated dependency flow (verify):
 `tokens → canvas → core → data → widgets`, `canvas → text`, `core + data → settings`,
 `canvas → render → platform → app`, `settings → app`, `i18n-macros → i18n`,
-`core → preview`, `preview-ui → preview + widgets`, `widgets → scene`, `core → webview`,
+`core → preview`, `preview-ui → preview + widgets`, `widgets-base → {scene, app}`, `core → webview`,
+the widget crates `base → {text, controls}`, `text → editors`, `text + controls → fields →
+{pickers, collections}`, `collections → containers`, `editors + fields + collections → dialogs`,
+every member `→ widgets` (the facade),
 `(app + core) → async → {tokio, async-std}`, `(core + tokens + canvas + platform) → terminal`,
 `(core + canvas) → automation → automation-mcp`, `tokens → kde-scheme → {platform, theme-kde}`.
 
@@ -202,7 +212,7 @@ axis at each child's final main size, then places. All in logical pixels. `Leadi
 
 `ThemeAppearance::{Light, Dark}` is a required field. Presets `presets::intui::{light, dark}` ship
 in `teksilo-core`. There is no `Theme::default()`. Per-widget style traits live in
-`teksilo-core/src/styles/`; default `Recipe*Style` impls in `teksilo-widgets/src/styles/`. Apps
+`teksilo-core/src/styles/`; default `Recipe*Style` impls in each widget crate's `src/styles/`. Apps
 install styles per-call (`.style(...)`) or theme-wide (`theme.style_slots.<widget> = ...`). The
 sibling presets (Material 3, Fluent, macOS, KDE's Breeze) are separate crates behind umbrella
 features. `ThemeMode::Native` adopts the live desktop's colours through one function,
@@ -282,23 +292,23 @@ Core:
 - Widget tree orchestrator: `crates/teksilo-core/src/widget_tree.rs`
 - Accessibility: `crates/teksilo-core/src/accessibility.rs`
 - Animation: `crates/teksilo-core/src/animation.rs`, `animated_quad.rs`, `frame_tick_scheduler.rs`, `motion_visibility.rs`
-- Theme/styling: `crates/teksilo-core/src/styles/` (+ preset `presets/intui.rs`); default impls `crates/teksilo-widgets/src/styles/`
+- Theme/styling: `crates/teksilo-core/src/styles/` (+ preset `presets/intui.rs`); default impls `crates/teksilo-widgets-*/src/styles/`
 - Native mode: `crates/teksilo-platform/src/os_theme.rs` (+ `os_theme/kde.rs`, `os_theme/watch.rs`), `crates/teksilo-app/src/native_theme.rs`
 - Actions/Intents/Shortcuts: `crates/teksilo-core/src/{action,intent,shortcut}.rs`; `IntentKind` derive in `crates/teksilo-macros/src/intent_kind.rs`
 - Drag-and-drop core: `crates/teksilo-core/src/drag_payload.rs`, `drag_state.rs`, `widget_tree/drag_drop_impl.rs`
 
 Widgets / primitives:
-- Reference widget (Button): `crates/teksilo-widgets/src/button.rs`
-- Layout primitives: `crates/teksilo-widgets/src/primitives/`
+- Reference widget (Button): `crates/teksilo-widgets-controls/src/button.rs`
+- Layout primitives: `crates/teksilo-widgets-base/src/primitives/`
 - Data models: `crates/teksilo-data/src/` (`list_model.rs`, `tree_model.rs`, `tree_slice.rs`, `selection_model.rs`, `sort_filter_*.rs`, `checked_model.rs`, `tree_checked_model.rs`, `check_state.rs`)
-- Standard row items: `crates/teksilo-widgets/src/standard_item.rs`
-- TableView: `crates/teksilo-widgets/src/table_view.rs` + `table_view/`
-- TreeTableView: `crates/teksilo-widgets/src/tree_table_view.rs`
-- GridView: `crates/teksilo-widgets/src/` (grid view + `primitives/`)
-- Toast/notifications: `crates/teksilo-widgets/src/toast.rs` + `toast/`, `notification.rs` + `notification/`
-- Menus (native + in-window): `crates/teksilo-widgets/src/menu.rs` + `menu/`, `menu_bar.rs`
-- Text input: `crates/teksilo-widgets/src/text_input.rs`, `primitives/text_input_field.rs`
-- Rich text: `crates/teksilo-widgets/src/rich_text/`
+- Standard row items: `crates/teksilo-widgets-collections/src/standard_item.rs`
+- TableView: `crates/teksilo-widgets-collections/src/table_view.rs` + `table_view/`
+- TreeTableView: `crates/teksilo-widgets-collections/src/tree_table_view.rs`
+- GridView: `crates/teksilo-widgets-collections/src/grid_view.rs` + `grid_view/`
+- Toast/notifications: `crates/teksilo-widgets-dialogs/src/toast.rs` + `toast/`, `notification.rs` + `notification/`
+- Menus (native + in-window): `crates/teksilo-widgets-base/src/menu.rs` + `menu/`, `crates/teksilo-widgets-containers/src/menu_bar.rs`
+- Text input: `crates/teksilo-widgets-fields/src/text_input.rs`, `crates/teksilo-widgets-text/src/primitives/text_input_field.rs`
+- Rich text: `crates/teksilo-widgets-editors/src/rich_text/`
 
 Platform / app / render:
 - Renderer: `crates/teksilo-render/src/renderer.rs`

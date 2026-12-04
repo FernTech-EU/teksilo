@@ -1402,7 +1402,8 @@ pub(crate) struct SceneEntry {
     /// rebuild a scene-wide `HashMap` on **each** `set_local_pos`, which made
     /// moving one leaf cost `O(entries)` — 67 µs per call at 50 000 items,
     /// against 80 ns for the same call through `set_z`, which re-buckets
-    /// nothing. See `crates/teksilo-scene/tests/mutation_scaling_probe.rs`.
+    /// nothing. See
+    /// `crates/teksilo-scene/tests/perf/mutation_scaling_probe.rs`.
     ///
     /// The invariant, asserted by `parent_and_children_agree_through_every_door`
     /// in this module's tests: `entries[p].children.contains(&c)` **iff**
@@ -3450,7 +3451,7 @@ impl Scene {
     /// does the item-drag group and the keyboard nudge — so a quadratic form
     /// here is a frozen window on a large selection rather than a slow one.
     /// `selection_roots_is_linear_in_the_selection`, in
-    /// `tests/selection_roots_scaling_probe.rs`, pins it: 7.03 ms against
+    /// `tests/perf/selection_roots_scaling_probe.rs`, pins it: 7.03 ms against
     /// 36.3 µs for a 1 000-item selection, measured.
     pub fn selection_roots(&self, ids: &[ItemId]) -> Vec<ItemId> {
         // One id cannot be pruned by itself, so the whole question is moot

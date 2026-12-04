@@ -13,6 +13,7 @@ pub(crate) mod live_texture;
 pub mod live_timings;
 pub(crate) mod mipmap;
 pub mod path_atlas;
+pub(crate) mod pipeline;
 pub mod renderer;
 pub mod stream_buffer;
 pub mod test_support;

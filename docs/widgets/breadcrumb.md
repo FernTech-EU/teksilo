@@ -64,7 +64,8 @@ matching Windows Explorer, macOS path bar, and web breadcrumb conventions.
 #### Building a trail
 
 ```rust
-# use teksilo_widgets::{Breadcrumb, BreadcrumbItem};
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::breadcrumb::{Breadcrumb, BreadcrumbItem};
 # use teksilo_core::Intent;
 # use teksilo_i18n::lit;
 let _bc = Breadcrumb::new()

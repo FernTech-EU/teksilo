@@ -5,8 +5,8 @@
 //!
 //! Gated behind the `preview` Cargo feature so production builds and
 //! headless tests don't pull in the catalog data or the `inventory`
-//! submission machinery — mirrors
-//! `teksilo-widgets/src/preview_catalog.rs`.
+//! submission machinery — mirrors the `preview_catalog` module of each
+//! `teksilo-widgets-*` crate.
 //!
 //! All three chart widgets are generic over their category type `T`;
 //! the catalog fixes `T = String` (the common case — string category

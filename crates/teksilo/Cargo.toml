@@ -238,8 +238,8 @@ features = ["automation", "async", "single-instance", "terminal", "theme-fluent"
 
 # The workspace has ONE changelog, at the repository root, so these run from
 # the umbrella crate rather than from `release.toml`: a root-level
-# `pre-release-replacements` is inherited by all 42 publishable crates and
-# would be applied 42 times, against a `CHANGELOG.md` beside each crate's own
+# `pre-release-replacements` is inherited by every publishable crate and
+# would be applied once per crate, against a `CHANGELOG.md` beside each crate's own
 # manifest. Paths here are relative to THIS manifest's directory.
 [package.metadata.release]
 pre-release-replacements = [

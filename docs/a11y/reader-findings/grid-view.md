@@ -49,13 +49,13 @@ The selection-count announcement (and the grid's value) is the Fluent message id
   - `pass2 fix-gridview-count 'Space: unselect it': +25.0 ms object:announcement [status bar] 'No item selected' text='No item selected' / +38.3 ms ORCA SAYS: 'No item selected'`
   - `pass1 gridview-selection 'Ctrl+A: select all': +50.6 ms object:announcement [status bar] '60 items selected' text='60 items selected' / +325.1 ms ORCA SAYS: '60 items selected'`
   - `pass1 gridview-selection 'Ctrl+Space: add it': +47.2 ms ORCA SAYS: '2 items selected'`
-  - `crates/teksilo-widgets/src/grid_view.rs:1968-1970 sets the grid's value from selection_count_words(count), which now formats through the source fallback`
-- **Where (`c198e4d1`):** crates/teksilo-i18n-macros/src/lib.rs:1012-1036 (the source fallback a selector message now gets); crates/teksilo-i18n/src/resolve.rs:56-85 (format\_source\_fallback); crates/teksilo-widgets/src/grid\_view/selection\_count.rs:31-36
+  - `crates/teksilo-widgets-collections/src/grid_view.rs:1968-1970 sets the grid's value from selection_count_words(count), which now formats through the source fallback`
+- **Where (`c198e4d1`):** crates/teksilo-i18n-macros/src/lib.rs:1012-1036 (the source fallback a selector message now gets); crates/teksilo-i18n/src/resolve.rs:56-85 (format\_source\_fallback); crates/teksilo-widgets-collections/src/grid\_view/selection\_count.rs:31-36
 - **Evidence (`261a218f`):**
   - `gridview-arrows-20260925-135433-4064709/report.txt: "+83.6 ms object:announcement [<Error>] '' text='grid-view-selection-count'"`
   - `gridview-reorder-20260925-135823-4109511/orca-debug.out: "13:58:39.670287 - EVENT MANAGER: object:announcement for [status bar: 'grid-view-selection-count'] in [application: 'grid-view'] (1, 0, grid-view-selection-count)"`
   - `Every one of the 59 count announcements in 31 runs carried text='grid-view-selection-count' (e.g. gridview-selection-20260925-141416-213061, all 7 selection-changing acts)`
-  - `crates/teksilo-widgets/src/grid_view/selection_count.rs:31-36 builds the text with tr_widget!(grid_view_selection_count(count)).resolve_now()`
+  - `crates/teksilo-widgets-collections/src/grid_view/selection_count.rs:31-36 builds the text with tr_widget!(grid_view_selection_count(count)).resolve_now()`
   - `crates/teksilo-i18n/src/resolve.rs:22-24: resolve_message_widget(...) = with_active(...).unwrap_or_else(|| key.to_string()), so with no I18nManager the framework's own string is its id`
   - `crates/teksilo-app/src/app.rs:3716-3721: without .i18n(config), tr!-expanded code falls back to the literal key; examples/grid_view/src/main.rs installs no I18nConfig`
   - `Goes through ctx.announce (selection_count.rs:81), so K2 also applies; the K2 fix does not change the text`
@@ -85,15 +85,15 @@ Every selection change rebuilds all realized tiles, so the focused tile comes ba
   - `pass2 fix-gridview-count 'Space: unselect it': +38.3 ms ORCA SAYS: 'No item selected' / +75.7 ms ORCA SAYS: 'unselected' / pass  no object:state-changed:focused event from [*] '*'`
   - `pass1 gridview-selection 'Ctrl+Shift+A: select none': +78.0 ms object:announcement [status bar] 'No item selected' text='No item selected' / +258.4 ms ORCA SAYS: 'No item selected' / pass  no object:state-changed:focused event from [*] '*'`
   - `pass1 fix-gridview-count 'Ctrl+A: select all': the realized tiles' caption labels are replaced below their cells (defunct [label] events), but no table cell and no focus event`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/grid\_view/a11y.rs:118-141 (each tile watches its own selectedness); crates/teksilo-widgets/src/grid\_view/body\_pane.rs:251-255 (the pane no longer observes the selection)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/grid\_view/a11y.rs:118-141 (each tile watches its own selectedness); crates/teksilo-widgets-collections/src/grid\_view/body\_pane.rs:251-255 (the pane no longer observes the selection)
 - **Evidence (`261a218f`):**
   - `gridview-selection-20260925-135520-4074007/report.txt, 'Space: unselect it': "+89.0 ms object:announcement [<Error>] '' text='grid-view-selection-count'" / "+89.8 ms object:state-changed:focused 1 [table cell] ''" / "+234.5 ms ORCA SAYS: 'Sunset 1.'" / "FAIL  no object:state-changed:focused event from [*] '*'"`
   - `same act, orca-debug.out: "13:55:36.628408 EVENT MANAGER: Ignoring defunct object: [DEAD]" then "13:55:36.707590 NULL SPEECH: stop" then "13:55:36.707667 SPEECH OUTPUT: 'Sunset 1.'"`
   - `gridview-reorder-20260925-141204-172548/orca-debug.out (a message K2 did not drop): "14:12:20.483247 - NULL SPEECH: speak 'Sunset 1 moved to 2 of 60' interrupt=True" / "14:12:20.634221 - NULL SPEECH: stop" / "14:12:20.634292 - SPEECH OUTPUT: 'Sunset 1.'"`
   - `per-act event counts, gridview-selection-20260925-135520: Space total=237 add=57 rem=57 defunct=115; Ctrl+Right total=2`
   - `0 events of type *selected*/*selection* in events.jsonl across all 31 runs`
-  - ``crates/teksilo-widgets/src/grid_view/body_pane.rs:252-259: ctx.effect(&sel.selection_signal(), ...) bumps `version`, bound at BindingLevel::Rebuild (body_pane.rs:209)``
-  - `crates/teksilo-widgets/src/grid_view/selection_count.rs:81 announces inside the key handler; the rebuild and its focus event come later`
+  - ``crates/teksilo-widgets-collections/src/grid_view/body_pane.rs:252-259: ctx.effect(&sel.selection_signal(), ...) bumps `version`, bound at BindingLevel::Rebuild (body_pane.rs:209)``
+  - `crates/teksilo-widgets-collections/src/grid_view/selection_count.rs:81 announces inside the key handler; the rebuild and its focus event come later`
   - `gridview-selection-20260925-142651-464380 'Space: unselect it': bus 14:27:07.465526 object:announcement text='grid-view-selection-count'; 14:27:07.502714 object:state-changed:focused 1 [table cell]; Orca 14:27:07.580661 EVENT MANAGER: Ignoring defunct object: [DEAD]; 14:27:07.632804 NULL SPEECH: stop; 14:27:07.632855 SPEECH OUTPUT: 'Sunset 1.'`
   - `gridview-reorder-20260925-144014-724775/orca-debug.out: 14:40:30.459669 NULL SPEECH: speak 'Sunset 1 moved to 2 of 60' interrupt=True / 14:40:30.608309 NULL SPEECH: stop / 14:40:30.608366 SPEECH OUTPUT: 'Sunset 1.'`
   - `verify-gridview-reorder-multi-20260925-143848-724775/orca-debug.out: 14:39:26.799500 NULL SPEECH: speak 'Trail 3 moved to 4 of 60' interrupt=True / 14:39:26.976787 NULL SPEECH: stop / 14:39:26.976841 SPEECH OUTPUT: 'Trail 3.'`
@@ -123,16 +123,16 @@ A screen reader putting focus on a tile splits AT focus from the grid's cursor: 
   - `pass2 verify-gridview-at-focus-keys 'Space on the focused tile': Orca 'No item selected', 'unselected' (Sunset 1 toggled, Trail 3 not); no focus event to [frame]`
   - `pass1 fix-gridview-at-focus: every check passed (AT-SPI click on 'Picnic 4' selects it and moves focus there; Enter prints 'activate tile 3')`
   - `tree-launch.txt: [table cell] '' {selectable}, no longer focusable`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/grid\_view/a11y.rs:180-191 (a tile no longer offers Focus); crates/teksilo-core/src/widget\_tree/pointer\_router.rs:1207-1226 (an unoffered Focus is reported unhandled); crates/teksilo-widgets/src/grid\_view/body\_pane.rs:527-560 (Click moves the cursor)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/grid\_view/a11y.rs:180-191 (a tile no longer offers Focus); crates/teksilo-core/src/widget\_tree/pointer\_router.rs:1207-1226 (an unoffered Focus is reported unhandled); crates/teksilo-widgets-collections/src/grid\_view/body\_pane.rs:527-560 (Click moves the cursor)
 - **Evidence (`261a218f`):**
   - `gridview-at-focus-20260925-141557-241986/report.txt, 'AT-SPI grab_focus on Trail 3': "+12.0 ms object:state-changed:focused 1 [table cell] ''" then ORCA SAYS: 'Trail 3.' (quoted from run 140542-34278)`
   - `'Enter on the focused tile': "FAIL  the example activated tile 2 ('Trail 3')" / "the example printed ['activate tile 0']" (app.log 'activate tile 0' in 3/3 runs)`
   - `'Right from Trail 3': "+88.1 ms object:state-changed:focused 1 [frame] ''" / "ORCA SAYS: 'frame.'" / "14:16:23.118571 EVENT MANAGER: Ignoring defunct object: [table cell]"`
   - `'Right again': "no focus change on the bus in this act", Orca said nothing`
-  - `crates/teksilo-widgets/src/grid_view/a11y.rs:94 TileA11y adds Action::Focus`
+  - `crates/teksilo-widgets-collections/src/grid_view/a11y.rs:94 TileA11y adds Action::Focus`
   - `crates/teksilo-core/src/widget_tree/pointer_router.rs:1187-1201: advertises_focus_action -> first_focusable_descendant(id).unwrap_or(id) -> focus_with_origin_ops(tile), which focuses the non-focusable tile node`
-  - `crates/teksilo-widgets/src/grid_view/body_pane.rs:513-545: the tile's on_access_action handles ScrollIntoView and Click (which does set focused_index) but not Focus`
-  - `crates/teksilo-widgets/src/grid_view/keyboard.rs:113-121: every key acts on cfg.focused_index, not on the focused node`
+  - `crates/teksilo-widgets-collections/src/grid_view/body_pane.rs:513-545: the tile's on_access_action handles ScrollIntoView and Click (which does set focused_index) but not Focus`
+  - `crates/teksilo-widgets-collections/src/grid_view/keyboard.rs:113-121: every key acts on cfg.focused_index, not on the focused node`
   - `gridview-at-focus-20260925-142830-464380, -143509-624211, -144153-724775: app.log 'activate tile 0'; 'Right from Trail 3' focus -> [frame], Orca 'frame.'; 'Right again' no event`
   - `verify-gridview-at-focus-keys-20260925-143527-623194 'Space on the focused tile': 14:35:47.846014 object:property-change:accessible-name [label] '0 selected'; 14:35:47.846670 object:state-changed:focused 1 [frame]; ORCA 14:35:47.986646 SPEECH OUTPUT: 'frame.'`
   - `same run 'Tab': focused 1 [table cell], Orca 'Sunset 1.'`
@@ -160,14 +160,14 @@ The tile's context menu (the keyboard reorder menu) is silent to a reader: 'menu
   - `pass2 gridview-context-menu 'Enter': +133.1 ms object:announcement [status bar] 'Harbor 2 moved to 1 of 60' text='Harbor 2 moved to 1 of 60' / +560.1 ms ORCA SAYS: 'Harbor 2.' / +579.2 ms ORCA SAYS: 'Harbor 2 moved to 1 of 60'`
   - `pass1 and pass2 gridview-context-menu audit: unnamed-control [menu] '': a focusable menu with no name`
   - `pass1 verify-gridview-menu-escape: every check passed`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:1121-1156 (active descendant now set; the name comes only from an opener, which a context menu does not have, lines 1127-1129)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:1121-1156 (active descendant now set; the name comes only from an opener, which a context menu does not have, lines 1127-1129)
 - **Evidence (`261a218f`):**
   - `gridview-context-menu-20260925-141641-250092/report.txt: "+18.0 ms object:state-changed:focused 1 [menu] ''" / "+107.6 ms ORCA SAYS: 'menu.'"`
   - `tree after Down: "menu rows: [('Move Left', ['enabled', 'sensitive', 'showing', 'visible']), ('Move Right', ['enabled', 'sensitive', 'showing', 'visible']), ('Move to Start', ['enabled', 'sensitive', 'showing', 'visible']), ('Move to End', ['enabled', 'sensitive', 'showing', 'visible'])]" / "menus: [('', ['enabled', 'focusable', 'focused', 'sensitive', 'showing', 'visible'])]"`
   - `Down act: no events, Orca said nothing`
   - `Enter act: "+62.8 ms object:announcement [<Error>] '' text='Harbor 2 moved to 1 of 60'" (Move Left ran)`
-  - `crates/teksilo-widgets/src/menu_list.rs:229-236: arrow/Home/End/type-ahead move focused_index, not real focus, which 'stays on the panel'`
-  - `crates/teksilo-widgets/src/menu_list.rs:991-993: accessibility() sets Role::Menu only (no name, no active_descendant)`
+  - `crates/teksilo-widgets-base/src/menu_list.rs:229-236: arrow/Home/End/type-ahead move focused_index, not real focus, which 'stays on the panel'`
+  - `crates/teksilo-widgets-base/src/menu_list.rs:991-993: accessibility() sets Role::Menu only (no name, no active_descendant)`
   - `This is MenuList-wide, so every MenuList-based context menu is affected, not just the grid's`
   - `gridview-context-menu-20260925-142913-464380: 14:29:44.216487 object:state-changed:focused 1 [menu] ''; ORCA 14:29:44.253654 SPEECH OUTPUT: 'menu.'; Down act: no events; Enter: 14:29:52.558011 object:announcement text='Harbor 2 moved to 1 of 60'`
   - `verify-gridview-menu-escape-20260925-143610-623194: Shift+F10 -> focused 1 [menu], 'menu.'; Escape -> focused 1 [table cell], 'Harbor 2.'`
@@ -193,12 +193,12 @@ After a reorder the move announcement names the wrong tile, and type-ahead lands
   - `pass2 gridview-reorder 'Alt+Down': +232.9 ms object:announcement [status bar] 'Harbor 2 moved to 7 of 60' text='Harbor 2 moved to 7 of 60' / +486.9 ms ORCA SAYS: 'Harbor 2 moved to 7 of 60'`
   - `pass1 gridview-reorder 'type s': +179.4 ms ORCA SAYS: 'Garden 6.'`
   - `pass2 gridview-reorder 'type s': +373.0 ms ORCA SAYS: 'Garden 6.'`
-- **Where (`c198e4d1`):** examples/grid\_view/src/main.rs:77,105; contributing crates/teksilo-widgets/src/grid\_view.rs:1345-1352
+- **Where (`c198e4d1`):** examples/grid\_view/src/main.rs:77,105; contributing crates/teksilo-widgets-collections/src/grid\_view.rs:1345-1352
 - **Evidence (`261a218f`):**
   - `gridview-reorder-20260925-141511-230793/report.txt, Alt+Down: "object:announcement [status bar] 'grid-view-selection-count' text='Harbor 2 moved to 7 of 60'" and "FAIL  the bus carries an announcement of 'Sunset 1 moved to 7 of 60'"`
   - `type 's' act: "ORCA SAYS: 'Garden 6.'" / "FAIL  Orca says 'Summit 5'"`
   - ``examples/grid_view/src/main.rs:77,105: `.type_ahead_label(move |i| cap_for_type.get(i)...)` over `captions`, a Vec snapshotted at startup and never reordered``
-  - `` API contributing: crates/teksilo-widgets/src/grid_view.rs:1345-1352 names the moved tile with `(with_item_str)(index, &|_item: &T| label(index))`, which throws away the item it holds; grid_view.rs:1420 feeds the same index-keyed closure to type-ahead; common/ordered_move.rs:388 `let name = (self.name)(from)` ``
+  - `` API contributing: crates/teksilo-widgets-collections/src/grid_view.rs:1345-1352 names the moved tile with `(with_item_str)(index, &|_item: &T| label(index))`, which throws away the item it holds; grid_view.rs:1420 feeds the same index-keyed closure to type-ahead; common/ordered_move.rs:388 `let name = (self.name)(from)` ``
   - `The move announcement goes through ctx.announce (grid_view.rs:1385), so K2 applies`
   - `gridview-reorder-20260925-142745-464380 'Alt+Down': 14:28:05.518806 object:announcement text='Harbor 2 moved to 7 of 60'; 'type s': ORCA 14:28:17.392584 SPEECH OUTPUT: 'Garden 6.'`
   - `gridview-reorder-20260925-143423-624211 and -144014-724775: same`
@@ -223,12 +223,12 @@ Type-ahead with a growing prefix skips the tile it is already on, so typing a wo
   - `pass1 gridview-type-ahead 'type cab quickly': Orca said (cut): 'a' / Orca said: 'b' / Orca said: 'Cabin 1.' / FAIL  the focused cell holds 'Cabin 5' / focused cell holds 'Cabin 1'`
   - `pass2 gridview-type-ahead 'type can quickly': Orca said: 'Canyon 7.' / focused cell holds 'Canyon 7'`
   - `pass1 verify-gridview-type-ahead-start 'type su quickly from Sunset 1': +315.2 ms ORCA SAYS: 'Summit 1.' / focused cell holds 'Summit 1'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/common/type\_ahead.rs:95-101
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/common/type\_ahead.rs:95-101
 - **Evidence (`261a218f`):**
   - `gridview-type-ahead-20260925-141801-267545/report.txt: "== type 'cab' quickly" ... "+1218.4 ms ORCA SAYS: 'Cabin 1.'" / "FAIL  the focused cell holds 'Cabin 5'" / "focused cell holds 'Cabin 1'"`
   - `same run: "== type 'can' quickly" ... "+716.0 ms ORCA SAYS: 'Canyon 7.'"`
   - `the intermediate targets show as focus events on already-destroyed nodes: "+264.6 ms object:state-changed:focused 1 [<Error>] ''"`
-  - ``crates/teksilo-widgets/src/common/type_ahead.rs:88-101: every call scans `for offset in 1..=count { let i = (current + offset) % count; ...}`, including a multi-character prefix``
+  - ``crates/teksilo-widgets-collections/src/common/type_ahead.rs:88-101: every call scans `for offset in 1..=count { let i = (current + offset) % count; ...}`, including a multi-character prefix``
   - `The same TypeAheadState is used by ListView, TreeView, TableView and TreeTableView (grep TypeAheadState)`
   - `gridview-type-ahead-20260925-143005-464380: 'type cab quickly' ORCA SPEECH OUTPUT 'Cabin 1.'; 'type can quickly' 'Canyon 7.'`
   - `verify-gridview-type-ahead-start-20260925-143401-623194 'type su quickly from Sunset 1': Orca 'Summit 1.', focused cell holds 'Summit 1'`
@@ -255,13 +255,13 @@ The album (section) a tile belongs to is never spoken, and in the tree its row h
   - `pass1 tabwalk-grid-view tree-launch.txt: [row header] 'Travel' and [row header] 'Family' after [table cell] posinset 1..55, then [label] 'Travel' under the table`
   - `pass1 gridview-far-jumps tree-End--the-last-tile.txt: cells from posinset 11, [row header] 'Nature' only, grid-child [label] 'Work'`
   - `pass1 tabwalk-grid-view orca-debug.out: AXTable: [table: 'Photo library'] is layout only: True (Doesn't support table interface.)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/grid\_view/body\_pane.rs:623-646
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/grid\_view/body\_pane.rs:623-646
 - **Evidence (`261a218f`):**
   - `gridview-sections-20260925-141843-278097/report.txt: "== Down: into the Family album" ... "+293.7 ms ORCA SAYS: 'Summit 1.'" / "Orca unheard: 'Family'"`
   - `tree-grid-view-20260925-134800-3956180 launch tree: row header 'Travel' index_in_parent 55, 'Family' index_in_parent 56, after [table cell] posinset 1..55; then "[label] 'Travel'" directly under the table`
   - `gridview-far-jumps-20260925-135615-4081386/tree-End--the-last-tile.txt: "[row header] 'Nature'" ... "[label] 'Work'"`
   - `Orca: "AXTable: [table: 'Photo library'] is layout only: True (Doesn't support table interface.)"`
-  - ``crates/teksilo-widgets/src/grid_view/body_pane.rs:609-632: headers only from strategy.headers_in_range(scroll, viewport), appended after the tiles (`ids.extend(self.header_entries...)`, line 632)``
+  - ``crates/teksilo-widgets-collections/src/grid_view/body_pane.rs:609-632: headers only from strategy.headers_in_range(scroll, viewport), appended after the tiles (`ids.extend(self.header_entries...)`, line 632)``
   - `gridview-far-jumps-20260925-142738-464934 tree after End: row header 'Nature' (index 50), cells posinset 11..60, grid-child label 'Work'`
   - `tabwalk-grid-view-20260925-144119-794350/orca-debug.out 14:29:18-style line: 'AXTable: [table: 'Photo library'] is layout only: True (Doesn't support table interface.)'`
 - **Reproduced:** 3 of 3 runs (section never spoken); tree order deterministic
@@ -288,7 +288,7 @@ A tile's selected / not-selected state is never spoken on Linux, and the grid's 
   - `pass1 gridview-at-actions orca-debug.out: 16:17:12.248467 - AXSelection: [table: 'Photo library'] reports 0 selected children (Escape, Market 7 selected)`
   - `pass2 gridview-at-actions orca-debug.out: 16:30:13.659546 - AXSelection: [table: 'Photo library'] reports 0 selected children`
   - `accesskit_atspi_common-0.21.0/src/node.rs:1302-1310 n_selected_children counts only items(filter); accesskit_consumer-0.39.1/src/node.rs:920-936 is_item_like does not include GridCell`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/grid\_view/body\_pane.rs:822-826 (Group between grid and cells); crates/teksilo-widgets/src/grid\_view/a11y.rs:169-199; upstream accesskit\_atspi\_common-0.21.0/src/node.rs:1302-1310, accesskit\_consumer-0.39.1/src/node.rs:920-936
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/grid\_view/body\_pane.rs:822-826 (Group between grid and cells); crates/teksilo-widgets-collections/src/grid\_view/a11y.rs:169-199; upstream accesskit\_atspi\_common-0.21.0/src/node.rs:1302-1310, accesskit\_consumer-0.39.1/src/node.rs:920-936
 - **Evidence (`261a218f`):**
   - `gridview-selection-20260925-141416-213061/report.txt, Ctrl+Right: ORCA SAYS: 'Harbor 2.' / "FAIL  Orca says the tile is 'not selected'" while "pass  the cell of 'Harbor 2' lacks state 'selected'"`
   - `gridview-at-actions-20260925-140503-22076 tree after AT click: table node 'selected_children': 0 while "the cell of 'Market 7' has state 'selected'"`
@@ -321,12 +321,12 @@ The grid is a layout table to Orca: no role, no size, no row/column or 'N of 60'
   - `pass2 gridview-arrows: every check passed; Tab gives 'Photo library.'`
   - `tree-launch.txt: [table cell] '' {selectable} attrs={'posinset': '1', 'setsize': '60'}`
   - `accesskit_atspi_common-0.21.0/src has no table interface or row/column index code; accesskit_windows-0.35.1/src/node.rs:650 still carries 'TODO: tables (#29)'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/grid\_view.rs:1939-1955
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/grid\_view.rs:1939-1955
 - **Evidence (`261a218f`):**
   - `tabwalk-grid-view-20260925-134840-3966959/report.txt: "+17.7 ms object:state-changed:focused 1 [table] 'Photo library'" / "+86.5 ms ORCA SAYS: 'Photo library.'"`
   - `orca-debug.out: "13:48:48.382407 - AXTable: [table: 'Photo library'] is layout only: True (Doesn't support table interface.)"`
   - `tree: "[table cell] '' {focusable,selectable} attrs={'setsize': '60', 'posinset': '1'}"`
-  - `crates/teksilo-widgets/src/grid_view.rs:1939-1955 sets row/column counts and size_of_set; a11y.rs:87-91 sets row/column index, none of which the AT-SPI adapter exports`
+  - `crates/teksilo-widgets-collections/src/grid_view.rs:1939-1955 sets row/column counts and size_of_set; a11y.rs:87-91 sets row/column index, none of which the AT-SPI adapter exports`
   - `tabwalk-grid-view-20260925-144119-794350: Tab 1 focus [table] 'Photo library', Orca 'Photo library.'`
   - `orca-debug.out: 'AXTable: [table: 'Photo library'] is layout only: True (Doesn't support table interface.)'`
 - **Reproduced:** every run
@@ -351,12 +351,12 @@ Alt+arrow reorder makes two announcements (the move and a count), and the move i
   - `pass1 gridview-reorder 'Alt+Right': +77.4 ms object:state-changed:focused 1 [table cell] '' / +87.7 ms object:announcement [status bar] 'Sunset 1 moved to 2 of 60' text='Sunset 1 moved to 2 of 60' / +89.2 ms object:announcement [status bar] '1 item selected' text='1 item selected' / +274.7 ms ORCA SAYS: 'Sunset 1.' / +284.3 ms ORCA SAYS: 'Sunset 1 moved to 2 of 60' / +289.4 ms ORCA SAYS: '1 item selected'`
   - `pass2 gridview-reorder 'Alt+Right': +104.6 ms object:state-changed:focused 1 [table cell] '' / +112.4 ms object:announcement [status bar] 'Sunset 1 moved to 2 of 60' / +113.5 ms object:announcement [status bar] '1 item selected' / +344.3 ms ORCA SAYS: 'Sunset 1 moved to 2 of 60' / +349.6 ms ORCA SAYS: '1 item selected'`
   - `pass1 gridview-context-menu 'Enter': state-changed:defunct 1 on every [table cell] and both [row header] nodes, then the move announcement`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/grid\_view.rs:1371-1385, 1429
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/grid\_view.rs:1371-1385, 1429
 - **Evidence (`261a218f`):**
   - `gridview-reorder-20260925-141204-172548/report.txt: "+56.5 ms object:announcement [status bar] 'grid-view-selection-count' text='Sunset 1 moved to 2 of 60'" ... "+67.0 ms object:state-changed:focused 1 [table cell] ''"`
   - `same run orca-debug.out: "14:12:20.483247 - NULL SPEECH: speak 'Sunset 1 moved to 2 of 60' interrupt=True" / "14:12:20.634221 - NULL SPEECH: stop" / "14:12:20.634292 - SPEECH OUTPUT: 'Sunset 1.'" then "Ignoring defunct object: [status bar: 'grid-view-selection-count']" for the count`
   - `gridview-reorder-20260925-135823-4109511: "+63.2 ms object:announcement ... text='Sunset 1 moved to 2 of 60'" and "+78.1 ms object:announcement ... text='grid-view-selection-count'"`
-  - `crates/teksilo-widgets/src/grid_view.rs:1372-1385 (sel.select(dest) then ctx.announce(utterance)) runs inside the SelectionCountVoice wrapped around on_key (grid_view.rs:1429)`
+  - `crates/teksilo-widgets-collections/src/grid_view.rs:1372-1385 (sel.select(dest) then ctx.announce(utterance)) runs inside the SelectionCountVoice wrapped around on_key (grid_view.rs:1429)`
   - `Both messages go through ctx.announce (K2)`
   - `gridview-reorder-20260925-142745-464380 Alt+Right: 14:28:01.608555 announcement 'Sunset 1 moved to 2 of 60'; 14:28:01.609507 focused 1 [table cell]; 14:28:01.615362 announcement 'grid-view-selection-count'`
   - `same run Alt+Down: 14:28:05.518806 'Harbor 2 moved to 7 of 60' only, focus 14:28:05.528049`
@@ -382,11 +382,11 @@ The tiles' Move custom actions (a documented non-drag reorder route) reach no sc
   - `pass1 tabwalk-grid-view run.json: table cell actions [{'name': 'click', 'description': '', 'key_binding': ''}]`
   - `accesskit_atspi_common-0.21.0/src/node.rs:525-538: n_actions is 1 or 0 and the only name is 'click'`
   - `no custom-action code in accesskit_windows-0.35.1/src or accesskit_macos-0.27.1/src (grep)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/common/ordered\_move.rs:477
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/common/ordered\_move.rs:477
 - **Evidence (`261a218f`):**
   - `tree-grid-view-20260925-134800-3956180 run.json: table cell "'actions': [{'name': 'click', 'description': '', 'key_binding': ''}]"`
   - `accesskit_atspi_common-0.20.0 node.rs:532-545: n_actions is 1 or 0 and the only name is 'click'`
-  - `crates/teksilo-widgets/src/common/ordered_move.rs:468-480 installs access_custom_action per move; grid_view.rs:1313-1318 counts it as a route`
+  - `crates/teksilo-widgets-collections/src/common/ordered_move.rs:468-480 installs access_custom_action per move; grid_view.rs:1313-1318 counts it as a route`
   - `gridview-sections-20260925-142828-464934 launch tree: table cell actions [{'name': 'click', 'description': '', 'key_binding': ''}]`
 - **Reproduced:** deterministic
 - **Verification:** confirmed. Reproduced: deterministic (every tree)
@@ -410,11 +410,11 @@ Tiles are unnamed cells: the launch audit flags 55 focusable table cells with no
   - `pass1 fix-gridview-count 'Ctrl+Right': +34.8 ms object:state-changed:focused 1 [table cell] ''`
   - `audit: [] in every grid-view run of both passes (the audit counts only focusable nodes)`
   - `accesskit_consumer-0.39.1/src/node.rs:718-740: names come from descendants only for button-like roles`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/grid\_view/a11y.rs:169-173; examples/grid\_view/src/main.rs (no tile\_a11y\_label)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/grid\_view/a11y.rs:169-173; examples/grid\_view/src/main.rs (no tile\_a11y\_label)
 - **Evidence (`261a218f`):**
   - `tree-grid-view-20260925-134800-3956180/report.txt: "unnamed-control: [table cell] '': a focusable table cell with no name" (x55)`
   - `accesskit_consumer-0.39.0 node.rs:719-735: FromDescendants only for Button/CheckBox/Link/MenuItem/RadioButton...`
-  - `crates/teksilo-widgets/src/grid_view/a11y.rs:33-36, 84-86: name only when tile_a11y_label is given; examples/grid_view/src/main.rs uses no tile_a11y_label`
+  - `crates/teksilo-widgets-collections/src/grid_view/a11y.rs:33-36, 84-86: name only when tile_a11y_label is given; examples/grid_view/src/main.rs uses no tile_a11y_label`
   - `gridview-arrows-20260925-144032-728573/report.txt: 55 x "unnamed-control: [table cell] '': a focusable table cell with no name"`
 - **Reproduced:** every run
 - **Verification:** confirmed. Reproduced: every run (55 per launch audit)
@@ -434,12 +434,12 @@ The reorder announcement is English-only (lit!, not translatable)
 - **Now (`c198e4d1`):** The move message and the Move menu rows are still English literals in every locale.
 - **Measured again:** read from source
 - **Evidence (`c198e4d1`):**
-  - `crates/teksilo-widgets/src/common/ordered_move.rs:316-323: lit!(format!("{name} moved to {position} of {count}"))`
-  - `crates/teksilo-widgets/src/common/ordered_move.rs:258-268 and 100-104: menu and custom-action labels are lit!`
+  - `crates/teksilo-widgets-collections/src/common/ordered_move.rs:316-323: lit!(format!("{name} moved to {position} of {count}"))`
+  - `crates/teksilo-widgets-collections/src/common/ordered_move.rs:258-268 and 100-104: menu and custom-action labels are lit!`
   - `pass1 gridview-reorder: text='Sunset 1 moved to 2 of 60'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/common/ordered\_move.rs:102-103, 260-267, 316-323
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/common/ordered\_move.rs:102-103, 260-267, 316-323
 - **Evidence (`261a218f`):**
-  - `crates/teksilo-widgets/src/common/ordered_move.rs:316-323`
+  - `crates/teksilo-widgets-collections/src/common/ordered_move.rs:316-323`
   - `bus text seen: "text='Sunset 1 moved to 2 of 60'" (gridview-reorder-20260925-141204-172548)`
   - `gridview-context-menu-20260925-142913-464380 tree: menu rows 'Move Left', 'Move Right', 'Move to Start', 'Move to End'`
 - **Reproduced:** source reading; the English text was seen in 4 of 4 reorder runs
@@ -465,14 +465,14 @@ Alt+arrow reorder collapses a multi-selection to the moved tile, and the reader 
   - `pass2 verify-gridview-reorder-multi 'Alt+Right': +98.2 ms object:property-change:accessible-name [label] '1 selected' text='1 selected' / +112.3 ms object:announcement [status bar] 'Trail 3 moved to 4 of 60' text='Trail 3 moved to 4 of 60' / +113.9 ms object:announcement [status bar] '1 item selected' text='1 item selected' / +547.4 ms ORCA SAYS: 'Trail 3.' / +556.7 ms ORCA SAYS: 'Trail 3 moved to 4 of 60' / +564.9 ms ORCA SAYS: '1 item selected'`
   - `pass1 gridview-context-menu 'Enter': +86.0 ms object:property-change:accessible-name [label] '1 selected' text='1 selected' / +92.9 ms object:announcement [status bar] 'Harbor 2 moved to 1 of 60' text='Harbor 2 moved to 1 of 60' / +374.6 ms ORCA SAYS: 'Harbor 2.' / +385.4 ms ORCA SAYS: 'Harbor 2 moved to 1 of 60' (no count announcement)`
   - `pass2 gridview-context-menu 'Enter': +118.6 ms object:property-change:accessible-name [label] '1 selected' text='1 selected' / +133.1 ms object:announcement [status bar] 'Harbor 2 moved to 1 of 60' text='Harbor 2 moved to 1 of 60' / +560.1 ms ORCA SAYS: 'Harbor 2.' / +579.2 ms ORCA SAYS: 'Harbor 2 moved to 1 of 60' (no count announcement)`
-  - `crates/teksilo-widgets/src/grid_view.rs:1371-1373: the one commit closure behind the chord, the context menu and the custom actions sets the cursor and calls sel.select(dest)`
-  - `crates/teksilo-widgets/src/grid_view.rs:1393, 1428-1432: the count voice wraps only the key handler`
-  - `crates/teksilo-widgets/src/grid_view/body_pane.rs:572-587 and crates/teksilo-widgets/src/common/ordered_move.rs:544-565: the context menu rows call the closure with no count voice around them`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/grid\_view.rs:1371-1373; crates/teksilo-widgets/src/grid\_view/body\_pane.rs:572-587
+  - `crates/teksilo-widgets-collections/src/grid_view.rs:1371-1373: the one commit closure behind the chord, the context menu and the custom actions sets the cursor and calls sel.select(dest)`
+  - `crates/teksilo-widgets-collections/src/grid_view.rs:1393, 1428-1432: the count voice wraps only the key handler`
+  - `crates/teksilo-widgets-collections/src/grid_view/body_pane.rs:572-587 and crates/teksilo-widgets-collections/src/common/ordered_move.rs:544-565: the context menu rows call the closure with no count voice around them`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/grid\_view.rs:1371-1373; crates/teksilo-widgets-collections/src/grid\_view/body\_pane.rs:572-587
 - **Evidence (`261a218f`):**
   - `verify-gridview-reorder-multi-20260925-143435-623194: 'check: three selected' pass [label] '3 selected'; 'Alt+Right': 14:35:13.284011 object:announcement text='Trail 3 moved to 4 of 60'; 14:35:13.284650 object:property-change:accessible-name [label] '1 selected'; 14:35:13.293114 object:announcement text='grid-view-selection-count'`
   - `verify-gridview-reorder-multi-20260925-143848-724775: same, plus orca-debug.out 14:39:26.799500 NULL SPEECH: speak 'Trail 3 moved to 4 of 60' interrupt=True / 14:39:26.976787 NULL SPEECH: stop`
-  - `crates/teksilo-widgets/src/grid_view.rs:1371-1373: focused.set(Some(dest)); sel.select(dest)`
+  - `crates/teksilo-widgets-collections/src/grid_view.rs:1371-1373: focused.set(Some(dest)); sel.select(dest)`
   - `crates/teksilo-data/src/selection_model.rs:149-160: select() replaces the whole set`
 - **Reproduced:** 2 of 2 runs
 - **Verification:** found by the verifier, which the sweep missed.
@@ -495,11 +495,11 @@ Type-ahead with no cursor yet skips the first tile
 - **Evidence (`c198e4d1`):**
   - `pass1 verify-gridview-type-ahead-start 'type s with no cursor yet': +210.2 ms ORCA SAYS: 'Summit 5.' / +222.8 ms ORCA SAYS: '1 item selected' / focused cell holds 'Summit 5'`
   - `pass2 verify-gridview-type-ahead-start 'type s with no cursor yet': +429.4 ms ORCA SAYS: 'Summit 5.' / focused cell holds 'Summit 5'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/grid\_view/keyboard.rs:126, 210-216; crates/teksilo-widgets/src/common/type\_ahead.rs:95-96
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/grid\_view/keyboard.rs:126, 210-216; crates/teksilo-widgets-collections/src/common/type\_ahead.rs:95-96
 - **Evidence (`261a218f`):**
   - `verify-gridview-type-ahead-start-20260925-143401-623194 'type s with no cursor yet': ORCA SPEECH OUTPUT 'Summit 5.'; FAIL "the focused cell holds 'Sunset 1'" / "focused cell holds 'Summit 5'"`
   - `verify-gridview-type-ahead-start-20260925-143940-724775: same`
-  - `` crates/teksilo-widgets/src/grid_view/keyboard.rs:126 `let current = cursor.unwrap_or(0);` then type_ahead.rs:95-96 `for offset in 1..=count { let i = (current + offset) % count` ``
+  - `` crates/teksilo-widgets-collections/src/grid_view/keyboard.rs:126 `let current = cursor.unwrap_or(0);` then type_ahead.rs:95-96 `for offset in 1..=count { let i = (current + offset) % count` ``
 - **Reproduced:** 2 of 2 runs
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** With no cursor, search from index 0 inclusive, the same way the arrows land ON the end tile (keyboard.rs:228-233)
@@ -521,11 +521,11 @@ Alt+arrow with no cursor moves the first tile, which the reader never heard
 - **Evidence (`c198e4d1`):**
   - `pass1 verify-gridview-alt-no-cursor 'Alt+Right with no cursor yet': +847.7 ms object:announcement [status bar] 'Sunset 1 moved to 2 of 60' text='Sunset 1 moved to 2 of 60' / +850.1 ms object:announcement [status bar] '1 item selected' text='1 item selected' / +1922.5 ms ORCA SAYS: 'Sunset 1.' / +2067.1 ms ORCA SAYS: 'Sunset 1 moved to 2 of 60' / +2100.3 ms ORCA SAYS: '1 item selected' / FAIL  nothing moves before the reader has a tile`
   - `pass2 verify-gridview-alt-no-cursor 'Alt+Right with no cursor yet': +116.7 ms object:announcement [status bar] 'Sunset 1 moved to 2 of 60' text='Sunset 1 moved to 2 of 60' / +462.5 ms ORCA SAYS: 'Sunset 1.' / +478.6 ms ORCA SAYS: 'Sunset 1 moved to 2 of 60' / +485.7 ms ORCA SAYS: '1 item selected' / FAIL  nothing moves before the reader has a tile`
-  - ``crates/teksilo-widgets/src/grid_view/keyboard.rs:126 `let current = cursor.unwrap_or(0);` and 158-178 reorder `current` with no check that a cursor exists; the file is unchanged since 261a218f``
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/grid\_view/keyboard.rs:126, 158-178
+  - ``crates/teksilo-widgets-collections/src/grid_view/keyboard.rs:126 `let current = cursor.unwrap_or(0);` and 158-178 reorder `current` with no check that a cursor exists; the file is unchanged since 261a218f``
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/grid\_view/keyboard.rs:126, 158-178
 - **Evidence (`261a218f`):**
   - `verify-gridview-alt-no-cursor-20260925-143656-623194: announcements ['Sunset 1 moved to 2 of 60', 'grid-view-selection-count']; 14:37:08.482741 accessible-name [label] '1 selected'; ORCA SPEECH OUTPUT 'Sunset 1.'`
-  - ``crates/teksilo-widgets/src/grid_view/keyboard.rs:126 current = cursor.unwrap_or(0); 158-175 reorders `current` with no check that a cursor exists``
+  - ``crates/teksilo-widgets-collections/src/grid_view/keyboard.rs:126 current = cursor.unwrap_or(0); 158-175 reorders `current` with no check that a cursor exists``
 - **Reproduced:** 1 of 1 run; deterministic by source
 - **Verification:** found by the verifier, which the sweep missed.
 
@@ -545,7 +545,7 @@ setsize=60 is published on every descendant of the grid (labels, the body pane, 
 - **Evidence (`c198e4d1`):**
   - `pass1 tabwalk-grid-view tree-launch.txt: [panel] '' attrs={'setsize': '60'} / [label] 'Sunset 1' attrs={'setsize': '60'} / [row header] 'Travel' attrs={'setsize': '60'} / grid-child [label] 'Travel' attrs={'setsize': '60'}`
   - `accesskit_atspi_common-0.21.0/src/node.rs:399-403 size_of_set() uses size_of_set_from_container for every node; accesskit_consumer-0.39.1/src/node.rs:629-641`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/grid\_view.rs:1952-1954
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/grid\_view.rs:1952-1954
 - **Evidence (`261a218f`):**
   - `gridview-sections-20260925-142828-464934 launch tree: panel '' attrs {'setsize': '60'}; label 'Sunset 1' attrs {'setsize': '60'}; row header 'Travel' attrs {'setsize': '60'}; grid-child label 'Travel' attrs {'setsize': '60'}`
   - `accesskit_atspi_common-0.20.0/src/node.rs:397-401 size_of_set() = size_of_set_from_container(&filter) for every node; accesskit_consumer-0.39.0/src/node.rs:629-641`

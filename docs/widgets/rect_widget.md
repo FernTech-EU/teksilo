@@ -39,6 +39,7 @@ accepts `impl Into<ColorProp>`, so reactive interaction-driven colors require
 no extra wiring.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_tokens::{Color, CornerRadius};
 # use teksilo_widgets::primitives::RectWidget;
 // A pill-shaped accent badge background:

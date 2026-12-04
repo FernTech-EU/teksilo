@@ -56,7 +56,7 @@ A control that scrolls out of a ScrollArea and back is defunct to libatspi: Orca
   - `pass1 winintl-intl-scroll-focus-back 'Shift+Tab to English': '+25.8 ms object:state-changed:focused 1 [push button] 'English'' / '+91.7 ms ORCA SAYS: 'English push button.''; 'every check passed, nothing observed'`
   - `pass2 winintl-intl-scroll-focus-back 'Shift+Tab to Trailing': '+315.1 ms ORCA SAYS: 'Trailing push button.''; 'Shift+Tab to English': '+134.5 ms ORCA SAYS: 'English push button.''; 'every check passed, nothing observed'`
   - `pass2 winintl-intl-scroll-reenter 'the window grows; the intro scrolls back in': 'pass  the heading that came back is not defunct to libatspi'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/scroll\_area.rs:1305 (set\_clips\_children on the ScrollView, unchanged); mechanism accesskit\_consumer-0.39.1/src/filters.rs:54-88, accesskit\_atspi\_common-0.21.0/src/adapter.rs:91-106 (remove\_node still emits Defunct; add\_node, 49-82, still never clears it); the workaround now: crates/teksilo-core/src/accessibility/adapter\_ids.rs:128-283 (a returning node is handed a new id)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/scroll\_area.rs:1305 (set\_clips\_children on the ScrollView, unchanged); mechanism accesskit\_consumer-0.39.1/src/filters.rs:54-88, accesskit\_atspi\_common-0.21.0/src/adapter.rs:91-106 (remove\_node still emits Defunct; add\_node, 49-82, still never clears it); the workaround now: crates/teksilo-core/src/accessibility/adapter\_ids.rs:128-283 (a returning node is handed a new id)
 - **Evidence (`261a218f`):**
   - `events.jsonl (winintl-intl-scroll-focus-back-20260925-142554-450715): {"wall": "14:26:19.710965", "type": "object:state-changed:defunct", "detail1": 1, ... "source": {"path": "/org/a11y/atspi/accessible/0/79228163030773171657411395584", "name": "English", "role": "push button"}`
   - `events.jsonl: 14:26:48.706105 object:children-changed:add 2 panel '' -> push button 'English' (same path ...71657411395584 comes back)`
@@ -66,7 +66,7 @@ A control that scrolls out of a ScrollArea and back is defunct to libatspi: Orca
   - `orca-debug.out: '14:26:54.146205 - EVENT MANAGER: Ignoring defunct object: [push button: 'English']'`
   - `orca-debug.out: '14:26:41.198968 - EVENT MANAGER: Ignoring defunct object: [push button: 'Trailing']' (same for Leading, combo box 'Language', 'العربية', 'Français')`
   - `winintl-intl-scroll-reenter-20260925-142449-424170: after the intro scrolled out and back in, the heading is listed as '/org/a11y/atspi/accessible/0/79228162938539451288863637504 states=['defunct', 'enabled', 'sensitive', 'showing', 'visible']'`
-  - `source: crates/teksilo-widgets/src/scroll_area.rs:1305 builder.inner_mut().set_clips_children(); accesskit_consumer-0.39.0/src/filters.rs:56-85 (a clipping parent excludes children outside its box beyond the first); accesskit_atspi_common-0.20.0/src/adapter.rs:91-106 remove_node emits ObjectEvent::StateChanged(State::Defunct, true), adapter.rs:49-83 add_node never clears it; Orca event_manager.py:797-798 ignores a defunct source, scripts/default.py:660 refuses a defunct locus of focus`
+  - `source: crates/teksilo-widgets-base/src/scroll_area.rs:1305 builder.inner_mut().set_clips_children(); accesskit_consumer-0.39.0/src/filters.rs:56-85 (a clipping parent excludes children outside its box beyond the first); accesskit_atspi_common-0.20.0/src/adapter.rs:91-106 remove_node emits ObjectEvent::StateChanged(State::Defunct, true), adapter.rs:49-83 add_node never clears it; Orca event_manager.py:797-798 ignores a defunct source, scripts/default.py:660 refuses a defunct locus of focus`
   - `winintl-intl-scroll-focus-back-20260925-143855-751209 'Tab to − 100': '+10.9 ms object:state-changed:defunct 1 [push button] 'Trailing'' ... '+38.4 ms object:state-changed:focused 1 [push button] '− 100''`
   - `same run 'Shift+Tab to Trailing': '+24.1 ms object:children-changed:add [panel] '' -> [push button] 'Trailing'' / '+26.6 ms object:state-changed:focused 1 [push button] 'Trailing'' / 'FAIL Orca says 'Trailing'' / '14:39:42.514255 EVENT MANAGER: Ignoring defunct object: [push button: 'Trailing']'`
   - `same run, window shrink act: 13 × object:children-changed:remove and no defunct event; 'Tab to Leading': '+74.3 ms ORCA SAYS: 'Leading push button.''`
@@ -133,7 +133,7 @@ Combo boxes (Theme, Language) never tell Orca their current value, are never exp
   - `pass2 winintl-intl-switcher 'Shift+Tab, Tab back onto the combo box': '+747.2 ms ORCA SAYS: 'Language combo box.'' / 'FAIL  Orca says 'Français''`
   - `pass2 winintl-intl-tabwalk-ar 'Tab 8': '+98.7 ms ORCA SAYS: 'السمة combo box.''`
   - `source: accesskit_atspi_common-0.21.0/src/node.rs:476-482 (Text only for text ranges, Value only for a numeric value); no 'expand' anywhere in accesskit_atspi_common-0.21.0/src`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box.rs:1327-1353 (sets value and expanded correctly); gap in accesskit\_atspi\_common-0.21.0/src/node.rs:476-482 and its state set at node.rs:301-389 (no Expanded/Expandable)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box.rs:1327-1353 (sets value and expanded correctly); gap in accesskit\_atspi\_common-0.21.0/src/node.rs:476-482 and its state set at node.rs:301-389 (no Expanded/Expandable)
 - **Evidence (`261a218f`):**
   - `report (winintl-intl-switcher-20260925-143125-582786) 'Tab to the language combo box': '+46.7 ms ORCA SAYS: 'Language combo box.'' / 'FAIL  Orca says 'English''`
   - `'Alt+Down opens the list': '+40.7 ms object:children-changed:add [combo box] 'Language' -> [unknown] ''' / 'FAIL  a object:state-changed:expanded event from [*] '*''`
@@ -141,7 +141,7 @@ Combo boxes (Theme, Language) never tell Orca their current value, are never exp
   - `launch tree: combo box 'Language' child_count 0, interfaces ['Accessible', 'Action', 'Component', 'Selection']`
   - `'Enter picks it': '+8.6 ms object:children-changed:remove [combo box] 'Language' -> [unknown] ''' / 'FAIL  Orca says something' / 'Orca said nothing'`
   - `winintl-intl-tabwalk-ar-20260925-141917-286986 Tab 8: "ORCA SAYS: 'السمة combo box.'"`
-  - `source: crates/teksilo-widgets/src/combo_box.rs:1248-1274; accesskit_atspi_common-0.20.0/src/node.rs:38-44 (name), 486-492 (supports_text = text ranges only, supports_value = numeric current_value), no Expanded mapping in the state set (node.rs ~300-360)`
+  - `source: crates/teksilo-widgets-collections/src/combo_box.rs:1248-1274; accesskit_atspi_common-0.20.0/src/node.rs:38-44 (name), 486-492 (supports_text = text ranges only, supports_value = numeric current_value), no Expanded mapping in the state set (node.rs ~300-360)`
   - `winintl-intl-switcher-20260925-144622-819381: '+98.7 ms ORCA SAYS: 'Language combo box.'' / 'FAIL Orca says 'English'' / 'FAIL a object:state-changed:expanded event from [*] '*''`
   - `winintl-intl-switcher-20260925-144053-751209 'Enter picks it': object:children-changed:remove [combo box] 'Language' -> [unknown] '' then 5 defunct events, 'FAIL Orca says something'`
 - **Reproduced:** 2 of 2 switcher runs (140335, 143125), plus every Tab onto a combo box in the other runs. Deterministic.
@@ -168,11 +168,11 @@ Arrowing through the LanguageSwitcher's open list switches the whole application
   - `pass1 fix-combobox-language 'Escape keeps English': 'pass  the tree holds nodes named ['Hello, Alice!']'; 'Down, Enter switches to French': 'pass  the tree holds nodes named ['Vitrine i18n de Teksilo']'`
   - `pass2 verify-winintl-intl-switcher-closed 'Escape': 'FAIL  the tree holds nodes named ['Bonjour, Alice !']' / 'missing 'Bonjour, Alice !'' (the app stayed in English)`
   - `pass2 verify-winintl-intl-switcher-escape 'Down to français': 'FAIL  a object:property-change:accessible-name event from [label] 'Bonjour''; 'Escape closes the list': 'pass  the tree holds nodes named ['Hello, Alice!']'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box.rs:1096 (commit\_highlight fires on\_select on commit only); crates/teksilo-widgets/src/language\_switcher.rs:220
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box.rs:1096 (commit\_highlight fires on\_select on commit only); crates/teksilo-widgets-dialogs/src/language\_switcher.rs:220
 - **Evidence (`261a218f`):**
   - `report (winintl-intl-switcher-20260925-143125-582786) 'Down to the next language': '+61.7 ms object:property-change:accessible-name [label] 'Bonjour, Alice !' text='Bonjour, Alice !'' / '+346.8 ms ORCA SAYS: 'français (fr-FR)'' / 'FAIL  no object:property-change:accessible-name event from [label] 'Bonjour''`
   - `same act, first run (140335): '+44.3 ms object:property-change:accessible-name [tool bar] "Barre d'outils"' and 8 × 'Orca ignored an event whose source was defunct'`
-  - `source: crates/teksilo-widgets/src/combo_box.rs:360-370 (on_select fires on 'arrows / type-ahead / Home / End'); crates/teksilo-widgets/src/language_switcher.rs:220 .on_select(|c: &LocaleChoice, ctx| ctx.set_locale(c.tag.clone()))`
+  - `source: crates/teksilo-widgets-collections/src/combo_box.rs:360-370 (on_select fires on 'arrows / type-ahead / Home / End'); crates/teksilo-widgets-dialogs/src/language_switcher.rs:220 .on_select(|c: &LocaleChoice, ctx| ctx.set_locale(c.tag.clone()))`
   - `verify-winintl-intl-switcher-escape-20260925-144811-970825 'Down to français': '+87.9 ms object:property-change:accessible-name [label] 'Bonjour, Alice !''; 'Escape closes the list': 'FAIL the tree holds nodes named ['Hello, Alice!']' / 'missing 'Hello, Alice!''`
   - `verify-winintl-intl-switcher-closed-20260925-144841-970825 'Down on the closed combo box': '+90.9 ms object:property-change:accessible-name [label] 'Bonjour, Alice !'' / '+775.7 ms ORCA SAYS: 'List with 3 items'' / 'français (fr-FR)'; 'Escape': 'pass the tree holds nodes named ['Bonjour, Alice !']'`
 - **Reproduced:** 2 of 2 runs
@@ -199,13 +199,13 @@ LanguageSwitcher's accessible name is a hardcoded English 'Language', while the 
   - `pass2 winintl-intl-switch tree after Français: "[label] 'Langue :'" then "[combo box] 'Language' {focusable}"`
   - `pass2 winintl-intl-switcher 'Shift+Tab, Tab back onto the combo box' (app in French): '+747.2 ms ORCA SAYS: 'Language combo box.''`
   - `pass1 winintl-intl-tabwalk-ar 'Tab 12' (app in Arabic): '+82.3 ms ORCA SAYS: 'Language combo box.''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/language\_switcher.rs:206 and :215
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/language\_switcher.rs:206 and :215
 - **Evidence (`261a218f`):**
   - `report (winintl-intl-switch-20260925-142910-514835) 'Space on Français': 'FAIL  the tree holds [combo box] 'Langue'' while '+65.2 ms object:property-change:accessible-name [combo box] 'Thème' text='Thème''`
   - `'Space on العربية (Arabe)': 'FAIL  the tree holds [combo box] 'اللغة'' while '+198.3 ms object:property-change:accessible-name [combo box] 'السمة' text='السمة''`
   - `tree after ar-SA: "[combo box] 'Language' {focusable}" beside "[label] 'اللغة:'"`
   - `winintl-intl-switcher-20260925-143125-582786 after the switch to French: '+719.5 ms ORCA SAYS: 'Language combo box.''`
-  - `source: crates/teksilo-widgets/src/language_switcher.rs:206 unwrap_or_else(|| lit!("Language")), :215 .placeholder(lit!("Language"))`
+  - `source: crates/teksilo-widgets-dialogs/src/language_switcher.rs:206 unwrap_or_else(|| lit!("Language")), :215 .placeholder(lit!("Language"))`
   - `winintl-intl-switch-20260925-145045-970825: 'FAIL the tree holds [combo box] 'Langue'' and 'FAIL the tree holds [combo box] 'اللغة''`
   - `winintl-intl-switcher-20260925-144622-819381 after Enter on français: '+793.5 ms ORCA SAYS: 'Language combo box.''`
 - **Reproduced:** 2 of 2 switch runs, 2 of 2 switcher runs; deterministic
@@ -421,11 +421,11 @@ Every TextInput carries an empty, unnamed status node
   - `pass1 winintl-mw-open-close 'launch': '+248.4 ms object:children-changed:add [frame] 'Teksilo — Multi-Window Demo' -> [status bar] '''`
   - `pass1 winintl-mw-open-close 'F1 opens the Help window': '+99.1 ms object:children-changed:add [frame] 'Teksilo — Help' -> [status bar] '''`
   - `pass2 winintl-mw-open-close tree after F1: "[entry] '' {editable,focusable,focused,selectable-text,single-line} text='editable — select me, then switch windows'" / "[status bar] ''"`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/validation\_strip.rs:148-165
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/validation\_strip.rs:148-165
 - **Evidence (`261a218f`):**
   - `report (winintl-mw-open-close-20260925-140600-37697): '+250.6 ms object:children-changed:add [frame] '' -> [status bar] ''' and '+113.3 ms object:children-changed:add [frame] '' -> [status bar] '''`
   - `tree after F1: "[entry] '' {editable,focusable,focused,selectable-text,single-line} text='editable — select me, then switch windows'" / "[status bar] ''"`
-  - `source: crates/teksilo-widgets/src/primitives/validation_strip.rs:148-165 (Role::Status always emitted; empty with Live::Off when Pristine/Valid)`
+  - `source: crates/teksilo-widgets-text/src/primitives/validation_strip.rs:148-165 (Role::Status always emitted; empty with Live::Off when Pristine/Valid)`
 - **Reproduced:** every run
 - **Verification:** confirmed. Reproduced: Every multi-window run
 - **Fix idea:** Hide the strip from AT while it has no message (access\_hidden), keeping the live-region node alive in a way that still announces when a message appears.
@@ -449,11 +449,11 @@ The default Toolbar name repeats its role: 'Toolbar tool bar'
   - `pass2 verify-winintl-mw-tabwalk 'Tab 3': '+217.2 ms ORCA SAYS: 'Toolbar tool bar''`
   - `pass2 winintl-intl-tabwalk-ar 'Tab 8': '+98.7 ms ORCA SAYS: 'شريط الأدوات tool bar'' / '+98.7 ms ORCA SAYS: 'السمة combo box.''`
   - `pass2 verify-winintl-intl-combo-reopen 'Escape closes the list (1)': '+133.2 ms ORCA SAYS: 'Toolbar tool bar''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toolbar.rs:702 (the label override's doc), default name at crates/teksilo-widgets/src/toolbar.rs:1163 (tr\_widget!(a11y\_toolbar\_name))
+- **Where (`c198e4d1`):** crates/teksilo-widgets-containers/src/toolbar.rs:702 (the label override's doc), default name at crates/teksilo-widgets-containers/src/toolbar.rs:1163 (tr\_widget!(a11y\_toolbar\_name))
 - **Evidence (`261a218f`):**
   - `winintl-intl-tabwalk-ar-20260925-141917-286986 Tab 8: "ORCA SAYS: 'شريط الأدوات tool bar'" then "ORCA SAYS: 'السمة combo box.'"`
   - `tabwalk-multi-window (previous sweep): 'ORCA SAYS: 'Toolbar tool bar''`
-  - `source: crates/teksilo-widgets/src/toolbar.rs:702 (default accessible name: the localized "Toolbar")`
+  - `source: crates/teksilo-widgets-containers/src/toolbar.rs:702 (default accessible name: the localized "Toolbar")`
 - **Reproduced:** every Tab into the toolbar
 - **Verification:** confirmed. Reproduced: verify-winintl-mw-tabwalk 144934 Tab 3, winintl-intl-tabwalk-ar 145010 Tab 8
 - **Fix idea:** Leave the toolbar unnamed by default (the role says it), or have examples name it by purpose.
@@ -477,12 +477,12 @@ Content outside the ScrollArea viewport is missing from the tree, and its text c
   - `pass1 winintl-intl-switch 'Space on Français': 'observed  Orca ignored an event whose source was defunct' / '16:54:43.457005 EVENT MANAGER: Ignoring defunct object: [DEAD]' (8 times)`
   - `pass1 winintl-intl-switch 'Space on العربية (Arabe)': '16:54:55.149910 EVENT MANAGER: Ignoring defunct object: [DEAD]' (8 times)`
   - `pass2 winintl-intl-tabwalk-ar 'Space on العربية': 8 × 'observed  Orca ignored an event whose source was defunct'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/scroll\_area.rs:1305; accesskit\_consumer-0.39.1/src/filters.rs:54-88; accesskit\_atspi\_common-0.21.0/src/adapter.rs:286-290 and :184-194 (unchanged from 0.20.0)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/scroll\_area.rs:1305; accesskit\_consumer-0.39.1/src/filters.rs:54-88; accesskit\_atspi\_common-0.21.0/src/adapter.rs:286-290 and :184-194 (unchanged from 0.20.0)
 - **Evidence (`261a218f`):**
   - `tree (tree-internationalization-20260925-135413-4057835): panel '' child_count 22, last child "label 'Date:'" (the date value, '3 items at …', 'Price:', '− 100', '+ 100', 'Count:', '− 1', '+ 1' absent)`
   - `report (winintl-intl-switch-20260925-142910-514835): '+60.5 ms object:text-changed:delete [<Error>] '' text='May 4,''`
   - `orca-debug.out: "14:29:23.101313 - AXObject: Exception in get_role_name: atspi_error: Unknown object '/org/a11y/atspi/accessible/0/79228164137577816079984492544' (1)" and '14:29:23.182838 - EVENT MANAGER: Ignoring defunct object: [DEAD]'`
-  - `source: accesskit_consumer-0.39.0/src/filters.rs:56-85; accesskit_atspi_common-0.20.0/src/adapter.rs:287-290 (node_updated emits text changes before checking the filter); crates/teksilo-widgets/src/scroll_area.rs:1305`
+  - `source: accesskit_consumer-0.39.0/src/filters.rs:56-85; accesskit_atspi_common-0.20.0/src/adapter.rs:287-290 (node_updated emits text changes before checking the filter); crates/teksilo-widgets-base/src/scroll_area.rs:1305`
   - `verify-winintl-intl-heading-defunct-20260925-144907-970825 'AT-SPI click on Français': '14:49:31.639973 EVENT MANAGER: Ignoring defunct object: [label]', '14:49:31.614538 … [DEAD]'`
 - **Reproduced:** every run
 - **Verification:** confirmed. Reproduced: Every internationalization run
@@ -562,14 +562,14 @@ Every ComboBox (ThemeSwitcher, LanguageSwitcher) is silent from its second openi
   - `pass2 verify-winintl-intl-combo-reopen 'Alt+Down opens the list (3)': '+94.2 ms ORCA SAYS: 'List with 3 items'' / 'Light.'; 'Down to the next row (3)': '+119.4 ms ORCA SAYS: 'Dark.''`
   - `pass1 verify-winintl-intl-combo-reopen 'Down to the next row (2)': '+2686.2 ms ORCA SAYS: 'Dark.''; opening (3): '+646.9 ms ORCA SAYS: 'List with 3 items''`
   - `pass1 verify-winintl-intl-combo-reopen opening (2): no ORCA SAYS in the act, but orca-debug.out '16:53:12.797106 - SPEECH OUTPUT: 'List with 3 items'' and '16:53:12.802750 - SPEECH OUTPUT: 'Light.'', with no 'Ignoring defunct' for the list`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box.rs:852-861 (the panel is still deferred, dormant and shown with visible\_when); the cure: crates/teksilo-core/src/accessibility/adapter\_ids.rs:128-283
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box.rs:852-861 (the panel is still deferred, dormant and shown with visible\_when); the cure: crates/teksilo-core/src/accessibility/adapter\_ids.rs:128-283
 - **Evidence (`261a218f`):**
   - `verify-winintl-intl-combo-reopen-20260925-145254-1100821 'Alt+Down opens the list (1)': '+132.0 ms ORCA SAYS: 'List with 3 items'' / 'Light.'; 'Down to the next row (1)': '+201.0 ms ORCA SAYS: 'Dark.''`
   - `same run 'Escape closes the list (1)': '+13.0 ms object:state-changed:defunct 1 [list item] 'Dark'' … '+15.5 ms object:state-changed:defunct 1 [list box] '''`
   - `same run 'Alt+Down opens the list (2)': '+29.1 ms object:children-changed:add [combo box] 'Theme' -> [unknown] ''' / '+29.4 ms object:selection-changed [list box] ''' / no ORCA SAYS / '14:53:15.051691 EVENT MANAGER: Ignoring defunct object: [list box]'`
   - `same run 'Down to the next row (2)': 'object:state-changed:selected 1 [list item] 'System'' / no ORCA SAYS / '14:53:19.426419 EVENT MANAGER: Ignoring defunct object: [list item: 'Dark']'`
   - `same run '(3)': '14:53:27.244053 EVENT MANAGER: Ignoring defunct object: [list box]', no speech`
-  - `source: crates/teksilo-widgets/src/combo_box.rs:15-16 (panel created in build and kept dormant), :791-801 (set_dormant + visible_when(dropdown_id, is_open)); accesskit_atspi_common-0.20.0/src/adapter.rs:91-106; Orca event_manager.py:796-798`
+  - `source: crates/teksilo-widgets-collections/src/combo_box.rs:15-16 (panel created in build and kept dormant), :791-801 (set_dormant + visible_when(dropdown_id, is_open)); accesskit_atspi_common-0.20.0/src/adapter.rs:91-106; Orca event_manager.py:796-798`
 - **Reproduced:** 2 of 2 runs (145254, 145519), openings 2 and 3 silent in both; deterministic
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Give the popup subtree fresh AccessKit ids per opening (as the K2 fix did for the announcer), or keep it exported while closed. The generic fix is in the AT-SPI path: see winintl-v-03. Every popup kept dormant and re-shown (menus, popovers) is likely affected the same way.
@@ -644,10 +644,10 @@ Language names are declared in the UI language: 'العربية' and 'Français'
 - **Evidence (`c198e4d1`):**
   - `pass2 winintl-intl-switcher run.json: push button 'العربية' interfaces ['Accessible', 'Action', 'Component']; list item 'العربية (ar-SA)' interfaces ['Accessible', 'Component']; list item 'français (fr-FR)' interfaces ['Accessible', 'Component']`
   - ``pass1 winintl-intl-switch note: "at launch: `language` text attributes on Text nodes: ['en-US']" (the one language in the tree)``
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/language\_switcher.rs:208-212
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/language\_switcher.rs:208-212
 - **Evidence (`261a218f`):**
   - `winintl-intl-switch-20260925-144131-751209 run.json tree: push button 'العربية' interfaces ['Accessible', 'Action', 'Component']; list items 'العربية (ar-SA)', 'français (fr-FR)' interfaces ['Accessible', 'Component'] (switcher 144622)`
-  - `source: crates/teksilo-widgets/src/language_switcher.rs:208-212 (items built as literal strings, no language), examples/internationalization/locales/en-US.ftl:16-17`
+  - `source: crates/teksilo-widgets-dialogs/src/language_switcher.rs:208-212 (items built as literal strings, no language), examples/internationalization/locales/en-US.ftl:16-17`
 - **Reproduced:** deterministic (tree content)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Set each LocaleChoice row's language to its tag (and let apps do the same on a button through access\_customize).

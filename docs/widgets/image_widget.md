@@ -62,6 +62,7 @@ box is exactly 32×32 and the artwork is letterboxed inside it
 (`Contain`, the default).
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_canvas::RasterIcon;
 # use teksilo_widgets::primitives::image_widget::{ImageWidget, ImageFit};
 # use teksilo_widgets::primitives::image_mask::ImageMaskShape;

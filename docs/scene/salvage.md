@@ -10,8 +10,8 @@ destroys, moved out instead of dropped.
 
 | Kind | Name |
 | ---: | :--- |
-| `struct` | [`ItemA11yDecorations`](#itema11ydecorations) — The per-item slice of the **logical accessibility tree**, harvested by `Scene::take` and re-attached by… |
-| `struct` | [`RemovedItem`](#removeditem) — One item lifted whole out of a `Scene`: its entry, its magnets and its logical-AT decorations, still owned and still carrying its original… |
+| `struct` | [`ItemA11yDecorations`](#itema11ydecorations) — The per-item slice of the **logical accessibility tree**, harvested by `Scene::take` and re-attached by `Scene::restore` |
+| `struct` | [`RemovedItem`](#removeditem) — One item lifted whole out of a `Scene`: its entry, its magnets and its logical-AT decorations, still owned and still carrying its original `ItemId` |
 | `enum` | [`RestoreError`](#restoreerror) — Why `Scene::restore` could not put a salvage back |
 | `struct` | [`ReplaceRejected`](#replacerejected) — A refused `Scene::replace_item`: why, and the item it did not take |
 | `enum` | [`ReplaceItemError`](#replaceitemerror) — Why `Scene::replace_item` could not swap an item box |

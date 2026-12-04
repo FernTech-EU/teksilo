@@ -78,7 +78,8 @@ among the menu's shown rows, whose count the menu carries. Radio items in
 the same list also auto-group via `push_to_radio_group`.
 
 ```rust
-# use teksilo_widgets::{MenuList, MenuItem};
+# extern crate teksilo_widgets_base as teksilo_widgets;
+# use teksilo_widgets::{menu_item::MenuItem, menu_list::MenuList};
 # use teksilo_i18n::lit;
 # use teksilo_core::Intent;
 let _w = MenuList::new()
@@ -242,7 +243,8 @@ Add a separator line.
 
 #### `pub fn header(mut self, widget: impl Widget + 'static) -> Self`
 
-Add a non-interactive section caption (typically a `crate::GroupHeader`).
+Add a non-interactive section caption (typically a
+`GroupHeader`).
 Skipped by Arrow/Home/End navigation and type-ahead, exactly like
 `separator`. The caller passes any `impl Widget`, but it
 must expose its own accessible name/role via `accessibility()` (as

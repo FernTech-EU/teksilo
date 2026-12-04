@@ -12,124 +12,94 @@
 //! composition over the `FooStyle` trait — no `paint()` method on
 //! any themable widget.
 
-pub mod recipe_avatar_style;
-pub mod recipe_badge_style;
-pub mod recipe_banner_style;
-pub mod recipe_button_style;
-pub mod recipe_calendar_style;
-pub mod recipe_card_style;
-pub mod recipe_checkbox_style;
-pub mod recipe_color_picker_style;
-pub mod recipe_combo_box_style;
-pub mod recipe_date_edit_style;
-pub mod recipe_dialog_style;
-pub mod recipe_drop_target_style;
-pub mod recipe_drop_zone_style;
-pub mod recipe_grid_view_style;
-pub mod recipe_icon_button_style;
-pub mod recipe_link_style;
-pub mod recipe_list_container_style;
-pub mod recipe_menu_item_style;
-pub mod recipe_panel_style;
-pub mod recipe_popover_style;
-pub mod recipe_progress_bar_style;
-pub mod recipe_radio_style;
-pub mod recipe_radio_tile_style;
-pub mod recipe_rich_text_editor_style;
-pub mod recipe_scroll_bar_style;
-pub mod recipe_search_field_style;
-pub mod recipe_segmented_control_style;
-pub mod recipe_slider_style;
-pub mod recipe_snackbar_style;
-pub mod recipe_spin_box_style;
-pub mod recipe_split_button_style;
-pub mod recipe_splitter_style;
-pub mod recipe_standard_item_style;
-pub mod recipe_tab_style;
-pub mod recipe_table_style;
-pub mod recipe_text_input_style;
-pub mod recipe_text_selection_style;
-pub mod recipe_toast_style;
-pub mod recipe_toggle_style;
-pub mod recipe_tooltip_style;
-
-pub use recipe_avatar_style::{AvatarRecipe, RecipeAvatarStyle};
-pub use recipe_badge_style::{BadgeRecipe, RecipeBadgeStyle};
-pub use recipe_banner_style::{BannerRecipe, RecipeBannerStyle};
-pub use recipe_button_style::RecipeButtonStyle;
-pub use recipe_calendar_style::{CalendarRecipe, RecipeCalendarStyle};
-pub use recipe_card_style::{CardRecipe, RecipeCardStyle};
-pub use recipe_checkbox_style::{CheckboxRecipe, RecipeCheckboxStyle};
-pub use recipe_color_picker_style::{ColorPickerRecipe, RecipeColorPickerStyle};
-pub use recipe_combo_box_style::{ComboBoxRecipe, RecipeComboBoxStyle};
-pub use recipe_date_edit_style::{DateEditRecipe, RecipeDateEditStyle};
-pub use recipe_dialog_style::{DialogRecipe, RecipeDialogStyle};
-pub use recipe_drop_target_style::{DropTargetRecipe, RecipeDropTargetStyle};
-pub use recipe_drop_zone_style::{DropZoneRecipe, RecipeDropZoneStyle};
-pub use recipe_grid_view_style::RecipeGridViewStyle;
-pub use recipe_icon_button_style::{IconButtonRecipe, RecipeIconButtonStyle};
-pub use recipe_link_style::{LinkRecipe, RecipeLinkStyle};
-pub use recipe_list_container_style::RecipeListContainerStyle;
-pub use recipe_menu_item_style::{MenuItemRecipe, RecipeMenuItemStyle};
-pub use recipe_panel_style::{PanelRecipe, RecipePanelStyle};
-pub use recipe_popover_style::{PopoverRecipe, RecipePopoverStyle};
-pub use recipe_progress_bar_style::{ProgressBarRecipe, RecipeProgressBarStyle};
-pub use recipe_radio_style::{RadioRecipe, RecipeRadioStyle};
-pub use recipe_radio_tile_style::{
-    RADIO_TILE_CORNER_RADIUS, RADIO_TILE_VERTICAL_ROW_HEIGHT, RadioTileRecipe, RecipeRadioTileStyle,
+// The recipes of `teksilo-widgets-base`, at their paths of before the split:
+// the modules rendered here and the flat names listed as re-exports of them
+// (see `primitives`).
+#[doc(no_inline)]
+pub use teksilo_widgets_base::styles::{
+    CardRecipe, DialogRecipe, MenuItemRecipe, PanelRecipe, PopoverRecipe, RecipeCardStyle,
+    RecipeDialogStyle, RecipeMenuItemStyle, RecipePanelStyle, RecipePopoverStyle,
+    RecipeScrollBarStyle, RecipeTooltipStyle, ScrollBarRecipe, TooltipRecipe,
 };
-pub use recipe_rich_text_editor_style::RecipeRichTextEditorStyle;
-pub use recipe_scroll_bar_style::{RecipeScrollBarStyle, ScrollBarRecipe};
-pub use recipe_search_field_style::{RecipeSearchFieldStyle, SearchFieldRecipe};
-pub use recipe_segmented_control_style::{RecipeSegmentedControlStyle, SegmentedControlRecipe};
-pub use recipe_slider_style::{RecipeSliderStyle, SliderRecipe};
-pub use recipe_snackbar_style::{RecipeSnackbarStyle, SnackbarRecipe};
-pub use recipe_spin_box_style::RecipeSpinBoxStyle;
-pub use recipe_split_button_style::RecipeSplitButtonStyle;
-pub use recipe_splitter_style::{RecipeSplitterStyle, SplitterRecipe};
-pub use recipe_standard_item_style::{RecipeStandardItemStyle, StandardItemRecipe};
-pub use recipe_tab_style::{RecipeTabStyle, TabRecipe};
-pub use recipe_table_style::{RecipeTableStyle, TableRecipe};
-pub use recipe_text_input_style::{RecipeTextInputStyle, TextInputRecipe};
-pub use recipe_text_selection_style::{RecipeTextSelectionStyle, TextSelectionRecipe};
-pub use recipe_toast_style::{RecipeToastStyle, ToastRecipe};
-pub use recipe_toggle_style::{RecipeToggleStyle, ToggleRecipe};
-pub use recipe_tooltip_style::{RecipeTooltipStyle, TooltipRecipe};
+// The recipes of `teksilo-widgets-text`, likewise.
+#[doc(inline)]
+pub use teksilo_widgets_base::styles::{
+    recipe_card_style, recipe_dialog_style, recipe_menu_item_style, recipe_panel_style,
+    recipe_popover_style, recipe_scroll_bar_style, recipe_tooltip_style,
+};
+#[doc(no_inline)]
+pub use teksilo_widgets_text::styles::{
+    RecipeTextInputStyle, RecipeTextSelectionStyle, TextInputRecipe, TextSelectionRecipe,
+};
+#[doc(inline)]
+pub use teksilo_widgets_text::styles::{recipe_text_input_style, recipe_text_selection_style};
+// The recipe of `teksilo-widgets-editors`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_editors::styles::RecipeRichTextEditorStyle;
+#[doc(inline)]
+pub use teksilo_widgets_editors::styles::recipe_rich_text_editor_style;
+// The recipes of `teksilo-widgets-controls`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_controls::styles::{
+    AvatarRecipe, BadgeRecipe, BannerRecipe, CheckboxRecipe, DropTargetRecipe, DropZoneRecipe,
+    IconButtonRecipe, LinkRecipe, ProgressBarRecipe, RADIO_TILE_CORNER_RADIUS,
+    RADIO_TILE_VERTICAL_ROW_HEIGHT, RadioRecipe, RadioTileRecipe, RecipeAvatarStyle,
+    RecipeBadgeStyle, RecipeBannerStyle, RecipeButtonStyle, RecipeCheckboxStyle,
+    RecipeDropTargetStyle, RecipeDropZoneStyle, RecipeIconButtonStyle, RecipeLinkStyle,
+    RecipeProgressBarStyle, RecipeRadioStyle, RecipeRadioTileStyle, RecipeSegmentedControlStyle,
+    RecipeSliderStyle, RecipeSplitButtonStyle, RecipeToggleStyle, SegmentedControlRecipe,
+    SliderRecipe, ToggleRecipe,
+};
+#[doc(inline)]
+pub use teksilo_widgets_controls::styles::{
+    recipe_avatar_style, recipe_badge_style, recipe_banner_style, recipe_button_style,
+    recipe_checkbox_style, recipe_drop_target_style, recipe_drop_zone_style,
+    recipe_icon_button_style, recipe_link_style, recipe_progress_bar_style, recipe_radio_style,
+    recipe_radio_tile_style, recipe_segmented_control_style, recipe_slider_style,
+    recipe_split_button_style, recipe_toggle_style,
+};
+// The recipes of `teksilo-widgets-fields`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_fields::styles::{
+    RecipeSearchFieldStyle, RecipeSpinBoxStyle, SearchFieldRecipe,
+};
+#[doc(inline)]
+pub use teksilo_widgets_fields::styles::{recipe_search_field_style, recipe_spin_box_style};
+// The recipes of `teksilo-widgets-pickers`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_pickers::styles::{
+    CalendarRecipe, ColorPickerRecipe, DateEditRecipe, RecipeCalendarStyle, RecipeColorPickerStyle,
+    RecipeDateEditStyle,
+};
+#[doc(inline)]
+pub use teksilo_widgets_pickers::styles::{
+    recipe_calendar_style, recipe_color_picker_style, recipe_date_edit_style,
+};
 
-use teksilo_core::build_context::BuildContext;
-use teksilo_core::signal::Signal;
-use teksilo_core::styles::PaintState;
-use teksilo_tokens::ColorTokens;
+// The recipes of `teksilo-widgets-collections`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_collections::styles::{
+    ComboBoxRecipe, RecipeComboBoxStyle, RecipeGridViewStyle, RecipeListContainerStyle,
+    RecipeStandardItemStyle, RecipeTableStyle, StandardItemRecipe, TableRecipe,
+};
+#[doc(inline)]
+pub use teksilo_widgets_collections::styles::{
+    recipe_combo_box_style, recipe_grid_view_style, recipe_list_container_style,
+    recipe_standard_item_style, recipe_table_style,
+};
 
-/// Reactive resolution palette for recipe colours: the palette the paint
-/// walker paints with, [`Theme::paint_colors`](teksilo_core::styles::Theme::paint_colors) for the host window's
-/// current [`PaintState`] (window activation and the high-contrast
-/// preference).
-///
-/// A recipe style that **bakes** a colour into a `ColorProp::Bound(Signal)` /
-/// `PaintProp` at build time (resolving a `RecipeColor` against the theme) must
-/// resolve against this signal rather than a plain `ctx.theme_signal()`. A
-/// `Bound` colour is a concrete value that `ColorProp::resolve` returns verbatim
-/// and so ignores the paint walker's theme projection: accent chrome baked from
-/// `theme_signal` (a Filled button fill, an accent focus border) would stay
-/// vivid in a background window, and keep its normal colours under high
-/// contrast, while paint-resolving controls (Toggle, Checkbox, which read
-/// `colors.accent` in `paint()`) followed the projection. Resolving against
-/// this keeps them in step, including a theme's own
-/// [`PaintProjection`](teksilo_core::styles::PaintProjection).
-///
-/// Role-preserving paint paths (passing a `SurfaceRole` / `BorderRole` /
-/// `Signal<Role>` straight to a widget so it resolves against `ctx.theme` at
-/// paint) already follow the projection and need no change.
-pub(crate) fn window_resolution_colors(ctx: &BuildContext) -> Signal<ColorTokens> {
-    let wa = ctx.window_active_signal();
-    let hc = ctx.high_contrast_signal();
-    ctx.theme_signal()
-        .zip3(&wa, &hc)
-        .map(|(theme, window_active, high_contrast)| {
-            theme.paint_colors(PaintState {
-                window_active: *window_active,
-                high_contrast: *high_contrast,
-            })
-        })
-}
+// The recipes of `teksilo-widgets-containers`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_containers::styles::{
+    RecipeSplitterStyle, RecipeTabStyle, SplitterRecipe, TabRecipe,
+};
+#[doc(inline)]
+pub use teksilo_widgets_containers::styles::{recipe_splitter_style, recipe_tab_style};
+
+// The recipes of `teksilo-widgets-dialogs`, likewise.
+#[doc(no_inline)]
+pub use teksilo_widgets_dialogs::styles::{
+    RecipeSnackbarStyle, RecipeToastStyle, SnackbarRecipe, ToastRecipe,
+};
+#[doc(inline)]
+pub use teksilo_widgets_dialogs::styles::{recipe_snackbar_style, recipe_toast_style};

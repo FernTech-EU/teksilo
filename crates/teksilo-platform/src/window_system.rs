@@ -331,6 +331,42 @@ pub fn mark_modal_before_show(window: &winit::window::Window) {
     let _ = window;
 }
 
+/// What the frame round `window` adds to its content, in physical pixels:
+/// (left, right, top, bottom). `None` while the window system reports no
+/// frame for it, and where it tells no positions (Wayland).
+///
+/// On X11 this is `_NET_FRAME_EXTENTS`, as the window manager set it, and
+/// not winit's `outer_size` / `outer_position`. Until the window manager
+/// sets that property, winit falls back to a heuristic that measures the
+/// frame window round the client, and a window caught while its window
+/// manager frames, moves or resizes it reads as a frame of any size: a
+/// client offset gone negative is cast to `u32`, so the top extent comes out
+/// near 2^32 and the outer height saturates at `u32::MAX`; a frame resized
+/// before its client reads a hundred pixels taller than it is. winit then
+/// keeps that value until its own event loop handles a `ConfigureNotify`.
+/// A dialog centred over such a window opened near y = 2^31, or half its
+/// false frame off.
+pub fn frame_extents(window: &winit::window::Window) -> Option<[u32; 4]> {
+    #[cfg(all(unix, not(target_os = "macos")))]
+    if let Some(xid) = x11_window_id(window) {
+        return crate::x11::ewmh::frame_extents(xid).ok().flatten();
+    }
+    let outer_position = window.outer_position().ok()?;
+    let inner_position = window.inner_position().ok()?;
+    let (outer, inner) = (window.outer_size(), window.inner_size());
+    let left = inner_position.x.saturating_sub(outer_position.x).max(0) as u32;
+    let top = inner_position.y.saturating_sub(outer_position.y).max(0) as u32;
+    Some([
+        left,
+        outer.width.saturating_sub(inner.width).saturating_sub(left),
+        top,
+        outer
+            .height
+            .saturating_sub(inner.height)
+            .saturating_sub(top),
+    ])
+}
+
 /// The X11 window behind `window`, `None` on any other window system.
 #[cfg(all(unix, not(target_os = "macos")))]
 pub(crate) fn x11_window_id(window: &winit::window::Window) -> Option<u32> {

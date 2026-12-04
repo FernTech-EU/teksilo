@@ -1,0 +1,104 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+[package]
+name = "teksilo-widgets-dialogs"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "The dialogs, transient surfaces and ready-made panels of Teksilo's widgets: Dialog, MessageBox, InputDialog, Wizard, Snackbar, toasts and the notification log, CommandPalette, ShortcutSettings, PrivacySettings and the theme and language switchers. Use it through teksilo-widgets."
+documentation = "https://docs.rs/teksilo-widgets-dialogs"
+readme = "README.md"
+keywords = ["gui", "widgets", "dialog", "toast", "notification"]
+categories = ["gui"]
+
+[features]
+# Preview catalog impls: the `WidgetCatalog` implementations of this crate's
+# widgets, registered with `inventory` so the `teksilo-preview-ui` previewer
+# finds them at link time. Off by default; `teksilo-widgets/preview` turns it
+# on.
+preview = ["dep:teksilo-preview", "teksilo-widgets-base/preview"]
+# Telemetry support. Gates the `PrivacySettings` widget (the only widget that
+# binds to `teksilo-telemetry` types) and its `serde_json` dep. Off by default:
+# apps that don't ship analytics pay nothing. `teksilo-widgets/telemetry` turns
+# it on.
+telemetry = ["dep:teksilo-telemetry", "dep:serde_json"]
+
+[dependencies]
+# The base layer: primitives, panels, the modal scrim, tooltips, menus and the
+# severity badge the dialogs are built from.
+teksilo-widgets-base = { workspace = true }
+# The editor runtime's `TabKey`, which the message box's details pane sets.
+teksilo-widgets-text = { workspace = true }
+# The message box's read-only details pane (`RichTextEditor`) and the editors'
+# shortcuts the command palette lists.
+teksilo-widgets-editors = { workspace = true }
+# The controls the dialogs embed: buttons, icon buttons, links, toggles, the
+# spinner, the badge and the banner.
+teksilo-widgets-controls = { workspace = true }
+# The text input of the input dialog and the search fields of the command
+# palette, the shortcut settings and the notification log.
+teksilo-widgets-fields = { workspace = true }
+# The data views the panels list their rows in, and the combo box of the theme
+# and language switchers.
+teksilo-widgets-collections = { workspace = true }
+teksilo-core = { workspace = true }
+teksilo-data = { workspace = true }
+teksilo-tokens = { workspace = true }
+teksilo-canvas = { workspace = true }
+teksilo-i18n = { workspace = true }
+# `notification::archive` uses `PersistedListModel` for the persistent
+# notification log; pulls in nothing extra for in-memory-only apps.
+teksilo-settings = { workspace = true }
+# Serialization of `NotificationEntry` for the persistent archive (writes
+# through PersistedListModel's TOML file). The derive feature is on at the
+# workspace level.
+serde = { workspace = true }
+# `PrivacySettings` widget binds to `OpenedTelemetry` and `ConsentStore`.
+# Gated behind the `telemetry` feature: apps that don't ship analytics pay
+# nothing. Without the feature, the widget and its re-export are absent from
+# the public surface.
+teksilo-telemetry = { workspace = true, optional = true }
+# JSON rendering for the privacy widget's "Get my data" viewer. Only pulled in
+# with the `telemetry` feature.
+serde_json = { workspace = true, optional = true }
+# `PrivacySettings` widget reaches native file dialogs through
+# `teksilo_platform::file_dialog::EventContextFileDialogExt`. The
+# `file-dialog` feature on teksilo-platform brings in just the trait surface:
+# no rfd, no async-std. The real `RfdAsyncBackend` is opt-in via
+# `teksilo-app/rfd-backend` (chained from `teksilo/file-dialog`). The toast's
+# copy action writes through `teksilo_platform::clipboard`.
+teksilo-platform = { workspace = true, features = ["file-dialog"] }
+teksilo-preview = { workspace = true, optional = true }
+# The notification log's timestamps. The `serde` feature is needed by
+# `notification::NotificationEntry` so the persistent archive can round-trip
+# `jiff::Timestamp` through TOML.
+jiff = { workspace = true, features = ["serde"] }
+# The notification archive's error type.
+thiserror = { workspace = true }
+# The message box's details pane holds a `TextDocument`. Declared directly (not
+# `workspace = true`) to keep `default-features = false`, as every widget crate
+# does: font selection stays an app-level decision.
+teksilo-text = { path = "../teksilo-text", version = "0.30.3", default-features = false }
+
+[dev-dependencies]
+# The helpers the unit tests share. Versioned, so the packaged crate keeps the
+# edge and its unit tests still build from crates.io.
+teksilo-widgets-testkit = { workspace = true }
+accesskit_consumer = { workspace = true }
+# The notification and toast unit tests fabricate `WidgetId`s without a real
+# arena. Mirrors the convention used in `teksilo-core::signal` /
+# `teksilo-core::overlay` tests.
+slotmap = "1"
+# `notification::archive` tests round-trip `NotificationEntry` through
+# `tempfile` directories and TOML serialization; the privacy settings' tests
+# open their settings in a `tempfile` directory.
+tempfile = { workspace = true }
+toml = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true

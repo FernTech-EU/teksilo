@@ -224,7 +224,7 @@ struct DocumentedRow {
 /// Read one row of the matrix out of the documentation.
 ///
 /// The arbitration answer belongs to `teksilo-core`, and
-/// `crates/teksilo-core/tests/arbitration_matrix.rs` is where it is pinned;
+/// `crates/teksilo-core/tests/it/arbitration_matrix.rs` is where it is pinned;
 /// that file also generates the table read here and fails when the two drift.
 /// What this gate proves is the other half: that a script driving the app over
 /// MCP can *see* the decision — the frozen action, the member list, the winner

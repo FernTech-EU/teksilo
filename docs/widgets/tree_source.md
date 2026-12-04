@@ -10,7 +10,7 @@ Type-erased data source adapter for `TreeView`.
 | Kind | Name |
 | ---: | :--- |
 | `struct` | [`TreeRowMeta`](#treerowmeta) — Key-erased per-row flat metadata, derived from the source's `FlatEntry` |
-| `struct` | [`TreeRow`](#treerow) — Per-row context handed to a `TreeView::from_source` delegate — the key-erased counterpart of the built-in… |
+| `struct` | [`TreeRow`](#treerow) — Per-row context handed to a `TreeView::from_source` delegate — the key-erased counterpart of the built-in `TreeRowContext` |
 
 ## Public functions
 

@@ -41,6 +41,7 @@ every platform's tree with it.
   axis.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{AspectRatio, RectWidget};
 // 16:9 video placeholder
 let _thumbnail = AspectRatio::new(16.0 / 9.0)

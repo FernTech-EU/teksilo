@@ -109,8 +109,9 @@ measurement and scroll anchoring, so they may follow an expansion in the
 same turn, or be called before mount:
 
 ```rust
-# use teksilo_widgets::TreeView;
-# use teksilo_widgets::primitives::TextWidget;
+# extern crate teksilo_widgets_collections as teksilo_widgets;
+# use teksilo_widgets::tree_view::TreeView;
+# use teksilo_widgets_base::primitives::TextWidget;
 # use teksilo_data::TreeModel;
 # use teksilo_i18n::lit;
 # let model: TreeModel<String> = TreeModel::new();
@@ -182,8 +183,9 @@ The full table, and why some of it is platform-specific, is in
 #### Example
 
 ```rust
-# use teksilo_widgets::TreeView;
-# use teksilo_widgets::primitives::{HStack, Padding, TextWidget};
+# extern crate teksilo_widgets_collections as teksilo_widgets;
+# use teksilo_widgets::tree_view::TreeView;
+# use teksilo_widgets_base::primitives::{HStack, Padding, TextWidget};
 # use teksilo_data::TreeModel;
 # use teksilo_i18n::lit;
 # struct Item { title: String }
@@ -295,7 +297,8 @@ pulled in a single line — eliminating the need to manually
 clone the slice handle outside the closure.
 
 ```rust
-# use teksilo_widgets::{TreeView, StandardTreeItem};
+# extern crate teksilo_widgets_collections as teksilo_widgets;
+# use teksilo_widgets::{standard_item::StandardTreeItem, tree_view::TreeView};
 # use teksilo_data::TreeModel;
 # use teksilo_i18n::lit;
 # struct Item { title: String }
@@ -708,8 +711,9 @@ accelerator with an arrow moves the cursor alone, and a selection written
 from outside leaves the cursor where it was.
 
 ```rust
-# use teksilo_widgets::TreeView;
-# use teksilo_widgets::primitives::TextWidget;
+# extern crate teksilo_widgets_collections as teksilo_widgets;
+# use teksilo_widgets::tree_view::TreeView;
+# use teksilo_widgets_base::primitives::TextWidget;
 # use teksilo_data::TreeModel;
 # use teksilo_i18n::lit;
 # let model: TreeModel<String> = TreeModel::new();

@@ -66,7 +66,7 @@ Two source APIs on [`EventContext`](../crates/teksilo-core/src/widget/event_cont
 | Call | Effect |
 |---|---|
 | `start_drag(source, payload)` | Start a drag with no visible preview. Cursor still turns into `Grabbing`; target-side feedback still fires. Useful for "abstract" drags where the row itself doesn't move (e.g. colour pickers). |
-| `start_drag_with_preview(source, payload, Box<dyn Widget>)` | Same, plus a floating overlay that tracks the pointer. `ListView` / `TreeView` use this, they re-invoke their delegate for the dragged row and wrap it in a raised panel (see [crates/teksilo-widgets/src/drag_preview.rs](../crates/teksilo-widgets/src/drag_preview.rs)). |
+| `start_drag_with_preview(source, payload, Box<dyn Widget>)` | Same, plus a floating overlay that tracks the pointer. `ListView` / `TreeView` use this, they re-invoke their delegate for the dragged row and wrap it in a raised panel (see [crates/teksilo-widgets-collections/src/drag_preview.rs](../crates/teksilo-widgets-collections/src/drag_preview.rs)). |
 
 **When the drag arms depends on the device.** A cursor has nothing else to do
 with a press, so it latches as soon as the pointer passes the drag threshold,
@@ -126,7 +126,7 @@ handlers = handlers.on_drag_hover(move |payload, pos, _ctx| {
 
 Fires once per layout pass while this widget is the current drop target. Use it for **per-frame behaviours that must keep progressing when the pointer is stationary**:
 
-- **Viewport-edge auto-scroll.** When the pointer dwells inside a band at the edge of a scrollable target, the widget nudges its own scroll signal each frame, on a linear ramp capped at a fixed velocity. The four row views and the `TabBar` strip ship it from `on_drag_tick`, and `GridView`'s marquee runs the same ramp from its own frame tick (it is a plain gesture drag with no `DragPayload` session, so no drag tick fires for it). The band and the ramp live in [`common::drag_autoscroll`](../crates/teksilo-widgets/src/common/drag_autoscroll.rs); §6.2 gives the rule.
+- **Viewport-edge auto-scroll.** When the pointer dwells inside a band at the edge of a scrollable target, the widget nudges its own scroll signal each frame, on a linear ramp capped at a fixed velocity. The four row views and the `TabBar` strip ship it from `on_drag_tick`, and `GridView`'s marquee runs the same ramp from its own frame tick (it is a plain gesture drag with no `DragPayload` session, so no drag tick fires for it). The band and the ramp live in [`common::drag_autoscroll`](../crates/teksilo-widgets-base/src/common/drag_autoscroll.rs); §6.2 gives the rule.
 - **Spring-loaded folders.** `TreeView` records which flat row the pointer sits over in `on_drag_hover`, together with the time it first saw it. `on_drag_tick` checks elapsed time against `SPRING_DELAY_MS = 700`; after the dwell, a collapsed branch auto-expands so the user can drop into its children.
 
 ```rust
@@ -217,7 +217,7 @@ On every `PointerMove` during drag, [`handle_drag_move`](../crates/teksilo-core/
 
 Cleanup: `cleanup_drag_preview()` dismisses the overlay and destroys its content subtree. It runs on drop, Escape cancel, and explicit `cancel_drag`.
 
-### The [`DragPreview`](../crates/teksilo-widgets/src/drag_preview.rs) wrapper
+### The [`DragPreview`](../crates/teksilo-widgets-collections/src/drag_preview.rs) wrapper
 
 `ListView` / `TreeView` (and `TableView`, `TreeTableView`, `GridView` and the `TabBar` strip) don't hand the raw delegate widget to `start_drag_with_preview`, they wrap it in a small `DragPreview` composite that:
 
@@ -236,7 +236,7 @@ While `active_drag` is `Some`, `WidgetEvent::Scroll` is routed to the drag sessi
 
 ### 6.2 Viewport-edge auto-scroll
 
-Each scrolling drop target implements this in its own `on_drag_tick` (§4.2), but the *rule* is shared: [`common::drag_autoscroll`](../crates/teksilo-widgets/src/common/drag_autoscroll.rs) owns the band and the ramp, and every caller reads it from there.
+Each scrolling drop target implements this in its own `on_drag_tick` (§4.2), but the *rule* is shared: [`common::drag_autoscroll`](../crates/teksilo-widgets-base/src/common/drag_autoscroll.rs) owns the band and the ramp, and every caller reads it from there.
 
 **The band follows the pointer kind, not the density.** What makes an edge band right or wrong is how finely the user can park a pointer near an edge, which is a property of the device: a cursor lands where it is put, a fingertip covers several millimetres and its reported centre wanders. So a coarse pointer gets a wider band and a precise one keeps exactly the band every view hard-coded before the rule was shared. The velocity cap is a rate rather than a dimension and does not move with either. `band_for` and the two constants carry the numbers, and their tests assert them.
 
@@ -291,11 +291,11 @@ Both widgets combine every primitive above, but the **acceptance decision and
 the commit are owned by the backing data source**, not the view (see
 [data-source.md §3](data-source.md)). The view supplies geometry and rendering;
 the source answers `can_accept` / `accept_drop`. Reading
-[list_view.rs](../crates/teksilo-widgets/src/list_view.rs) and
-[tree_view.rs](../crates/teksilo-widgets/src/tree_view.rs) as reference examples:
+[list_view.rs](../crates/teksilo-widgets-collections/src/list_view.rs) and
+[tree_view.rs](../crates/teksilo-widgets-collections/src/tree_view.rs) as reference examples:
 
 - `drop_feedback` signal (bound at `BindingLevel::RepaintOnly`), set by `on_drag_hover`, cleared by `on_drag_leave`. Reading it in `paint()` is enough; the binding dirties the widget when the signal changes.
-- `on_drag` (per item wrapper), fires only when the source's `drag(key)` returns `CanDrag`; emits the shared **public** [`RowDragData<T> { source: ViewId, rows: Vec<usize>, items: Option<Vec<T>> }`](../crates/teksilo-widgets/src/data_views.rs) typed payload (one type for all five data views) and a `DragPreview` built by re-invoking the delegate for the dragged row. `rows` is the selection-aware dragged set; `items` is `Some` only when the view opted into [`.exportable(..)`](#12-dragging-rows-out-of-a-data-view-cross-widget-export). The identity is a kind-tagged, process-global [`ViewId`](../crates/teksilo-widgets/src/data_views.rs) so a foreign drag is never misread as a same-view reorder.
+- `on_drag` (per item wrapper), fires only when the source's `drag(key)` returns `CanDrag`; emits the shared **public** [`RowDragData<T> { source: ViewId, rows: Vec<usize>, items: Option<Vec<T>> }`](../crates/teksilo-widgets-collections/src/data_views.rs) typed payload (one type for all five data views) and a `DragPreview` built by re-invoking the delegate for the dragged row. `rows` is the selection-aware dragged set; `items` is `Some` only when the view opted into [`.exportable(..)`](#12-dragging-rows-out-of-a-data-view-cross-widget-export). The identity is a kind-tagged, process-global [`ViewId`](../crates/teksilo-widgets-collections/src/data_views.rs) so a foreign drag is never misread as a same-view reorder.
 - `on_drag_hover` (on the list/tree itself), computes the geometric `(target, position)` from local Y + scroll offset, asks the source `can_accept`, and sets the feedback signal to match the verdict (`Accept` → the affordance for the effective position, `Reject` → suppress, `Redirect` → snap). `TreeView` also records the hovered node + timestamp for spring-load. The row under a given `y` is resolved by the same `PrefixSumOffsets::row_at` a click uses, so the two agree even at a zero-height row boundary, see [table-view.md "Which row a `y` coordinate resolves to"](table-view.md) for the degenerate-height tie-break `row_at` applies. In a `ListView` grouped with `.sections(..)` the `y` first goes through the section headers, and through the pinned copy of the current one, which counts as that section's header. A drop on a header, or on the lower half of the row above it, inserts at the boundary before the section's first item, and the index handed to the source is an item index either way. That boundary is one index and two places on screen, above the header and under it, and which section the dropped rows join is the section provider's decision. The line assumes the provider's counts survive the drop, as they do for `grouping_sections` and for a provider that does not read the items: rows of the same list dragged down from above the boundary close the section before the header, since the source removes them before reinserting them, so the line is drawn above the header; rows dragged up from below, and rows from another view, open the section after it, with the line under the header. A provider that groups by the items' content, such as the `ByArtist` provider in the `ListView::sections` documentation, files a moved item under its own key wherever it is dropped: with such a provider the line at a section boundary shows where in the list the rows go, not which section they join. A line the pinned copy would cover is drawn at its edge, and the line is painted over the rows and the copy.
 
 ### The two affordances must not look alike
@@ -348,7 +348,7 @@ Everything is headless. The key harness helpers (on `WidgetTree`):
 Common patterns from the existing suite:
 
 - **Core-level lifecycle tests** ([drag_drop_impl.rs tests module](../crates/teksilo-core/src/widget_tree/drag_drop_impl.rs)), use `FillWidget` / `InsetWidget` / `StackWidget` with handlers attached directly, drive events with `tree.dispatch_event(...)`, assert via `Rc<Cell<u32>>` counters and `tree.active_drag`. The `on_drag_leave_*` tests are the canonical examples.
-- **Widget-level integration tests** ([list_view/tests.rs](../crates/teksilo-widgets/src/list_view/tests.rs), [tree_view/tests.rs](../crates/teksilo-widgets/src/tree_view/tests.rs)), build a real `ListView`/`TreeView` with a `ListModel` / `TreeModel`, run the full gesture chain via a `drag_item` helper, assert the model's observable state (`with_item`, `root_count`) and the feedback signal via the `widget_as_any` downcast.
+- **Widget-level integration tests** ([list_view/tests.rs](../crates/teksilo-widgets-collections/src/list_view/tests.rs), [tree_view/tests.rs](../crates/teksilo-widgets-collections/src/tree_view/tests.rs)), build a real `ListView`/`TreeView` with a `ListModel` / `TreeModel`, run the full gesture chain via a `drag_item` helper, assert the model's observable state (`with_item`, `root_count`) and the feedback signal via the `widget_as_any` downcast.
 - **Drag across a rebuild**, `drag_survives_rebuild_triggered_by_selection` in `list_view/tests.rs` pins the scenario where clicking a row triggers a selection-driven rebuild between `PointerDown` and the first `PointerMove`. The drag must still complete.
 - **External handlers survive rebuild**, `external_handlers_survive_rebuild` in [widget_builder.rs](../crates/teksilo-core/src/widget_builder.rs) pins the handler-bucket invariant: closures attached via `SomeWidget::new().on_tap(...)` must keep firing after the widget rebuilds in place.
 
@@ -515,7 +515,7 @@ reachable.
 
 ### 11.4 The `DropZone` widget
 
-[`DropZone`](../crates/teksilo-widgets/src/drop_zone.rs) is the ready-made
+[`DropZone`](../crates/teksilo-widgets-controls/src/drop_zone.rs) is the ready-made
 "drop files here" target: hover accept/reject highlight, `accept_extensions`
 filter, `allow_multiple` policy, `on_files_dropped` / `on_text_dropped` /
 `on_urls_dropped` callbacks, and a keyboard-operable **Browse…** button (the
@@ -696,7 +696,7 @@ come first.
 
 ### 11.6 The `DropTarget` widget
 
-[`DropTarget`](../crates/teksilo-widgets/src/drop_target.rs) is the *wrapping*
+[`DropTarget`](../crates/teksilo-widgets-controls/src/drop_target.rs) is the *wrapping*
 counterpart to `DropZone`: instead of being a standalone "drop here" placeholder,
 it turns **any existing widget subtree** into a drop target without replacing its
 look. The wrapped child fills the bounds and stays fully visible; the highlight is
@@ -821,7 +821,7 @@ another data view, or the OS. All five views share one opt-in builder surface.
 ### 12.1 The payload: `RowDragData<T>`
 
 Every data-view row drag carries the public, generic
-[`RowDragData<T>`](../crates/teksilo-widgets/src/data_views.rs):
+[`RowDragData<T>`](../crates/teksilo-widgets-collections/src/data_views.rs):
 
 ```rust
 pub struct RowDragData<T: 'static> {
@@ -837,7 +837,7 @@ recognise a same-view reorder (its accept path uses the rows' stable keys,
 resolved at drag-start, `rows` is informational and goes stale if the source
 reflows mid-drag); a **foreign** receiver reads `items`. A plain `.reorderable(true)` drag carries `items == None`, so a
 reorder-only view is never accidentally consumed elsewhere, a receiver gates on
-[`RowDragData::is_export()`](../crates/teksilo-widgets/src/data_views.rs).
+[`RowDragData::is_export()`](../crates/teksilo-widgets-collections/src/data_views.rs).
 
 ### 12.2 Send side: opting rows into export
 
@@ -896,7 +896,7 @@ same-view reorder lands the block **contiguously** (`ListModel::move_items`
 emits `ItemsMoved` so index selection follows; trees re-anchor and drop
 descendants of another dragged node, and reject a drop *into* a dragged
 subtree). See the integration tests in
-[list_view/tests.rs](../crates/teksilo-widgets/src/list_view/tests.rs) (`exportable_*`,
+[list_view/tests.rs](../crates/teksilo-widgets-collections/src/list_view/tests.rs) (`exportable_*`,
 `accept_foreign_rows_receives_from_another_view`,
 `two_views_over_same_model_do_not_spuriously_reorder`).
 
@@ -916,7 +916,7 @@ subtree). See the integration tests in
 - [data-models.md §9 Drag-and-drop integration](data-models.md), how `ListModel::move_item` / `TreeModel::move_node` / `DataChange::ItemsMoved` / `TreeChange::NodeMoved` plug into the drop handlers.
 - [shortcut-intent-action.md](shortcut-intent-action.md), when a drop should fire a typed `Intent` instead of mutating a model directly.
 - [crates/teksilo-core/src/drag_payload.rs](../crates/teksilo-core/src/drag_payload.rs), [drag_state.rs](../crates/teksilo-core/src/drag_state.rs), the framework types.
-- [crates/teksilo-widgets/src/list_view.rs](../crates/teksilo-widgets/src/list_view.rs), [tree_view.rs](../crates/teksilo-widgets/src/tree_view.rs), [drag_preview.rs](../crates/teksilo-widgets/src/drag_preview.rs), the canonical widget integrations.
-- [crates/teksilo-platform/src/external_dnd.rs](../crates/teksilo-platform/src/external_dnd.rs), the external (OS) drag backend trait (`ExternalDndGuard::begin_drag` for outbound, `set_drop_accepted` for the inbound verdict), `TouchSerialSource`, the handle, and the no-op / memory backends; [external_dnd/macos.rs](../crates/teksilo-platform/src/external_dnd/macos.rs) (`NSDraggingSource`), [external_dnd/wayland.rs](../crates/teksilo-platform/src/external_dnd/wayland.rs) (`wl_data_source`), [external_dnd/windows.rs](../crates/teksilo-platform/src/external_dnd/windows.rs) (OLE), [external_dnd/x11.rs](../crates/teksilo-platform/src/external_dnd/x11.rs) (XDND); [drop_zone.rs](../crates/teksilo-widgets/src/drop_zone.rs), the standalone `DropZone` widget; [drop_target.rs](../crates/teksilo-widgets/src/drop_target.rs), the wrapping `DropTarget` widget (§11.6).
-- Outbound escalation + typed re-entry live in [crates/teksilo-core/src/widget_tree/drag_drop_impl.rs](../crates/teksilo-core/src/widget_tree/drag_drop_impl.rs) (`try_escalate_to_os_drag`, `handle_os_drag_ended`, the global typed-payload stash); `DropOutcome` / `OutboundDragData` / `DragImageData` / `DragPayload::{to_outbound,is_os_exportable,enrich_external_from_mime}` in [drag_payload.rs](../crates/teksilo-core/src/drag_payload.rs); `WindowOps::begin_os_drag` / `set_drop_accepted` in [window/ops.rs](../crates/teksilo-core/src/window/ops.rs); the shared auto-scroll band in [common/drag_autoscroll.rs](../crates/teksilo-widgets/src/common/drag_autoscroll.rs).
+- [crates/teksilo-widgets-collections/src/list_view.rs](../crates/teksilo-widgets-collections/src/list_view.rs), [tree_view.rs](../crates/teksilo-widgets-collections/src/tree_view.rs), [drag_preview.rs](../crates/teksilo-widgets-collections/src/drag_preview.rs), the canonical widget integrations.
+- [crates/teksilo-platform/src/external_dnd.rs](../crates/teksilo-platform/src/external_dnd.rs), the external (OS) drag backend trait (`ExternalDndGuard::begin_drag` for outbound, `set_drop_accepted` for the inbound verdict), `TouchSerialSource`, the handle, and the no-op / memory backends; [external_dnd/macos.rs](../crates/teksilo-platform/src/external_dnd/macos.rs) (`NSDraggingSource`), [external_dnd/wayland.rs](../crates/teksilo-platform/src/external_dnd/wayland.rs) (`wl_data_source`), [external_dnd/windows.rs](../crates/teksilo-platform/src/external_dnd/windows.rs) (OLE), [external_dnd/x11.rs](../crates/teksilo-platform/src/external_dnd/x11.rs) (XDND); [drop_zone.rs](../crates/teksilo-widgets-controls/src/drop_zone.rs), the standalone `DropZone` widget; [drop_target.rs](../crates/teksilo-widgets-controls/src/drop_target.rs), the wrapping `DropTarget` widget (§11.6).
+- Outbound escalation + typed re-entry live in [crates/teksilo-core/src/widget_tree/drag_drop_impl.rs](../crates/teksilo-core/src/widget_tree/drag_drop_impl.rs) (`try_escalate_to_os_drag`, `handle_os_drag_ended`, the global typed-payload stash); `DropOutcome` / `OutboundDragData` / `DragImageData` / `DragPayload::{to_outbound,is_os_exportable,enrich_external_from_mime}` in [drag_payload.rs](../crates/teksilo-core/src/drag_payload.rs); `WindowOps::begin_os_drag` / `set_drop_accepted` in [window/ops.rs](../crates/teksilo-core/src/window/ops.rs); the shared auto-scroll band in [common/drag_autoscroll.rs](../crates/teksilo-widgets-base/src/common/drag_autoscroll.rs).
 - [examples/drag_and_drop](../examples/drag_and_drop/), runnable in-app DnD demo; [examples/file_drop](../examples/file_drop/), external (OS) drop demo.

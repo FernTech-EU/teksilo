@@ -46,7 +46,8 @@ screen readers will announce "switch" with no context if it is absent.
 #### Example
 
 ```rust
-# use teksilo_widgets::Toggle;
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::toggle::Toggle;
 # use teksilo_core::signal::Signal;
 # use teksilo_i18n::lit;
 let dark_mode = Signal::new(false);

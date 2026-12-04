@@ -54,21 +54,21 @@ ListView: a cursor-only move (Ctrl+Up/Down) is never published, so the reader he
   - `pass2 collections-listview-cursor 'Ctrl+Down: cursor only, row 2': no focus change on the bus in this act; +6.0 ms ORCA SAYS (CUT): 'left control'; 'nothing pressed, 3 s later': focused on the bus: ["[list item] 'Item 1'"]; 'Ctrl+Space': +40.5 ms object:state-changed:focused 1 [list item] 'Item 3', +138.6 ms ORCA SAYS: 'Item 3.'`
   - `pass1 verify-collections-cursor-noscroll 'Ctrl+Home: cursor only, row 1, no scroll needed': no focus change on the bus in this act; +5.4 ms ORCA SAYS (CUT): 'left control'; 'nothing pressed, 3 s later': focused on the bus: ["[list item] 'Item 3'"]; 'Shift+Tab back into the list': +30.7 ms object:state-changed:focused 1 [list item] 'Item 2', +99.8 ms ORCA SAYS: 'Item 2.'`
   - `pass2 verify-collections-cursor-noscroll 'Ctrl+Home: cursor only, row 1, no scroll needed': no focus change on the bus in this act; +43.7 ms ORCA SAYS (CUT): 'left control'; 'Ctrl+Down: cursor only, row 2': no focus change on the bus in this act; 'Shift+Tab back into the list': +93.3 ms object:state-changed:focused 1 [list item] 'Item 2'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/list\_view/widget\_impl.rs:587-622 (fi.set + SelectionOp::Suppress in the nav arm; Ctrl+Up/Down matched at :608), :508-530 (Ctrl+Space arm), :1058-1062 (active\_descendant computed at walk time); crates/teksilo-widgets/src/list\_view.rs:160 (focused\_index is a Cell), :666-676 (current\_row\_widget); crates/teksilo-widgets/src/list\_view/body\_pane.rs:70; crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:30-124 (sync\_accessibility re-walks only when the tree is dirty)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/list\_view/widget\_impl.rs:587-622 (fi.set + SelectionOp::Suppress in the nav arm; Ctrl+Up/Down matched at :608), :508-530 (Ctrl+Space arm), :1058-1062 (active\_descendant computed at walk time); crates/teksilo-widgets-collections/src/list\_view.rs:160 (focused\_index is a Cell), :666-676 (current\_row\_widget); crates/teksilo-widgets-collections/src/list\_view/body\_pane.rs:70; crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:30-124 (sync\_accessibility re-walks only when the tree is dirty)
 - **Evidence (`261a218f`):**
   - `run collections-listview-cursor-20260925-131003-2404500 report.txt: '== Ctrl+Down: cursor only, row 2' -> 'FAIL  focus lands on [list item] 'Item 2'' / 'no focus change on the bus in this act'`
   - `same run: '== nothing pressed, 3 s later' -> 'FAIL  the bus holds [list item] 'Item 2' as focused' / 'focused on the bus: ["[list item] 'Item 1'"]'`
   - `same run: '== Ctrl+Down again: row 3' -> 'no focus change on the bus in this act'`
   - `pass-1 run collections-listview-cursor-20260925-130316-2120746, Ctrl+Space act: '+35.1 ms object:state-changed:selected 1 [list item] 'Item 3'', '+38.6 ms object:state-changed:focused 1 [list item] 'Item 3'', '+38.7 ms object:state-changed:focused 0 [list item] 'Item 1''`
   - `Orca (run ...131003...): '13:10:43.084204 NULL SPEECH: stop' then '13:10:43.084346 SPEECH OUTPUT: 'Item 3.'' (in the Ctrl+Space act, not in either Ctrl+Down act)`
-  - `crates/teksilo-widgets/src/list_view.rs:160 focused_index is Rc<Cell<Option<usize>>> (not a Signal, so nothing is bound to it)`
-  - `crates/teksilo-widgets/src/list_view/widget_impl.rs:586 fi.set(Some(idx)); :604-616 Ctrl+Arrow -> SelectionOp::Suppress (selection untouched, so no row rebuilds)`
+  - `crates/teksilo-widgets-collections/src/list_view.rs:160 focused_index is Rc<Cell<Option<usize>>> (not a Signal, so nothing is bound to it)`
+  - `crates/teksilo-widgets-collections/src/list_view/widget_impl.rs:586 fi.set(Some(idx)); :604-616 Ctrl+Arrow -> SelectionOp::Suppress (selection untouched, so no row rebuilds)`
   - `list_view/widget_impl.rs:1051-1055 active_descendant is computed at walk time from current_row_widget() (list_view.rs:662-672), but no walk happens`
   - `crates/teksilo-core/src/widget_tree/accessibility_impl.rs:23-37 sync_accessibility re-walks only on focus move / rebuild / dormancy / AccessibilityOnly binding / request_accessibility_update; the ListView key handler never calls request_accessibility_update (no occurrence under list_view/)`
   - `verify-collections-cursor-noscroll-20260925-133722-3645182 report.txt '== Ctrl+Home: cursor only, row 1, no scroll needed' -> 'FAIL  focus lands on [list item] 'Item 1'' / 'no focus change on the bus in this act'; '== nothing pressed, 3 s later' -> 'focused on the bus: ["[list item] 'Item 3'"]'`
   - `same run '== Shift+Tab back into the list': '+23.6 ms object:state-changed:focused 1 [list item] 'Item 2'', ORCA SAYS 'multi-select list box' 'Item 2.'`
   - `collections-listview-cursor-20260925-133209-3310470 Ctrl+Space act: '+34.4 ms object:state-changed:selected 1 [list item] 'Item 3'', '+36.7 ms object:state-changed:focused 1 [list item] 'Item 3''; orca-debug.out:2039 '13:32:43.018160 - SPEECH OUTPUT: 'Item 3.''`
-  - `crates/teksilo-widgets/src/list_view/body_pane.rs:68-70 (focused_index shared only with the key and pointer handlers); list_view/widget_impl.rs:956-970 (container ring only when !has_selection)`
+  - `crates/teksilo-widgets-collections/src/list_view/body_pane.rs:68-70 (focused_index shared only with the key and pointer handlers); list_view/widget_impl.rs:956-970 (container ring only when !has_selection)`
 - **Reproduced:** 3 of 3 runs (deterministic)
 - **Verification:** corrected by the verifier. Reproduced: 3 of 3 runs of collections-listview-cursor (Ctrl+Down twice: no event); 2 of 2 runs of verify-collections-cursor-noscroll (Ctrl+Home from row 3 and Ctrl+Down: no event, bus still focused on 'Item 3' 3 s later). Deterministic. Real, and wider than reported. The cursor does move: Ctrl+Space then selects row 3, not row 1. But no TreeUpdate is produced, because focused\_index is a plain Cell and nothing requests an accessibility walk. Two corrections. (1) The whole cursor-only family is silent whenever no scroll is needed, not just Ctrl+Up/Down. Ctrl+Home from row 3 back to row 1 (already on screen) sent no event in 2 of 2 runs. The sweep's 'Ctrl+End does work' is true only because that jump scrolls, and the scroll rebuilds the pane. (2) The sweep says 'the visible focus ring does move'. By source that is wrong: no row paints a cursor ring. The only ring is the container outline, painted while nothing is selected (widget\_impl.rs:956-970), and StandardListItem paints only the selection. So the cursor-only move is probably invisible on screen as well; the harness cannot show that, so it is not verified. The stale state does catch up on the next re-walk: Shift+Tab back into the list lands on the cursor row ('Item 2', 2 of 2 runs). The platform claim is right: the defect is before any adapter, so Windows and macOS get no update either (by source).
 - **Fix idea:** Make focused\_index a Signal bound at BindingLevel::AccessibilityOnly on the ListView, or call ctx.request\_accessibility\_update() wherever the key handler writes fi (and in the Space/Ctrl+Space arms). Check TreeView and the other data views for the same Cell.
@@ -96,7 +96,7 @@ Toggling a row's Checkbox (Space, or a screen reader's own AT-SPI click) never r
   - `pass1 collections-tree-nav 'Space: check the leaf': +15.0 ms object:state-changed:checked 1 [check box] 'Teksilo', +15.1 ms object:state-changed:indeterminate 1 [check box] 'Projects'`
   - `pass2 collections-tree-nav 'Space: check the leaf': +15.6 ms object:state-changed:checked 1 [check box] 'Teksilo'`
   - `pass1 verify-collections-tree-levels 'Space on Pictures (a branch with a tristate box)': +12.4 ms object:state-changed:checked 1 [check box] 'Pictures'; 'nothing pressed, 3 s later': pass the [check box] 'Pictures' in the tree is checked`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/checkbox.rs:389-396 (check state bound at AccessibilityOnly), :653-676 (accessibility reads check\_state at walk time)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/checkbox.rs:389-396 (check state bound at AccessibilityOnly), :653-676 (accessibility reads check\_state at walk time)
 - **Evidence (`261a218f`):**
   - `run collections-listview-checkbox-20260925-131012-2411115: '== Space: check row 2' -> 'FAIL  a object:state-changed:checked event from [check box] 'Item 2'' / 'no object:state-changed:checked event from [check box] 'Item 2''`
   - `same run '== nothing pressed, 3 s later' -> 'FAIL  the [check box] 'Item 2' in the tree is checked' / '[check box] 'Item 2' desc=None states=['checkable', 'enabled', 'focusable', 'sensitive', 'showing', 'visible']'`
@@ -104,9 +104,9 @@ Toggling a row's Checkbox (Space, or a screen reader's own AT-SPI click) never r
   - `same run, next act '== Down: the next update after the AT-SPI click': '+42.0 ms object:state-changed:checked 1 [check box] 'Item 4''`
   - `pass-1 run ...130316-2120779 tree after 'Up and Space again: uncheck row 2': '[check box] 'Item 2' {checkable,checked,focusable}' (model already unchecked)`
   - `run collections-tree-nav-20260925-131115-2411115 '== Space: check the leaf': events: [] ; 'FAIL  the [check box] 'Teksilo' in the tree is checked'`
-  - `crates/teksilo-widgets/src/checkbox.rs:644-667 accessibility() reads self.check_state() at walk time; checkbox.rs binds nothing at BindingLevel::AccessibilityOnly (the check state feeds only the style body's repaint via style_state, checkbox.rs:383)`
+  - `crates/teksilo-widgets-controls/src/checkbox.rs:644-667 accessibility() reads self.check_state() at walk time; checkbox.rs binds nothing at BindingLevel::AccessibilityOnly (the check state feeds only the style body's repaint via style_state, checkbox.rs:383)`
   - `toggle paths that only set the signal: checkbox.rs:566-579 (AccessAction Click), checkbox.rs:600-612 (set_keyboard_toggle, used by the data views' Space)`
-  - `contrast crates/teksilo-widgets/src/icon_button.rs:656 toggled.bind_to(self_id, registry, BindingLevel::AccessibilityOnly)`
+  - `contrast crates/teksilo-widgets-controls/src/icon_button.rs:656 toggled.bind_to(self_id, registry, BindingLevel::AccessibilityOnly)`
   - `collections-listview-checkbox-20260925-133312-3310470: tree-Space--check-row-2.txt line 26 '[check box] 'Item 2' {checkable,focusable}'; tree-Down--the-next-update.txt line 26 '[check box] 'Item 2' {checkable,checked,focusable}' with no checked event in that act (row rebuilt, 'defunct 1 [check box] 'Item 2'')`
   - `same run tree-Up-and-Space-again--uncheck-row-2.txt '[check box] 'Item 2' {checkable,checked,focusable}' after Space unchecked it`
   - `same run 'Down: the next update after the AT-SPI click': '+35.0 ms object:state-changed:checked 1 [check box] 'Item 4''`
@@ -137,12 +137,12 @@ A row's checked state lives on a nested check box, not on the focused row, so Or
   - `pass1 collections-tree-nav 'Down: Teksilo (a leaf, level 3)': +146.6 ms ORCA SAYS: 'Teksilo.'; FAIL Orca says 'not checked'`
   - `pass1 collections-tree-nav 'Left: up to Projects': +153.2 ms ORCA SAYS: 'Projects.'; FAIL Orca says 'partially checked' while pass the [check box] 'Projects' in the tree is indeterminate`
   - `pass2 collections-tree-nav 'Left: up to Projects': +184.1 ms ORCA SAYS: 'Projects.'; 'Space: check the leaf': Orca said nothing in the act`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/standard\_item.rs:693-715; crates/teksilo-widgets/src/list\_item\_a11y.rs:187-215 (ListItemWrapper::accessibility), :285-325 (TreeItemWrapper::accessibility)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/standard\_item.rs:693-715; crates/teksilo-widgets-collections/src/list\_item\_a11y.rs:187-215 (ListItemWrapper::accessibility), :285-325 (TreeItemWrapper::accessibility)
 - **Evidence (`261a218f`):**
   - `run collections-listview-arrows-20260925-131028-2421766 'Down: second row': '13:10:53.217299 SPEECH OUTPUT: 'Item 2.'' ; 'FAIL  Orca says 'not checked''`
   - `same act: 'FAIL  [list item] 'Item 2' carries state 'checkable'' / '[list item] 'Item 2' desc=None states=['enabled', 'focused', 'selectable', 'selected', 'sensitive', 'showing', 'visible']' / 'grandchild [check box] 'Item 2' desc=None states=['checkable', 'enabled', 'focusable', 'sensitive', 'showing', 'visible']'`
   - `run collections-tree-nav-20260925-131115-2411115 'Left: up to Projects': '13:11:55.493929 SPEECH OUTPUT: 'Projects.'' ; 'FAIL  Orca says 'partially checked'' while 'pass  the [check box] 'Projects' in the tree is indeterminate'`
-  - `crates/teksilo-widgets/src/standard_item.rs:693-715 embeds the Checkbox as a child node (cb.access_label(self.label)); list_item_a11y.rs:176-206 ListItemWrapper::accessibility and :270-310 TreeItemWrapper::accessibility publish no toggled`
+  - `crates/teksilo-widgets-collections/src/standard_item.rs:693-715 embeds the Checkbox as a child node (cb.access_label(self.label)); list_item_a11y.rs:176-206 ListItemWrapper::accessibility and :270-310 TreeItemWrapper::accessibility publish no toggled`
   - `Orca formatting.py LIST_ITEM 'unfocused': '(labelOrName ...) + checkedStateIfCheckable + ... + listBoxItemWidgets'; speech_generator.py:2333 'if not AXUtilities.is_list_box(AXObject.get_parent(obj))'; scripts/default.py:1221-1226 onCheckedChanged returns unless event.source is the locus of focus`
   - `collections-listview-arrows-20260925-134124-3805659 'Down: second row': '[list item] 'Item 2' ... states=['enabled', 'focused', 'selectable', 'selected', ...]' / 'grandchild [check box] 'Item 2' ... states=['checkable', 'enabled', 'focusable', ...]'; Orca said 'Item 2.'`
   - `/usr/lib/python3/dist-packages/orca/formatting.py:329-331 LIST_ITEM formats; :560-563 TREE_ITEM formats (no checkedState)`
@@ -173,14 +173,14 @@ The move / reparent announcement is sent in the same update as a focus change to
   - `pass1 collections-listview-menu 'Enter on Move Down': +50.5 ms object:state-changed:focused 1 [list item] 'Item 1', +54.2 ms object:announcement [status bar] 'Moved to 2 of 200' text='Moved to 2 of 200'; +238.5 ms ORCA SAYS: 'Moved to 2 of 200'`
   - `pass2 verify-collections-menu-more 'AT-SPI click on 'Move to Bottom'': +1104.4 ms object:announcement [status bar] 'Moved to 200 of 200' text='Moved to 200 of 200'; +3218.3 ms ORCA SAYS: 'Moved to 200 of 200'`
   - `pass1 and pass2 fix-announce-focus-listview and fix-announce-focus-tree: every move message spoken after the row, no cut observed`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/list\_view/widget\_impl.rs:237-264 (select, fi.set and ctx.announce in one handler); crates/teksilo-widgets/src/tree\_view/widget\_impl.rs:380-384, :431, :454; crates/teksilo-core/src/announcer.rs:71-106 and :238-246 (a message waits through an update that moves focus); crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:346-360 (settle\_announcers)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/list\_view/widget\_impl.rs:237-264 (select, fi.set and ctx.announce in one handler); crates/teksilo-widgets-collections/src/tree\_view/widget\_impl.rs:380-384, :431, :454; crates/teksilo-core/src/announcer.rs:71-106 and :238-246 (a message waits through an update that moves focus); crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:346-360 (settle\_announcers)
 - **Evidence (`261a218f`):**
   - `run collections-tree-moves-20260925-130508-2120779 'Alt+Down': '+39.2 ms object:announcement [status bar] 'Moved to 2 of 3' text='Moved to 2 of 3'' then '+45.2 ms object:state-changed:focused 1 [tree item] 'Documents''`
   - `Orca: '13:05:25.187533 - EVENT MANAGER: object:announcement for [status bar: 'Moved to 2 of 3'] in [application: 'data-collections'] (1, 0, Moved to 2 of 3)', '13:05:25.226848 - SPEECH OUTPUT: 'Moved to 2 of 3'', '13:05:25.367461 - NULL SPEECH: stop', '13:05:25.367596 - SPEECH OUTPUT: 'Documents.''`
   - `report observation: 'Orca's 'Moved to 2 of 3' was cut by a stop 141 ms in (estimated)' (same again in run collections-tree-moves-20260925-131216-2411115)`
   - `run collections-tree-moves-20260925-132528-2973050 (K2 loss): '13:25:48.800901 EVENT MANAGER: object:announcement for [status bar: 'Moved to 2 of 3'] ... is not obsoleted', '13:25:48.800915 EVENT MANAGER: Ignoring defunct object: [status bar: 'Moved to 2 of 3']'`
   - `run collections-listview-reorder-20260925-130811-2291087: 'object:announcement [<Error>] '' text='Moved to 2 of 200'' 28.6 ms before 'object:state-changed:focused 1 [list item] 'Item 1''; Orca 'object:announcement for [DEAD] ... (1, 0, Moved to 2 of 200)' then 'Ignoring defunct object: [DEAD]'`
-  - `crates/teksilo-widgets/src/list_view/widget_impl.rs:226-262 (sel.select(dest); fi.set(Some(dest)); ... ctx.announce(utterance) in one handler); tree_view/widget_impl.rs:380-384 follow() then :431 / :454 ctx.announce`
+  - `crates/teksilo-widgets-collections/src/list_view/widget_impl.rs:226-262 (sel.select(dest); fi.set(Some(dest)); ... ctx.announce(utterance) in one handler); tree_view/widget_impl.rs:380-384 follow() then :431 / :454 ctx.announce`
   - `accesskit_consumer-0.39.0/src/tree.rs:640-673 node_added/node_updated before focus_moved; Orca scripts/default.py:698-705 presentationInterrupt() on the locus-of-focus change`
   - `collections-tree-moves-20260925-133451-3491445 orca-debug.out: '13:35:11.268829 - SPEECH OUTPUT: 'Moved to 2 of 3'', '13:35:11.387411 - FOCUS MANAGER: Changing locus of focus from [tree item: 'Documents'] to [tree item: 'Documents']', '13:35:11.489990 - NULL SPEECH: stop', 'SPEECH OUTPUT: 'Documents.''`
   - `collections-listview-reorder-20260925-133754-3636242 orca-debug.out: '13:38:18.475472 - SPEECH OUTPUT: 'Moved to 3 of 200'', '13:38:18.499699 - FOCUS MANAGER: Changing locus of focus from [list item: 'Item 1'] to [list item: 'Item 1']', '13:38:18.525580 - NULL SPEECH: stop', '13:38:18.525631 - SPEECH OUTPUT: 'Item 1.''`
@@ -211,17 +211,17 @@ Row context menu (Shift+F10): focus stays on an unnamed menu container and arrow
   - `pass2 collections-listview-menu 'Shift+F10: the row's menu': +98.8 ms ORCA SAYS: 'menu.'; 'Down: to the first command': +78.3 ms ORCA SAYS: 'Move Down.'`
   - `pass1 fix-menus-context 'Down: Move to Bottom': +17.5 ms object:state-changed:focused 1 [menu item] 'Move to Bottom'; +58.9 ms ORCA SAYS: 'Move to Bottom.'`
   - `pass2 fix-menus-context 'Up: Move Down': +21.5 ms object:state-changed:focused 1 [menu item] 'Move Down'; +94.0 ms ORCA SAYS: 'Move Down.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:1121-1156 (Role::Menu, active\_descendant on the highlighted row), :595-602 (highlight bound at AccessibilityOnly); the highlight starts empty, so the menu opens with no active descendant
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:1121-1156 (Role::Menu, active\_descendant on the highlighted row), :595-602 (highlight bound at AccessibilityOnly); the highlight starts empty, so the menu opens with no active descendant
 - **Evidence (`261a218f`):**
   - `run collections-listview-menu-20260925-131509-2699481 '== Shift+F10': '+39.2 ms object:state-changed:focused 1 [menu] ''' ; '13:16:16.315680 SPEECH OUTPUT: 'menu.''`
   - `same run '== Down: to the first command': 'FAIL  focus lands on [menu item] 'Move Down'' / 'no focus change on the bus in this act' ; 'FAIL  Orca says 'Move Down''`
   - `tree after Down: '[menu] '' {focusable,focused}' > '[menu item] 'Move Down'' '[menu item] 'Move to Bottom'' (no item has focused or selected)`
   - `same run '== Enter on Move Down': '+43.4 ms object:announcement [<Error>] '' text='Moved to 2 of 200'' (the command did run)`
-  - `crates/teksilo-widgets/src/menu_list.rs:991-993 accessibility() sets Role::Menu only (no active_descendant); the keyboard highlight is a paint-only focused_index Signal (menu_list.rs:140-161, key arms at :745-800); KeyboardHighlightWrapper is a GenericContainer (:218-224)`
+  - `crates/teksilo-widgets-base/src/menu_list.rs:991-993 accessibility() sets Role::Menu only (no active_descendant); the keyboard highlight is a paint-only focused_index Signal (menu_list.rs:140-161, key arms at :745-800); KeyboardHighlightWrapper is a GenericContainer (:218-224)`
   - `verify-collections-menu-more-20260925-133812-3645182 '== Down, Down, Up in the menu' -> 'record: event counts' / '0 events: {}' and 'no object: event from [menu item] '*''; orca-debug.out '13:38:32.633274 - SPEECH OUTPUT: 'menu.''`
   - `same run '== Escape closes the menu': '+11.1 ms object:state-changed:focused 1 [list item] 'Item 1'', ORCA SAYS 'multi-select list box', 'Item 1.'`
   - `tree after Shift+F10: '[menu] '' {focusable,focused}' > '[menu item] 'Move Down'', '[menu item] 'Move to Bottom''`
-  - `git log -- crates/teksilo-widgets/src/menu_list.rs: no active_descendant in any menu module (grep over menu*.rs and menu/ returns nothing)`
+  - `git log -- crates/teksilo-widgets-base/src/menu_list.rs: no active_descendant in any menu module (grep over menu*.rs and menu/ returns nothing)`
 - **Reproduced:** 3 of 3 runs
 - **Verification:** confirmed. Reproduced: 3 of 3 runs of collections-listview-menu; 2 of 2 runs of verify-collections-menu-more (Down, Down, Up in the menu: zero events of any kind)
 - **Fix idea:** Publish the highlighted item as the menu's active\_descendant (bound at AccessibilityOnly to focused\_index) or move real focus to the item, and name the menu. Open a keyboard-invoked context menu with its first item highlighted, as GTK and Qt do.
@@ -248,12 +248,12 @@ TreeView on Linux: expanded/collapsed state, level and the Expand/Collapse actio
   - `pass2 collections-tree-nav 'Down: Documents': FAIL [tree item] 'Documents' carries state 'expandable'; FAIL [tree item] 'Documents' carries an attribute 'level'`
   - `pass2 verify-collections-tree-levels 'Right: expand Documents': +958.8 ms ORCA SAYS: 'Documents.'; FAIL Orca says 'expanded'`
   - `accesskit_atspi_common-0.21.0/src/node.rs:301-389 state() has no Expandable/Expanded; :417-439 attributes() has no level; :525-538 n_actions()/get_action_name() only 'click'`
-- **Where (`c198e4d1`):** upstream: accesskit\_atspi\_common-0.21.0/src/node.rs:301-389 (no Expandable/Expanded), :417-439 (no level attribute), :525-538 (only 'click'), :972-989 (relation\_set exports only ControllerFor); Teksilo side: crates/teksilo-widgets/src/list\_item\_a11y.rs:285-325, crates/teksilo-widgets/src/tree\_view/body\_pane.rs:272-280
+- **Where (`c198e4d1`):** upstream: accesskit\_atspi\_common-0.21.0/src/node.rs:301-389 (no Expandable/Expanded), :417-439 (no level attribute), :525-538 (only 'click'), :972-989 (relation\_set exports only ControllerFor); Teksilo side: crates/teksilo-widgets-collections/src/list\_item\_a11y.rs:285-325, crates/teksilo-widgets-collections/src/tree\_view/body\_pane.rs:272-280
 - **Evidence (`261a218f`):**
   - `run collections-tree-nav-20260925-131115-2411115 'Right: expand Documents': '13:11:35.446425 SPEECH OUTPUT: 'Documents.'' ; 'FAIL  Orca says 'expanded''`
   - `'FAIL  [tree item] 'Documents' carries state 'expandable'' / '[tree item] 'Documents' desc=None states=['enabled', 'focused', 'selectable', 'selected', 'sensitive', 'showing', 'visible'] attrs={'posinset': '1'} actions=['click']'`
   - `'FAIL  Documents offers an expand/collapse action on AT-SPI' / 'actions=['click']'`
-  - `Teksilo side correct: crates/teksilo-widgets/src/list_item_a11y.rs:270-310 (set_level, set_expanded, Expand/Collapse actions), tree_view/body_pane.rs:272-280`
+  - `Teksilo side correct: crates/teksilo-widgets-collections/src/list_item_a11y.rs:270-310 (set_level, set_expanded, Expand/Collapse actions), tree_view/body_pane.rs:272-280`
   - `accesskit_atspi_common-0.20.0/src/node.rs:300-384 state mapping has no Expandable/Expanded (no 'expand' anywhere in the crate); :415-437 attributes() has no level; :532-545 n_actions()/get_action_name() only 'click'`
   - `Orca: formatting.py TREE_ITEM 'unfocused': '(labelOrName or displayedText) + pause + expandableState + pause + positionInList'; script_utilities.py:1362-1392 nodeLevel from RelationType.NODE_CHILD_OF`
   - `accesskit_windows-0.35.0/src/node.rs:695-723 level()/expand_collapse_state(), :1325 UIA_LevelPropertyId, :1485 UIA_ExpandCollapsePatternId`
@@ -284,13 +284,13 @@ A row's subtitle is never heard: the name is hoisted onto the row, its descripti
   - `pass2 collections-listview-arrows 'Down: first row': +160.8 ms ORCA SAYS: 'Item 1.'; FAIL Orca says 'Item #1'`
   - `pass1 collections-tree-nav 'Down: Documents': +174.9 ms ORCA SAYS: 'Documents.'; FAIL Orca says 'folder'; child [unknown] 'Documents' desc='folder · depth 0'`
   - `pass2 collections-tree-nav 'Down: Documents': +132.9 ms ORCA SAYS: 'Documents.'; FAIL Orca says 'folder'`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:171-229 (name-from-content hoists the label only); crates/teksilo-widgets/src/standard\_item.rs:916-935
+- **Where (`c198e4d1`):** crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:171-229 (name-from-content hoists the label only); crates/teksilo-widgets-collections/src/standard\_item.rs:916-935
 - **Evidence (`261a218f`):**
   - `run collections-listview-arrows-20260925-131028-2421766 'Down: first row': '13:10:47.450180 SPEECH OUTPUT: 'Item 1.'' ; 'FAIL  Orca says 'Item #1''`
   - `'[list item] 'Item 1' desc=None states=[... 'selected' ...] attrs={'setsize': '200', 'posinset': '1'}' / 'child [unknown] 'Item 1' desc='Item #1 · category''`
   - `run collections-tree-nav-20260925-131115-2411115: 'FAIL  Orca says 'folder'' / 'child [unknown] 'Documents' desc='folder · depth 0''`
   - `crates/teksilo-core/src/widget_tree/accessibility_emit_impl.rs:141-195 name-from-content copies only the first descendant label (set_label), never its description`
-  - `crates/teksilo-widgets/src/standard_item.rs:927-930 builder.set_name(label); builder.set_description(subtitle) on the inner node`
+  - `crates/teksilo-widgets-collections/src/standard_item.rs:927-930 builder.set_name(label); builder.set_description(subtitle) on the inner node`
   - `collections-listview-arrows-20260925-134124-3805659 'Down: first row': '[list item] 'Item 1' desc=None ...' / 'child [unknown] 'Item 1' desc='Item #1 · category''; Orca said 'Item 1.'`
   - `collections-tree-nav-20260925-133407-3310470: 'child [unknown] 'Documents' desc='folder · depth 0''; Orca said 'Documents.'`
 - **Reproduced:** 3 of 3 runs
@@ -316,13 +316,13 @@ The Role::Group between ListBox and its options hides 'not selected', the row's 
   - `pass2 collections-listview-cursor 'Ctrl+End': +213.8 ms ORCA SAYS: 'Item 200.'; FAIL Orca says 'not selected'`
   - `pass1 collections-listview-arrows 'Down: first row': FAIL [list item] 'Item 1''s parent is a [list box] / [list item] 'Item 1''s parent is [panel] '' (its parent [list box] '')`
   - `pass2 collections-listview-arrows 'Tab into the list': +79.7 ms ORCA SAYS: 'multi-select list box.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/list\_view/body\_pane.rs:702-714 (Role::Group on the pane, at :713); crates/teksilo-widgets/src/tree\_view/body\_pane.rs:801-807
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/list\_view/body\_pane.rs:702-714 (Role::Group on the pane, at :713); crates/teksilo-widgets-collections/src/tree\_view/body\_pane.rs:801-807
 - **Evidence (`261a218f`):**
   - `run collections-listview-cursor-20260925-131003-2404500 'Ctrl+End': '13:10:47.626116 SPEECH OUTPUT: 'Item 200.'' ; 'FAIL  Orca says 'not selected'' ; 'pass  [list item] 'Item 200' carries no state 'selected''`
   - `run collections-listview-arrows-20260925-131028-2421766: 'FAIL  [list item] 'Item 1''s parent is a [list box]' / '[list item] 'Item 1''s parent is [panel] '' (its parent [list box] '')'`
   - `listener record of that panel: 'role': 'panel', 'interfaces': ['Accessible', 'Component'], 'child_count': 9; list box: 'interfaces': ['Accessible', 'Component', 'Selection']`
   - `'13:10:42.439593 SPEECH OUTPUT: 'multi-select list box.''`
-  - `crates/teksilo-widgets/src/list_view/body_pane.rs:700-708 (and tree_view/body_pane.rs:802-807) set Role::Group on the pane`
+  - `crates/teksilo-widgets-collections/src/list_view/body_pane.rs:700-708 (and tree_view/body_pane.rs:802-807) set Role::Group on the pane`
   - `Orca speech_generator.py:1051 'if not AXObject.supports_selection(AXObject.get_parent(obj))', :2333 'if not AXUtilities.is_list_box(AXObject.get_parent(obj))', :1588-1591 counts AXUtilities.is_list_item children of the list box`
   - `collections-listview-arrows-20260925-134124-3805659: '[list item] 'Item 1''s parent is [panel] '' (its parent [list box] '')'; Orca 'multi-select list box.'`
   - `collections-listview-cursor-20260925-133209-3310470 'Ctrl+End': Orca 'Item 200.'; 'pass  [list item] 'Item 200' carries no state 'selected''`
@@ -351,7 +351,7 @@ Virtualization: Orca's position counts only the realized rows ('1 of 17', 'Item 
   - `pass2 collections-listview-arrows 'Up from the last row': Orca would count 8 of 9 (parent [panel] '' holds 9 children); the row publishes {'posinset': '199', 'setsize': '200'}`
   - `pass1 collections-feed 'End: last message': Orca would count 10 of 10 (parent [panel] '' holds 10 children); the row publishes {'posinset': '300', 'setsize': '300'}`
   - `pass2 collections-tree-nav 'Down: Teksilo (a leaf, level 3)': Orca would count 3 of 7 (parent [panel] '' holds 7 children); the row publishes {'posinset': '1'}`
-- **Where (`c198e4d1`):** upstream: Orca 46.1 script\_utilities.py:3249-3296 (unchanged); for the tree also crates/teksilo-widgets/src/list\_item\_a11y.rs:301-312 (no size\_of\_set, flat rows)
+- **Where (`c198e4d1`):** upstream: Orca 46.1 script\_utilities.py:3249-3296 (unchanged); for the tree also crates/teksilo-widgets-collections/src/list\_item\_a11y.rs:301-312 (no size\_of\_set, flat rows)
 - **Evidence (`261a218f`):**
   - `run collections-listview-arrows-20260925-131028-2421766: 'Orca would count 1 of 17 (parent [panel] '' holds 17 children); the row publishes {'setsize': '200', 'posinset': '1'}'`
   - `'End: last row': 'Orca would count 9 of 9 (parent [panel] '' holds 9 children); the row publishes {'posinset': '200', 'setsize': '200'}'`
@@ -387,12 +387,12 @@ Row node churn: every TreeView key press re-creates every realized row, and a Li
   - `pass1 collections-tree-nav orca-debug.out: '16:04:08.114983 - EVENT MANAGER: Ignoring defunct object: [tree item: 'Documents']' (6 such lines in the run)`
   - `pass1 collections-listview-reorder 'Alt+Down: move row 1 down': 114 events, 83 defunct, 10 add, 17 remove; 'Alt+Down again': 66 events, 42 defunct`
   - `pass2 collections-listview-reorder 'Alt+Down: move row 1 down': 114 events, 83 defunct`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tree\_view/body\_pane.rs:196-207 (observe\_for\_rebuild on selection rebuilds the pane)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/tree\_view/body\_pane.rs:196-207 (observe\_for\_rebuild on selection rebuilds the pane)
 - **Evidence (`261a218f`):**
   - `event counts (run collections-tree-nav-20260925-130410-2120779): 'Down: Documents 18 {'object:state-changed:defunct': 9, ...}', 'Down: Teksilo (a leaf, level 3) 38 {'object:state-changed:defunct': 21, 'object:children-changed:add': 7, 'object:children-changed:remove': 7, ...}'`
   - `run collections-listview-reorder-20260925-130454-2120892 'Alt+Down': 'FAIL  row churn: at most 20 object:state-changed:defunct events' / '78 object:state-changed:defunct events in the act' (108 events in total)`
   - `run collections-tree-nav-20260925-131115-2411115 'Right: expand Documents': events [('focused', 1, 'tree item', 'Documents'), ('focused', 0, 'tree item', 'Documents')] ; observation 'EVENT MANAGER: Ignoring defunct object: [tree item: 'Documents']'`
-  - `crates/teksilo-widgets/src/tree_view/body_pane.rs:195-206 'Selection changes refresh the selected argument ... so they rebuild the pane'; compare list_view/body_pane.rs:217-223 and list_item_a11y.rs:55-75 (the per-row rebuild boundary ListView adopted for exactly this reason)`
+  - `crates/teksilo-widgets-collections/src/tree_view/body_pane.rs:195-206 'Selection changes refresh the selected argument ... so they rebuild the pane'; compare list_view/body_pane.rs:217-223 and list_item_a11y.rs:55-75 (the per-row rebuild boundary ListView adopted for exactly this reason)`
   - `collections-tree-nav-20260925-133407-3310470 per-act counts: 'Down: Documents 18 defunct=9', 'Right: expand Documents 20 defunct=9', 'Down: Teksilo 38 defunct=21 add=7 rm=7', 'Left: collapse Projects 36 defunct=21'`
   - `collections-listview-reorder-20260925-133318-3324798: 'Alt+Down: move row 1 down 108 defunct=78 add=9 rm=17', 'Alt+Down again 64 defunct=42'`
 - **Reproduced:** 3 of 3 runs
@@ -417,13 +417,13 @@ Move / reparent announcements and the row move-menu labels are English literals,
   - `pass1 collections-listview-reorder 'Alt+Down: move row 1 down': +141.0 ms object:announcement [status bar] 'Moved to 2 of 200' text='Moved to 2 of 200'`
   - `pass2 collections-tree-moves 'Alt+Right: indent Documents into Pictures': +54.1 ms object:announcement [status bar] 'Moved to level 2' text='Moved to level 2'`
   - `pass1 fix-menus-context 'Down: Move Down': object:state-changed:focused 1 [menu item] 'Move Down'; 'Down: Move to Bottom': [menu item] 'Move to Bottom'`
-  - `crates/teksilo-widgets/src/common/ordered_move.rs is unchanged since 261a218f; the locale files gained only a CodeEditor string`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/common/ordered\_move.rs:102-103, 260-267, 316-323 (lit! at 320/322), 574-582 (lit! at 578/580); crates/teksilo-i18n/src/lib.rs:141-149 (lit! is intentionally untranslated)
+  - `crates/teksilo-widgets-collections/src/common/ordered_move.rs is unchanged since 261a218f; the locale files gained only a CodeEditor string`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/common/ordered\_move.rs:102-103, 260-267, 316-323 (lit! at 320/322), 574-582 (lit! at 578/580); crates/teksilo-i18n/src/lib.rs:141-149 (lit! is intentionally untranslated)
 - **Evidence (`261a218f`):**
   - `run collections-listview-reorder-20260925-130811-2291087: 'object:announcement [<Error>] '' text='Moved to 2 of 200''`
   - `run collections-tree-moves-20260925-130508-2120779: 'object:announcement [status bar] 'Moved to 2 of 3' text='Moved to level 2''`
   - `menu tree: '[menu item] 'Move Down'', '[menu item] 'Move to Bottom''`
-  - `crates/teksilo-widgets/src/common/ordered_move.rs:316-323 lit!(format!("{name} moved to {position} of {count}")) / lit!(format!("Moved to {position} of {count}")); :575-582 'moved to level'; :102-103 and :260-267 menu/custom-action labels via lit!`
+  - `crates/teksilo-widgets-collections/src/common/ordered_move.rs:316-323 lit!(format!("{name} moved to {position} of {count}")) / lit!(format!("Moved to {position} of {count}")); :575-582 'moved to level'; :102-103 and :260-267 menu/custom-action labels via lit!`
   - `crates/teksilo-i18n/src/lib.rs:139-147 'Wrap an intentionally untranslated string ... Use tr!(...) for anything user-facing'`
   - `name only from type-ahead: ordered_move.rs:355-359 (RowMover.name), list_view/widget_impl.rs:212-223, tree_view/widget_impl.rs:405-413; example main.rs:258-290 and :421-447 set no type_ahead_label`
   - `verify-collections-menu-more-20260925-133812-3645182: 'object:announcement [<Error>] '' text='Moved to 200 of 200''`
@@ -510,12 +510,12 @@ Repeater tab: the tags are unnamed panels holding separate '1.' and 'Rust' label
   - `pass1 collections-repeater tree-launch.txt: '[panel] ''' > '[label] '1.'' '[label] 'Rust''`
   - `pass1 collections-repeater 'Space on + Add Tag': +33.5 ms object:children-changed:add [scroll pane] 'Repeater' -> [panel] '' (5 adds, 4 removes); FAIL Orca says 'Tag 5' / Orca unheard: 'Tag 5'`
   - `pass2 collections-repeater 'Space on - Remove Last': FAIL Orca says 'Tag 5' / Orca unheard: 'Tag 5'`
-- **Where (`c198e4d1`):** examples/data\_collections/src/main.rs:175-194; crates/teksilo-widgets/src/repeater.rs:65-79
+- **Where (`c198e4d1`):** examples/data\_collections/src/main.rs:175-194; crates/teksilo-widgets-collections/src/repeater.rs:65-79
 - **Evidence (`261a218f`):**
   - `run collections-repeater-20260925-130540-2120892: 'FAIL  the tags read as a list' / '[panel] '' desc=None states=['enabled', 'sensitive', 'showing', 'visible'] attrs=None actions=[]'`
   - `launch tree: '[panel] ''' > '[label] '1.'' '[label] 'Rust''`
   - `'== Space on + Add Tag': '+36.8 ms object:children-changed:add [scroll pane] 'Repeater' -> [panel] ''' ... 'pass  the new tag reached the bus' ; 'FAIL  Orca says 'Tag 5'' / 'Orca unheard: 'Tag 5''`
-  - `examples/data_collections/src/main.rs:175-194 (no access_role/access_label); crates/teksilo-widgets/src/repeater.rs:65-79 accessibility guidance`
+  - `examples/data_collections/src/main.rs:175-194 (no access_role/access_label); crates/teksilo-widgets-collections/src/repeater.rs:65-79 accessibility guidance`
   - `collections-repeater-20260925-134047-3805659 tree-launch.txt lines 17-28: '[panel] ''' > '[label] '1.'' '[label] 'Rust'' ...`
   - `same run 'Space on + Add Tag': '+35.5 ms object:children-changed:add [scroll pane] 'Repeater' -> [panel] ''' x5, removes x4; Orca silent`
 - **Reproduced:** 3 of 3 runs
@@ -541,12 +541,12 @@ Row internals clutter the exported tree: a nameful 'unknown'-role node per row, 
   - `pass2 collections-listview-arrows 'Down: second row (a checkbox row)': grandchild [check box] 'Item 2' desc=None states=['checkable', 'enabled', 'focusable', 'sensitive', 'showing', 'visible'] attrs={'setsize': '200'}`
   - `pass1 collections-feed audit at 'Tab into the feed': unknown-role [unknown] '#1' ... 'a node whose role the adapter could not map'`
   - `pass1 collections-listview-cursor 'Tab out of the list': focus goes to [combo box] 'Theme', not into a row's check box`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/standard\_item.rs:916-935 (no role; AccessNodeBuilder defaults to Role::Unknown, crates/teksilo-core/src/accessibility.rs:476); crates/teksilo-widgets/src/checkbox.rs:592 .focusable(true); accesskit\_atspi\_common-0.21.0/src/node.rs:399-403 size\_of\_set() walks up from any node
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/standard\_item.rs:916-935 (no role; AccessNodeBuilder defaults to Role::Unknown, crates/teksilo-core/src/accessibility.rs:476); crates/teksilo-widgets-controls/src/checkbox.rs:592 .focusable(true); accesskit\_atspi\_common-0.21.0/src/node.rs:399-403 size\_of\_set() walks up from any node
 - **Evidence (`261a218f`):**
   - `'child [unknown] 'Item 1' desc='Item #1 · category' states=['enabled', 'sensitive', 'showing', 'visible'] attrs={'setsize': '200'}'`
   - `'grandchild [check box] 'Item 2' desc=None states=['checkable', 'enabled', 'focusable', 'sensitive', 'showing', 'visible'] attrs={'setsize': '200'}'`
   - `'grandchild [label] '   1' desc=None states=['enabled', 'sensitive', 'showing', 'visible'] attrs={'setsize': '200'}'`
-  - `crates/teksilo-widgets/src/standard_item.rs:916-935 accessibility() sets name/description but no role; checkbox.rs:583 .focusable(true); accesskit_atspi_common-0.20.0/src/node.rs:397-401 size_of_set() walks up from any node`
+  - `crates/teksilo-widgets-collections/src/standard_item.rs:916-935 accessibility() sets name/description but no role; crates/teksilo-widgets-controls/src/checkbox.rs:583 .focusable(true); accesskit_atspi_common-0.20.0/src/node.rs:397-401 size_of_set() walks up from any node`
   - `collections-listview-arrows-20260925-134124-3805659: 'child [unknown] 'Item 1' desc='Item #1 · category' ... attrs={'setsize': '200'}', 'grandchild [label] '   1' ... attrs={'setsize': '200'}'`
 - **Reproduced:** 3 of 3 runs
 - **Verification:** corrected by the verifier. Reproduced: 3 of 3 runs (collections-listview-arrows tree outlines) Real, but the layer is split. The '\[unknown\]' duplicate-named node per row is framework: StandardListItem sets name and description but no role, and the builder's default is Role::Unknown. So are the 'focusable' check boxes, since Checkbox is always focusable(true) even inside a data view that keeps it out of the Tab order. 'setsize' on every descendant, however, is AccessKit's behaviour: the AT-SPI adapter computes size\_of\_set with size\_of\_set\_from\_container for any node, walking up to the first ancestor that has one (accesskit\_consumer node.rs:629-641, atspi\_common node.rs:390-394). Teksilo sets size\_of\_set only on the ListBox. That part is upstream.
@@ -570,11 +570,11 @@ ListView and TreeView take focus with no active descendant when nothing is selec
   - `pass2 collections-feed 'Tab into the feed': +15.7 ms object:state-changed:focused 1 [list box] ''; +62.3 ms ORCA SAYS: 'list box.'`
   - `pass1 collections-tree-nav 'Tab into the tree': +14.3 ms object:state-changed:focused 1 [tree] ''; +78.4 ms ORCA SAYS: 'tree.'`
   - `pass2 collections-tree-nav 'Down: Documents': +24.4 ms object:state-changed:focused 1 [tree item] 'Documents'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/list\_view/widget\_impl.rs:1058-1062; crates/teksilo-widgets/src/list\_view.rs:666-676
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/list\_view/widget\_impl.rs:1058-1062; crates/teksilo-widgets-collections/src/list\_view.rs:666-676
 - **Evidence (`261a218f`):**
   - `collections-listview-arrows-20260925-134124-3805659 'Tab into the list': '+… object:state-changed:focused 1 [list box] ''' only; Orca 'multi-select list box.'`
   - `collections-tree-nav-20260925-133407-3310470 'Tab into the tree': Orca 'tree.'`
-  - `crates/teksilo-widgets/src/list_view/widget_impl.rs:1051-1055: active_descendant only when current_row_widget() is Some; list_view.rs:662-672 returns None with no cursor and no selection`
+  - `crates/teksilo-widgets-collections/src/list_view/widget_impl.rs:1051-1055: active_descendant only when current_row_widget() is Some; list_view.rs:662-672 returns None with no cursor and no selection`
 - **Reproduced:** 3 of 3 runs for each view (deterministic)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** On focus gain with no cursor, set the cursor to the first row (without selecting it in Multi mode) and request an accessibility update, so the first row becomes the active descendant.
@@ -626,11 +626,11 @@ The row context menu is an unnamed menu, and the reader is never told which comm
   - `pass1 verify-collections-menu-more 'Down, Down, Up in the menu': +21.2 ms object:state-changed:focused 1 [menu item] 'Move Down', +202.0 ms object:state-changed:focused 1 [menu item] 'Move to Bottom', +386.3 ms object:state-changed:focused 1 [menu item] 'Move Down'; +427.4 ms ORCA SAYS: 'Move Down.'`
   - `pass2 verify-collections-menu-more 'Down, Down, Up in the menu': +149.7 ms object:state-changed:focused 1 [menu item] 'Move Down'; +1008.3 ms ORCA SAYS: 'Move Down.'`
   - `pass2 verify-collections-menu-more 'Shift+F10 again': +93.1 ms object:state-changed:focused 1 [menu] ''; +519.2 ms ORCA SAYS: 'menu.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:1121-1156 (the menu is named only through labelled\_by its opener, :1127-1129; a context menu has none)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:1121-1156 (the menu is named only through labelled\_by its opener, :1127-1129; a context menu has none)
 - **Evidence (`261a218f`):**
   - `verify-collections-menu-more-20260925-133812-3645182 '== Down, Down, Up in the menu' -> '0 events: {}'`
   - `same run orca-debug.out '13:38:32.633274 - SPEECH OUTPUT: 'menu.''; tree '[menu] '' {focusable,focused}'`
-  - `crates/teksilo-widgets/src/menu_list.rs:991-993 accessibility(): set_role(Role::Menu) only`
+  - `crates/teksilo-widgets-base/src/menu_list.rs:991-993 accessibility(): set_role(Role::Menu) only`
 - **Reproduced:** 2 of 2 runs of verify-collections-menu-more, and 3 of 3 of collections-listview-menu
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** As collections-05: publish the highlighted row as active\_descendant, bound at AccessibilityOnly, and name the row menu (for example after the row it acts on).

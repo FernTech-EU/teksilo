@@ -13,7 +13,7 @@ AtRevealPolicy::AlwaysProtected).
 Where each piece of a reader's experience is produced:
 
 * the field node: `TextInputField::accessibility`
-  (`crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs`).
+  (`crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs`).
   Protected, it is `Role::PasswordInput` with a bullet string as its *value*
   and no text runs; revealed under `SwapRole` it becomes `Role::TextInput`
   with the plaintext as value and runs.

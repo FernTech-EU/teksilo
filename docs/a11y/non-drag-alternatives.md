@@ -41,7 +41,7 @@ alternative over the same model and comparing.
 
 Reordering appears in nine of the census's drags, and the four obligations are
 the same four in all of them, so they are written once in
-[`common::ordered_move`](../../crates/teksilo-widgets/src/common/ordered_move.rs).
+[`common::ordered_move`](../../crates/teksilo-widgets-collections/src/common/ordered_move.rs).
 Six of the nine use it today; the table at the end of this page says what each of
 the rest still needs.
 
@@ -128,7 +128,7 @@ said.
 
 Each row cites the census row it discharges. Every one of them has all four
 obligations and a test per obligation in
-[`tests/non_drag_alternatives.rs`](../../crates/teksilo-widgets/tests/non_drag_alternatives.rs).
+[`tests/it/non_drag_alternatives.rs`](../../crates/teksilo-widgets/tests/it/non_drag_alternatives.rs).
 
 | Census | Operation | Commands |
 | ---: | --- | --- |

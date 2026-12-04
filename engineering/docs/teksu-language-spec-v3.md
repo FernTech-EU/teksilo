@@ -237,7 +237,7 @@ new child.
 and the diagnostics live in `teksilo-parse`, not `teksilo-macros`.
 
 **SplitView (§4.2, Appendix A) no longer exists.** It was replaced by `Splitter`
-(`crates/teksilo-widgets/src/splitter.rs`), an N-pane container whose `.child()` and
+(`crates/teksilo-widgets-containers/src/splitter.rs`), an N-pane container whose `.child()` and
 `.pane()` both take `impl IntoTeksiChild`, so it belongs in Category A, not Category B. The `Popover` entry is stale a
 second way: no type is spelled `Popover`. The family is `PopoverWidget<T>` and its three
 aliases (`crates/teksilo-parse/src/diag.rs:154`).
@@ -252,7 +252,7 @@ keeps the old measurement as the record of why. See the `*_id` removal entry abo
 **§6.1's `IntoTeksiChild` dispatch landed in the builders, not in the macro.** A body-position
 `#{ expr }` emits a plain `.child(expr)` (`crates/teksilo-macros/src/lower.rs:204`); the
 widget-or-id dispatch happens inside `child`, which takes `impl IntoTeksiChild`, so a widget
-value and a `WidgetId` both compile there (`crates/teksilo/tests/escape_carries_a_widget.rs`).
+value and a `WidgetId` both compile there (`crates/teksilo/tests/it/escape_carries_a_widget.rs`).
 The IR's own doc comment (`crates/teksilo-parse/src/ir.rs:76`) still says the routing is not
 implemented; that comment predates the `*_id` removal.
 

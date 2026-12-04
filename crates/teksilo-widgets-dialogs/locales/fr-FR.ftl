@@ -1,0 +1,176 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+# teksilo-widgets-dialogs: the French messages of the widgets in this crate.
+# teksilo_widgets::framework_locales() registers them with the rest of the
+# framework bundle; the header of crates/teksilo-widgets/locales/fr-FR.ftl says
+# how an application registers and overrides it.
+
+a11y-snackbar-name = Notification
+a11y-language-switcher-name = Langue
+a11y-stepper-indicator-strip-name = Étapes
+a11y-stepper-step-announcement = Étape { $n } sur { $total }, { $title }
+a11y-stepper-content-name = Contenu de l'étape
+notifications-title = Notifications
+notifications-empty = Aucune notification
+notifications-mark-all-read = Tout marquer comme lu
+notifications-clear = Tout effacer
+notifications-filter-placeholder = Rechercher des notifications
+notifications-bucket-today = Aujourd'hui
+notifications-bucket-yesterday = Hier
+notifications-bucket-this-week = Cette semaine
+notifications-bucket-earlier = Plus ancien
+notifications-archive-replay-disabled = (action désactivée)
+a11y-shortcut-settings-name = Paramètres des raccourcis
+
+# MessageBox — boutons standards et divulgation des détails.
+messagebox-btn-close = Fermer
+messagebox-btn-yes = Oui
+messagebox-btn-no = Non
+messagebox-btn-yes-to-all = Oui à tout
+messagebox-btn-no-to-all = Non à tout
+messagebox-btn-save = Enregistrer
+messagebox-btn-save-all = Tout enregistrer
+messagebox-btn-discard = Ignorer les modifications
+messagebox-btn-apply = Appliquer
+messagebox-btn-reset = Réinitialiser
+messagebox-btn-restore-defaults = Valeurs par défaut
+messagebox-btn-abort = Abandonner
+messagebox-btn-retry = Réessayer
+messagebox-btn-ignore = Ignorer
+messagebox-btn-open = Ouvrir
+messagebox-btn-help = Aide
+messagebox-show-details = Afficher les détails
+
+# Widget PrivacySettings. Voir crates/teksilo-widgets-dialogs/src/privacy_settings.rs.
+# Mention d'information RGPD Art. 13 + boutons d'action. Les clés à
+# paramètres utilisent la syntaxe Fluent { $nom }.
+privacy-not-configured = La télémétrie n'est pas configurée pour cette application.
+privacy-a11y-group-name = Paramètres de confidentialité et de télémétrie
+privacy-heading = Confidentialité et télémétrie
+privacy-notice-controller = Les données sont traitées par { $processor } ; le sous-traitant technique est { $adapter } (point de collecte : { $endpoint }).
+privacy-notice-purposes = Finalités : amélioration de l'application — quelles fonctionnalités sont utilisées, où se concentrent les bugs, sur quelles plates-formes l'application tourne. Aucun contenu de document, ni presse-papiers, ni frappe clavier, ni capture d'écran.
+privacy-notice-lawful-anonymous = Base légale : notre intérêt légitime à améliorer le produit (RGPD Art. 6(1)(f) ; exemption CNIL « mesure d'audience »).
+privacy-notice-lawful-pseudonymous = Base légale : votre consentement explicite (RGPD Art. 6(1)(a)).
+privacy-notice-retention = Conservation : les données côté serveur sont conservées au plus { $days } jours.
+privacy-notice-withdrawal-right = Droit de retrait : vous pouvez désactiver à tout moment les bascules ci-dessous, cliquer sur « Retirer le consentement » pour interrompre toute collecte, ou en mode pseudonyme cliquer sur « Effacer mes données » pour supprimer les enregistrements du serveur.
+privacy-notice-policy-link = Politique de confidentialité complète : { $url }
+
+privacy-scope-section-heading = Que peut partager l'application ?
+privacy-scope-anonymous-metrics-label = Statistiques d'usage anonymes
+privacy-scope-anonymous-metrics-description = Comptage des boutons / menus / raccourcis utilisés, version de l'application et système d'exploitation.
+privacy-scope-crash-reports-label = Rapports de plantage
+privacy-scope-crash-reports-description = Traces d'appel et métadonnées du processus en cas de plantage. Aucun contenu de document, aucun chemin de fichier.
+privacy-scope-feature-flags-label = Drapeaux de fonctionnalités
+privacy-scope-feature-flags-description = Permet à l'application de recevoir des mises à jour de drapeaux de fonctionnalités (déploiement progressif d'outils).
+
+privacy-btn-reject-all = Tout refuser
+privacy-btn-accept-all = Tout accepter
+privacy-btn-erase = Effacer mes données
+privacy-btn-erase-tooltip = Demande au serveur de supprimer tous les événements enregistrés pour cette installation, puis retire le consentement localement.
+privacy-btn-fetch = Récupérer mes données
+privacy-btn-fetch-tooltip = Récupère tous les événements que le serveur a enregistrés sous votre identifiant d'installation. Le résultat peut être enregistré au format JSON.
+privacy-btn-withdraw = Retirer le consentement
+privacy-btn-withdraw-tooltip = Interrompt toute nouvelle collecte. Les données déjà enregistrées sur le serveur sont conservées — utilisez « Effacer mes données » d'abord si vous souhaitez les supprimer.
+privacy-btn-switch-to-anonymous = Basculer en mode Anonyme
+privacy-btn-switch-to-pseudonymous = Basculer en mode Pseudonyme
+
+privacy-identity-heading = Vos données sur le serveur
+privacy-identity-install-id = Identifiant d'installation : { $id }
+privacy-identity-retention = Le serveur conserve vos enregistrements au plus { $days } jours.
+
+privacy-mode-heading = Mode de confidentialité
+privacy-mode-current-anonymous = Actuel : Anonyme (aucun identifiant d'installation)
+privacy-mode-current-pseudonymous = Actuel : Pseudonyme (identifiant d'installation présent)
+privacy-mode-blurb-anonymous = Le mode anonyme ne transmet aucun identifiant par appareil. Basculer effacera vos enregistrements côté serveur et supprimera l'UUID d'installation local — cette action est irréversible.
+privacy-mode-blurb-pseudonymous = Le mode pseudonyme génère un UUID d'installation aléatoire. Vous pourrez récupérer ou effacer vos enregistrements côté serveur. Nécessite un consentement explicite et redemande votre choix lors du basculement.
+
+privacy-confirm-mode-switch-title = Changer de mode de confidentialité ?
+privacy-confirm-mode-switch-leaving-pseudonymous = Cette action demandera au serveur d'effacer tous les événements enregistrés sous votre identifiant d'installation, supprimera l'UUID d'installation local, réinitialisera votre décision de consentement et changera le mode de confidentialité. Voulez-vous continuer ?
+privacy-confirm-mode-switch-leaving-anonymous = Cette action réinitialisera votre décision de consentement et changera le mode de confidentialité. Vous serez à nouveau invité avant toute nouvelle collecte. Continuer ?
+privacy-confirm-erase-title = Effacer vos données ?
+privacy-confirm-erase-text = Cette action envoie une demande de suppression pour chaque événement enregistré sous votre identifiant d'installation, supprime tout ce qui est encore en mémoire tampon localement, et retire le consentement pour qu'aucune autre donnée ne soit collectée. L'action ne peut pas être annulée.
+privacy-confirm-withdraw-title = Retirer le consentement ?
+privacy-confirm-withdraw-text = Aucun nouvel événement d'analyse ne sera collecté depuis cette application. Les données déjà enregistrées sur le serveur sont conservées — utilisez « Effacer mes données » avant de retirer le consentement si vous souhaitez les supprimer également.
+
+privacy-fetch-success-title = Vos données sur le serveur
+privacy-fetch-success-text = { $count } événements récupérés pour cette installation.
+privacy-fetch-saved-to = Enregistré dans : { $path }
+privacy-fetch-write-error = Impossible d'écrire le fichier { $path } : { $error }
+privacy-fetch-error-title = Impossible de récupérer vos données
+
+privacy-inspect-title = Inspecter les données envoyées ({ $count } événement(s) en mémoire)
+privacy-inspect-empty = Aucun événement n'a encore été émis dans cette session. Interagissez avec l'application — clics, menus et raccourcis passent tous par ici.
+privacy-inspect-summary = Affichage des { $count } derniers événements, du plus récent au plus ancien.
+
+# ThemeSwitcher widget. Voir crates/teksilo-widgets-dialogs/src/theme_switcher.rs.
+theme-switcher-label = Thème
+theme-switcher-light = Clair
+theme-switcher-dark = Sombre
+theme-switcher-system = Système
+
+# Toast d'échec d'écriture des paramètres. Voir en-US.ftl pour le
+# contexte complet (déclenché par ToastRegistry::show_settings_write_failed
+# via teksilo::install_toast).
+settings-write-failed-toast-title = Impossible d'enregistrer les paramètres
+settings-write-failed-toast-body = Échec de l'enregistrement de { $file } après { $attempts } tentatives ; { $dropped } modification(s) en attente abandonnée(s). { $message }
+
+# Divulgation du corps d'une notification. Voir en-US.ftl pour le contexte
+# complet et crates/teksilo-widgets-dialogs/src/toast/body.rs.
+toast-show-more = Afficher plus
+toast-show-less = Afficher moins
+toast-copy-body = Copier
+toast-body-copied = Copié
+
+# Palette de commandes. Voir en-US.ftl pour le contexte complet et
+# crates/teksilo-widgets-dialogs/src/command_palette.rs.
+command-palette-placeholder = Saisissez une commande
+command-palette-empty = Aucune commande correspondante
+command-palette-category = { $category } :
+command-palette-title = Palette de commandes
+command-palette-result-count =
+    { $count ->
+        [0] Aucune commande correspondante
+        [one] 1 commande
+       *[other] { $count } commandes
+    }
+
+shortcut-settings-uncategorized = Général
+shortcut-settings-search-placeholder = Rechercher une commande ou des touches
+shortcut-settings-search-label = Rechercher des raccourcis
+shortcut-settings-find-by-keys = Rechercher par touches
+shortcut-settings-find-hint = Appuyez sur les touches à rechercher. { $escape } arrête.
+shortcut-settings-modified-only = Modifiés uniquement
+shortcut-settings-reset-all = Tout réinitialiser…
+shortcut-settings-reset-all-prompt = Rétablir tous les raccourcis par défaut ?
+shortcut-settings-reset-all-confirm = Tout réinitialiser
+shortcut-settings-cancel = Annuler
+shortcut-settings-reassign = Réattribuer
+shortcut-settings-reset = Rétablir par défaut
+shortcut-settings-add-alternative = Ajouter un raccourci secondaire
+shortcut-settings-not-set = Aucun
+shortcut-settings-recording = Appuyez sur les touches…
+shortcut-settings-recording-hint = Appuyez sur le nouveau raccourci. { $escape } annule, { $delete } le supprime.
+shortcut-settings-conflict = { $chord } est déjà utilisé par { $command }.
+shortcut-settings-needs-modifier = { $chord } demande un modificateur : ajoutez { $first } ou { $second }.
+shortcut-settings-reserved = { $chord } est réservé et ne peut pas être attribué.
+shortcut-settings-unusable = { $chord } ne peut pas servir de raccourci.
+shortcut-settings-empty = Aucun raccourci à afficher.
+shortcut-settings-no-match = Aucun raccourci ne correspond à « { $query } ».
+shortcut-settings-no-chord-match = Aucun raccourci n'utilise { $chord }.
+shortcut-settings-none-modified = Aucun raccourci n'a été modifié.
+a11y-shortcut-settings-primary = { $command } : { $chord }
+a11y-shortcut-settings-primary-unset = { $command } : aucun raccourci
+a11y-shortcut-settings-alternative = { $command }, secondaire : { $chord }
+a11y-shortcut-settings-add-alternative = { $command } : ajouter un raccourci secondaire
+a11y-shortcut-settings-reset = Rétablir { $command } par défaut
+a11y-shortcut-settings-recording = Enregistrement d'un raccourci pour { $command }
+a11y-shortcut-settings-modified = Modifié par rapport à la valeur par défaut.
+a11y-shortcut-settings-removed-from = { $chord } retiré de { $command }.
+a11y-shortcut-settings-reset-all-done = Tous les raccourcis sont revenus à leur valeur par défaut.
+a11y-shortcut-settings-find-result =
+    { $count ->
+        [0] Aucun raccourci n'utilise { $chord }.
+        [one] Un raccourci utilise { $chord }.
+       *[other] { $count } raccourcis utilisent { $chord }.
+    }

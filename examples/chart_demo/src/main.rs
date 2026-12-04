@@ -638,7 +638,7 @@ impl Widget for LiveStripPane {
         let last_advance: Rc<Cell<Option<Instant>>> = Rc::new(Cell::new(None));
 
         // Absolute-time gated, throttled tick — same pattern as `Cycle`'s
-        // once-per-period advance (see crates/teksilo-widgets/src/animations/cycle.rs).
+        // once-per-period advance (see crates/teksilo-widgets-base/src/animations/cycle.rs).
         ctx.effect(&ctx.frame_tick(), move |_delta| {
             if feed_state.get() == 1 {
                 return; // paused

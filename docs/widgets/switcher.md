@@ -41,6 +41,7 @@ currently-mounted page and stretches each placed page to its own bounds —
 all pages share the same slot, so the container size never jumps on a switch.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{Switcher, TextWidget};
 # use teksilo_core::signal::Signal;
 # use teksilo_i18n::lit;
@@ -78,6 +79,7 @@ bounds (top-leading, RTL-aware). Hidden pages keep their subtree
 laid out but invisible via per-page `visible_when` bindings.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{Switcher, TextWidget};
 # use teksilo_core::signal::Signal;
 # use teksilo_i18n::lit;

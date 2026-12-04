@@ -37,8 +37,9 @@
 //!   the debounce.
 //! * [`reload_if_stale`](SettingsFile::reload_if_stale) and
 //!   [`reload_from_disk`](crate::Reloadable::reload_from_disk) are how
-//!   *reads* pick up a peer's change — a cheap mtime/len check, escalating
-//!   to a full re-read only when something actually moved.
+//!   *reads* pick up a peer's change: a [`DiskFingerprint`] of the file's
+//!   bytes, escalating to a parse only when the bytes differ from those
+//!   this handle last read or wrote.
 //!
 //! ```ignore
 //! use teksilo_settings::{SettingsFile, Migrator, Versioned};
@@ -116,14 +117,13 @@ struct Inner<T: Versioned + DeserializeOwned> {
     /// uniform with `SettingsStore`/`PersistedListModel` beyond the path
     /// itself.
     path: PathBuf,
-    /// The on-disk `(mtime, len)` as of the last time we read or wrote the
-    /// file (via construction, a locked read-modify-write, or
+    /// The fingerprint of the file's bytes as of the last time we read or
+    /// wrote it (via construction, a locked read-modify-write, or
     /// [`SettingsFile::reload_if_stale`] / [`Reloadable::reload_from_disk`]).
-    /// `(None, None)` means "file did not exist as of our last look." Used
-    /// both as the cheap staleness probe and, symmetrically, as the
-    /// self-write-suppression stamp a file watcher's `reload_from_disk`
-    /// call relies on (see `reload.rs`'s module docs).
-    last_known_stamp: Cell<(Option<SystemTime>, Option<u64>)>,
+    /// Used both as the staleness probe and, symmetrically, as the
+    /// self-write suppression a file watcher's `reload_from_disk` call
+    /// relies on (see `reload.rs`'s module docs).
+    last_known_stamp: Cell<DiskFingerprint>,
     /// Retained for the handle's whole lifetime: every locked read (not
     /// just the first one at construction) re-migrates through this, since
     /// a peer process may still be writing an older on-disk schema.
@@ -192,13 +192,13 @@ where
     /// want to assert on the specific failure instead.
     pub fn load(path: PathBuf, migrator: Migrator<T>) -> Result<Self, SettingsFileError> {
         let lock = FileLock::acquire_exclusive(&path).map_err(SettingsFileError::Io)?;
+        let stamp = DiskFingerprint::read(&path);
         let initial =
             recover_from_load_error(&path, Self::read_or_default(&path, &migrator), || {
                 let mut v = T::default();
                 v.set_version(T::CURRENT_VERSION);
                 v
             });
-        let stamp = disk_stamp(&path);
         drop(lock);
         Ok(Self::new_inner(path, initial, stamp, migrator))
     }
@@ -208,18 +208,13 @@ where
     /// to assert on a specific failure mode.
     pub fn load_strict(path: PathBuf, migrator: Migrator<T>) -> Result<Self, SettingsFileError> {
         let lock = FileLock::acquire_exclusive(&path).map_err(SettingsFileError::Io)?;
+        let stamp = DiskFingerprint::read(&path);
         let initial = Self::read_or_default(&path, &migrator)?;
-        let stamp = disk_stamp(&path);
         drop(lock);
         Ok(Self::new_inner(path, initial, stamp, migrator))
     }
 
-    fn new_inner(
-        path: PathBuf,
-        initial: T,
-        stamp: (Option<SystemTime>, Option<u64>),
-        migrator: Migrator<T>,
-    ) -> Self {
+    fn new_inner(path: PathBuf, initial: T, stamp: DiskFingerprint, migrator: Migrator<T>) -> Self {
         // Writes never go through the shared debounced-write worker pool
         // (see the module docs): every `mutate` / `replace` is a
         // synchronous locked read-modify-write on the calling thread. This
@@ -309,7 +304,8 @@ where
         let serialized = toml::to_string_pretty(&fresh).map_err(SettingsFileError::Serialize)?;
         write_atomic(&path, &serialized).map_err(SettingsFileError::Io)?;
 
-        let new_stamp = disk_stamp(&path);
+        // Still under the lock: the file holds exactly these bytes.
+        let new_stamp = DiskFingerprint::of_bytes(serialized.as_bytes());
         *self.inner.current.borrow_mut() = fresh;
         self.inner.last_known_stamp.set(new_stamp);
 
@@ -317,12 +313,13 @@ where
         Ok(())
     }
 
-    /// Pick up a peer's change: if the on-disk `(mtime, len)` differs from
-    /// the last one this handle observed, re-read and re-migrate the file
-    /// and refresh `current`. Returns whether a reload happened.
+    /// Pick up a peer's change: if the file's bytes differ from the last
+    /// ones this handle read or wrote, re-read and re-migrate the file and
+    /// refresh `current`. Returns whether a reload happened.
     ///
-    /// This is the cheap public probe — a `stat`, safe to call
-    /// speculatively (e.g. on every focus-in, or on a timer). It does not
+    /// This is the cheap public probe (one read of a small file, and a
+    /// parse only when the bytes changed), safe to call speculatively
+    /// (e.g. on every focus-in, or on a timer). It does not
     /// perform the content-equality backstop that
     /// [`Reloadable::reload_from_disk`] adds on top (which additionally
     /// requires `T: PartialEq`); use that when a value-level "did anything
@@ -331,8 +328,8 @@ where
     /// alone).
     pub fn reload_if_stale(&self) -> Result<bool, SettingsFileError> {
         let path = self.inner.path.as_path();
-        let current_stamp = disk_stamp(path);
-        if current_stamp == self.inner.last_known_stamp.get() {
+        let current_stamp = DiskFingerprint::read(path);
+        if current_stamp.same_as(self.inner.last_known_stamp.get()) {
             return Ok(false);
         }
 
@@ -375,8 +372,8 @@ where
 
     fn reload_from_disk(&self) -> Result<bool, SettingsFileError> {
         let path = self.inner.path.as_path();
-        let current_stamp = disk_stamp(path);
-        if current_stamp == self.inner.last_known_stamp.get() {
+        let current_stamp = DiskFingerprint::read(path);
+        if current_stamp.same_as(self.inner.last_known_stamp.get()) {
             // Cheap check: this is almost always our own last write
             // being noticed by a watcher. Nothing touched.
             return Ok(false);
@@ -386,9 +383,8 @@ where
         self.inner.last_known_stamp.set(current_stamp);
 
         if *self.inner.current.borrow() == value {
-            // Backstop: the stamp moved (e.g. a peer wrote back
-            // byte-identical content, or the filesystem's mtime
-            // resolution coincided with an unrelated change) but the
+            // Backstop: the bytes changed (a peer reformatted the file,
+            // or wrote a value that migrates to the same thing) but the
             // value itself is unchanged. Touch nothing.
             return Ok(false);
         }
@@ -409,16 +405,83 @@ impl<T: Versioned + DeserializeOwned + std::fmt::Debug> std::fmt::Debug for Sett
 
 /// The file's `(modified time, byte length)` as of right now, or
 /// `(None, None)` if it doesn't exist (or the platform can't report a
-/// modification time). The pairing — not mtime alone — is deliberately
-/// used everywhere in this crate as the staleness / self-write-suppression
-/// stamp: some filesystems have coarse mtime resolution, and a length
-/// mismatch at an unchanged mtime (or vice versa) is still a reliable
-/// enough signal that *something* is different and a real comparison is
-/// warranted.
+/// modification time). What a [`crate::WriteLandedSink`] receives. It is
+/// not how this crate tells whether a file changed: a peer can rewrite
+/// a file with the same length inside one tick of the file system's
+/// clock, so two different contents can share this pair. Reloads compare
+/// a [`DiskFingerprint`] instead.
 pub(crate) fn disk_stamp(path: &Path) -> (Option<SystemTime>, Option<u64>) {
     match fs::metadata(path) {
         Ok(m) => (m.modified().ok(), Some(m.len())),
         Err(_) => (None, None),
+    }
+}
+
+/// What a reload compares to tell whether a settings file changed since
+/// this handle last read or wrote it: a digest of its bytes.
+///
+/// A `(modified time, length)` pair cannot answer that. A peer process
+/// can rewrite the file with the same length within one tick of the file
+/// system's clock: the time an ext4 write records comes from a clock that
+/// ticks every few milliseconds (about 16 for NTFS), HFS+ keeps whole
+/// seconds, FAT two, exFAT ten milliseconds, and a network share whatever
+/// its server keeps. The reload then saw nothing, and the peer's value stayed out of
+/// this process until the next change. Settings files are small, so a
+/// reload reads the whole file, which is what deciding needs anyway; the
+/// parse is still skipped when the bytes are the ones last seen.
+///
+/// Take it *before* reading the content it stands for, or from the very
+/// bytes read or written: a change landing in between then only costs a
+/// reload that finds nothing new, whereas a fingerprint taken after the
+/// read could stand for content this handle never saw.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum DiskFingerprint {
+    /// The file did not exist.
+    Missing,
+    /// The file's length and a 64-bit digest of its bytes.
+    Content { len: u64, digest: u64 },
+    /// The file could not be read. Never the same as anything, so the
+    /// next reload tries again and reports what goes wrong.
+    Unreadable,
+}
+
+impl DiskFingerprint {
+    /// The fingerprint of `bytes`, the content of the file.
+    pub(crate) fn of_bytes(bytes: &[u8]) -> Self {
+        use std::hash::{DefaultHasher, Hash, Hasher};
+        // `DefaultHasher::new` is keyed the same way every time, which is
+        // all this needs: fingerprints are compared within one process
+        // and never stored.
+        let mut hasher = DefaultHasher::new();
+        bytes.hash(&mut hasher);
+        Self::Content {
+            len: bytes.len() as u64,
+            digest: hasher.finish(),
+        }
+    }
+
+    /// The fingerprint of `path` as it is now.
+    pub(crate) fn read(path: &Path) -> Self {
+        match fs::read(path) {
+            Ok(bytes) => Self::of_bytes(&bytes),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Self::Missing,
+            Err(_) => Self::Unreadable,
+        }
+    }
+
+    /// Whether both stand for the same content.
+    pub(crate) fn same_as(self, other: Self) -> bool {
+        match (self, other) {
+            (Self::Missing, Self::Missing) => true,
+            (
+                Self::Content { len, digest },
+                Self::Content {
+                    len: other_len,
+                    digest: other_digest,
+                },
+            ) => len == other_len && digest == other_digest,
+            _ => false,
+        }
     }
 }
 
@@ -524,6 +587,36 @@ pub(crate) fn quarantine(path: &Path) {
             e,
         );
     }
+}
+
+/// Test support: rewrite `path` as a peer process can on a file system
+/// whose timestamps are coarser than the time between two writes (HFS+
+/// keeps whole seconds, FAT two, exFAT ten milliseconds, and a network
+/// share whatever its server keeps): through the lock and an atomic
+/// replace, like every writer of this crate, with `from` replaced by
+/// `to` of the same length, and the modification time the file had
+/// before. Asserts that the `(mtime, len)` pair cannot tell the two
+/// versions apart, so a test built on it proves the change is seen some
+/// other way.
+#[cfg(test)]
+pub(crate) fn peer_rewrite_within_one_timestamp(path: &Path, from: &str, to: &str) {
+    assert_eq!(from.len(), to.len(), "the rewrite must keep the length");
+    let _lock = FileLock::acquire_exclusive(path).unwrap();
+    let before = fs::metadata(path).unwrap();
+    let text = fs::read_to_string(path).unwrap();
+    assert!(text.contains(from), "{from:?} is not in {text:?}");
+    write_atomic(path, &text.replacen(from, to, 1)).unwrap();
+    fs::OpenOptions::new()
+        .write(true)
+        .open(path)
+        .unwrap()
+        .set_modified(before.modified().unwrap())
+        .unwrap();
+    assert_eq!(
+        disk_stamp(path),
+        (before.modified().ok(), Some(before.len())),
+        "the rewrite must leave the (mtime, len) pair as it was"
+    );
 }
 
 #[cfg(test)]
@@ -841,6 +934,32 @@ mod tests {
         assert!(!b.reload_if_stale().unwrap());
     }
 
+    /// A peer's change that leaves the file's length and modification
+    /// time as they were must still be seen, by both reload paths.
+    #[test]
+    fn a_peer_write_within_one_timestamp_is_seen() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("coarse.toml");
+        let a: SettingsFile<Settings> = SettingsFile::load(path.clone(), Migrator::new()).unwrap();
+        let b: SettingsFile<Settings> = SettingsFile::load(path.clone(), Migrator::new()).unwrap();
+        a.mutate(|s| s.theme = "aaaa".into()).unwrap();
+        assert!(Reloadable::reload_from_disk(&b).unwrap());
+
+        peer_rewrite_within_one_timestamp(&path, "aaaa", "bbbb");
+        assert!(
+            Reloadable::reload_from_disk(&b).unwrap(),
+            "a change the timestamp could not show was missed"
+        );
+        assert_eq!(b.snapshot().theme, "bbbb");
+
+        peer_rewrite_within_one_timestamp(&path, "bbbb", "cccc");
+        assert!(
+            b.reload_if_stale().unwrap(),
+            "a change the timestamp could not show was missed"
+        );
+        assert_eq!(b.snapshot().theme, "cccc");
+    }
+
     #[test]
     fn round_trips_versioned_migration() {
         #[derive(Serialize, Deserialize, Debug, PartialEq, Clone, Default)]
@@ -953,29 +1072,35 @@ mod tests {
     /// F13 regression: constructing and dropping a `SettingsFile` must be
     /// cheap. Before the fix, `new_inner` registered a `DebouncedWriter`
     /// with the shared worker pool, whose `Drop` blocks on a synchronous
-    /// ack round-trip through that thread — for a queue that was always
-    /// empty here. A tight loop of construct/drop would pay that
-    /// round-trip cost 1000 times. This is a coarse regression guard: a
-    /// generous wall-clock bound that the old behavior could plausibly
-    /// blow (thread-pool ack round-trips are not free) and the fix
-    /// trivially satisfies (no worker registration happens at all).
+    /// ack round-trip through that thread, for a queue that was always
+    /// empty here. The cost is the registration, so the test counts
+    /// registrations rather than timing the loop (a five-second budget for
+    /// a thousand cycles failed on a loaded Windows VM, where the lock and
+    /// the read alone took longer).
     #[test]
-    fn construct_and_drop_is_cheap_in_a_tight_loop() {
+    fn construct_and_drop_never_registers_with_the_shared_worker() {
         let dir = tempdir().unwrap();
         let path = dir.path().join("drop_timing.toml");
 
-        let start = std::time::Instant::now();
-        for _ in 0..1000 {
+        let before = crate::flush::writers_registered_on_this_thread();
+        for _ in 0..10 {
             let file: SettingsFile<Settings> =
                 SettingsFile::load(path.clone(), Migrator::new()).unwrap();
+            file.mutate(|s| s.font_size += 1.0).unwrap();
+            file.flush_now().unwrap();
             drop(file);
         }
-        let elapsed = start.elapsed();
+        assert_eq!(
+            crate::flush::writers_registered_on_this_thread(),
+            before,
+            "this type must never register with the shared worker pool"
+        );
 
-        assert!(
-            elapsed < std::time::Duration::from_secs(5),
-            "1000 construct/drop cycles took {elapsed:?}; \
-             this type must never register with the shared worker pool"
+        // The count does see a registration, so the assertion above can fail.
+        let _writer = crate::flush::DebouncedWriter::new(path, Duration::ZERO);
+        assert_eq!(
+            crate::flush::writers_registered_on_this_thread(),
+            before + 1
         );
     }
 

@@ -403,41 +403,45 @@ mod tests {
     /// `acquire_exclusive`, which would have hung this test (and, in
     /// production, the shared settings-writer thread) for as long as the
     /// first guard is held. This asserts the *non-blocking* contract
-    /// directly: contended -> immediate `WouldBlock`, released -> immediate
-    /// success — both bounded by a tight wall-clock budget, not merely
-    /// "eventually returns".
+    /// directly: the contended attempt answers `WouldBlock` **while the
+    /// guard is still held**. A blocking attempt could only answer once the
+    /// guard is gone, so the property needs no wall-clock budget, only a
+    /// bound far beyond any wait that is not a hang (a 50 ms budget failed
+    /// on a loaded Windows VM, the attempt taking up to 160 ms there).
     #[test]
     fn try_acquire_exclusive_never_blocks() {
+        const HANG_GUARD: Duration = Duration::from_secs(30);
         let dir = tempdir().unwrap();
         let path = dir.path().join("s.toml");
 
         let guard = FileLock::acquire_exclusive(&path).unwrap();
 
-        let start = std::time::Instant::now();
-        let err = match FileLock::try_acquire_exclusive(&path) {
-            Ok(_) => panic!("a contended lock must fail, not succeed"),
-            Err(e) => e,
-        };
-        let elapsed = start.elapsed();
-        assert_eq!(
-            err.kind(),
-            io::ErrorKind::WouldBlock,
-            "contended try_acquire_exclusive must fail with WouldBlock, got: {err:?}"
-        );
-        assert!(
-            elapsed < Duration::from_millis(50),
-            "try_acquire_exclusive must return immediately on contention, took {elapsed:?}"
-        );
-
+        let (tx, rx) = mpsc::channel();
+        let path2 = path.clone();
+        let attempt = thread::spawn(move || {
+            let outcome = FileLock::try_acquire_exclusive(&path2).map(drop);
+            let _ = tx.send(outcome);
+        });
+        let answer = rx.recv_timeout(HANG_GUARD);
+        // Let go before asserting, so a blocked attempt can end.
         drop(guard);
+        attempt.join().unwrap();
 
-        let start = std::time::Instant::now();
+        match answer {
+            Ok(Err(err)) => assert_eq!(
+                err.kind(),
+                io::ErrorKind::WouldBlock,
+                "contended try_acquire_exclusive must fail with WouldBlock, got: {err:?}"
+            ),
+            Ok(Ok(())) => panic!("a contended lock must fail, not succeed"),
+            Err(_) => panic!(
+                "try_acquire_exclusive did not answer within {HANG_GUARD:?} while the \
+                 lock was held: it blocks"
+            ),
+        }
+
         let _guard2 = FileLock::try_acquire_exclusive(&path)
             .expect("lock must be re-acquirable once the holder drops");
-        assert!(
-            start.elapsed() < Duration::from_millis(50),
-            "an uncontended try_acquire_exclusive must also return immediately"
-        );
     }
 
     /// The contention kind is normalized, not inherited from the OS.

@@ -1509,7 +1509,7 @@ pub struct SceneView {
     /// keyed by a value that differed on every call and therefore never hit at
     /// all, while looking exactly like a working memo. So the number is
     /// published rather than inferred, and
-    /// `tests/veto_scaling_probe.rs` gates it: one hit test over *n*
+    /// `tests/it/veto_scaling_probe.rs` gates it: one hit test over *n*
     /// overlapping cards must scan once, not *n* times.
     veto_scans: Rc<Cell<u64>>,
     /// Bumped every time [`SceneView::child_paint_key`] is asked, which is the

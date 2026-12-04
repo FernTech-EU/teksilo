@@ -158,9 +158,9 @@ BreezeLight.colors and BreezeDark.colors carry their own copyright and
 LGPL-2.0-or-later headers; BreezeClassic.colors carries none and comes from
 the same release. The GNU Library General Public License, version 2, sits
 beside them as LICENSE.txt. The fixtures, and the two tests that read
-them, tests/breeze_files.rs and tests/golden_accent.rs, are excluded from
-the published teksilo-kde-scheme crate (the "exclude" list in its
-Cargo.toml) and are never compiled into a library or binary.
+them, tests/repo/breeze_files.rs and tests/repo/golden_accent.rs, are
+excluded from the published teksilo-kde-scheme crate (the "exclude" list
+in its Cargo.toml) and are never compiled into a library or binary.
 
 The specification describes Plasma's accent tint in OKLab, the colour space
 Björn Ottosson published at https://bottosson.github.io/posts/oklab/ with
@@ -315,7 +315,7 @@ copies; see 2.7.
     unmodified, as part of a larger work. Bitstream Vera is a trademark of
     Bitstream, Inc.
 
-The tests in crates/teksilo-theme-kde/tests/fonts.rs check every file in
+The tests in crates/teksilo-theme-kde/tests/it/fonts.rs check every file in
 crates/teksilo-theme-kde/fonts/ against the sha256 values above.
 
 

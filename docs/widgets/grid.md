@@ -48,6 +48,7 @@ provides no width constraint (intrinsic-measurement pass), preventing
 wrap-aware children from reporting inflated heights.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{Grid, TrackSize, RectWidget};
 // Two equal columns with a fixed 40 dp row, separated by an 8 dp gap
 let _grid = Grid::new()

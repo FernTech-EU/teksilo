@@ -19,7 +19,7 @@ group rotate, with a frame and handles drawn over the selection.
 | `enum` | [`LivePreview`](#livepreview) — Whether the items follow the gesture or only the frame does |
 | `enum` | [`TransformSource`](#transformsource) — Which route produced a session |
 | `enum` | [`TransformOutcome`](#transformoutcome) — How a session finished |
-| `struct` | [`TransformSession`](#transformsession) — A snapshot of the live session, handed to the three event hooks and published by… |
+| `struct` | [`TransformSession`](#transformsession) — A snapshot of the live session, handed to the three event hooks and published by `SceneView::transform_session_signal` |
 | `struct` | [`TransformChrome`](#transformchrome) — Everything the chrome painter is told |
 | `struct` | [`TransformLabels`](#transformlabels) — The assistive-technology names the controller publishes |
 | `struct` | [`TransformConfig`](#transformconfig) — Per-view transform-controller configuration, installed via `SceneView::transform_controller` |

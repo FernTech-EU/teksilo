@@ -26,7 +26,8 @@ pub fn find_by_file(path: &str) -> Option<&'static dyn CatalogEntry> {
 
 /// Group entries by `group()` and return them sorted within each
 /// group. The outer `Vec` is sorted by group name. The inner `Vec`s
-/// are sorted by display name.
+/// are sorted by display name, then by id, so the order never depends on
+/// the registry's iteration order (which follows link order).
 pub fn entries_by_group() -> Vec<(&'static str, Vec<&'static dyn CatalogEntry>)> {
     use std::collections::BTreeMap;
     let mut map: BTreeMap<&'static str, Vec<&'static dyn CatalogEntry>> = BTreeMap::new();
@@ -34,7 +35,7 @@ pub fn entries_by_group() -> Vec<(&'static str, Vec<&'static dyn CatalogEntry>)>
         map.entry(e.group()).or_default().push(e);
     }
     for entries in map.values_mut() {
-        entries.sort_by_key(|e| e.display_name());
+        entries.sort_by_key(|e| (e.display_name(), e.id()));
     }
     map.into_iter().collect()
 }

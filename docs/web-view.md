@@ -405,7 +405,7 @@ automatically, but worth understanding.
 
 Every ordinary widget composites through the wgpu pass, so "not painted"
 *means* "not on screen." A `WebView`'s engine subview lives **outside** that
-pass, so when a [`Switcher`](../crates/teksilo-widgets/src/primitives/switcher.rs)
+pass, so when a [`Switcher`](../crates/teksilo-widgets-base/src/primitives/switcher.rs)
 / `TabWidget` / `visible_when` gate parks the widget **dormant**, the framework
 merely stops painting it, the native surface keeps floating over the output,
 showing stale content over whatever is now visible.
@@ -495,17 +495,17 @@ over webviews).
 `MemoryWebViewBackend` records every backend op (`open` / `set_bounds` /
 `set_visible` / `load_url` / …) into a shared `MemoryWebViewRecords`, with no
 GPU / window / engine. The headless suite
-([tests/basic_lifecycle.rs](../crates/teksilo-webview/tests/basic_lifecycle.rs))
+([tests/it/basic_lifecycle.rs](../crates/teksilo-webview/tests/it/basic_lifecycle.rs))
 covers open/teardown, bounds tracking, the headline dormancy assertion, a
 `WebView` parked in a real `Switcher` issues `set_visible(false)` on tab-away
 and `set_visible(true)` on tab-back, plus two-way `url_signal` navigation,
 download-event delivery to the callbacks, and the runtime devtools toggle.
-[tests/input_and_clip.rs](../crates/teksilo-webview/tests/input_and_clip.rs)
+[tests/it/input_and_clip.rs](../crates/teksilo-webview/tests/it/input_and_clip.rs)
 covers the input model (both modes, by mouse and by finger, against a fixture
 with a tappable ancestor over the page, the only shape in which the two modes
 give different answers), the pointer teardown, the clip chain, the overlay yield
 and the engine-focus hand-off.
-[tests/surface.rs](../crates/teksilo-webview/tests/surface.rs) covers surface
+[tests/it/surface.rs](../crates/teksilo-webview/tests/it/surface.rs) covers surface
 mode on `MemoryWebViewBackend::surface()`: the picture, input forwarded at the
 page pixel, the keyboard shared with the app, a clipped and a scrolled-out
 page, overlays, the cursor, and where the page's dialogs go. All three run on
@@ -513,7 +513,7 @@ the crate's **default** features, i.e. with no engine at all, so what they
 assert is the framework half of each
 mechanism: whether a real engine honours `set_input_passthrough` is a property of
 that engine and no headless test can reach it. The Servo smoke test (above) and
-[crates/teksilo/tests/webview_controls.rs](../crates/teksilo/tests/webview_controls.rs)
+[crates/teksilo/tests/it/webview_controls.rs](../crates/teksilo/tests/it/webview_controls.rs)
 (the dialogs `WidgetsControlPresenter` shows) cover the rest.
 Install it with
 `install_web_view(MemoryWebViewBackend::new().0)` (or the `memory_registry()`
@@ -562,4 +562,4 @@ one-liner) and pump post-mount opens with `tree.run_mount_actions(&mut NoopWindo
 [`MemoryWebViewBackend`]: ../crates/teksilo-webview/src/backend.rs
 [`WebViewStyle`]: ../crates/teksilo-core/src/styles/web_view_style.rs
 [`EventContext`]: ../crates/teksilo-core/src/widget/event_context.rs
-[`Switcher`]: ../crates/teksilo-widgets/src/primitives/switcher.rs
+[`Switcher`]: ../crates/teksilo-widgets-base/src/primitives/switcher.rs

@@ -568,7 +568,7 @@ mod shells {
             NotificationArchiveModel::in_memory(),
         )));
         let update = laid_out(&mut tree);
-        let bell = teksilo_i18n::tr_widget!(a11y_builtin_bell()).resolve_now();
+        let bell = crate::icon_button::bell_label().resolve_now();
         assert_reaches(
             "a NotificationCenterButton",
             &reached(&update),
@@ -916,7 +916,10 @@ mod heard {
         // said its name as it opened and on every change of month, on top
         // of the focus, and every named day under it inherited that and
         // was announced with it.
-        let (_mgr, mut tree) = crate::common::locale_switch_test::speaking("fr-FR");
+        let (_mgr, mut tree) = teksilo_widgets_testkit::locale_switch_test::speaking(
+            "fr-FR",
+            crate::framework_locales(),
+        );
         let (calendar, month) = calendar_in_march();
         tree.add(calendar);
         let opening = appearing(laid_out(&mut tree));
@@ -935,7 +938,10 @@ mod heard {
         // announcements and a change of month 43, in hash order, each
         // cutting off the one before in Orca, which speaks every
         // announcement with interrupt set.
-        let (_mgr, mut tree) = crate::common::locale_switch_test::speaking("fr-FR");
+        let (_mgr, mut tree) = teksilo_widgets_testkit::locale_switch_test::speaking(
+            "fr-FR",
+            crate::framework_locales(),
+        );
         let (calendar, month) = calendar_in_march();
         tree.add(VStack::new().child(calendar).access_live(Live::Polite));
         let opening = appearing(laid_out(&mut tree));

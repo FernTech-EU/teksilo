@@ -49,7 +49,8 @@ Either way the content is reachable: a presentational panel drops its own
 node and keeps its children.
 
 ```rust
-# use teksilo_widgets::Panel;
+# extern crate teksilo_widgets_base as teksilo_widgets;
+# use teksilo_widgets::panel::Panel;
 # use teksilo_widgets::primitives::TextWidget;
 # use teksilo_i18n::lit;
 let _w = Panel::new()

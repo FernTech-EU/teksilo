@@ -13,6 +13,158 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+### Added
+
+#### Widgets
+
+- **`teksilo-widgets-testkit` is published.** It holds the test helpers the
+  widget crates' unit tests share, and `teksilo-widgets` names it in its
+  `[dev-dependencies]`, so `cargo test` on the crate as downloaded from
+  crates.io builds again. It is test support with no stability promise, not
+  an API for applications.
+- **`teksilo-widgets` is split into nine crates, and is now a facade over
+  them.** It re-exports every widget at the path it had, so an application
+  changes nothing: `teksilo_widgets::button::Button`,
+  `teksilo_widgets::primitives::HStack`, `teksilo_widgets::styles::RecipeButtonStyle`
+  and `teksilo::widgets::*` resolve to the same items as before, and its
+  `preview`, `telemetry` and `debug-traces` features are unchanged. An edit to
+  one widget now rebuilds only its crate and the crates above it. The crates,
+  from the bottom:
+  - `teksilo-widgets-base`: what every widget is built from: the layout and
+    rendering primitives, scrolling, the animation wrappers, panel, card,
+    popover surface and modal scrim, the tooltip system, popup menus and the
+    application menu model.
+  - `teksilo-widgets-text`: the text field every text-entry widget is built on
+    (`TextInputField`, with its validation strip, input masks and validators),
+    `EditSource`, the text input and text selection styles, and what the rich
+    text and code editors share with the field.
+  - `teksilo-widgets-editors`: `RichTextEditor` and its read-only viewer,
+    `CodeEditor`, `PlainTextEditor`, `LogView` and the editors' shortcuts.
+  - `teksilo-widgets-controls`: the buttons, `Checkbox`, the radio buttons and
+    tiles, `Toggle`, `Slider`, `SegmentedControl`, `Link`, `Badge`, `Avatar`,
+    `ProgressBar`, `Spinner`, `Breadcrumb`, `Banner`, `DropZone` and
+    `DropTarget`.
+  - `teksilo-widgets-fields`: `TextInput`, `PasswordField`, `SearchField`,
+    `SpinBox`, `FilePickerField` and `TextScaleControl`.
+  - `teksilo-widgets-pickers`: `Calendar`, the date and time edits,
+    `ColorPicker`, `ColorEdit`, `HexColorInput` and `common::datetime`.
+  - `teksilo-widgets-collections`: `ListView`, `TreeView`, `TableView`,
+    `TreeTableView`, `GridView`, `Repeater`, the standard rows, `ComboBox` and
+    `FontPicker`.
+  - `teksilo-widgets-containers`: `TabWidget`, `DockingLayout`, `Splitter`,
+    `ToolBox`, `Toolbar`, `MenuBar`, `TitleBar`, `StatusBar`, `GroupBox` and
+    `GroupHeader`.
+  - `teksilo-widgets-dialogs`: `Dialog`, `MessageBox`, `InputDialog`,
+    `Stepper` and `Wizard`, `Snackbar`, toasts and the notification log,
+    `CommandPalette`, `ShortcutSettings`, `PrivacySettings`, `ThemeSwitcher`
+    and `LanguageSwitcher`.
+
+  Each widget's styles and translated messages are in its crate.
+  `teksilo_widgets::framework_locales()` still returns the whole bundle.
+  Items of these crates marked `#[doc(hidden)]` are shared between the widget
+  crates and are not an API.
+
+### Changed
+
+#### App
+
+- **`teksilo-app` and `teksilo-scene` depend on `teksilo-widgets-base`
+  instead of `teksilo-widgets`**, the only widgets they use, so an edit to a
+  widget outside the base no longer rebuilds them. With it, `teksilo-app`'s
+  `telemetry` feature no longer turns on `teksilo-widgets/telemetry`: an
+  application that names the two crates itself and shows `PrivacySettings`
+  enables `teksilo-widgets`' `telemetry` feature as well. The umbrella's
+  `teksilo/telemetry` turns on both, as before.
+
+#### Themes
+
+- **`teksilo-theme-material3` depends on `teksilo-widgets-base` and
+  `teksilo-widgets-controls` instead of `teksilo-widgets`**: the card and
+  button styles it builds on are theirs, so an edit to another widget no
+  longer rebuilds it.
+
+#### Automation
+
+- **The type name of a widget names the crate that defines it** where the
+  inspector and the automation tools (`layout_tree`, `inspect_node`) show it,
+  since it is the Rust type name: a `Button` is
+  `teksilo_widgets_controls::button::Button`, a `TextWidget`
+  `teksilo_widgets_base::primitives::text_widget::TextWidget`, a `ListView`
+  `teksilo_widgets_collections::list_view::ListView`. A probe that matched
+  those names on `teksilo_widgets::` needs the new prefix, or the last
+  segment; the paths an application writes are unchanged.
+
+#### Internationalization
+
+- **A crate with many `tr!` calls compiles to far smaller artifacts.** Each
+  `tr!`, `tr_widget!`, `tr_signal!` and `tr_signal_widget!` call used to store
+  a copy of every source `.ftl` file in the crate's metadata, so the rlib grew
+  with calls times source size: an application with about 5,000 calls over
+  372 KB of `.ftl` had 1.8 GB of metadata. Each file is now registered as a
+  build dependency once per crate and its contents are stored nowhere.
+  teksilo-widgets' metadata goes from 30.8 MB to 19.5 MB and an incremental
+  rebuild of it is about a second faster. Editing an `.ftl` file still
+  rebuilds the crates that read it.
+
+### Fixed
+
+#### `cargo teksilo`
+
+- **`cargo teksilo symbol` on Windows with its output redirected.** A pipe or a
+  file made it stop with a `UnicodeEncodeError` at the first arrow or ellipsis
+  in a widget's documentation; it now writes UTF-8 everywhere. The `Source:`
+  link of an answer uses forward slashes on Windows too.
+
+#### Umbrella crate
+
+- **`teksilo` builds again with `--no-default-features`.** The prelude named
+  `ApplicationMenuExt` without the `widgets` feature, so the crate did not
+  compile when that feature was off.
+
+#### Previewer
+
+- **The previewer starts on the first widget its navigator lists.** With no
+  `--widget`, it selected the first entry in the order the registry happened
+  to iterate, which follows link order and so changed with the crates the
+  catalog is linked from. It now selects the first row of the navigator, and
+  `teksilo-widgets-previewer --list` prints the entries in the navigator's
+  order. Two entries with the same group and display name are ordered by id.
+
+#### Windows and dialogs
+
+- **On X11, a dialog opens centred on its owner.** Its position was computed
+  from the frame winit reports, which, until winit's event loop catches up
+  with the window manager, can be the frame it measured while the window
+  manager was still framing, moving or resizing a window. A dialog could then
+  open off-centre by up to a hundred pixels, or, when the owner read as about
+  2^32 pixels tall, near y = 2^31, off the screen. The frame is now read from
+  the window manager's `_NET_FRAME_EXTENTS`.
+
+#### Rendering
+
+- **Renderers created on several threads at once no longer crash on
+  Direct3D 12.** wgpu compiles shaders there with FXC by default and shares
+  each compiled shader between pipelines, and FXC does not count references
+  to it atomically, so two threads building pipelines from the same shader
+  could free it while it was still in use (an access violation or heap
+  corruption on Windows). teksilo-render now creates its pipelines one at a
+  time.
+
+#### Settings
+
+- **A settings file changed by another process is always picked up when it is
+  reloaded.** A reload decided from the file's modification time and length
+  whether anything had changed, so a peer's change of the same length made
+  within one tick of the file system's clock (a few milliseconds on ext4,
+  about 16 on NTFS, a second on HFS+, two on FAT, or a network share's own
+  resolution) was missed until the next change. Reloads now compare the file's
+  contents. Separately, `PersistedListModel::flush_now` and every write of
+  `WindowStateService` marked the file as already known even though the write
+  had merged in a peer's entries, so those entries never reached the model;
+  the next reload now brings them in. A `WindowStateService` reload also
+  writes the geometry still queued first, so it can no longer take a window
+  back to an older place.
+
 ## [0.30.3] - 2026-12-03
 
 ### Added

@@ -179,7 +179,7 @@ model.set_geometry_constraint(move |c| match weak.upgrade() {
 ```
 
 `a_constraint_capturing_a_strong_handle_leaks_the_scene` (in
-`tests/constraint_lifetime.rs`, beside
+`tests/it/constraint_lifetime.rs`, beside
 `a_constraint_capturing_a_weak_handle_lets_the_scene_drop`) pins both halves
 with a `Drop` sentinel.
 

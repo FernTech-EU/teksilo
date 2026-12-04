@@ -172,7 +172,7 @@ pub struct LayoutNode {
     /// The widget's [`NodeRef`].
     pub id: NodeRef,
     /// The widget's concrete Rust type name (e.g.
-    /// `"teksilo_widgets::button::Button"`).
+    /// `"teksilo_widgets_controls::button::Button"`).
     #[serde(rename = "type")]
     pub type_name: String,
     /// Layout-resolved bounds in logical window-relative pixels.

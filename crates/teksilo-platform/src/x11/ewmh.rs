@@ -240,6 +240,24 @@ pub fn set_transient_for(window: Window, parent: Window) -> Result<(), X11Error>
     Ok(())
 }
 
+/// `window`'s `_NET_FRAME_EXTENTS`: the frame its window manager drew
+/// round it, as (left, right, top, bottom) in pixels. `None` until the
+/// window manager has set them, and with no EWMH window manager. Opens (and
+/// drops) its own short-lived connection.
+pub fn frame_extents(window: Window) -> Result<Option<[u32; 4]>, X11Error> {
+    use x11rb::protocol::xproto::ConnectionExt as _;
+
+    let conn = X11Connection::open()?;
+    let atom = conn
+        .conn()
+        .intern_atom(false, b"_NET_FRAME_EXTENTS")?
+        .reply()?
+        .atom;
+    Ok(conn
+        .get_property_full(window, atom, AtomEnum::CARDINAL.into())?
+        .and_then(|value| value.as_u32s().try_into().ok()))
+}
+
 /// Whether `window`'s `_NET_WM_WINDOW_TYPE` names a dialog
 /// (`_NET_WM_WINDOW_TYPE_DIALOG`), as a modal window's does. Opens (and
 /// drops) its own short-lived connection.

@@ -49,7 +49,7 @@ A banner dismissed through its Collapse stays in the reader's tree and Tab order
   - `pass2 newkit-banner-dismiss-keys 'Activate Restore banners through AT-SPI': 'FAIL  the bus carries an announcement of 'Unsaved changes' / no object:announcement in the act'`
   - `pass1 newkit-banner-dismiss-at 'Shift+Tab again': focus path ... > [status bar] 'Disk almost full' ext=[24, 198, 0, 53] > [push button] 'Clear' ext=[47, 213, 24, 24]; '+85.6 ms ORCA SAYS: 'Disk almost full statusbar'', '+85.6 ms ORCA SAYS: 'Clear push button.''`
   - `pass2 verify-newkit-banner-invisible 'Shift+Tab twice, back into the dismissed banner': '+249.4 ms object:state-changed:focused 1 [push button] 'Save now'', '+292.5 ms ORCA SAYS: 'Save now push button.''; then 'Space on the invisible Save now': app.log 'Save now clicked'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/animations/collapse.rs:100-133 (build: nothing makes the child dormant/hidden or moves focus out), 135-166 (layout only), 197-203 (accessibility empty); same wrapper used by the vertical Accordion, accordion.rs:526-536
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/animations/collapse.rs:100-133 (build: nothing makes the child dormant/hidden or moves focus out), 135-166 (layout only), 197-203 (accessibility empty); same wrapper used by the vertical Accordion, accordion.rs:526-536
 - **Evidence (`261a218f`):**
   - `Space act (banner-dismiss-keys, round 2): 'events: 100 Counter({object:bounds-changed: 100})'. The report shows no other event, then 'FAIL  Orca says something / Orca said nothing'`
   - `FAIL  the tree holds no [status bar] 'Unsaved changes' / found [status bar] 'Unsaved changes'`
@@ -58,8 +58,8 @@ A banner dismissed through its Collapse stays in the reader's tree and Tab order
   - `Shift+Tab after the dismiss: '+33.3 ms object:state-changed:focused 1 [push button] 'Save now''. Orca log: '13:23:13.338102 - SPEECH OUTPUT: 'Save now push button.'' (run 132256-2943801)`
   - `banner-dismiss-at, Shift+Tab again: focus path ... > [status bar] 'Disk almost full' ext=[24, 198, 0, 53] > [push button] 'Clear' ext=[47, 213, 24, 24]. Orca: '13:23:47.330183 - SPEECH OUTPUT: 'Disk almost full statusbar'' and '13:23:47.330199 - SPEECH OUTPUT: 'Clear push button.''`
   - `Activate Restore banners through AT-SPI: 'FAIL  the bus carries an announcement of 'Unsaved changes' / no object:announcement in the act'`
-  - `crates/teksilo-widgets/src/animations/collapse.rs:135-166: layout_response only scales the height (width snaps to 0 below progress 0.005). collapse.rs:197-203: accessibility() is empty on purpose. Nothing in build() (100-133) marks the child dormant or hidden, or moves focus out of it`
-  - `crates/teksilo-widgets/src/banner.rs:106-108 documents on_dismiss as expecting the host to remove the banner 'typically by toggling a Signal<bool> driving a Switcher'. The example's Collapse (main.rs:86-92) is Collapse's own advertised use: 'animates between hidden and natural size'`
+  - `crates/teksilo-widgets-base/src/animations/collapse.rs:135-166: layout_response only scales the height (width snaps to 0 below progress 0.005). collapse.rs:197-203: accessibility() is empty on purpose. Nothing in build() (100-133) marks the child dormant or hidden, or moves focus out of it`
+  - `crates/teksilo-widgets-controls/src/banner.rs:106-108 documents on_dismiss as expecting the host to remove the banner 'typically by toggling a Signal<bool> driving a Switcher'. The example's Collapse (main.rs:86-92) is Collapse's own advertised use: 'animates between hidden and natural size'`
   - `verify-newkit-banner-invisible run 134030-3750307: after Space dismissed 'Unsaved changes', 'Shift+Tab twice, back into the dismissed banner': '+240.3 ms object:state-changed:focused 1 [push button] 'Save now'', Orca '+274.7 ms ORCA SAYS: 'Save now push button.''; then Space on it: app.log line 'Save now clicked'`
   - `run 133231-3321571 'Space on the dismiss button': events Counter({'object:bounds-changed': 268}); tree: status bar 'Unsaved changes' ['enabled','sensitive','showing','visible'] [24,137,0,53]; push button 'Clear' ['enabled','focusable','focused',...] [144,151,24,24]; the next banner 'Disk almost full' moved to [24,145,672,53], overlapping the invisible buttons`
   - `collapse.rs:160-165: width snaps to 0 below progress 0.005 and height = natural*progress; place_children (181-185) still lays the child at full natural size; nothing else reacts to expanded`
@@ -89,14 +89,14 @@ SearchField suggestions are silent: the popup's combobox semantics sit on a non-
   - `pass2 newkit-search-suggestions 'Down again': 'FAIL  a object:active-descendant-changed event from [*] '*'', 'FAIL  Orca says 'Apricot''`
   - `pass1 and pass2 newkit-search-escape 'Up wraps to the last suggestion': 'FAIL  Orca says 'Blueberry' / Orca unheard: 'Blueberry''`
   - `pass1 and pass2 verify-newkit-search-space 'Down': 'no object:active-descendant-changed event from [*] '*'', 'Orca unheard: 'Apple''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/search\_field.rs:772-805 (combobox semantics on the unfocused outer Role::SearchInput node), 842-874 (highlight drives only a repaint-level RectWidget background; the only bind\_to in the file is suggestions at Rebuild, line 848), 1112-1117 (row set\_selected read only when a walk happens). Upstream: accesskit\_consumer-0.39.1/src/tree.rs:538-542 (focus follows the focused node's active descendant only); accesskit\_atspi\_common-0.21.0/src/node.rs:301-386 still maps no expanded state
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/search\_field.rs:772-805 (combobox semantics on the unfocused outer Role::SearchInput node), 842-874 (highlight drives only a repaint-level RectWidget background; the only bind\_to in the file is suggestions at Rebuild, line 848), 1112-1117 (row set\_selected read only when a walk happens). Upstream: accesskit\_consumer-0.39.1/src/tree.rs:538-542 (focus follows the focused node's active descendant only); accesskit\_atspi\_common-0.21.0/src/node.rs:301-386 still maps no expanded state
 - **Evidence (`261a218f`):**
   - `type 'ap': 'FAIL  the focused node has state 'expanded' / [entry] '' ext=[54, 336, 618, 18] states=['editable', 'enabled', 'focusable', 'focused', 'selectable-text', 'sensitive', 'showing', 'single-line', 'visible'] attrs=None rel=None'`
   - `probe: outer node '[entry] '' ext=[24, 331, 672, 32] states=['editable', 'enabled', 'selectable-text', 'sensitive', 'showing', 'single-line', 'visible'] ... rel={'controller-for': ['/org/a11y/atspi/accessible/0/396140821481099075569433182208']}'. Under it: the focused inner [entry], [status bar] '', [list box] '', [list item] 'Apple' {posinset 1, setsize 2}, [list item] 'Apricot'`
   - `'+0.9 object:children-changed:add [entry] -> [list box]' comes from the outer entry. '+49.5 object:text-changed:insert [entry] 'p'' is followed by '+50.4 object:text-changed:insert [entry] 'p'' from the outer entry (the same character twice)`
   - `Down into the suggestions: 'events: []'. 'FAIL  a object:active-descendant-changed event from [*] '*' / no object:active-descendant-changed event'. 'FAIL  Orca says 'Apple' / Orca unheard: 'Apple''. 'FAIL  the tree holds [list item] 'Apple'' with state selected (run 132745-3071877)`
   - `Up wraps to the last suggestion: 'FAIL  Orca says 'Blueberry' / Orca unheard: 'Blueberry''`
-  - `crates/teksilo-widgets/src/search_field.rs:772-805: has_popup, auto_complete, expanded, push_controlled and set_active_descendant are all written on the SearchField's own node, but focus is on the inner TextInputField. The file's own drives_listbox doc (search_field.rs:212-219) says that inner field is 'the only one whose active_descendant assistive technology follows', and TextInputField already has .active_descendant()/.controls() (text_input_field.rs:573,581)`
+  - `crates/teksilo-widgets-fields/src/search_field.rs:772-805: has_popup, auto_complete, expanded, push_controlled and set_active_descendant are all written on the SearchField's own node, but focus is on the inner TextInputField. The file's own drives_listbox doc (search_field.rs:212-219) says that inner field is 'the only one whose active_descendant assistive technology follows', and TextInputField already has .active_descendant()/.controls() (text_input_field.rs:573,581)`
   - ``search_field.rs:871-874: the highlight only drives a RectWidget background (a repaint). No binding in search_field.rs invalidates accessibility on `highlighted`, so the rows' set_selected (search_field.rs:1112-1117) and the active descendant are never re-published: no event of any kind on Down/Up``
   - `~/.cargo/registry/.../accesskit_consumer-0.39.0/src/tree.rs:541 'focused.active_descendant().unwrap_or(focused)'`
   - `run 133336-3321571 probe: outer '[entry] '' ext=[24,331,672,32] states=[editable,enabled,selectable-text,sensitive,showing,single-line,visible] rel={'controller-for': [...]}'; inner '[entry] '' ext=[54,336,618,18] states=[...,focused,...] rel=None'`
@@ -125,13 +125,13 @@ InputDialog's field has no name: the prompt is a separate label, so returning to
   - `pass2 newkit-dialog-accept 'Tab wraps to the field': '+106.4 ms ORCA SAYS: 'entry untitled.txt selected.''; 'FAIL  Orca says 'Enter the new file name''`
   - `pass1 newkit-dialog-accept 'Tab wraps to the field': same FAILs`
   - `pass1 and pass2 newkit-dialog-escape 'Space on Rename… opens the InputDialog': 'FAIL  the focused [entry] has a name'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/input\_dialog.rs:340-342 (prompt is a plain TextWidget), 383-396 (TextInput built with no .label()/labelled\_by)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/input\_dialog.rs:340-342 (prompt is a plain TextWidget), 383-396 (TextInput built with no .label()/labelled\_by)
 - **Evidence (`261a218f`):**
   - `tree while open: [dialog] 'Rename document' {active,modal} / [label] 'Rename document' / [label] 'Enter the new file name:' / [entry] '' {editable,focusable,focused,selectable-text,single-line} text='untitled.txt' / [status bar] '' / [push button] 'Cancel' / [push button] 'OK'`
   - `FAIL  the focused [entry] has a name / [entry] '' ext=[248, 357, 224, 18] desc=None attrs={} rel=None text={'characters': 12, 'text': 'untitled.txt', 'caret': 12}`
   - `Orca (run 132525-2943801): '13:25:37.617959 - SPEECH OUTPUT: 'Rename document dialog Enter the new file name:'' then '13:25:37.617975 - SPEECH OUTPUT: 'entry untitled.txt selected.''`
   - `Tab wraps to the field: '13:25:50.265227 - SPEECH OUTPUT: 'entry untitled.txt selected.''. 'FAIL  Orca says 'Enter the new file name' / Orca unheard'`
-  - `crates/teksilo-widgets/src/input_dialog.rs:340-342 adds the prompt as a plain TextWidget. input_dialog.rs:383-396 builds TextInput::new(..).on_submit_fn(..) with no .label(). TextInput::label puts access_label on the inner field (text_input/widget_impl.rs:111-114)`
+  - `crates/teksilo-widgets-dialogs/src/input_dialog.rs:340-342 adds the prompt as a plain TextWidget. input_dialog.rs:383-396 builds TextInput::new(..).on_submit_fn(..) with no .label(). TextInput::label puts access_label on the inner field (crates/teksilo-widgets-fields/src/text_input/widget_impl.rs:111-114)`
   - `run 134832-3927144 'Tab wraps to the field': 'FAIL the focused [entry] has a name / [entry] '' ext=[248,357,224,18] desc=None attrs={} rel=None'; 'FAIL Orca says 'Enter the new file name''`
 - **Reproduced:** 3 of 3 runs of each scenario (6 opens, plus 3 AT-SPI opens); deterministic
 - **Verification:** confirmed. Reproduced: 3 of 3 runs of newkit-dialog-accept and 3 of 3 of newkit-dialog-escape (9 opens, including 3 through an AT-SPI click); deterministic
@@ -186,11 +186,11 @@ A banner's dismiss button is announced as 'Clear' (IconButton::clear), not as di
 - **Evidence (`c198e4d1`):**
   - `pass1 newkit-banner-dismiss-keys 'Shift+Tab three times to the Unsaved changes dismiss button': 'FAIL  the focused control's name says one of ['dismiss', 'close'] / [push button] 'Clear' ext=[660, 151, 24, 24] desc='Clear''; '+522.9 ms ORCA SAYS: 'Unsaved changes statusbar'', '+522.9 ms ORCA SAYS: 'Clear push button.''`
   - `pass2 tabwalk-new-widgets-kit 'Tab 8': '+69.2 ms ORCA SAYS: 'Clear push button.''; 'Tab 9': '+104.2 ms ORCA SAYS: 'Disk almost full statusbar'', '+104.2 ms ORCA SAYS: 'Clear push button.''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/banner.rs:172-182
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/banner.rs:172-182
 - **Evidence (`261a218f`):**
   - `FAIL  the focused control's name says one of ['dismiss', 'close'] / [push button] 'Clear' ext=[660, 151, 24, 24] desc='Clear'`
   - `Orca (run 132256-2943801): '13:23:04.827559 - SPEECH OUTPUT: 'Unsaved changes statusbar'' and '13:23:04.827591 - SPEECH OUTPUT: 'Clear push button.''`
-  - `crates/teksilo-widgets/src/banner.rs:173-181 uses IconButton::clear().embedded(), explaining it as 'adequate for a banner dismiss button without inventing a new i18n key'. icon_button.rs:505-508: clear() gets its tooltip from tr_widget!(a11y_builtin_clear())`
+  - `crates/teksilo-widgets-controls/src/banner.rs:173-181 uses IconButton::clear().embedded(), explaining it as 'adequate for a banner dismiss button without inventing a new i18n key'. icon_button.rs:505-508: clear() gets its tooltip from tr_widget!(a11y_builtin_clear())`
   - `tabwalk 134545-3921245 Tab 8: 'ORCA SAYS: 'Clear push button.'', Tab 9: 'Disk almost full statusbar' 'Clear push button.'`
 - **Reproduced:** 3 of 3 runs, plus the tabwalk; deterministic
 - **Verification:** confirmed. Reproduced: 3 of 3 runs of newkit-banner-dismiss-keys plus my tabwalk; deterministic
@@ -216,14 +216,14 @@ An empty text field publishes no Text or EditableText interface: typing its firs
   - `pass1 verify-newkit-empty-edits 'type 'a' into the empty file entry': '+53.5 ms object:text-changed:insert [entry] '' text='a''; 'BackSpace deletes 'a' and empties the field': '+17.2 ms object:text-changed:delete [entry] '' text='a'', '+27.5 ms ORCA SAYS: 'a''`
   - `pass1 verify-newkit-empty-edits 'Ctrl+A, BackSpace empties the dialog field': '+238.9 ms object:text-changed:delete [entry] '' text='untitled.txt'', '+247.8 ms ORCA SAYS: 'Selection deleted.''; 'type 'x' into the emptied dialog field': '+19.3 ms object:text-changed:insert [entry] '' text='x''`
   - `pass2 newkit-search-escape and pass2 verify-newkit-empty-edits: the same checks pass`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/text\_runs.rs:269-287 (a geometry with no lines now gets one unmeasured line, so an empty field keeps a text run); crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:1213-1220 (the retained geometry goes through from\_geometry)
+- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/text\_runs.rs:269-287 (a geometry with no lines now gets one unmeasured line, so an empty field keeps a text run); crates/teksilo-widgets-text/src/primitives/text\_input\_field/widget\_impl.rs:1213-1220 (the retained geometry goes through from\_geometry)
 - **Evidence (`261a218f`):**
   - `Ctrl+A, BackSpace: '+30.6 ms object:text-selection-changed [entry] ''', then only label changes and list box churn. 'FAIL  a object:text-changed:delete event from [entry] '*''`
   - `type 'c' into the empty field: '+23.0 ms object:text-caret-moved [entry] '''. 'FAIL  a object:text-changed:insert event from [entry] '*''`
   - `type 'h' after it: '+19.3 ms object:text-changed:insert [entry] '' text='h''. The check passes`
   - `Orca (run 132443-2943801): '13:24:45.728513 - OBJECT EVENT: object:state-changed:focused for [entry] ...' with 'interfaces='Component'' and 'attributes='placeholder-text:Type a fruit — Apple, Banana, …''. Later, line 2066: 'interfaces='Component, EditableText, Text''`
   - `accesskit_consumer-0.39.0/src/text.rs:1402-1406: supports_text_ranges needs a TextRun child. accesskit_atspi_common-0.20.0/src/adapter.rs:121-124: no text-change event unless both the old and new node support text ranges`
-  - `crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:1099-1107 says runs are 'emitted even for an empty field so supports_text_ranges() is already true before the first keystroke', and teksilo-core's text_runs.rs:610-630 does emit an EmptyRun for an empty line. The measured tree contradicts this for the empty field. I could not verify which source branch (the retained-geometry path at widget_impl.rs:1115-1124 is the likely one) drops it`
+  - `crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:1099-1107 says runs are 'emitted even for an empty field so supports_text_ranges() is already true before the first keystroke', and teksilo-core's text_runs.rs:610-630 does emit an EmptyRun for an empty line. The measured tree contradicts this for the empty field. I could not verify which source branch (the retained-geometry path at widget_impl.rs:1115-1124 is the likely one) drops it`
   - `verify-newkit-empty-edits 133929 & 135151: file entry 'type 'a' into the empty file entry' → only 'object:text-caret-moved [entry]'; 'BackSpace deletes 'a' and empties the field' → no entry event (only the example's label changes); control acts 'type b' / 'BackSpace deletes b' → text-changed insert/delete present`
   - `same runs, dialog: 'Ctrl+A, BackSpace empties the dialog field' → no event at all; 'FAIL Orca says 'Selection deleted''; 'type 'x' into the emptied dialog field' → '+12.9 ms object:text-caret-moved [entry]', '+24.0 ms ORCA SAYS: 'Text unselected.''; Orca log: 'SCRIPT UTILITIES: Cached selection for [entry] is 'untitled.txt' (0, 12)' then 'New selection for [entry] is '' (0, 0)'`
   - `run 133419 Orca log: at focus (cache cleared 13:34:21.515) the empty entry has interfaces='Component'; after its cache is cleared at 13:34:47.81 with text present, interfaces='Component, EditableText, Text'`
@@ -249,7 +249,7 @@ The SearchField and the FilePickerField entry have no accessible name: once fill
   - `pass1 newkit-search-suggestions launch audit: 'unnamed-control: [entry] '': a focusable entry with no name' twice`
   - `pass2 newkit-search-suggestions 'Shift+Tab away and Tab back to the field': 'FAIL  the focused [entry] has a name / [entry] '' ext=[54, 336, 618, 18] desc=None attrs={} rel=None text={'characters': 7, 'text': 'Apricot', 'caret': 7}'; '+1338.7 ms ORCA SAYS: 'entry Apricot'', '+1338.8 ms ORCA SAYS: 'entry Apricot selected.''`
   - `pass2 tabwalk-new-widgets-kit 'Tab 1': '+66.3 ms ORCA SAYS: 'entry No file selected.''`
-- **Where (`c198e4d1`):** examples/new\_widgets\_kit/src/main.rs:190-208 and 221-226 (no .label()); APIs exist at crates/teksilo-widgets/src/search\_field.rs:206-210 and file\_picker\_field.rs:172 (forwarded at 322-324)
+- **Where (`c198e4d1`):** examples/new\_widgets\_kit/src/main.rs:190-208 and 221-226 (no .label()); APIs exist at crates/teksilo-widgets-fields/src/search\_field.rs:206-210 and file\_picker\_field.rs:172 (forwarded at 322-324)
 - **Evidence (`261a218f`):**
   - `tree audit: 'unnamed-control: [entry] '': a focusable entry with no name' (x2)`
   - `FAIL  the focused [entry] has a name / [entry] '' ext=[54, 336, 618, 18] desc=None attrs={} rel=None`
@@ -277,10 +277,10 @@ The text field's visible clear (X) button has no accessibility node and cannot b
 - **Evidence (`c198e4d1`):**
   - `pass1 newkit-search-escape 'Escape closes the list': 'FAIL  the SearchField's clear button is in the tree, inside the field / [entry] '' ext=[24, 331, 672, 32] / [entry] '' ext=[54, 336, 618, 18] / [status bar] '' ext=[24, 363, 0, 0]'`
   - `pass2 newkit-search-escape 'Escape closes the list': the same FAIL`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/text\_input/widget\_impl.rs:205-243 (HitTarget clear affordance); crates/teksilo-widgets/src/button.rs:128-230 HitTarget has no accessibility() and no focusable
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/text\_input/widget\_impl.rs:205-243 (HitTarget clear affordance); crates/teksilo-widgets-controls/src/button.rs:128-230 HitTarget has no accessibility() and no focusable
 - **Evidence (`261a218f`):**
   - `FAIL  the SearchField's clear button is in the tree, inside the field / [entry] '' ext=[24, 331, 672, 32] / [entry] '' ext=[54, 336, 618, 18] / [status bar] '' ext=[24, 363, 0, 0]`
-  - `crates/teksilo-widgets/src/text_input/widget_impl.rs:205-243: the clear affordance is a HitTarget with only .on_tap(...). HitTarget (crates/teksilo-widgets/src/button.rs:128-230) implements no accessibility() and is not focusable`
+  - `crates/teksilo-widgets-fields/src/text_input/widget_impl.rs:205-243: the clear affordance is a HitTarget with only .on_tap(...). HitTarget (crates/teksilo-widgets-controls/src/button.rs:128-230) implements no accessibility() and is not focusable`
 - **Reproduced:** 3 of 3 runs; deterministic
 - **Verification:** confirmed. Reproduced: 3 of 3 runs; deterministic
 - **Fix idea:** Publish the clear affordance as a named Role::Button (the 'Clear' built-in string) that is hidden while the field is empty, or add a named custom action on the field, and consider Escape-to-clear on an empty popup for SearchField.
@@ -302,10 +302,10 @@ Every TextInput carries an empty, unnamed 'status bar' (its ValidationStrip), in
 - **Evidence (`c198e4d1`):**
   - `pass2 tabwalk-new-widgets-kit tree-launch.txt: '[entry] '' ... / [status bar] ''' under the search field and '[push button] 'Browse' desc='Browse' {focusable}' followed by '[status bar] '''`
   - `pass2 newkit-dialog-accept 'Enter accepts': '+31.3 ms object:state-changed:defunct 1 [status bar] ''' among the dialog's nodes`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/validation\_strip.rs:147-163
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/validation\_strip.rs:147-163
 - **Evidence (`261a218f`):**
   - `tree: '[entry] '' ... / [status bar] ''' (search), '[push button] 'Browse' ... / [status bar] ''' (file picker), '[entry] '' ... text='untitled.txt' / [status bar] '' / [push button] 'Cancel'' (dialog)`
-  - `crates/teksilo-widgets/src/primitives/validation_strip.rs:148-163 always sets Role::Status, even when the feedback is Pristine`
+  - `crates/teksilo-widgets-text/src/primitives/validation_strip.rs:148-163 always sets Role::Status, even when the feedback is Pristine`
 - **Reproduced:** every run; deterministic
 - **Verification:** confirmed. Reproduced: every run (search field, file picker, dialog field); deterministic
 - **Fix idea:** While pristine, publish the strip as GenericContainer (pruned) or hidden, and keep Role::Status plus live politeness for when a message exists. It must keep a stable identity if it is to announce later.
@@ -356,10 +356,10 @@ A banner's body text is never spoken when a reader tabs into the banner's contro
 - **Evidence (`c198e4d1`):**
   - `pass2 tabwalk-new-widgets-kit 'Tab 7': '+68.9 ms ORCA SAYS: 'Unsaved changes statusbar'', '+68.9 ms ORCA SAYS: 'Save now push button.''`
   - `pass2 tabwalk-new-widgets-kit 'Tab 9': '+104.2 ms ORCA SAYS: 'Disk almost full statusbar'', '+104.2 ms ORCA SAYS: 'Clear push button.''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/banner.rs:256-265
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/banner.rs:256-265
 - **Evidence (`261a218f`):**
   - `tabwalk Tab 7: 'ORCA SAYS: 'Unsaved changes statusbar'', 'ORCA SAYS: 'Save now push button.''. Tab 9: 'ORCA SAYS: 'Disk almost full statusbar'', 'ORCA SAYS: 'Clear push button.''`
-  - `crates/teksilo-widgets/src/banner.rs:262-264: 'Use the title alone as the AT name; the description is read by descending into the body text widget'`
+  - `crates/teksilo-widgets-controls/src/banner.rs:262-264: 'Use the title alone as the AT name; the description is read by descending into the body text widget'`
 - **Reproduced:** 1 tabwalk plus 3 runs of newkit-banner-dismiss-keys (same context speech); deterministic
 - **Verification:** confirmed. Reproduced: my tabwalk and 3 of 3 banner-dismiss-keys runs; deterministic
 - **Fix idea:** Tie the controls to the body text, e.g. give the action and dismiss buttons described\_by pointing at the description label, which Teksilo already writes into the description (heard on focus). Or set the banner node's description to the body text.
@@ -381,10 +381,10 @@ CommandLinkButton folds its description into its name, frozen at build
 - **Evidence (`c198e4d1`):**
   - `pass2 tabwalk-new-widgets-kit 'Tab 4': '+111.3 ms ORCA SAYS: 'Create new project — Start with a blank workspace. push button.''`
   - `pass2 tabwalk-new-widgets-kit 'Tab 5': '+71.5 ms ORCA SAYS: 'Open existing project — Browse to a folder on disk. push button.''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/command\_link\_button.rs:427-436
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/command\_link\_button.rs:427-436
 - **Evidence (`261a218f`):**
   - `tabwalk Tab 4: 'ORCA SAYS: 'Create new project — Start with a blank workspace. push button.''`
-  - `crates/teksilo-widgets/src/command_link_button.rs:427-436: format!("{} — {}", self.title.resolve_now(), desc.resolve_now()) in set_name`
+  - `crates/teksilo-widgets-controls/src/command_link_button.rs:427-436: format!("{} — {}", self.title.resolve_now(), desc.resolve_now()) in set_name`
   - `tabwalk 134545-3921245 Tab 4: 'ORCA SAYS: 'Create new project — Start with a blank workspace. push button.''`
 - **Reproduced:** tabwalk; deterministic
 - **Verification:** corrected by the verifier. Reproduced: my tabwalk (Tab 4 and 5); deterministic The name folding is real: 'Create new project — Start with a blank workspace. push button.' The 'frozen at build, does not follow a locale change' part is wrong. The format!/resolve\_now() sits in fn accessibility (command\_link\_button.rs:427), not in build(), and runs on every AT walk, and sync\_accessibility forces a re-walk on every locale switch (widget\_tree/accessibility\_impl.rs:59-63). The name therefore re-resolves in the new locale, as Banner's and AccordionRegion's do. What remains is low: the description is folded into the name instead of set as a description, and voice control gets a long name.
@@ -409,7 +409,7 @@ Caret moves and selection changes in any TextInputField are never published: arr
   - `pass2 verify-newkit-caret-dialog 'Shift+Home in the search field': '+32.7 ms object:text-selection-changed [entry] ''', '+44.5 ms ORCA SAYS: 'x'', '+44.5 ms ORCA SAYS: 'selected''`
   - `pass2 verify-newkit-caret-dialog 'Tab three times to Rename…': only focus and caret events, no text-selection-changed for the field left, and no 'selected' spoken`
   - `pass2 verify-newkit-caret-dialog 'End collapses the selection to the end': '+28.1 ms ORCA SAYS: 'Text unselected.''; 'Shift+Home in the dialog field': '+41.3 ms ORCA SAYS: 'untitled.tx'', '+41.4 ms ORCA SAYS: 'selected''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:491-510 (cursor\_position and cursor\_anchor bound at AccessibilityOnly)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/text\_input\_field/widget\_impl.rs:491-510 (cursor\_position and cursor\_anchor bound at AccessibilityOnly)
 - **Evidence (`261a218f`):**
   - `verify-newkit-caret 134332-3872224 and 135009-3927144: 'Left', 'Left again', 'Home' → 'FAIL a object:text-caret-moved event from [entry]'; 'Shift+End', 'Right', 'Ctrl+A' → 'FAIL a object:text-selection-changed event from [entry]' (no event of any type in these acts)`
   - `verify-newkit-caret-dialog 134448-3905984 and 135057-3927144: search field 'Left' and 'Shift+Home' → no event; dialog 'End' (collapse the all-selected text), 'Left', 'Shift+Home' → no event, 'FAIL Orca says 'selected''`
@@ -436,7 +436,7 @@ The SearchField's outer Role::SearchInput node is spoken as an extra unnamed 'en
   - `pass2 tabwalk-new-widgets-kit 'Tab 11': '+92.7 ms ORCA SAYS: 'entry'', '+92.7 ms ORCA SAYS: 'entry Type a fruit — Apple, Banana, …''`
   - `pass2 newkit-search-suggestions 'Shift+Tab away and Tab back to the field': '+1338.7 ms ORCA SAYS: 'entry Apricot'', '+1338.8 ms ORCA SAYS: 'entry Apricot selected.''; Orca log 'GENERATION TIME: 0.0193 ----> newAncestors=[entry Apricot]'`
   - `every one of the 24 launches: 'entry' then 'entry Type a fruit — Apple, Banana, …'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/search\_field.rs:774 (builder.set\_role(Role::SearchInput) on the composite's own node, while the focused node is the inner TextInputField; the TextInput composite uses GenericContainer for exactly this reason, text\_input/widget\_impl.rs:103-110)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/search\_field.rs:774 (builder.set\_role(Role::SearchInput) on the composite's own node, while the focused node is the inner TextInputField; the TextInput composite uses GenericContainer for exactly this reason, text\_input/widget\_impl.rs:103-110)
 - **Evidence (`261a218f`):**
   - `run 133336-3321571 'Shift+Tab away and Tab back to the field': Orca log 'GENERATION TIME: 0.0123 ----> newAncestors=[entry]', then '13:34:06.404205 - SPEECH OUTPUT: 'entry'' and '13:34:06.404229 - SPEECH OUTPUT: 'entry Apricot.''`
   - `every launch act: '+610.6 ms ORCA SAYS: 'entry'', '+610.6 ms ORCA SAYS: 'entry Type a fruit — Apple, Banana, …'' (run 133231-3321571); tabwalk 134545-3921245 Tab 11: 'entry' then 'entry Type a fruit — Apple, Banana, …'`

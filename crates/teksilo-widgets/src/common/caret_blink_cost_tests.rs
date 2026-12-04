@@ -241,20 +241,16 @@ fn rich_text() -> (RichTextEditor, Probe) {
     doc.set_plain_text("A first paragraph.\nA second one.")
         .unwrap();
     let editor = RichTextEditor::editor(doc);
-    let state = editor.state_handle();
-    let caret = state.borrow().caret_visible.clone();
-    let backdate = Box::new(move |by| state.borrow_mut().blink.backdate_stillness(by));
-    (editor, (caret, backdate))
+    let probe = editor.blink_probe();
+    (editor, probe)
 }
 
 fn code() -> (CodeEditor, Probe) {
     let doc = TextDocument::new();
     doc.set_plain_text("fn main() {}\n").unwrap();
     let editor = CodeEditor::new(doc);
-    let state = editor.handle().state_handle();
-    let caret = state.borrow().caret_visible.clone();
-    let backdate = Box::new(move |by| state.borrow_mut().blink.backdate_stillness(by));
-    (editor, (caret, backdate))
+    let probe = editor.handle().blink_probe();
+    (editor, probe)
 }
 
 #[test]

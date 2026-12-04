@@ -55,14 +55,14 @@ A masked password field says nothing on Linux: no echo while typing, no content 
   - `pass2 fix-text-caret-password 'End, BackSpace in Password': pass [password text] reports '•' deleted / +209.2 ms ORCA SAYS: '•'`
   - `pass1 password-echo-modes 'type 'x' into Reveal while typing': +200.7 ms object:text-changed:insert [password text] 'Reveal while typing' text='•' / +209.7 ms ORCA SAYS: '•' (pass2 the same)`
   - `pass2 password-echo-modes 'type 'y' into No echo': pass no event carries 'y'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:1158-1168 (a protected field's text is the mask, empty under NoEcho) and 1202-1236 (its runs are pushed); crates/teksilo-widgets/src/primitives/text\_input\_field.rs:729-743 (the mask is what is measured and retained)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/text\_input\_field/widget\_impl.rs:1158-1168 (a protected field's text is the mask, empty under NoEcho) and 1202-1236 (its runs are pushed); crates/teksilo-widgets-text/src/primitives/text\_input\_field.rs:729-743 (the mask is what is measured and retained)
 - **Evidence (`261a218f`):**
   - `report (password-typing-20260925-140038-4154311), act "type 'q7zx9wkp' into Password": FAIL  a object:text-changed:insert event from [password text] '*' / no object:text-changed:insert event from [password text] '*'; FAIL  Orca says something / Orca said nothing (the act carries no event at all)`
   - `fresh libatspi client after typing: {'found': True, 'role': 'password text', 'name': 'Password', 'interfaces': ['Accessible', 'Component'], ... 'text_error': "Error: atspi_error: Unknown interface 'org.a11y.atspi.Text' (1)"}`
   - `act "Shift+Tab to Username and Tab back to Password": +1031.0 ms object:state-changed:focused 1 [password text] 'Password' / +1063.6 ms ORCA SAYS: 'Password password text.'`
   - `act "Backspace in Password": FAIL no object:text-changed:delete event from [password text] '*'; Orca said nothing`
   - `control act "type 'bob' into Username": +52.2 ms object:text-changed:insert [entry] '' text='o' / +88.4 ms object:text-changed:insert [entry] '' text='b' (a plain entry does report keystrokes)`
-  - `crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:1073-1085: when protected, set_role(PasswordInput) and set_value(echo_char x count); no text runs are emitted`
+  - `crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:1073-1085: when protected, set_role(PasswordInput) and set_value(echo_char x count); no text runs are emitted`
   - `accesskit_atspi_common-0.20.0 node.rs:486-488: supports_text() is supports_text_ranges(), which needs a text run (accesskit_consumer text.rs:1402-1406); adapter.rs:122: text-changed is emitted only when both old and new nodes support ranges`
   - ``Orca scripts/default.py:2702: `if role == Atspi.Role.PASSWORD_TEXT and not event.isLockingKey(): return False` (no key echo in password text); script_utilities.py:3801-3802: an inserted-text event in password text is echoed when enableKeyEcho is on; formatting.py:405-406: PASSWORD_TEXT focused = 'labelOrName + readOnly + textRole + currentLineText + allTextSelection'``
   - `password-typing-20260925-142809-410320, act "type 'q7zx9wkp' into Password": FAIL a object:text-changed:insert event from [password text] / FAIL Orca says something (Orca said nothing); pass no event carries 'q7zx9wkp'`
@@ -93,13 +93,13 @@ The Caps Lock warning is heard once per field: every later warning comes from a 
   - `pass1 and pass2 password-caps-lock orca-debug.out: no 'Ignoring defunct object' line`
   - `pass2 password-caps-lock 'Shift+Tab twice back to Password with Caps Lock on': +30.1 ms object:announcement [status bar] 'Caps Lock is on' / +32.5 ms object:state-changed:focused 1 [toggle button] 'Toggle password visibility' / +42.9 ms ORCA SAYS (CUT): 'Caps Lock is on' ... +890.4 ms ORCA SAYS: 'Password password text.' / +890.4 ms ORCA SAYS: 'Use at least 8 characters.'`
   - `pass1 password-caps-lock 'Shift+Tab twice back to Password with Caps Lock on': the same, Orca's 'Caps Lock is on' cut by a stop 74 ms in`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/password\_field.rs:500-509 (live TextWidget toggled by ctx.visible\_when)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/password\_field.rs:500-509 (live TextWidget toggled by ctx.visible\_when)
 - **Evidence (`261a218f`):**
   - `password-caps-lock-20260925-135318-4038418, act "Caps Lock on in the Password field": +16.8 ms object:announcement [status bar] 'Caps Lock is on' text='Caps Lock is on'; Orca 13:53:27.309617 - SPEECH OUTPUT: 'Caps Lock is on'`
   - `act "Caps Lock off": +11.9 ms object:state-changed:defunct 1 [status bar] 'Caps Lock is on'`
   - `act "Caps Lock on again": +13.6 ms object:announcement [status bar] 'Caps Lock is on' text='Caps Lock is on' (path /org/a11y/atspi/accessible/0/79228167015269891578674544640, same as the defunct one); Orca 13:53:35.076576 EVENT MANAGER: Ignoring defunct object: [status bar: 'Caps Lock is on']; check FAIL Orca says 'Caps Lock is on' / Orca dropped: 'Caps Lock is on'`
   - `act "Shift+Tab twice back to Password with Caps Lock on": +32.2 ms object:announcement [status bar] 'Caps Lock is on' from the same path; Orca 13:53:46.758752 EVENT MANAGER: Ignoring defunct object: [status bar: 'Caps Lock is on']; Orca then says only 'Password password text.' / 'Use at least 8 characters.'`
-  - `crates/teksilo-widgets/src/password_field.rs:491-500: TextWidget(CAPS_LOCK_GLYPH).access_role(Role::Status).access_live(Live::Polite).access_label(...), ctx.visible_when(warn_id, caps && focused)`
+  - `crates/teksilo-widgets-fields/src/password_field.rs:491-500: TextWidget(CAPS_LOCK_GLYPH).access_role(Role::Status).access_live(Live::Polite).access_label(...), ctx.visible_when(warn_id, caps && focused)`
   - `accesskit_atspi_common-0.20.0 adapter.rs:91-105: remove_node emits StateChanged(Defunct, true); adapter.rs:72-77: announcement on add`
   - `password-caps-lock-20260925-142016-287207, act "Caps Lock off": +12.3 ms object:children-changed:remove [panel] 'Sign in' -> [status bar] 'Caps Lock is on' / +12.7 ms object:state-changed:defunct 1 [status bar] 'Caps Lock is on'`
   - `same run, act "Caps Lock on again": +8.3 ms object:announcement [status bar] 'Caps Lock is on' (path /org/a11y/atspi/accessible/0/79228167015269891578674544640); 14:20:32.413676 EVENT MANAGER: Ignoring defunct object: [status bar: 'Caps Lock is on']; FAIL Orca says 'Caps Lock is on' / Orca dropped`
@@ -128,13 +128,13 @@ Arriving in a password field with Caps Lock on: the warning comes before the foc
   - `pass2 password-caps-lock 'Tab to Confirm password with Caps Lock on': +23.2 ms object:announcement / +25.4 ms focused 1 [password text] 'Confirm password' / +39.7 ms ORCA SAYS (CUT): 'Caps Lock is on' / +114.5 ms ORCA SAYS: 'Confirm password password text.'`
   - `pass1 verify-password-caps-arrive 'Tab to Password with Caps Lock on (the warning's first showing)': +27.5 ms object:announcement [status bar] 'Caps Lock is on' / +32.1 ms object:state-changed:focused 1 [password text] 'Password' / +69.1 ms ORCA SAYS (CUT): 'Caps Lock is on' / +184.3 ms ORCA SAYS: 'Password password text.'`
   - `pass2 verify-password-caps-arrive, same act: +34.5 ms ORCA SAYS (CUT): 'Caps Lock is on' / +76.0 ms ORCA SAYS: 'Password password text.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/password\_field.rs:507-509 (visible = caps.zip(&focused), where focused is the row's focus\_within, so the warning appears in the same update as the focus move)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/password\_field.rs:507-509 (visible = caps.zip(&focused), where focused is the row's focus\_within, so the warning appears in the same update as the focus move)
 - **Evidence (`261a218f`):**
   - `password-caps-lock-20260925-135318-4038418: +12.9 ms object:announcement [status bar] 'Caps Lock is on' text='Caps Lock is on' / +14.6 ms object:state-changed:focused 1 [password text] 'Confirm password'`
   - `Orca: 13:53:42.862449 - SPEECH OUTPUT: 'Caps Lock is on' / 13:53:42.910134 - NULL SPEECH: stop / 13:53:42.910258 - SPEECH OUTPUT: 'Confirm password password text.'`
   - `observation: 'Caps Lock is on' reached the bus 1.8 ms before the act's focus change; Orca's 'Caps Lock is on' was cut by a stop 48 ms in (estimated)`
   - `runs 135448 and 135538: the same, 1.8 ms and 1.2 ms before focus, cut 37 ms and 30 ms in`
-  - `crates/teksilo-widgets/src/password_field.rs:499-500: visibility = caps.zip(&focused), where focused is the row's focus_within, so the warning appears in the same update as the focus move`
+  - `crates/teksilo-widgets-fields/src/password_field.rs:499-500: visibility = caps.zip(&focused), where focused is the row's focus_within, so the warning appears in the same update as the focus move`
   - `verify-password-caps-arrive-20260925-142402-405771, act "Tab to Password with Caps Lock on (the warning's first showing)": +12.9 ms object:announcement [status bar] 'Caps Lock is on' / +14.1 ms object:state-changed:focused 1 [password text] 'Password' / +23.1 ms ORCA SAYS (CUT): 'Caps Lock is on' / +60.1 ms ORCA SAYS: 'Password password text.'`
   - `orca-debug.out of that run: 14:24:14.672747 - SPEECH OUTPUT: 'Caps Lock is on' / 14:24:14.709617 - DEFAULT: Interrupting presentation / 14:24:14.709643 - NULL SPEECH: stop / 14:24:14.709740 - SPEECH OUTPUT: 'Password password text.'`
   - `password-caps-lock-20260925-142016-287207, act "Tab to Confirm password with Caps Lock on": +11.5 ms object:announcement / +12.9 ms object:state-changed:focused 1 [password text] 'Confirm password'; Orca's 'Caps Lock is on' was cut by a stop 31 ms in`
@@ -198,13 +198,13 @@ A validation message raised by leaving a field is cut by Orca every time
   - `pass2 password-validation 'Shift+Tab back to Password': +87.5 ms ORCA SAYS: 'Password password text ••• selected.' / +87.6 ms ORCA SAYS: 'Use at least 8 characters.'`
   - `pass1 and pass2 verify-password-stale-confirm 'Tab away from Confirm (mismatch)': Orca's "Passwords don't match" cut by a stop 41 ms and 47 ms in`
   - `pass1 and pass2 tabwalk-password-field Tab 2: 'Use at least 8 characters' reached the bus 0.3 to 0.9 ms before the focus change and was cut`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:115-129 (validator on blur); crates/teksilo-widgets/src/primitives/validation\_strip.rs:148-160
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/text\_input\_field/widget\_impl.rs:115-129 (validator on blur); crates/teksilo-widgets-text/src/primitives/validation\_strip.rs:148-160
 - **Evidence (`261a218f`):**
   - `password-validation-20260925-140511-23050: +16.6 ms object:announcement [status bar] 'Use at least 8 characters' text='Use at least 8 characters' (0.3 ms before the focus change to the toggle)`
   - `Orca: 14:05:24.308697 - SPEECH OUTPUT: 'Use at least 8 characters' / 14:05:24.339173 - NULL SPEECH: stop / 14:05:24.339284 - SPEECH OUTPUT: 'Toggle password visibility toggle button not pressed.'`
   - `Orca: 14:05:42.526167 - SPEECH OUTPUT: 'Passwords don't match' / 14:05:42.572705 - NULL SPEECH: stop / 14:05:42.572821 - SPEECH OUTPUT: 'Toggle password visibility toggle button not pressed.'`
   - `on return: 14:05:28.214528 - SPEECH OUTPUT: 'Use at least 8 characters.' (description, works); 14:05:46.441366 - SPEECH OUTPUT: 'Passwords don't match.'`
-  - `crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:114-128: on_blur runs run_validator_and_apply; crates/teksilo-widgets/src/primitives/validation_strip.rs:148-154: Role::Status, set_name(message), Live::Assertive`
+  - `crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:114-128: on_blur runs run_validator_and_apply; crates/teksilo-widgets-text/src/primitives/validation_strip.rs:148-154: Role::Status, set_name(message), Live::Assertive`
   - `Orca default.py ~698-705 stops speech to present a new focus; accesskit_consumer tree.rs:640-673 hands node changes before the focus event`
   - `password-validation-20260925-142105-287207, act "Tab away from the short password": +12.3 ms object:property-change:accessible-name [status bar] 'Use at least 8 characters' / +12.5 ms object:announcement / +13.8 ms object:state-changed:focused 1 [toggle button] / +38.8 ms ORCA SAYS (CUT): 'Use at least 8 characters' / +86.7 ms ORCA SAYS: 'Toggle password visibility toggle button not pressed.'`
   - `orca-debug.out of that run: 14:21:18.240750 - SPEECH OUTPUT: 'Use at least 8 characters' ... 14:21:18.288419 - DEFAULT: Interrupting presentation / 14:21:18.288486 - NULL SPEECH: stop`
@@ -232,12 +232,12 @@ An empty, untouched password field is flagged invalid as soon as focus leaves it
   - `pass2 password-blur-empty, same act: +19.6 ms object:announcement [status bar] 'Use at least 8 characters' / +20.1 ms focused 1 [toggle button] / +33.9 ms ORCA SAYS (CUT): 'Use at least 8 characters'`
   - `pass2 password-blur-empty 'Shift+Tab back to Password': +72.8 ms ORCA SAYS: 'Password password text.' / +72.8 ms ORCA SAYS: 'Use at least 8 characters.'`
   - `pass2 tabwalk-password-field Tab 2: +34.4 ms object:announcement [status bar] 'Use at least 8 characters'; Tab 16: +70.5 ms ORCA SAYS: 'Use at least 8 characters.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:115-129 and crates/teksilo-widgets/src/primitives/text\_input\_field.rs:1160-1186 (run\_validator\_and\_apply has no pristine check); crates/teksilo-widgets/src/password\_field.rs:514-520 (the toggle sits in the row, outside the TextInputField's focus)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/text\_input\_field/widget\_impl.rs:115-129 and crates/teksilo-widgets-text/src/primitives/text\_input\_field.rs:1160-1186 (run\_validator\_and\_apply has no pristine check); crates/teksilo-widgets-fields/src/password\_field.rs:514-520 (the toggle sits in the row, outside the TextInputField's focus)
 - **Evidence (`261a218f`):**
   - `password-blur-empty-20260925-135848-4105235: +18.3 ms object:announcement [status bar] 'Use at least 8 characters' text='Use at least 8 characters' / +18.4 ms object:state-changed:focused 1 [toggle button] 'Toggle password visibility'`
   - `act "Shift+Tab back to Password": +70.5 ms ORCA SAYS: 'Password password text.' / +70.5 ms ORCA SAYS: 'Use at least 8 characters.'`
   - `tabwalk-password-field-20260925-141235-179040, Tab 2 (empty Password to its toggle): +14.7 ms object:announcement [status bar] 'Use at least 8 characters'`
-  - `crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:114-128 (validator wrapped into on_blur unconditionally); crates/teksilo-widgets/src/password_field.rs:505-510 (the toggle sits in the composite row, outside the TextInputField's focus)`
+  - `crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:114-128 (validator wrapped into on_blur unconditionally); crates/teksilo-widgets-fields/src/password_field.rs:505-510 (the toggle sits in the composite row, outside the TextInputField's focus)`
   - `password-blur-empty-20260925-142727-405771, act "Tab on from the empty, untouched Password": object:announcement 'Use at least 8 characters' 0.2 ms before focus on [toggle button]; Orca's 'Use at least 8 characters' was cut by a stop 32 ms in; next act: ORCA SAYS: 'Password password text.' / 'Use at least 8 characters.'`
   - `tabwalk-password-field-20260925-142628-460915, Tab 2: +13.3 ms object:announcement [status bar] 'Use at least 8 characters' / +13.9 ms object:state-changed:focused 1 [toggle button]`
 - **Reproduced:** Deterministic; 5 of 5 runs where the empty Password lost focus (blur-empty, tabwalk, caps-lock x3).
@@ -261,10 +261,10 @@ The invalid state Teksilo sets on the field reaches no platform (no invalid-entr
 - **Evidence (`c198e4d1`):**
   - `pass2 password-validation 'Shift+Tab back to Password': FAIL [password text] 'Password' has state invalid-entry / states=['editable', 'enabled', 'focusable', 'focused', 'selectable-text', 'sensitive', 'showing', 'single-line', 'visible'] description='Use at least 8 characters' (pass1 the same)`
   - `accesskit_atspi_common-0.21.0/src/node.rs:301-386 (state()): no Invalid mapping; grep -i invalid in accesskit_windows-0.35.1/src and accesskit_macos-0.27.1/src finds no use of Node::invalid`
-- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/node.rs:301-386 (state(): no Invalid mapping); Teksilo's side at crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:1279-1289
+- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/node.rs:301-386 (state(): no Invalid mapping); Teksilo's side at crates/teksilo-widgets-text/src/primitives/text\_input\_field/widget\_impl.rs:1279-1289
 - **Evidence (`261a218f`):**
   - `password-validation-20260925-140511-23050: FAIL  [password text] 'Password' has state invalid-entry / [password text] 'Password' interfaces=['Accessible', 'Component'] states=['editable', 'enabled', 'focusable', 'focused', 'selectable-text', 'sensitive', 'showing', 'single-line', 'visible'] text=None description='Use at least 8 characters'`
-  - `crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:1186-1190: builder.inner_mut().set_invalid(Invalid::True)`
+  - `crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:1186-1190: builder.inner_mut().set_invalid(Invalid::True)`
   - `accesskit_atspi_common-0.20.0 node.rs:300-386 (state()): no invalid mapping; grep -i invalid in accesskit_windows-0.35.0/src/node.rs and accesskit_macos-0.27.0/src finds no use of Node::invalid`
   - `password-validation-20260925-142631-405771, act "Shift+Tab back to Password": ORCA SAYS: 'Password password text.' / 'Use at least 8 characters.'; FAIL [password text] 'Password' has state invalid-entry`
   - `/usr/lib/python3/dist-packages/orca/formatting.py:405-406: PASSWORD_TEXT 'focused': 'labelOrName + readOnly + textRole + currentLineText + allTextSelection', 'unfocused': same + MNEMONIC (no invalid); formatting.py:258: ENTRY 'unfocused' includes '+ required + pause + invalid'`
@@ -291,15 +291,15 @@ RevealMode::Hold exposes a 'button' no reader can operate: no action, not focusa
   - `pass2 password-hold 'Tab from the Hold to reveal field': +17.1 ms object:state-changed:focused 1 [password text] 'Always protected' / +64.7 ms ORCA SAYS: 'Always protected password text  7 • characters  selected.'`
   - `pass2 password-hold 'activate the Hold button through AT-SPI': AT-SPI action failed: {'path': '/org/a11y/atspi/accessible/0/79228177788168430625052688384', 'name': 'Toggle password visibility', 'role': 'push button'} offers no action on AT-SPI`
   - `pass2 tabwalk-password-field Tab 11 [password text] 'Hold to reveal', then Tab 12 [password text] 'Always protected'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/password\_field.rs:521-548 (the Hold arm: pointer handler, Role::Button, no action or focus); password\_field.rs:88-92 (RevealMode::Hold doc)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/password\_field.rs:521-548 (the Hold arm: pointer handler, Role::Button, no action or focus); password\_field.rs:88-92 (RevealMode::Hold doc)
 - **Evidence (`261a218f`):**
   - `password-hold-20260925-141029-98166: [push button] 'Toggle password visibility' interfaces=['Accessible', 'Component'] states=['enabled', 'sensitive', 'showing', 'visible'] text=None description=None actions=None`
   - `act "Tab from the Hold to reveal field": +13.2 ms object:state-changed:focused 1 [password text] 'Always protected' / ORCA SAYS: 'Always protected password text.'`
   - `act "activate the Hold button through AT-SPI": AT-SPI action failed: {'path': '/org/a11y/atspi/accessible/0/79228177788168430625052688384', 'name': 'Toggle password visibility', 'role': 'push button'} offers no action on AT-SPI`
   - `tabwalk-password-field-20260925-141235-179040: Tab 11 [password text] 'Hold to reveal', then Tab 12 [password text] 'Always protected'`
-  - `crates/teksilo-widgets/src/password_field.rs:513-538: MinSize + on_pointer_event(PointerDown/Up) + access_role(Role::Button) + access_label, with no focusable, no Click action, no keyboard path`
+  - `crates/teksilo-widgets-fields/src/password_field.rs:513-538: MinSize + on_pointer_event(PointerDown/Up) + access_role(Role::Button) + access_label, with no focusable, no Click action, no keyboard path`
   - `password-hold-20260925-142855-410320: FAIL [push button] 'Toggle password visibility' has interface Action / has state focusable; act "Tab from the Hold to reveal field": ORCA SAYS: 'Always protected password text.'; act "activate the Hold button through AT-SPI": FAIL the button offers an action a reader can invoke`
-  - `crates/teksilo-widgets/src/password_field.rs:79-83: RevealMode::Hold doc: 'Press-and-hold to reveal, release to re-mask (WinUI "Peek"). Pointer-oriented; prefer Toggle for keyboard accessibility.'`
+  - `crates/teksilo-widgets-fields/src/password_field.rs:79-83: RevealMode::Hold doc: 'Press-and-hold to reveal, release to re-mask (WinUI "Peek"). Pointer-oriented; prefer Toggle for keyboard accessibility.'`
 - **Reproduced:** 2 of 2 runs (13:57:50, 14:10:29) plus tabwalk; structural.
 - **Verification:** corrected by the verifier. Reproduced: Structural, 2 of 2 password-hold runs (142231, 142855) and tabwalk (Tab 11 'Hold to reveal' then Tab 12 'Always protected'). The facts reproduce: \[push button\] 'Toggle password visibility' with interfaces \['Accessible','Component'\], no focusable state, and no action, and AT-SPI activation fails with 'offers no action on AT-SPI'. The severity is lowered to medium. RevealMode::Hold is documented as pointer-only ('Pointer-oriented; prefer Toggle for keyboard', password\_field.rs:81). The field itself stays fully usable while masked, so what a reader loses is the peek convenience, not access to content. That is not 'critical', and not 'essential information missing'. The real defect is a node announced as a push button that no reader can operate, which is misleading (medium). An AT click would not help either: the only handler is on\_pointer\_event for PointerDown/Up (password\_field.rs:523-535), not a Click action. Orca's synthesised mouse click would reveal for only an instant.
 - **Fix idea:** Make the Hold affordance focusable, with Space/Enter held to reveal, and an AT Click (or Expand/Collapse) that toggles the reveal until focus leaves. Or give it Role::ToggleButton with the Toggle behaviour for keyboard and AT. At minimum, do not advertise Role::Button on a node with no action.
@@ -325,13 +325,13 @@ The disabled Sign in button reads as enabled and sensitive on AT-SPI, and a read
   - `pass1 verify-password-stale-confirm 'make Password 'abcdefgX' (now equal to Confirm)': +403.1 ms object:state-changed:enabled 1 [push button] 'Sign in' / +403.2 ms object:state-changed:sensitive 1 [push button] 'Sign in' (pass2 the same)`
   - `pass2 password-validation 'fix Confirm (Backspace, 'h'), Tab to its toggle': +385.5 ms object:state-changed:enabled 1 [push button] 'Sign in'`
   - `accesskit_atspi_common-0.21.0/src/node.rs:376-382: Enabled|Sensitive is now inserted only when !state.is_disabled()`
-- **Where (`c198e4d1`):** root cause fixed upstream at accesskit\_atspi\_common-0.21.0/src/node.rs:376-382; Teksilo's share crates/teksilo-core/src/widget\_tree/pointer\_router.rs:1175-1220 (an AT Focus is serviced with no enabled check) and crates/teksilo-widgets/src/button.rs:1301-1302 (Focus advertised unconditionally)
+- **Where (`c198e4d1`):** root cause fixed upstream at accesskit\_atspi\_common-0.21.0/src/node.rs:376-382; Teksilo's share crates/teksilo-core/src/widget\_tree/pointer\_router.rs:1175-1220 (an AT Focus is serviced with no enabled check) and crates/teksilo-widgets-controls/src/button.rs:1301-1302 (Focus advertised unconditionally)
 - **Evidence (`261a218f`):**
   - `password-sign-in-20260925-141101-98166: FAIL [push button] 'Sign in' has no state enabled / [push button] 'Sign in' interfaces=['Accessible', 'Action', 'Component'] states=['enabled', 'focusable', 'sensitive', 'showing', 'visible'] ... actions=[{'name': 'click', ...}]`
   - `act "a reader's own focus request on the disabled Sign in": +21.5 ms object:state-changed:focused 1 [push button] 'Sign in' / +43.6 ms ORCA SAYS: 'Sign in push button.'`
   - `tabwalk-password-field-20260925-141235-179040: Tab 4 [toggle button] (Confirm's), then Tab 5 [password text] 'Masked' (Tab skips the disabled Sign in)`
   - ``accesskit_atspi_common-0.20.0 node.rs:376-380: `if state.is_read_only_supported() && state.is_read_only_or_disabled() { ReadOnly } else { Enabled | Sensitive }`; accesskit_consumer-0.39.0 node.rs:861-879: Role::Button is not read-only-supported``
-  - `crates/teksilo-widgets/src/button.rs:1301-1302: add_action(Click); add_action(Focus) unconditionally`
+  - `crates/teksilo-widgets-controls/src/button.rs:1301-1302: add_action(Click); add_action(Focus) unconditionally`
   - `password-sign-in-20260925-142927-410320: FAIL [push button] 'Sign in' has no state enabled / no state sensitive (states ['enabled','focusable','sensitive','showing','visible']); act "a reader's own focus request on the disabled Sign in": ORCA SAYS: 'Sign in push button.'`
   - `verify-password-stale-confirm-20260925-142628-410320, act "make Password 'abcdefgX' (now equal to Confirm)" (can_submit turns true): pass no event from 'Sign in'; two acts later Tab reaches it: ORCA SAYS: 'Sign in push button.'`
 - **Reproduced:** 2 of 2 runs (13:58:23, 14:11:01); structural.
@@ -364,7 +364,7 @@ The first character typed or pasted into an empty text field is never reported: 
   - `password-typing-20260925-140038-4154311: fresh libatspi client: {'found': True, 'role': 'entry', 'name': '', 'interfaces': ['Accessible', 'Component'], ... 'text_error': "Error: atspi_error: Unknown interface 'org.a11y.atspi.Text' (1)"}`
   - `act "type 'bob' into Username": +19.2 ms object:text-caret-moved [entry] '' / +52.2 ms object:text-changed:insert [entry] '' text='o' / +88.4 ms object:text-changed:insert [entry] '' text='b'; FAIL [entry] reports 'bob' inserted / inserted text from [entry]: 'ob'`
   - `password-copy-20260925-140123-4154311, act "Ctrl+V into Username after copying the revealed field": only +30.1 ms object:text-caret-moved [entry] ''; fresh probe revealed: {... 'interfaces': ['Accessible', 'Component', 'EditableText', 'Text'], ... 'text': 'hunter2'}`
-  - ``crates/teksilo-widgets/src/primitives/text_input_field.rs:739-745: retained = layout_single_line(&text) even for ''; crates/teksilo-core/src/accessibility/text_runs.rs:268-269: `let covered = ...; if covered < text.len()` (no fallback line for empty text); text_runs.rs:610-630: the empty-line run is emitted only for a line that exists``
+  - ``crates/teksilo-widgets-text/src/primitives/text_input_field.rs:739-745: retained = layout_single_line(&text) even for ''; crates/teksilo-core/src/accessibility/text_runs.rs:268-269: `let covered = ...; if covered < text.len()` (no fallback line for empty text); text_runs.rs:610-630: the empty-line run is emitted only for a line that exists``
   - `accesskit_consumer-0.39.0 text.rs:1402-1406: supports_text_ranges needs a run; accesskit_atspi_common-0.20.0 adapter.rs:122: no text change unless both old and new support ranges`
   - `verify-password-empty-edits-20260925-142514-410320, act "type 'a' into the empty Username": only +12.2 ms object:text-caret-moved [entry] ''; FAIL [entry] reports 'a' inserted`
   - `same run, act "BackSpace (Username 'ab' to 'a')": +10.9 ms object:text-changed:delete [entry] '' text='b' (pass)`
@@ -450,11 +450,11 @@ Every reveal toggle has the same name and no relation to its field
 - **Evidence (`c198e4d1`):**
   - `pass1 and pass2 tabwalk-password-field launch tree (tree-launch.txt, identical in both passes): [toggle button] 'Toggle password visibility' desc='Toggle visibility' {focusable} after each of Password, Confirm password, Masked, Reveal while typing, No echo and Always protected (six toggles), with no rel= on any; [push button] 'Toggle password visibility' after Hold to reveal, with no description and no relation`
   - `pass2 tabwalk-password-field Tab 2, 4, 6, 8, 10 and 13: ORCA SAYS: 'Toggle password visibility toggle button not pressed.' (6 times in each pass)`
-  - `crates/teksilo-widgets/src/password_field.rs:519 and 547: both branches set access_label(tr_widget!(a11y_password_reveal())), en-US.ftl:62 'a11y-password-reveal = Toggle password visibility', a fixed string with no reference to the field`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/password\_field.rs:514-519 (toggle) and 546-547 (Hold); the description comes from IconButton::visibility\_toggle's tooltip at crates/teksilo-widgets/src/icon\_button.rs:560-565
+  - `crates/teksilo-widgets-fields/src/password_field.rs:519 and 547: both branches set access_label(tr_widget!(a11y_password_reveal())), en-US.ftl:62 'a11y-password-reveal = Toggle password visibility', a fixed string with no reference to the field`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/password\_field.rs:514-519 (toggle) and 546-547 (Hold); the description comes from IconButton::visibility\_toggle's tooltip at crates/teksilo-widgets-controls/src/icon\_button.rs:560-565
 - **Evidence (`261a218f`):**
   - `tree-password-field-20260925-134617-3931473: [toggle button] 'Toggle password visibility' {'description': 'Toggle visibility', 'states': ['enabled', 'focusable', 'sensitive', 'showing', 'visible'], 'interfaces': ['Accessible', 'Action', 'Component'], ...} repeated after each of Password, Confirm password, Masked, Reveal while typing, No echo, Always protected; no 'relations' on any`
-  - `crates/teksilo-widgets/src/password_field.rs:505-510: IconButton::visibility_toggle(...).access_label(tr_widget!(a11y_password_reveal())), a fixed string with no reference to the field`
+  - `crates/teksilo-widgets-fields/src/password_field.rs:505-510: IconButton::visibility_toggle(...).access_label(tr_widget!(a11y_password_reveal())), a fixed string with no reference to the field`
   - `tabwalk-password-field-20260925-142628-460915 launch tree: toggle button 'Toggle password visibility' desc='Toggle visibility' rel=None after each of Password, Confirm password, Masked, Reveal while typing, No echo, Always protected; push button 'Toggle password visibility' desc=None after Hold to reveal`
 - **Reproduced:** Structural, every run.
 - **Verification:** confirmed. Reproduced: Structural, in the verifier's launch trees.
@@ -484,7 +484,7 @@ On macOS the Caps Lock warning never appears: winit delivers no KeyboardInput fo
   - `winit-0.30.13/src/platform_impl/macos/view.rs:521-525: flags_changed -> update_modifiers(event, true)`
   - ``winit-0.30.13/src/platform_impl/macos/view.rs:949-951: `let Some(event_modifier) = key_to_modifier(&logical_key) else { break 'send_event; };` (no KeyboardInput)``
   - `winit-0.30.13/src/platform_impl/macos/view.rs:81-89: key_to_modifier maps only Alt, Control, Super, Shift`
-  - `crates/teksilo-app/src/app.rs:2605-2620: the only caller of set_caps_lock_from_os (grep: app.rs:2619 is the sole call site); crates/teksilo-widgets/src/password_field.rs:490 reads window.caps_lock()`
+  - `crates/teksilo-app/src/app.rs:2605-2620: the only caller of set_caps_lock_from_os (grep: app.rs:2619 is the sole call site); crates/teksilo-widgets-fields/src/password_field.rs:490 reads window.caps_lock()`
 - **Reproduced:** Not reproducible here (no macOS). Source reading of winit 0.30.13, the version in Cargo.lock.
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Read the lock state from the platform instead of counting keys: NSEvent.modifierFlags & NSEventModifierFlagCapsLock (or CGEventSourceFlagsState) on macOS, GetKeyState(VK\_CAPITAL) & 1 on Windows, xkb locked modifiers on Wayland/X11. Resync on window focus.
@@ -507,12 +507,12 @@ Confirm password keeps reading 'Passwords don't match' after Password is changed
   - `pass1 verify-password-stale-confirm 'Tab twice to Confirm': +751.0 ms ORCA SAYS: 'Confirm password password text  8 • characters  selected.' / +751.0 ms ORCA SAYS: "Passwords don't match."; FAIL [password text] 'Confirm password' has no description containing "don't match" (description="Passwords don't match")`
   - `pass2 verify-password-stale-confirm, same act: +812.4 ms ORCA SAYS: 'Confirm password password text  8 • characters  selected.' / +812.5 ms ORCA SAYS: "Passwords don't match."`
   - `pass2 verify-password-stale-confirm 'Tab twice to Sign in': +21.5 ms object:property-change:accessible-description [password text] 'Confirm password' text='' (cleared only on Confirm's own blur)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:115-141 (the validator is wrapped only into on\_blur and on\_submit)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/text\_input\_field/widget\_impl.rs:115-141 (the validator is wrapped only into on\_blur and on\_submit)
 - **Evidence (`261a218f`):**
   - `verify-password-stale-confirm-20260925-142628-410320, act "Tab twice to Confirm": +698.2 ms object:state-changed:focused 1 [password text] 'Confirm password' / +733.8 ms ORCA SAYS: 'Confirm password password text.' / +733.8 ms ORCA SAYS: "Passwords don't match."; FAIL [password text] 'Confirm password' has no description containing "don't match" (description="Passwords don't match")`
   - `same run, act "Tab twice to Sign in": +11.3 ms object:property-change:accessible-description [password text] 'Confirm password' text='' (cleared only on Confirm's own blur), then ORCA SAYS: 'Sign in push button.'`
   - `verify-password-stale-confirm-20260925-142719-410320: the same, ORCA SAYS: "Passwords don't match." on arrival`
-  - `examples/password_field/src/main.rs:105-118 (the Confirm validator reads self.password); crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:115-140 (the validator is wrapped only into on_blur and on_submit); PasswordField's public API (extract_widget_api PasswordField) has no revalidate or dependency hook`
+  - `examples/password_field/src/main.rs:105-118 (the Confirm validator reads self.password); crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:115-140 (the validator is wrapped only into on_blur and on_submit); PasswordField's public API (extract_widget_api PasswordField) has no revalidate or dependency hook`
 - **Reproduced:** 2 of 2 runs (142628, 142719). Deterministic.
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Let a validator declare the signals it reads (validate\_on(signal)), or expose a revalidate() / external feedback signal so the example can re-run Confirm's validator when Password changes. Until then the example could clear Confirm's feedback when Password changes.
@@ -565,10 +565,10 @@ Every field carries an empty, unnamed status-bar node (its idle ValidationStrip)
 - **Measured again:** tabwalk-password-field, 2 of 2 runs
 - **Evidence (`c198e4d1`):**
   - `pass2 tabwalk-password-field tree-launch.txt: '[status bar] ''' after each of the entry, Password, Confirm password, Masked, Reveal while typing, No echo, Hold to reveal, Always protected`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/validation\_strip.rs:148-164
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/validation\_strip.rs:148-164
 - **Evidence (`261a218f`):**
   - `tabwalk-password-field-20260925-142628-460915 launch tree: 'entry '' ...' followed by 'status bar '' desc=None', and likewise after each of Password, Confirm password, Masked, Reveal while typing, No echo, Hold to reveal, Always protected`
-  - `crates/teksilo-widgets/src/primitives/validation_strip.rs:148-164: Role::Status is set unconditionally; the name is set only for Invalid/Corrected ('Empty Status node — present in the AT tree')`
+  - `crates/teksilo-widgets-text/src/primitives/validation_strip.rs:148-164: Role::Status is set unconditionally; the name is set only for Invalid/Corrected ('Empty Status node — present in the AT tree')`
   - `/usr/lib/python3/dist-packages/orca/where_am_i_presenter.py:370-381 present_status_bar -> AXUtilities.get_status_bar(frame); ax_utilities.py:189-198 returns the first STATUS_BAR descendant`
 - **Reproduced:** Structural: every launch tree in the verifier's runs.
 - **Verification:** found by the verifier, which the sweep missed.
@@ -618,10 +618,10 @@ RevealWhileTyping shows the password in clear on screen, and nothing tells a scr
   - `pass1 password-echo-modes 'focus Reveal while typing (a reader's own focus request)': +530.6 ms ORCA SAYS: 'Reveal while typing password text  7 • characters  selected.' (pass2: +105.4 ms, the same)`
   - `pass2 tabwalk-password-field Tab 7: +129.7 ms ORCA SAYS: 'Reveal while typing password text  7 • characters  selected.'`
   - `pass2 tabwalk-password-field launch tree: password text 'Reveal while typing' desc=None`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:1123-1135 (AT protection tracks only the explicit reveal toggle, not the RevealWhileTyping focus reveal)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/text\_input\_field/widget\_impl.rs:1123-1135 (AT protection tracks only the explicit reveal toggle, not the RevealWhileTyping focus reveal)
 - **Evidence (`261a218f`):**
   - `password-echo-modes-20260925-142936-489494, act "focus Reveal while typing": ORCA SAYS: 'Reveal while typing password text.'; pass no event or node carries 'hunter2'`
-  - `crates/teksilo-widgets/src/primitives/text_input_field/widget_impl.rs:1058-1071 (AT protection tracks only the explicit reveal toggle, not the RevealWhileTyping focus reveal)`
+  - `crates/teksilo-widgets-text/src/primitives/text_input_field/widget_impl.rs:1058-1071 (AT protection tracks only the explicit reveal toggle, not the RevealWhileTyping focus reveal)`
 - **Reproduced:** 1 of 1 verifier run, and the sweep's 2. Structural.
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** A design question: while RevealWhileTyping is showing clear text, add a localized description such as 'Shown on screen while typing'.

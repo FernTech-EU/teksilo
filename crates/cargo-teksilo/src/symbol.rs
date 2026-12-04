@@ -354,6 +354,244 @@ mod tests {
         assert_eq!(body, "pub struct Button;");
     }
 
+    /// A facade and one member crate at the same version, as a consumer's
+    /// lock resolves `teksilo-widgets` once it is split.
+    fn facade_with_a_member(root: &Path) -> Vec<ResolvedCrate> {
+        vec![
+            fake_crate(
+                root,
+                "teksilo-widgets",
+                &[(
+                    "lib.rs",
+                    "#[doc(inline)]\npub use teksilo_widgets_controls::button;\npub use button::Button;\n",
+                )],
+            ),
+            fake_crate(
+                root,
+                "teksilo-widgets-controls",
+                &[
+                    ("lib.rs", "pub mod button;\n"),
+                    (
+                        "button.rs",
+                        "//! A push button.\n\n/// A button.\npub struct Button;\n\nimpl Widget for Button {}\n",
+                    ),
+                ],
+            ),
+        ]
+    }
+
+    fn assert_facade_answer(python: &Path, tool: &Path, stage: &Path) {
+        let output = Command::new(python)
+            .arg(tool)
+            .arg("Button")
+            .current_dir(stage)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let text = String::from_utf8_lossy(&output.stdout);
+        // Found in the member, imported through the facade.
+        assert!(
+            text.contains("crates/teksilo-widgets-controls/src/button.rs"),
+            "{text}"
+        );
+        assert!(text.contains("use teksilo_widgets::Button;"), "{text}");
+        assert!(!text.contains("teksilo_widgets_controls::"), "{text}");
+    }
+
+    #[test]
+    fn a_facade_and_its_member_crates_answer_as_one_crate() {
+        let Some(python) = find_python() else {
+            return;
+        };
+        let src = tempfile::tempdir().unwrap();
+        let stage = tempfile::tempdir().unwrap();
+        let tool = stage_monorepo(
+            stage.path(),
+            &resolution_of(facade_with_a_member(src.path())),
+        )
+        .unwrap();
+        assert_facade_answer(&python, &tool, stage.path());
+
+        // The copy fallback stages `src/` only, with no manifest: the members
+        // are still found, from the facade's source.
+        let copied = tempfile::tempdir().unwrap();
+        let tool = copied.path().join("tools").join("extract_widget_api.py");
+        std::fs::create_dir_all(tool.parent().unwrap()).unwrap();
+        std::fs::write(&tool, EMBEDDED_EXTRACTOR).unwrap();
+        for c in facade_with_a_member(src.path()) {
+            copy_tree(
+                &c.src(),
+                &copied.path().join("crates").join(&c.name).join("src"),
+            )
+            .unwrap();
+        }
+        assert_facade_answer(&python, &tool, copied.path());
+    }
+
+    /// A consumer names `teksilo` only; `teksilo-widgets-base` is reached
+    /// through `teksilo-widgets`, two dependencies down, past a crate that is
+    /// not teksilo's. It must still be resolved and staged, or a lookup of a
+    /// type it defines finds nothing although the facade re-exports it.
+    #[test]
+    fn a_member_crate_reached_only_through_the_facade_is_staged() {
+        let src = tempfile::tempdir().unwrap();
+        let umbrella = fake_crate(
+            src.path(),
+            "teksilo",
+            &[("lib.rs", "pub use teksilo_widgets as widgets;\n")],
+        );
+        let facade = fake_crate(
+            src.path(),
+            "teksilo-widgets",
+            &[(
+                "lib.rs",
+                "#[doc(inline)]\npub use teksilo_widgets_base::card;\npub use card::Card;\n",
+            )],
+        );
+        let base = fake_crate(
+            src.path(),
+            "teksilo-widgets-base",
+            &[
+                ("lib.rs", "pub mod card;\n"),
+                (
+                    "card.rs",
+                    "//! A card.\n\n/// A surface with a header.\npub struct Card;\n\nimpl Widget for Card {}\n",
+                ),
+            ],
+        );
+        let package = |id: &str, c: &ResolvedCrate| {
+            serde_json::json!({
+                "id": id, "name": c.name, "version": c.version,
+                "manifest_path": c.dir.join("Cargo.toml"),
+            })
+        };
+        let meta = serde_json::json!({
+            "packages": [
+                {"id": "app", "name": "app", "version": "0.1.0", "manifest_path": "/app/Cargo.toml"},
+                package("umbrella", &umbrella),
+                package("facade", &facade),
+                {"id": "log", "name": "log", "version": "0.4.0", "manifest_path": "/reg/log/Cargo.toml"},
+                package("base", &base),
+            ],
+            "workspace_members": ["app"],
+            "resolve": {"root": "app", "nodes": [
+                {"id": "app", "dependencies": ["umbrella"]},
+                {"id": "umbrella", "dependencies": ["facade"]},
+                {"id": "facade", "dependencies": ["log"]},
+                {"id": "log", "dependencies": ["base"]},
+                {"id": "base", "dependencies": []},
+            ]},
+        });
+        let resolution = resolve::resolution_from_metadata(&meta).unwrap();
+        assert!(
+            resolution.get("teksilo-widgets-base").is_some(),
+            "{:?}",
+            resolution.crates.keys().collect::<Vec<_>>()
+        );
+        let stage = tempfile::tempdir().unwrap();
+        let tool = stage_monorepo(stage.path(), &resolution).unwrap();
+        assert!(
+            stage
+                .path()
+                .join("crates/teksilo-widgets-base/src/card.rs")
+                .is_file()
+        );
+
+        let Some(python) = find_python() else {
+            return;
+        };
+        let output = Command::new(&python)
+            .arg(&tool)
+            .arg("Card")
+            .current_dir(stage.path())
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let text = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            text.contains("crates/teksilo-widgets-base/src/card.rs"),
+            "{text}"
+        );
+        // Through the umbrella the app names, never through the member.
+        assert!(text.contains("use teksilo::widgets::Card;"), "{text}");
+        assert!(!text.contains("teksilo_widgets_base::"), "{text}");
+    }
+
+    /// This checkout's own widget crates, staged as a consumer's lock
+    /// resolves them: a base widget, a widget of another member crate and a
+    /// recipe style are each found in the member that defines it and imported
+    /// through the facade, as the published crates will answer.
+    #[test]
+    fn the_checkouts_member_crates_answer_through_the_facade() {
+        let Some(python) = find_python() else {
+            return;
+        };
+        let crates_dir = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+        let mut resolved = vec![];
+        for entry in std::fs::read_dir(crates_dir).unwrap() {
+            let dir = entry.unwrap().path();
+            let name = dir.file_name().unwrap().to_string_lossy().into_owned();
+            let library = name == "teksilo-widgets"
+                || (name.starts_with("teksilo-widgets-")
+                    && name != "teksilo-widgets-previewer"
+                    && name != "teksilo-widgets-testkit");
+            if library {
+                resolved.push(ResolvedCrate {
+                    name,
+                    version: guard::TOOL_VERSION.into(),
+                    dir,
+                });
+            }
+        }
+        assert_eq!(resolved.len(), 10, "the facade and its nine members");
+        let stage = tempfile::tempdir().unwrap();
+        let tool = stage_monorepo(stage.path(), &resolution_of(resolved)).unwrap();
+        for (name, member_file, import) in [
+            (
+                "Card",
+                "crates/teksilo-widgets-base/src/card.rs",
+                "use teksilo_widgets::Card;",
+            ),
+            (
+                "Splitter",
+                "crates/teksilo-widgets-containers/src/splitter.rs",
+                "use teksilo_widgets::Splitter;",
+            ),
+            (
+                "RecipeButtonStyle",
+                "crates/teksilo-widgets-controls/src/styles/recipe_button_style.rs",
+                "use teksilo_widgets::styles::RecipeButtonStyle;",
+            ),
+        ] {
+            let output = Command::new(&python)
+                .arg(&tool)
+                .arg(name)
+                .current_dir(stage.path())
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "{name}: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            let text = String::from_utf8_lossy(&output.stdout);
+            assert!(text.contains(member_file), "{name}: {text}");
+            assert!(text.contains(import), "{name}: {text}");
+            // An import a reader copies never names a member crate.
+            for line in text.lines().filter(|l| l.contains("Import:")) {
+                assert!(!line.contains("teksilo_widgets_"), "{name}: {line}");
+            }
+        }
+    }
+
     #[test]
     fn a_crate_with_no_source_on_disk_is_skipped_not_fatal() {
         let stage = tempfile::tempdir().unwrap();

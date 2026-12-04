@@ -19,7 +19,7 @@ one integrator, one tolerance constant and one place to forget
 demonstrates, with `EDGE = 32` and `MAX_VELOCITY = 12` copied across five
 widgets that have since drifted apart. So the physics lives in one module, as
 pure computation, and the surfaces drive it — through
-[`ScrollableBehavior`](../../crates/teksilo-widgets/src/common/scrollable.rs), which
+[`ScrollableBehavior`](../../crates/teksilo-widgets-base/src/common/scrollable.rs), which
 is the one `on_scroll` body they now share. §10 is the adoption recipe.
 
 Nine surfaces install it — `ScrollArea`, the five data views (`ListView`,
@@ -361,7 +361,7 @@ contract rather than to invent one.
 Per event, delivery is all-or-nothing, exactly as the wheel already is:
 `scroll_response` answers `Handled` if the axis absorbed anything and `Ignored`
 at a hard boundary
-([`common/scroll.rs`](../../crates/teksilo-widgets/src/common/scroll.rs)). On
+([`common/scroll.rs`](../../crates/teksilo-widgets-base/src/common/scroll.rs)). On
 `Ignored` the router re-delivers **the same whole event** to the next container
 outward.
 
@@ -470,7 +470,7 @@ Flutter's side is anchored the same way: `x(1 s) = 431.964`, `dx(1 s) = 135`,
 `x(0.1 s) = end + 30.437` for the overdamped spring released 50 dp out at rest.
 
 Property tests live in
-[`crates/teksilo-core/tests/prop_kinetic.rs`](../../crates/teksilo-core/tests/prop_kinetic.rs)
+[`crates/teksilo-core/tests/it/prop_kinetic.rs`](../../crates/teksilo-core/tests/it/prop_kinetic.rs)
 and follow [property-testing.md](property-testing.md) — including its **safe run
 protocol** (`--no-run`, then the binary under `ulimit -v`) and its rule that
 dependent generator inputs must be coupled with `prop_flat_map`, so an extent of
@@ -494,7 +494,7 @@ Landed:
 - a finger's pan is synthesised as `Scroll { source: TouchPan }` and delivered
   along the claimant chain, with the release handing its velocity to the driver;
 - `teksilo-widgets`'
-  [`common::scrollable`](../../crates/teksilo-widgets/src/common/scrollable.rs)
+  [`common::scrollable`](../../crates/teksilo-widgets-base/src/common/scrollable.rs)
   folds the hand-rolled `on_scroll` bodies into one, and **`ScrollArea`
   owns a `KineticScroller`** — the rubber band, the boundary answer and the
   offset a pan is holding all come from it;
@@ -543,7 +543,7 @@ What the migration found, which is not what was expected of it:
   this same event", `Some(r)` is "mine, and `r` is the answer" — including
   `Some(Ignored)`, which is what chains the whole original notch outward.
   Pinned by `a_shift_notch_a_table_cannot_take_sideways_does_not_scroll_its_rows`
-  in `teksilo-widgets/tests/scrollables_touch.rs`.
+  in `teksilo-widgets-collections/tests/it/scrollables_touch.rs`.
 - **A claim on the node that owns the press arena did not win.** The router's
   stop rule broke its candidate walk at the press owner whatever the member's
   role, so a text surface — which owns the arena through its tap recognizers
@@ -561,7 +561,7 @@ What the migration found, which is not what was expected of it:
   on press, which is the desktop click convention. So the true claim about a pan
   is that it commits nothing a **click** would have committed, whichever half of
   the click the widget used to act on.
-  `teksilo-widgets/tests/data_view_selection.rs`.
+  `teksilo-widgets-collections/tests/it/data_view_selection.rs`.
 - **A pan committed what a release on the row would have committed.** The five
   data views' row bodies act on `PointerUp` from a **raw** `on_pointer_event`
   arm — `TreeView`'s chevron toggle, and the deferred collapse of a
@@ -579,7 +579,7 @@ What the migration found, which is not what was expected of it:
   swallow of the release would strand the *teardown* other raw `PointerUp` arms
   do there — with one predicate, `data_views::release_completes_the_press` over
   `EventContext::press_is_inside`. Question 5 of
-  `teksilo-widgets/tests/scrollables_touch.rs`.
+  `teksilo-widgets-collections/tests/it/scrollables_touch.rs`.
 - **A drag on the node that captures the press beats every claim, and is
   invisible to `DragActivation`.** Measured as "a multi-select `GridView` does
   not pan at all" — one 120 dp pan over the same grid: no selection model or one
@@ -609,7 +609,7 @@ What the migration found, which is not what was expected of it:
   bubbles outward from there, never down to the tile. A mouse resolves `Auto` to
   `Immediate` and still latches at 5 dp; a finger resolves it to
   `AfterLongPress`, so a pan wins and a held contact reorders or marquees.
-  `teksilo-widgets/tests/data_view_drag.rs`.
+  `teksilo-widgets-collections/tests/it/data_view_drag.rs`.
 - **A finger could not pan a table from its column-header strip**, and nothing
   said so. The header cell answered `Handled` to the `PointerDown`, which the
   root-first preview pass reads as a **preview claim** — step 1 of the decision
@@ -663,9 +663,9 @@ Still to come:
 
 ## 10. Adopting `ScrollableBehavior`
 
-[`common::scrollable`](../../crates/teksilo-widgets/src/common/scrollable.rs) is the
+[`common::scrollable`](../../crates/teksilo-widgets-base/src/common/scrollable.rs) is the
 widget-side half. A surface adopts it in four steps, and `ScrollArea`
-([`scroll_area.rs`](../../crates/teksilo-widgets/src/scroll_area.rs)) is the
+([`scroll_area.rs`](../../crates/teksilo-widgets-base/src/scroll_area.rs)) is the
 reference to copy.
 
 **1. Own a scroller.** One `Rc<RefCell<KineticScroller>>` field, built in the
@@ -770,7 +770,7 @@ and for one package a finger on them scrolled nothing at all. Pinned by
 `an_editing_surface_at_its_boundary_still_hands_the_pan_outward`
 (`teksilo-core`, `widget_tree/pan_arbiter/tests.rs`), by
 `a_claim_on_the_node_that_owns_the_press_wins`
-(`teksilo-widgets/tests/scrollables_touch.rs`) and by
+(`teksilo-widgets-collections/tests/it/scrollables_touch.rs`) and by
 `a_finger_pans_the_rich_text_editor`.
 
 What the exemption did **not** change is the third shape that same press owner

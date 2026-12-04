@@ -3,16 +3,16 @@
 
 # Data-view keyboard navigation
 
-The five data views, [`ListView`](../crates/teksilo-widgets/src/list_view.rs),
-[`TreeView`](../crates/teksilo-widgets/src/tree_view.rs),
-[`TableView`](../crates/teksilo-widgets/src/table_view.rs),
-[`TreeTableView`](../crates/teksilo-widgets/src/tree_table_view.rs) and
-[`GridView`](../crates/teksilo-widgets/src/grid_view.rs), answer one keyboard
+The five data views, [`ListView`](../crates/teksilo-widgets-collections/src/list_view.rs),
+[`TreeView`](../crates/teksilo-widgets-collections/src/tree_view.rs),
+[`TableView`](../crates/teksilo-widgets-collections/src/table_view.rs),
+[`TreeTableView`](../crates/teksilo-widgets-collections/src/tree_table_view.rs) and
+[`GridView`](../crates/teksilo-widgets-collections/src/grid_view.rs), answer one keyboard
 contract. This page is that contract, plus the three places Teksilo knowingly
 departs from a platform, a toolkit or an ARIA pattern, and why.
 
 The chord table itself lives in one module,
-[`common/list_nav.rs`](../crates/teksilo-widgets/src/common/list_nav.rs), as
+[`common/list_nav.rs`](../crates/teksilo-widgets-collections/src/common/list_nav.rs), as
 pure functions over `(key, modifiers, view kind)`. Each view keeps only its own
 index arithmetic. Before that module the five views had three different answers
 for `Home`.
@@ -376,7 +376,7 @@ hierarchy reads flat under VoiceOver while a `TreeView`'s does not.
 otherwise only ever see half of the rule, and the half it could not see is the
 one the rule exists for. Every convention-dependent function therefore has a
 `_for` twin taking the convention explicitly, the same split
-[`common/text_nav.rs`](../crates/teksilo-widgets/src/common/text_nav.rs) and
+[`common/text_nav.rs`](../crates/teksilo-widgets-base/src/common/text_nav.rs) and
 [`Modifiers::with_command_convention`](../crates/teksilo-core/src/event.rs) already
 use. What the twins cannot test is *delivery*: that `Fn+←` arrives as
 `NamedKey::Home` on a Mac is only observable on one.

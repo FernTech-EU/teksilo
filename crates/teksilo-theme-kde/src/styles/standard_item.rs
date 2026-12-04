@@ -382,7 +382,7 @@ pub fn selection_rect(bounds: Rect, inset_horizontal: f32, inset_vertical: f32) 
 /// The specification gives 4.5, the frame radius less half the pen, as for
 /// the push button; Plasma 6.8's painted rows say otherwise. Their corner
 /// pixels (`item_view_row.selected` and `.hover` in the golden pixel
-/// samples, `tests/breeze_reference.rs`) fit a radius of 5 on the stroked
+/// samples, `tests/repo/breeze_reference.rs`) fit a radius of 5 on the stroked
 /// rectangle to within 23 levels at every pixel, where 4.5 leaves up to 75:
 /// at 4.5 the pixel where the arc crosses the diagonal is 0.58 covered,
 /// where Plasma covers 0.22 of it. The push button's corners, painted by

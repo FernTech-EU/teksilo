@@ -37,7 +37,7 @@ use teksilo_core::styles::{
     BorderRecipe, ButtonRecipe, ButtonVariant, FillRecipe, PerStateRecipe, RecipeColor, ShapeRecipe,
 };
 use teksilo_tokens::{BorderRole, InputTokens, SurfaceRole, TargetAxes, TextRole};
-use teksilo_widgets::styles::RecipeButtonStyle;
+use teksilo_widgets_controls::styles::RecipeButtonStyle;
 
 /// M3 button height (dp).
 const HEIGHT: f32 = 40.0;

@@ -112,7 +112,7 @@ scheduler that consults the same helpers.
    resumes phase-continuous.
 
    **Signal-path one-shots are *not* gated by visibility.** A
-   widget like [`Collapse`](../crates/teksilo-widgets/src/animations/collapse.rs)
+   widget like [`Collapse`](../crates/teksilo-widgets-base/src/animations/collapse.rs)
    drives a one-shot 0..1 progress signal that determines its own
    height, so when collapsed, its bounds are zero, it never paints,
    never re-stamps `last_painted_epoch`, and a visibility gate

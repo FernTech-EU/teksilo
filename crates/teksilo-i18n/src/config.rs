@@ -256,7 +256,7 @@ mod tests {
         // The config half of the extension story: entries pile up rather than
         // the last call replacing the list. (That they then *merge* per locale
         // is `I18nManager::from_config`'s half — see
-        // `tests/compile_in_additive.rs`.)
+        // `tests/it/compile_in_additive.rs`.)
         const A: &str = "a = A\n";
         const B: &str = "b = B\n";
         let cfg = I18nConfig::new()

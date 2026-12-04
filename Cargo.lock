@@ -11692,6 +11692,7 @@ dependencies = [
  "teksilo-tokens",
  "teksilo-webview",
  "teksilo-widgets",
+ "teksilo-widgets-base",
  "tempfile",
  "uuid",
  "wgpu",
@@ -12035,6 +12036,7 @@ dependencies = [
  "teksilo-text",
  "teksilo-tokens",
  "teksilo-widgets",
+ "teksilo-widgets-base",
  "thiserror 2.0.21",
 ]
 
@@ -12194,7 +12196,8 @@ dependencies = [
  "teksilo-core",
  "teksilo-text",
  "teksilo-tokens",
- "teksilo-widgets",
+ "teksilo-widgets-base",
+ "teksilo-widgets-controls",
 ]
 
 [[package]]
@@ -12242,11 +12245,113 @@ name = "teksilo-widgets"
 version = "0.30.3"
 dependencies = [
  "accesskit_consumer",
- "fluent-syntax",
  "jiff",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-data",
+ "teksilo-i18n",
+ "teksilo-preview",
+ "teksilo-text",
+ "teksilo-tokens",
+ "teksilo-widgets-base",
+ "teksilo-widgets-collections",
+ "teksilo-widgets-containers",
+ "teksilo-widgets-controls",
+ "teksilo-widgets-dialogs",
+ "teksilo-widgets-editors",
+ "teksilo-widgets-fields",
+ "teksilo-widgets-pickers",
+ "teksilo-widgets-testkit",
+ "teksilo-widgets-text",
+ "tempfile",
+]
+
+[[package]]
+name = "teksilo-widgets-base"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "inventory",
  "open",
- "png",
  "proptest",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-data",
+ "teksilo-i18n",
+ "teksilo-platform",
+ "teksilo-preview",
+ "teksilo-text",
+ "teksilo-tokens",
+ "teksilo-widgets-testkit",
+]
+
+[[package]]
+name = "teksilo-widgets-collections"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "proptest",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-data",
+ "teksilo-i18n",
+ "teksilo-preview",
+ "teksilo-text",
+ "teksilo-tokens",
+ "teksilo-widgets-base",
+ "teksilo-widgets-controls",
+ "teksilo-widgets-fields",
+ "teksilo-widgets-testkit",
+]
+
+[[package]]
+name = "teksilo-widgets-containers"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "proptest",
+ "serde",
+ "slotmap",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-data",
+ "teksilo-i18n",
+ "teksilo-platform",
+ "teksilo-preview",
+ "teksilo-settings",
+ "teksilo-tokens",
+ "teksilo-widgets-base",
+ "teksilo-widgets-collections",
+ "teksilo-widgets-controls",
+ "teksilo-widgets-fields",
+ "teksilo-widgets-testkit",
+ "teksilo-widgets-text",
+ "toml 1.1.8+spec-1.1.0",
+]
+
+[[package]]
+name = "teksilo-widgets-controls"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "inventory",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-data",
+ "teksilo-i18n",
+ "teksilo-platform",
+ "teksilo-preview",
+ "teksilo-tokens",
+ "teksilo-widgets-base",
+ "teksilo-widgets-testkit",
+]
+
+[[package]]
+name = "teksilo-widgets-dialogs"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "jiff",
  "serde",
  "serde_json",
  "slotmap",
@@ -12260,10 +12365,70 @@ dependencies = [
  "teksilo-telemetry",
  "teksilo-text",
  "teksilo-tokens",
+ "teksilo-widgets-base",
+ "teksilo-widgets-collections",
+ "teksilo-widgets-controls",
+ "teksilo-widgets-editors",
+ "teksilo-widgets-fields",
+ "teksilo-widgets-testkit",
+ "teksilo-widgets-text",
  "tempfile",
  "thiserror 2.0.21",
  "toml 1.1.8+spec-1.1.0",
- "unicode-segmentation",
+]
+
+[[package]]
+name = "teksilo-widgets-editors"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "png",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-i18n",
+ "teksilo-platform",
+ "teksilo-text",
+ "teksilo-tokens",
+ "teksilo-widgets-base",
+ "teksilo-widgets-testkit",
+ "teksilo-widgets-text",
+]
+
+[[package]]
+name = "teksilo-widgets-fields"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-i18n",
+ "teksilo-platform",
+ "teksilo-preview",
+ "teksilo-text",
+ "teksilo-tokens",
+ "teksilo-widgets-base",
+ "teksilo-widgets-controls",
+ "teksilo-widgets-testkit",
+ "teksilo-widgets-text",
+]
+
+[[package]]
+name = "teksilo-widgets-pickers"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "jiff",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-i18n",
+ "teksilo-preview",
+ "teksilo-tokens",
+ "teksilo-widgets-base",
+ "teksilo-widgets-controls",
+ "teksilo-widgets-fields",
+ "teksilo-widgets-testkit",
+ "teksilo-widgets-text",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -12279,6 +12444,36 @@ dependencies = [
  "teksilo-text",
  "teksilo-tokens",
  "teksilo-widgets",
+]
+
+[[package]]
+name = "teksilo-widgets-testkit"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "fluent-syntax",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-i18n",
+ "teksilo-tokens",
+]
+
+[[package]]
+name = "teksilo-widgets-text"
+version = "0.30.3"
+dependencies = [
+ "accesskit_consumer",
+ "png",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-i18n",
+ "teksilo-platform",
+ "teksilo-text",
+ "teksilo-tokens",
+ "teksilo-widgets-base",
+ "teksilo-widgets-testkit",
+ "thiserror 2.0.21",
+ "unicode-segmentation",
 ]
 
 [[package]]

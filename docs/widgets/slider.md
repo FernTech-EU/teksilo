@@ -81,8 +81,9 @@ The focus ring follows the `:focus-visible` heuristic — visible after
 keyboard interaction, invisible after a pointer tap.
 
 ```rust
+# extern crate teksilo_widgets_controls as teksilo_widgets;
 # use teksilo_core::signal::Signal;
-# use teksilo_widgets::Slider;
+# use teksilo_widgets::slider::Slider;
 let volume = Signal::new(0.5_f32);
 let _w = Slider::new(volume, 0.0, 1.0).step(0.05);
 ```
@@ -116,9 +117,10 @@ back to the default, as a user change, so `on_change`
 reports it.
 
 ```rust
+# extern crate teksilo_widgets_controls as teksilo_widgets;
 # use teksilo_core::signal::Signal;
 # use teksilo_i18n::lit;
-# use teksilo_widgets::{Slider, SliderValueTooltipPlacement};
+# use teksilo_widgets::slider::{Slider, SliderValueTooltipPlacement};
 let gain = Signal::new(0.0_f32);
 let _band = Slider::new(gain, -12.0, 12.0)
     .step(0.5)
@@ -138,10 +140,11 @@ its own on the slider — a secondary-click reset, say — attaches its own
 the primary button, and the secondary click is the application's alone:
 
 ```rust
+# extern crate teksilo_widgets_controls as teksilo_widgets;
 # use teksilo_core::event::ButtonMask;
 # use teksilo_core::signal::Signal;
 # use teksilo_core::widget_builder::WidgetBuilder;
-# use teksilo_widgets::Slider;
+# use teksilo_widgets::slider::Slider;
 let gain = Signal::new(0.0_f32);
 let reset = gain.clone();
 let _w = Slider::new(gain, -12.0, 12.0)

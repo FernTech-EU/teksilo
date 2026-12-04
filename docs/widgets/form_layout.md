@@ -56,6 +56,7 @@ its own, named only by the row, needs `.labelled_externally()`, or its
 debug check that it has a name fails.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{FormLayout, TextWidget, RectWidget};
 # use teksilo_i18n::lit;
 let _form = FormLayout::new()

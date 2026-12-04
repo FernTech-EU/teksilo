@@ -135,7 +135,7 @@ fight its own follow-tail rule, which is *derived* from that offset, so a
 `Role::Document` (not `Role::Log`, that role is excluded from `accesskit`'s
 text-range support, so a reader could not track a caret through it), read-only,
 with the same paragraph/run walk as the editor
-([`a11y.rs`](../crates/teksilo-widgets/src/code_editor/a11y.rs)), but **windowed**:
+([`a11y.rs`](../crates/teksilo-widgets-editors/src/code_editor/a11y.rs)), but **windowed**:
 only the visible lines are emitted as paragraphs (numbered by global line, "line
 41 002 of 128 449"), so an append re-walks O(window), not O(document). The tree
 re-walks on the log's own `a11y_version`, bumped only when the visible window

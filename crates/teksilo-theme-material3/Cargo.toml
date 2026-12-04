@@ -29,7 +29,11 @@ teksilo-tokens = { workspace = true }
 # `Recipe*Style` defaults + layout primitives live in teksilo-widgets).
 # teksilo-widgets does NOT depend on the theme crates, so this is acyclic.
 teksilo-canvas = { workspace = true }
-teksilo-widgets = { workspace = true }
+# The two recipes the Material 3 styles build on: the button's (controls) and
+# the card's (base). Named from the widget crates that define them, so an edit
+# to any other widget crate does not rebuild this one.
+teksilo-widgets-base = { workspace = true }
+teksilo-widgets-controls = { workspace = true }
 # Only pulled in under `bundled-fonts` (for the FontRegistrar types).
 # Declared directly, with `default-features = false`, so it does not turn on
 # teksilo-text's Noto fallback fonts: which of those ship is the app's call.

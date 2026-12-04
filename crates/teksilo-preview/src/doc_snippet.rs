@@ -14,7 +14,7 @@
 //! ```ignore
 //! use teksilo_preview::doc_snippet;
 //!
-//! doc_snippet!("crates/teksilo-widgets/src/banner.rs", {
+//! doc_snippet!("crates/teksilo-widgets-controls/src/banner.rs", {
 //!     Box::new(Banner::info(lit!("Your trial ends in 3 days.")))
 //! });
 //! ```
@@ -29,7 +29,7 @@
 //! it pins the canvas:
 //!
 //! ```ignore
-//! doc_snippet!("crates/teksilo-widgets/src/table_view.rs", size = (640.0, 240.0), {
+//! doc_snippet!("crates/teksilo-widgets-collections/src/table_view.rs", size = (640.0, 240.0), {
 //!     Box::new(build_sample_table())
 //! });
 //! ```
@@ -64,8 +64,8 @@ pub fn iter_doc_snippets() -> impl Iterator<Item = &'static DocSnippet> {
 /// Register a documentation image subject for a widget source file.
 ///
 /// ```ignore
-/// doc_snippet!("crates/teksilo-widgets/src/banner.rs", { Box::new(Banner::info(lit!("Hi"))) });
-/// doc_snippet!("crates/teksilo-widgets/src/log_view.rs", size = (620.0, 220.0), { Box::new(v) });
+/// doc_snippet!("crates/teksilo-widgets-controls/src/banner.rs", { Box::new(Banner::info(lit!("Hi"))) });
+/// doc_snippet!("crates/teksilo-widgets-editors/src/code_editor/log_view.rs", size = (620.0, 220.0), { Box::new(v) });
 /// ```
 #[macro_export]
 macro_rules! doc_snippet {

@@ -94,7 +94,7 @@ tempfile = "3"
 # used in the sibling `text-typeset` / `text-document` repos. Never a
 # production dependency — `[dev-dependencies]` only.
 proptest = "1"
-# Test-only: `teksilo-theme-kde`'s `tests/fonts.rs` checks its bundled font
+# Test-only: `teksilo-theme-kde`'s `tests/it/fonts.rs` checks its bundled font
 # files against the sha256 recorded for their upstream releases. 0.10 is
 # already in the lockfile through `wry` and others. Never a production
 # dependency: `[dev-dependencies]` only.
@@ -192,6 +192,15 @@ teksilo-telemetry = { path = "crates/teksilo-telemetry", version = "0.30.3" }
 teksilo-analytics-plausible = { path = "crates/teksilo-analytics-plausible", version = "0.30.3" }
 teksilo-analytics-otlp = { path = "crates/teksilo-analytics-otlp", version = "0.30.3" }
 teksilo-widgets = { path = "crates/teksilo-widgets", version = "0.30.3" }
+teksilo-widgets-base = { path = "crates/teksilo-widgets-base", version = "0.30.3" }
+teksilo-widgets-text = { path = "crates/teksilo-widgets-text", version = "0.30.3" }
+teksilo-widgets-editors = { path = "crates/teksilo-widgets-editors", version = "0.30.3" }
+teksilo-widgets-controls = { path = "crates/teksilo-widgets-controls", version = "0.30.3" }
+teksilo-widgets-fields = { path = "crates/teksilo-widgets-fields", version = "0.30.3" }
+teksilo-widgets-pickers = { path = "crates/teksilo-widgets-pickers", version = "0.30.3" }
+teksilo-widgets-collections = { path = "crates/teksilo-widgets-collections", version = "0.30.3" }
+teksilo-widgets-containers = { path = "crates/teksilo-widgets-containers", version = "0.30.3" }
+teksilo-widgets-dialogs = { path = "crates/teksilo-widgets-dialogs", version = "0.30.3" }
 teksilo-charts = { path = "crates/teksilo-charts", version = "0.30.3" }
 teksilo-scene = { path = "crates/teksilo-scene", version = "0.30.3" }
 teksilo-i18n = { path = "crates/teksilo-i18n", version = "0.30.3" }
@@ -228,8 +237,29 @@ teksilo-theme-kde = { path = "crates/teksilo-theme-kde", version = "0.30.3" }
 # dependant is packaged.
 teksilo-target-conformance = { path = "crates/teksilo-target-conformance" }
 
+# Test support of the widget crates, published so that their packaged unit
+# tests still build (see its README: no stability promise). The widget crates
+# name it in `[dev-dependencies]` only.
+teksilo-widgets-testkit = { path = "crates/teksilo-widgets-testkit", version = "0.30.3" }
+
 teksilo-telemetry-codegen = { path = "crates/teksilo-telemetry-codegen", version = "0.30.3" }
 
+
+# Full DWARF (`debuginfo=2`, the dev default) is the largest single thing in a
+# `target/` directory and the slowest part of linking a test binary. A panic
+# backtrace needs function names and file:line, which line tables carry.
+# `profile.test` inherits this, so it covers every test binary as well.
+# Measured on teksilo-widgets' tests (2026-12-03): relink after an edit 28 s
+# to 15 s, `target/` 36 GB to 13 GB. CI uses the same setting through this
+# profile, so local and CI builds share one sccache key.
+#
+# To inspect variables in a debugger, build with `--profile debugger`.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.debugger]
+inherits = "dev"
+debug = true
 
 [profile.release]
 lto = "fat"

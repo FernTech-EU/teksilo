@@ -50,7 +50,7 @@ After scrolling down and back, every spin box that scrolled out is defunct to li
   - `pass2 verify-spinbox-return-state 'a fresh AT-SPI client reads the returned Font size's states': the listener's cached view is ['editable', 'enabled', 'focusable', 'focused', 'selectable-text', 'sensitive', 'showing', 'single-line', 'visible'] (no defunct); 'Up on the returned Font size': +82.0 ms ORCA SAYS: '13'; 'Down': +77.9 ms ORCA SAYS: '12'`
   - `pass1 and pass2 spinbox-tree: FAIL the tree holds [spin button] 'Population' / 'Port' / [push button] 'Reset all' (below the fold, off the bus at launch)`
   - `every run: libatspi refused the application's cache signals: AddAccessible refused 93x, RemoveAccessible refused 42x (pass1 spinbox-scroll-back)`
-- **Where (`c198e4d1`):** Trigger unchanged: crates/teksilo-widgets/src/scroll\_area.rs:1304-1305, crates/teksilo-scene/src/scroll\_view.rs:550. Teksilo's workaround: crates/teksilo-core/src/accessibility/adapter\_ids.rs and crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196 (deliver\_accessibility), 215 (resolve\_adapter\_action). Upstream, still as before: accesskit\_atspi\_common-0.21.0/src/adapter.rs:91-106 (remove\_node emits Defunct true) and 49-82 (add\_node never clears it); accesskit\_unix-0.24.0/src/atspi/bus.rs:441-446 (AddAccessible cache signal libatspi still refuses).
+- **Where (`c198e4d1`):** Trigger unchanged: crates/teksilo-widgets-base/src/scroll\_area.rs:1304-1305, crates/teksilo-scene/src/scroll\_view.rs:550. Teksilo's workaround: crates/teksilo-core/src/accessibility/adapter\_ids.rs and crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196 (deliver\_accessibility), 215 (resolve\_adapter\_action). Upstream, still as before: accesskit\_atspi\_common-0.21.0/src/adapter.rs:91-106 (remove\_node emits Defunct true) and 49-82 (add\_node never clears it); accesskit\_unix-0.24.0/src/atspi/bus.rs:441-446 (AddAccessible cache signal libatspi still refuses).
 - **Evidence (`261a218f`):**
   - `events.jsonl (scroll-back-20260925-131252): 13:13:11.525188 object:children-changed:remove [panel] '' -> [spin button] 'Font size' (path .../79228163325921076836764221440)`
   - `13:13:11.527585 object:state-changed:defunct 1 [spin button] 'Font size' (same path)`
@@ -61,7 +61,7 @@ After scrolling down and back, every spin box that scrolled out is defunct to li
   - `orca-debug.out (Up on Font size): 13:13:52.255719 - AXValue: Current value of [spin button: 'Font size mirror'] is 13.0 / 13:13:52.255879 - FOCUS MANAGER: Locus of focus is [spin button: 'Font size mirror'] / 13:13:52.267605 - SPEECH OUTPUT: '13'`
   - `launch of every run: dbind-WARNING **: AT-SPI: AddAccessible with unknown signature (so)(so)(so)iiassusau`
   - `spinbox-tree report: FAIL  the tree holds [spin button] 'Population' / no such node in the tree after the act (the same for 'Port' and [push button] 'Reset all')`
-  - `source: accesskit_consumer-0.39.0/src/filters.rs:64-88 (clips_children excludes off-screen subtrees); crates/teksilo-widgets/src/scroll_area.rs:1304-1305 (builder.set_role(Role::ScrollView); builder.inner_mut().set_clips_children()); orca event_manager.py:797-798 (is_defunct -> 'Ignoring defunct object')`
+  - `source: accesskit_consumer-0.39.0/src/filters.rs:64-88 (clips_children excludes off-screen subtrees); crates/teksilo-widgets-base/src/scroll_area.rs:1304-1305 (builder.set_role(Role::ScrollView); builder.inner_mut().set_clips_children()); orca event_manager.py:797-798 (is_defunct -> 'Ignoring defunct object')`
   - `spinbox-scroll-back-20260925-132538-2978315, setup 'Tab until Port': +6907.3 ms object:children-changed:remove [panel] '' -> [spin button] 'Font size' / +6908.7 ms object:state-changed:defunct 1 [spin button] 'Font size'`
   - `same run, act 'Shift+Tab to Timeout': +48.7 ms object:children-changed:add [panel] '' -> [spin button] 'Timeout' / +49.3 ms object:state-changed:focused 1 [spin button] 'Timeout' / FAIL Orca says 'Timeout' / orca-debug.out 13:26:17.672264 - EVENT MANAGER: Ignoring defunct object: [spin button: 'Timeout']`
   - `same run, act 'Up on Font size': 13:26:37.600599 - AXValue: Current value of [spin button: 'Font size mirror'] is 13.0 / 13:26:37.600728 - FOCUS MANAGER: Locus of focus is [spin button: 'Font size mirror'] / 13:26:37.610372 - SPEECH: Last spoke 25.7771 seconds ago / 13:26:37.610435 - SPEECH OUTPUT: '13'`
@@ -94,7 +94,7 @@ A live locale switch leaves SpinBox parsing, stepping, focusing and filtering in
   - `pass1 spinbox-locale 'Tab to Population (grouped) in French': +253.1 ms ORCA SAYS: 'Population 1 234 567 spin button.'`
   - `pass2 spinbox-locale: the same: +86.3 ms ORCA SAYS: '-0,5', +450.4 ms ORCA SAYS: '12,50', +259.3 ms ORCA SAYS: 'Population 1 234 567 spin button.'`
   - `pass1 and pass2 verify-spinbox-locale-blur 'Gain: Down in French, then Tab away': pass [spin button] 'Gain' has value -0.5 and text '-0,5'; 'Frequency: select all, type 12.5 (keypad-style point), Enter': ORCA SAYS: '12,50'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/spin\_box.rs:895-906 (one LivePresentation cell, created once), 987-1012 (the locale effect replaces it), read at call time by the value effect 947-984, set\_committed 1025-1050, parse 1062-1073, step\_silent 1187-1210 and the char filter 1302-1306; the focus effect is gone (1364-1372); LivePresentation 1969-1989. crates/teksilo-core/src/widget\_tree.rs:1456 (set\_locale, still no rebuild).
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/spin\_box.rs:895-906 (one LivePresentation cell, created once), 987-1012 (the locale effect replaces it), read at call time by the value effect 947-984, set\_committed 1025-1050, parse 1062-1073, step\_silent 1187-1210 and the char filter 1302-1306; the focus effect is gone (1364-1372); LivePresentation 1969-1989. crates/teksilo-core/src/widget\_tree.rs:1456 (set\_locale, still no rebuild).
 - **Evidence (`261a218f`):**
   - `report.txt (locale-20260925-131609), act 'Language: Down, Enter picks français': pass  [spin button] 'Gain' has value 0 and text '0,0'; pass  [spin button] 'Frequency' has value 440 and text '440,00'`
   - `act 'setup: focus Gain': +41.4 ms object:text-changed:delete [spin button] 'Gain' text=',' / +41.7 ms object:text-changed:insert [spin button] 'Gain' text='.'`
@@ -102,7 +102,7 @@ A live locale switch leaves SpinBox parsing, stepping, focusing and filtering in
   - `act 'Frequency: select all, type 12,5 then Enter': FAIL  [spin button] 'Frequency' has value 12.5 and text '12,50' / [spin button] 'Frequency' value={'current': 125.0, ...} text='125.00'; orca-debug.out 13:16:38.305133 - SPEECH OUTPUT: '125.00'`
   - `act 'Tab to Population (grouped) in French': object:text-changed:delete [spin button] 'Population' text=' 234 ' / object:text-changed:insert [spin button] 'Population' text=',234,'; orca-debug.out 13:16:50.996424 - SPEECH OUTPUT: 'Population 1,234,567 spin button.'`
   - `the locale stayed French throughout: the tree after each act holds [tool bar] "Barre d'outils" and [combo box] 'Thème'`
-  - `source: crates/teksilo-widgets/src/spin_box.rs:895 (resolved once), captured at 951, 1023, 1057 (parse), 1188 (step_silent), 1298 (char_filter), focus effect 1382-1406; only the locale effect at 983-1003 re-resolves`
+  - `source: crates/teksilo-widgets-fields/src/spin_box.rs:895 (resolved once), captured at 951, 1023, 1057 (parse), 1188 (step_silent), 1298 (char_filter), focus effect 1382-1406; only the locale effect at 983-1003 re-resolves`
   - `spinbox-locale-20260925-133053-3240601, act 'Frequency: select all, type 12,5 then Enter': object:text-changed:insert [spin button] 'Frequency' text='1' / text='2' / text='5' / text='.00'; FAIL value={'current': 125.0, ...} text='125.00'; orca-debug.out 13:31:22.595252 - SPEECH OUTPUT: '125.00' (and 13:32:23.245985 in spinbox-locale-20260925-133154-3240601)`
   - `same runs, act 'Gain: Down in French': object:text-changed:insert [spin button] 'Gain' text='-0.5'; 13:31:14.420577 / 13:32:15.101785 - SPEECH OUTPUT: '-0.5'`
   - `same runs, act 'Tab to Population (grouped) in French': object:text-changed:delete ... text=' 234 ' / insert text=',234,'; 13:31:35.323130 / 13:32:35.965226 - SPEECH OUTPUT: 'Population 1,234,567 spin button.'`
@@ -133,13 +133,13 @@ Caret moves and selections inside a SpinBox field never reach the accessibility 
   - `pass1 spinbox-caret 'End': +18.0 ms object:text-caret-moved / +30.2 ms ORCA SAYS: 'blank'; 'Left': +21.1 ms object:text-caret-moved / +30.7 ms ORCA SAYS: '2'`
   - `pass1 spinbox-caret 'Shift+Home (select the 1)': +35.2 ms object:text-selection-changed [spin button] 'Font size' / +49.4 ms ORCA SAYS: '1' / +49.5 ms ORCA SAYS: 'selected'`
   - `pass2 spinbox-caret: every check passed, nothing observed (the same events and speech)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/text\_input\_field/widget\_impl.rs:491-510 (cursor\_position and cursor\_anchor now bound at AccessibilityOnly), 459-489 (text\_signal), 193-207 (caret\_position mirror); keyboard.rs:294-297 unchanged
+- **Where (`c198e4d1`):** crates/teksilo-widgets-text/src/primitives/text\_input\_field/widget\_impl.rs:491-510 (cursor\_position and cursor\_anchor now bound at AccessibilityOnly), 459-489 (text\_signal), 193-207 (caret\_position mirror); keyboard.rs:294-297 unchanged
 - **Evidence (`261a218f`):**
   - `report.txt (caret-20260925-131838), act 'Home': FAIL  [spin button] 'Font size' caret at 0 / [spin button] 'Font size' text={'characters': 2, 'text': '12', 'caret': 2}; FAIL  a object:text-caret-moved event from [spin button] '*' / no object:text-caret-moved event from [spin button] '*'`
   - `acts 'Right' and 'Left': the same, text={'characters': 2, 'text': '12', 'caret': 2}`
   - `act 'Shift+Home (select the 1)': FAIL  a object:text-selection-changed event from [spin button] '*' / no object:text-selection-changed event from [spin button] '*'`
   - `act 'type 3': +12.2 ms object:text-changed:delete [spin button] 'Font size' text='1' / +12.6 ms object:text-changed:insert ... text='3' / +12.8 ms object:text-selection-changed / pass  [spin button] 'Font size' caret at 1, text '32'; orca-debug.out 13:19:10.568504 - SPEECH OUTPUT: 'Text unselected.'`
-  - `source: crates/teksilo-widgets/src/primitives/text_input_field/keyboard.rs:293-297 (sync_cursor_signals; request_frame; no AT dirtying); state.rs:575-615 (publish_cursor_signals writes cursor_position/cursor_anchor/has_selection); widget_impl.rs:452-481 (only text_signal is bound at AccessibilityOnly)`
+  - `source: crates/teksilo-widgets-text/src/primitives/text_input_field/keyboard.rs:293-297 (sync_cursor_signals; request_frame; no AT dirtying); state.rs:575-615 (publish_cursor_signals writes cursor_position/cursor_anchor/has_selection); widget_impl.rs:452-481 (only text_signal is bound at AccessibilityOnly)`
   - `spinbox-caret-20260925-133255-3240601 and -133344-3240601, act 'Home': FAIL [spin button] 'Font size' caret at 0 / text={'characters': 2, 'text': '12', 'caret': 2}; FAIL a object:text-caret-moved event / no object:text-caret-moved event (same for Right, End, Left; Shift+Home: no object:text-selection-changed)`
   - `same runs, act 'type 3': +12.0 ms object:text-changed:delete [spin button] 'Font size' text='1' / +12.5 ms insert text='3' / +12.7 ms object:text-selection-changed / pass caret at 1, text '32'; ORCA SAYS 'Text unselected.'`
   - `verify-spinbox-silent-clamp-20260925-133358-3366731: while typing '200', object:text-caret-moved [spin button] 'Font size' follows each object:text-changed:insert, so the caret is published only as a side effect of a text change`
@@ -169,14 +169,14 @@ Special value text 'Auto' is lost to a reader: Tab-in says 'Timeout 0'
   - `pass2 spinbox-special: the same: +527.6 ms ORCA SAYS: 'Timeout Auto spin button.', +300.4 ms ORCA SAYS: 'Auto', and in the type-0 act +1722.5 ms ORCA SAYS: 'Text unselected.' / +1732.4 ms object:text-changed:insert [spin button] 'Timeout' text='Auto' / FAIL Orca says 'Auto'`
   - `pass1 tabwalk-spin-box Tab 24: +56.1 ms object:state-changed:focused 1 [spin button] 'Timeout' / +212.9 ms ORCA SAYS: 'Timeout Auto spin button.'`
   - `pass2 tabwalk-spin-box Tab 6: +19.4 ms object:state-changed:focused 1 [spin button] 'Timeout' / +51.3 ms ORCA SAYS: 'Timeout Auto spin button.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/spin\_box.rs:1364-1372 (focus no longer swaps the special text); the silent Enter goes through commit\_text 1075-1092 and set\_committed 1025-1050, which raise no value change when the value is unchanged
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/spin\_box.rs:1364-1372 (focus no longer swaps the special text); the silent Enter goes through commit\_text 1075-1092 and set\_committed 1025-1050, which raise no value change when the value is unchanged
 - **Evidence (`261a218f`):**
   - `tabwalk report, Tab 6: +32.6 ms object:text-changed:delete [spin button] 'Timeout' text='Auto' / +33.0 ms object:text-changed:insert [spin button] 'Timeout' text='0' / +33.1 ms object:state-changed:focused 1 [spin button] 'Timeout' / +292.0 ms ORCA SAYS: 'Timeout 0 spin button.'`
   - `report.txt (special-20260925-131130), act 'Tab to Timeout (value 0 = Auto)': FAIL  Orca says 'Auto' / Orca unheard: 'Auto' / Orca said: 'Timeout 0 spin button.'; orca-debug.out 13:11:43.123012 - SPEECH OUTPUT: 'Timeout 0 spin button.'`
   - `the same run, act 'Down back to the minimum': +17.1 ms object:text-changed:insert [spin button] 'Timeout' text='Auto'; orca-debug.out 13:11:50.922555 - SPEECH OUTPUT: 'Auto'`
   - `the same run, act 'Shift+Tab back to Timeout, select all, type 0, Enter': +1485.4 ms object:text-changed:insert [spin button] 'Timeout' text='Auto' / +1514.9 ms ORCA SAYS: 'Text unselected.' / FAIL  Orca says 'Auto'`
   - `tree at launch: [spin button] 'Timeout' value={'current': 0.0, ...} text={'characters': 4, 'text': 'Auto', 'caret': 0}`
-  - `source: crates/teksilo-widgets/src/spin_box.rs:1382-1406 (focus effect formats with special=None, force_plain=true); set_committed 1017-1044 and step_silent's display 1193-1203 format with the special text`
+  - `source: crates/teksilo-widgets-fields/src/spin_box.rs:1382-1406 (focus effect formats with special=None, force_plain=true); set_committed 1017-1044 and step_silent's display 1193-1203 format with the special text`
   - `spinbox-special-20260925-132842-2978613, act 'Tab to Timeout (value 0 = Auto)': +15.7 ms object:text-changed:delete [spin button] 'Timeout' text='Auto' / +16.3 ms insert text='0' / +16.4 ms object:state-changed:focused 1 [spin button] 'Timeout'; orca-debug.out 13:28:54.029836 - SPEECH OUTPUT: 'Timeout 0 spin button.'`
   - `same run, act 'Down back to the minimum': +18.4 ms object:text-changed:insert [spin button] 'Timeout' text='Auto'; 13:29:01.857347 - SPEECH OUTPUT: 'Auto'`
   - `same run, act 'Shift+Tab back to Timeout, select all, type 0, Enter': +1485.8 ms object:text-changed:insert [spin button] 'Timeout' text='Auto' / +1524.8 ms ORCA SAYS: 'Text unselected.' / FAIL Orca says 'Auto' (and the same in spinbox-special-20260925-132932-2978613)`
@@ -202,13 +202,13 @@ Leaving Timeout makes Orca start 'Text unselected.' and cut it: the blur rewrite
   - `pass1 spinbox-leave-timeout 'Tab away from Timeout (1)': +21.3 ms object:state-changed:focused 1 [spin button] 'Frequency' / +108.4 ms ORCA SAYS: 'Frequency 440.00 spin button.' / pass Orca does not say 'unselected' / pass no object:text-selection-changed event from [spin button] 'Timeout'`
   - `pass1 and pass2 spinbox-leave-timeout: the same in all 3 Tab-aways of each run (pass2 +210.7, +162.8, +91.6 ms ORCA SAYS: 'Frequency 440.00 spin button.')`
   - `pass1 and pass2 spinbox-special 'Tab away from Timeout again (text flips 0 -> Auto)': ORCA SAYS: 'Frequency 440.00 spin button.' / pass Orca does not say 'unselected'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/spin\_box.rs:1357-1362 (commit on blur) and 1364-1372 (focus leaves the special text in place, so there is nothing for the blur to flip)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/spin\_box.rs:1357-1362 (commit on blur) and 1364-1372 (focus leaves the special text in place, so there is nothing for the blur to flip)
 - **Evidence (`261a218f`):**
   - `report.txt (leave-timeout-20260925-130924), act 'Tab away from Timeout (1)': +160.5 ms object:text-changed:delete [spin button] 'Timeout' text='0' / +161.0 ms object:text-changed:insert [spin button] 'Timeout' text='Auto' / +163.8 ms object:text-selection-changed [spin button] 'Timeout' / +166.7 ms object:state-changed:focused 1 [spin button] 'Frequency' / +402.7 ms ORCA SAYS (CUT): 'Text unselected.' / +997.3 ms ORCA SAYS: 'Frequency 440.00 spin button.'`
   - `observed  Orca's 'Text unselected.' was cut by a stop 594 ms in (estimated)`
   - `orca-debug.out: 13:09:44.656846 - SPEECH OUTPUT: 'Text unselected.' ... then 13:09:45.251212 - NULL SPEECH: stop / 13:09:45.251429 - SPEECH OUTPUT: 'Frequency 440.00 spin button.'`
   - `the same in acts (2) and (3): 13:09:57.741340 and 13:10:10.964351 - SPEECH OUTPUT: 'Text unselected.', each followed by NULL SPEECH: stop`
-  - `source: crates/teksilo-widgets/src/spin_box.rs:1373-1376 (on_blur_fn -> commit -> set_committed -> show special text); accesskit_atspi_common-0.20.0/src/adapter.rs:216-229; orca script_utilities.py:4001-4003`
+  - `source: crates/teksilo-widgets-fields/src/spin_box.rs:1373-1376 (on_blur_fn -> commit -> set_committed -> show special text); accesskit_atspi_common-0.20.0/src/adapter.rs:216-229; orca script_utilities.py:4001-4003`
   - `spinbox-leave-timeout-20260925-132539-2978613, act 'Tab away from Timeout (1)': +12.9 ms object:text-selection-changed [spin button] 'Timeout' / +13.1 ms object:state-changed:focused 1 [spin button] 'Frequency' / +44.1 ms ORCA SAYS (CUT): 'Text unselected.' / +115.3 ms ORCA SAYS: 'Frequency 440.00 spin button.'; orca-debug.out 13:25:55.320240 - NULL SPEECH: speak 'Text unselected.' interrupt=True / 13:25:55.391307 - NULL SPEECH: stop / 13:25:55.391389 - SPEECH OUTPUT: 'Frequency 440.00 spin button.'`
   - `cut offsets across the 9 deliberate Tab-aways: 71, 60, 85, 98, 86, 64, 81, 49, 86 ms; the Shift+Tab-aways all at 0 ms`
   - `spinbox-special-20260925-132842-2978613, act 'Tab away from Timeout (text already Auto)': only +14.7 ms object:state-changed:focused 1 [spin button] 'Frequency' / ORCA SAYS 'Frequency 440.00 spin button.' / pass Orca does not say 'unselected'`
@@ -234,11 +234,11 @@ A spin box's unit (pt, dB, %, s, Hz) never reaches a reader
   - `pass1 spinbox-steps 'focus Font size (AT-SPI grab_focus)': +175.5 ms ORCA SAYS: 'Font size 12 spin button.' / FAIL Orca says 'pt'`
   - `pass2 spinbox-steps same act: +751.6 ms ORCA SAYS: 'Font size 12 spin button.' / FAIL Orca says 'pt'`
   - `pass1 and pass2 spinbox-tree: FAIL every spin button with a suffix exposes its unit / 'Font size' (unit 'pt'): description=None text='12' Value.text=None attributes=None / 'Gain' (unit 'dB'): description=None text='0.0' ... / 'Opacity' (unit '%'): description=None text='50' ...`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/spin\_box.rs:1392-1397 (the comment recording the gap) and 1398-1421 (access\_customize sets name, value, range and actions only)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/spin\_box.rs:1392-1397 (the comment recording the gap) and 1398-1421 (access\_customize sets name, value, range and actions only)
 - **Evidence (`261a218f`):**
   - `report.txt (steps-20260925-131130), act 'focus Font size': +125.6 ms ORCA SAYS: 'Font size 12 spin button.' / FAIL  Orca says 'pt'`
   - `spinbox-tree report: FAIL  every spin button with a suffix exposes its unit / 'Font size' (unit 'pt'): description=None text='12' Value.text=None ... / 'Timeout' (unit 's'): description=None text='Auto' Value.text=None ... / 'Frequency' (unit 'Hz'): description=None text='440.00' Value.text=None`
-  - `source: crates/teksilo-widgets/src/spin_box.rs:1422-1429 ('The unit reaches a reader once the field emits it as text'); 1430-1453 (access_customize sets name/value/range only)`
+  - `source: crates/teksilo-widgets-fields/src/spin_box.rs:1422-1429 ('The unit reaches a reader once the field emits it as text'); 1430-1453 (access_customize sets name/value/range only)`
   - `spinbox-steps-20260925-133656-3367096, act 'focus Font size': +103.0 ms ORCA SAYS: 'Font size 12 spin button.' / FAIL Orca says 'pt'`
   - `spinbox-tree-20260925-133636-3367096: FAIL every spin button with a suffix exposes its unit / 'Timeout' (unit 's'): description=None text='Auto' Value.text=None attributes=None / 'Frequency' (unit 'Hz'): description=None text='440.00' ...`
 - **Reproduced:** 2 of 2 steps runs and 2 of 2 tree runs. The behaviour is deterministic.
@@ -263,11 +263,11 @@ Invalid input is reverted silently: the reader is never told the entry was refus
   - `pass1 spinbox-typing 'Gain: select all, type abc then Enter': +385.1 ms ORCA SAYS: 'return' / +401.5 ms object:text-changed:delete [spin button] 'Gain' text='abc' / +401.8 ms object:text-changed:insert [spin button] 'Gain' text='0.0' / FAIL the reader is told the entry was refused (invalid state, a message, or at least the value it went back to)`
   - `pass2 spinbox-typing same act: +703.7 ms ORCA SAYS: 'return' / +748.1 ms object:text-changed:delete [spin button] 'Gain' text='ab' / +748.5 ms object:text-changed:insert [spin button] 'Gain' text='0.0' / FAIL (Orca said: 'c', 'Text unselected.', 'return')`
   - `pass1 and pass2 verify-spinbox-silent-clamp 'Gain: select all, type abc, Enter (reverts to 0.0)': FAIL Orca says '0.0' / Orca unheard: '0.0'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/spin\_box.rs:1075-1092 (commit\_text: on a failed parse set\_committed(value\_signal.get())) and 1025-1050 (set\_committed raises no value change when the value is unchanged)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/spin\_box.rs:1075-1092 (commit\_text: on a failed parse set\_committed(value\_signal.get())) and 1025-1050 (set\_committed raises no value change when the value is unchanged)
 - **Evidence (`261a218f`):**
   - `report.txt (typing-20260925-131130), act 'Gain: select all, type abc then Enter': +340.7 ms object:text-changed:delete [spin button] 'Gain' text='abc' / +341.0 ms object:text-changed:insert [spin button] 'Gain' text='0.0' / FAIL  the reader is told the entry was refused (invalid state, a message, or at least the value it went back to) / Orca said: 'Text unselected.'`
   - `orca-debug.out: 13:12:04.308030 - SPEECH OUTPUT: 'Text unselected.' (the only speech in the act)`
-  - `source: crates/teksilo-widgets/src/spin_box.rs:1068-1085 (commit_text: on a failed parse set_committed(value_signal.get()), no feedback); 1017-1044 (set_committed notifies only when the value changes)`
+  - `source: crates/teksilo-widgets-fields/src/spin_box.rs:1068-1085 (commit_text: on a failed parse set_committed(value_signal.get()), no feedback); 1017-1044 (set_committed notifies only when the value changes)`
   - `spinbox-typing-20260925-133305-3367096, act 'Gain: select all, type abc then Enter': +338.9 ms object:text-changed:delete [spin button] 'Gain' text='abc' / +339.2 ms object:text-changed:insert text='0.0' / FAIL the reader is told the entry was refused / only speech +264.1 ms 'Text unselected.' (same in spinbox-typing-20260925-133404-3367096)`
   - `verify-spinbox-silent-clamp-20260925-133358-3366731, act 'at 96: select all, type 200, Enter': +335.7 ms object:text-changed:delete [spin button] 'Font size' text='200' / +336.3 ms insert text='96' / FAIL Orca says something: 'Orca said nothing in the act'`
   - `same run, act 'at 4: select all, type 1, Enter': +265.2 ms delete text='1' / +265.5 ms insert text='4' / 'Orca said nothing in the act'`
@@ -324,11 +324,11 @@ Each SpinBox's decorative divider is published as an unnamed separator (splitter
   - `pass1 spinbox-tree 'the tree after launch': FAIL the tree holds no [separator] / [separator] '' extents=[345, 161, 1, 24] index_in_parent=4 / [separator] '' extents=[385, 203, 1, 24] index_in_parent=8 / [separator] '' extents=[385, 245, 1, 24] index_in_parent=12`
   - `pass2 spinbox-tree: the same separators with the same extents`
   - `pass1 spinbox-scroll-back: object:children-changed:add [panel] '' -> [separator] '' after each spin button scrolled into view`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/divider.rs:137-139 (Role::Splitter); crates/teksilo-widgets/src/styles/recipe\_spin\_box\_style.rs:76
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/primitives/divider.rs:137-139 (Role::Splitter); crates/teksilo-widgets-fields/src/styles/recipe\_spin\_box\_style.rs:76
 - **Evidence (`261a218f`):**
   - `spinbox-tree report: FAIL  the tree holds no [separator] / [separator] '' extents=[345, 161, 1, 24] index_in_parent=4 / [separator] '' extents=[385, 203, 1, 24] index_in_parent=8 / ... (7 in all)`
   - `tree-launch.txt: [spin button] 'Font size' ... / [separator] '' / [label] '12 pt'`
-  - `source: crates/teksilo-widgets/src/styles/recipe_spin_box_style.rs:76 (Divider::vertical()); crates/teksilo-widgets/src/primitives/divider.rs:137-139 (Role::Splitter)`
+  - `source: crates/teksilo-widgets-fields/src/styles/recipe_spin_box_style.rs:76 (Divider::vertical()); crates/teksilo-widgets-base/src/primitives/divider.rs:137-139 (Role::Splitter)`
   - `spinbox-tree-20260925-133636-3367096: FAIL the tree holds no [separator] / [separator] '' extents=[345, 161, 1, 24] index_in_parent=4 ... [separator] '' extents=[337, 484, 1, 24] index_in_parent=32 (7 in all)`
 - **Reproduced:** 3 of 3 tree snapshots (tree, spinbox-tree x2). The behaviour is deterministic.
 - **Verification:** confirmed. Reproduced: 1 of 1 tree rerun (the same 7 unnamed separators with the same extents as the sweep's), and the separators appear in every scroll's children-changed events. Deterministic.
@@ -351,10 +351,10 @@ The published step disagrees with the adaptive step a key press takes
 - **Evidence (`c198e4d1`):**
   - `pass1 spinbox-adaptive 'Frequency: Up (adaptive step)': +100.1 ms ORCA SAYS: '540.00' / FAIL [spin button] 'Frequency' value={'current': 540.0, 'minimum': 0.1, 'maximum': 20000.0, 'increment': 1.0, 'text': None}; one Up moved it by 100`
   - `pass2 spinbox-adaptive same act: +246.8 ms ORCA SAYS: '540.00' / the same FAIL, increment 1.0`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/spin\_box.rs:1410 (set\_numeric\_value\_step(single\_step)); resolve\_effective\_step 2022-2041
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/spin\_box.rs:1410 (set\_numeric\_value\_step(single\_step)); resolve\_effective\_step 2022-2041
 - **Evidence (`261a218f`):**
   - `report.txt (adaptive-20260925-131838), act 'Frequency: Up (adaptive step)': +47.7 ms ORCA SAYS: '540.00' / FAIL  the Value interface's minimum increment is the step a press just took / [spin button] 'Frequency' value={'current': 540.0, 'minimum': 0.1, 'maximum': 20000.0, 'increment': 1.0, 'text': None} ...; one Up moved it by 100`
-  - `source: crates/teksilo-widgets/src/spin_box.rs:1442 (set_numeric_value_step(single_step)); 2038-2057 (resolve_effective_step)`
+  - `source: crates/teksilo-widgets-fields/src/spin_box.rs:1442 (set_numeric_value_step(single_step)); 2038-2057 (resolve_effective_step)`
   - `spinbox-adaptive-20260925-133434-3240601, act 'Frequency: Up (adaptive step)': ORCA SAYS '540.00' (13:34:46.249222) / FAIL value={'current': 540.0, 'minimum': 0.1, 'maximum': 20000.0, 'increment': 1.0, 'text': None}; one Up moved it by 100`
 - **Reproduced:** 1 of 1 run. The behaviour is deterministic, with no timing involved.
 - **Verification:** confirmed. Reproduced: 1 of 1 adaptive rerun (plus the sweep's 1 of 1). Deterministic, with no timing involved.
@@ -407,12 +407,12 @@ A value clamped as focus leaves is cut at once: type 500 and Tab, and the reader
   - `pass2 orca-debug.out: 17:19:41.006730 - NULL SPEECH: speak '96' interrupt=True / 17:19:41.220709 - NULL SPEECH: stop (acts 2 and 3: stops 104 and 112 ms in)`
   - `judge run verify-spinbox-blur-clamp-20260927-175541: 17:55:52.077866 - NULL SPEECH: speak '96' interrupt=True / 17:55:52.127466 - NULL SPEECH: stop / 17:55:52.127563 - SPEECH OUTPUT: 'Gain 0.0 spin button.' (acts 2 and 3: stops 68 and 20 ms in)`
   - `pass1 verify-spinbox-blur-clamp (Orca lagging under load): +1356.1 ms ORCA SAYS: '96' / +2403.6 ms ORCA SAYS: 'Gain 0.0 spin button.'; the stop came 1.0 to 4.6 s after '96' because Orca was slow to build the focus speech`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/spin\_box.rs:1357-1362 (commit on blur) and 1025-1050 (set\_committed changes the value inside the blur, which lands in the focus update)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-fields/src/spin\_box.rs:1357-1362 (commit on blur) and 1025-1050 (set\_committed changes the value inside the blur, which lands in the focus update)
 - **Evidence (`261a218f`):**
   - `verify-spinbox-blur-clamp-20260925-133445-3487452, act 'select all, type 500, Tab away (clamps to 96 on blur) (1)': +340.0 ms object:property-change:accessible-value [spin button] 'Font size' / +340.1 ms object:state-changed:focused 1 [spin button] 'Gain' / +458.6 ms ORCA SAYS (CUT): '96' / +508.5 ms ORCA SAYS: 'Gain 0.0 spin button.' / FAIL Orca says '96'`
   - `orca-debug.out: 13:34:57.780758 - NULL SPEECH: speak '96' interrupt=True / 13:34:57.830496 - NULL SPEECH: stop / 13:34:57.830555 - SPEECH OUTPUT: 'Gain 0.0 spin button.' (also 13:35:07.071871 speak '96' / 13:35:07.217266 stop)`
   - `cut offsets over the 9 acts: 0, 145, 72 / 0, 153, 109 / 0, 66, 152 ms`
-  - `source: crates/teksilo-widgets/src/spin_box.rs:1372-1376 (on_blur_fn -> commit) and 1017-1044 (set_committed sets the value inside the blur, which lands in the focus update)`
+  - `source: crates/teksilo-widgets-fields/src/spin_box.rs:1372-1376 (on_blur_fn -> commit) and 1017-1044 (set_committed sets the value inside the blur, which lands in the focus update)`
 - **Reproduced:** 9 of 9 acts in 3 runs (3 per run).
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** When a blur commit changes what the user typed (clamp or revert), say the kept value through ctx.announce in a later update than the focus change (for example 'Font size 96'). An announcement in the same update would be cut the same way. The K2 announcer fix makes that path reliable. Enter's clamp is already heard, because focus does not move.

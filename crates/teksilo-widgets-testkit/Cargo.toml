@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+[package]
+name = "teksilo-widgets-testkit"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Test support for the Teksilo widget crates: an assistive-technology listener, touch and double-click drivers, a focusable stand-in leaf. No stability promise."
+documentation = "https://docs.rs/teksilo-widgets-testkit"
+readme = "README.md"
+keywords = ["gui", "widgets", "testing", "accessibility"]
+categories = ["development-tools::testing"]
+# Published so that the packaged widget crates keep their unit tests: they
+# name it in `[dev-dependencies]` with a version, which a published manifest
+# keeps. It is test support with no stability promise (README.md), so
+# `tools/semver-check.sh` leaves it out, on this key.
+
+[package.metadata.teksilo]
+semver-check = false
+
+[dependencies]
+teksilo-core = { workspace = true }
+teksilo-canvas = { workspace = true }
+teksilo-tokens = { workspace = true }
+teksilo-i18n = { workspace = true }
+accesskit_consumer = { workspace = true }
+# `locale_parity` parses every shipped `.ftl` with the real Fluent grammar.
+fluent-syntax = { workspace = true }

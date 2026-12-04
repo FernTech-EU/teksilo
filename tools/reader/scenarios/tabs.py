@@ -7,7 +7,7 @@ reader user meets them.
 
 Where each piece of accessibility is made:
 
-* `TabBar` (`crates/teksilo-widgets/src/tab_widget/bar.rs`, `accessibility`)
+* `TabBar` (`crates/teksilo-widgets-containers/src/tab_widget/bar.rs`, `accessibility`)
   is the `Role::TabList`, orientation and `size_of_set` on the container. The
   non-pinned headers sit inside a `ScrollArea` (`Role::ScrollView`, an AT-SPI
   `panel`); the bar's leading and trailing slots are its children too.

@@ -175,7 +175,7 @@ fn form_fixture() -> (WidgetTree, WidgetId, teksilo_core::signal::Signal<f32>) {
 /// A `Slider` in a scrolling form is a continuous manipulator inside a pan
 /// claimant, and the finger belongs to the slider. Nothing is declared here to
 /// make that true: `Slider` already declares `touch_action(NONE)` and takes the
-/// press's capture (`teksilo-widgets/src/slider.rs`), and this is the test that
+/// press's capture (`teksilo-widgets-controls/src/slider.rs`), and this is the test that
 /// the *composition* holds — a second declaration at the call site would be one
 /// mechanism tested and one hoped for.
 #[test]

@@ -48,7 +48,8 @@ forwarded to `set_url` so screen readers can announce the destination.
 Exposes `Action::Click` and `Action::Focus`.
 
 ```rust
-# use teksilo_widgets::Link;
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::link::Link;
 # use teksilo_i18n::lit;
 let _w = Link::new(lit!("Open documentation"))
     .url("https://example.com/docs");

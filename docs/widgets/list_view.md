@@ -125,8 +125,9 @@ the next layout pass, after row measurement and scroll anchoring, so they
 may follow a model change in the same turn, or be called before mount:
 
 ```rust
-# use teksilo_widgets::ListView;
-# use teksilo_widgets::primitives::TextWidget;
+# extern crate teksilo_widgets_collections as teksilo_widgets;
+# use teksilo_widgets::list_view::ListView;
+# use teksilo_widgets_base::primitives::TextWidget;
 # use teksilo_data::ListModel;
 # use teksilo_i18n::lit;
 # let model: ListModel<String> = ListModel::from_vec(vec!["Alpha".into()]);
@@ -226,8 +227,9 @@ row. The chord table and its rationale are in
 [docs/data-view-keyboard.md](https://github.com/ferntech-eu/teksilo/blob/main/docs/data-view-keyboard.md).
 
 ```rust
-# use teksilo_widgets::ListView;
-# use teksilo_widgets::primitives::TextWidget;
+# extern crate teksilo_widgets_collections as teksilo_widgets;
+# use teksilo_widgets::list_view::ListView;
+# use teksilo_widgets_base::primitives::TextWidget;
 # use teksilo_data::{ListModel, SelectionMode, SelectionModel};
 # use teksilo_i18n::lit;
 # struct Item { name: String }
@@ -447,8 +449,9 @@ model as it is when called; for a model that changes, derive the counts
 on demand instead:
 
 ```rust
-# use teksilo_widgets::{ListView, SectionProvider};
-# use teksilo_widgets::primitives::TextWidget;
+# extern crate teksilo_widgets_collections as teksilo_widgets;
+# use teksilo_widgets::{grid_view::SectionProvider, list_view::ListView};
+# use teksilo_widgets_base::primitives::TextWidget;
 # use teksilo_data::ListModel;
 # use teksilo_i18n::lit;
 struct Song { artist: String, title: String }
@@ -899,8 +902,9 @@ cursor alone, and a selection written from outside leaves the cursor where
 it was.
 
 ```rust
-# use teksilo_widgets::ListView;
-# use teksilo_widgets::primitives::TextWidget;
+# extern crate teksilo_widgets_collections as teksilo_widgets;
+# use teksilo_widgets::list_view::ListView;
+# use teksilo_widgets_base::primitives::TextWidget;
 # use teksilo_data::ListModel;
 # use teksilo_i18n::lit;
 # let model: ListModel<String> = ListModel::from_vec(vec!["Alpha".into()]);

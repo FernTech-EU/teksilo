@@ -175,7 +175,7 @@ A few surfaces don't follow the scale automatically, by design:
 
 - Persisted key: `teksilo_settings::TEXT_SCALE_KEY`
   (`"accessibility.text_scale"`, default `1.0`).
-- Widget: [`TextScaleControl`](../crates/teksilo-widgets/src/text_scale_control.rs).
+- Widget: [`TextScaleControl`](../crates/teksilo-widgets-fields/src/text_scale_control.rs).
 - Core: `WidgetTree::{set_user_text_scale, effective_text_scale, text_scale_signal}`
   ([widget_tree.rs](../crates/teksilo-core/src/widget_tree.rs)); `text_scale` on
   [`LayoutContext`](../crates/teksilo-core/src/widget/layout_context.rs) /

@@ -585,7 +585,8 @@ selection.
 can declare its segments as constants:
 
 ```
-# use teksilo_widgets::SegmentId;
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::segmented_control::SegmentId;
 const SYNOPSIS: SegmentId = SegmentId::from_u64(1);
 const CHAPTER: SegmentId = SegmentId::from_u64(2);
 ```

@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+[package]
+name = "teksilo-widgets-pickers"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "The value pickers of Teksilo's widgets: Calendar, DateEdit, TimeEdit, DateTimeEdit, DateRangeEdit, ColorPicker, ColorEdit, HexColorInput. Use it through teksilo-widgets."
+documentation = "https://docs.rs/teksilo-widgets-pickers"
+readme = "README.md"
+keywords = ["gui", "widgets", "calendar", "date-picker", "color-picker"]
+categories = ["gui"]
+
+[features]
+# Preview catalog impls: the `WidgetCatalog` implementations of this crate's
+# widgets, registered with `inventory` so the `teksilo-preview-ui` previewer
+# finds them at link time. Off by default; `teksilo-widgets/preview` turns it
+# on.
+preview = ["dep:teksilo-preview", "teksilo-widgets-base/preview"]
+
+[dependencies]
+# The base layer: primitives, tooltips, the modal surface and the interaction
+# helpers the pickers are built from.
+teksilo-widgets-base = { workspace = true }
+# The text field engine the date, time and colour fields are built on, and its
+# recipe.
+teksilo-widgets-text = { workspace = true }
+# The buttons the pickers embed: the calendar's and its dialog's buttons, the
+# calendar buttons of the date edits, the colour edit's popover button.
+teksilo-widgets-controls = { workspace = true }
+# The text-entry controls the pickers embed: `TextInput` (the date, time and
+# hex fields) and `SpinBox` (the colour picker's channels).
+teksilo-widgets-fields = { workspace = true }
+teksilo-core = { workspace = true }
+teksilo-tokens = { workspace = true }
+teksilo-canvas = { workspace = true }
+teksilo-i18n = { workspace = true }
+teksilo-preview = { workspace = true, optional = true }
+# Date/time backing for Calendar / DateEdit / TimeEdit / DateTimeEdit /
+# DateRangeEdit. The widgets re-export the relevant types through
+# `common::datetime`, so the rest of the code never names `jiff` directly.
+jiff = { workspace = true }
+# `HexColorInput`'s parse error.
+thiserror = { workspace = true }
+
+[dev-dependencies]
+# The helpers the unit tests share. Versioned, so the packaged crate keeps the
+# edge and its unit tests still build from crates.io.
+teksilo-widgets-testkit = { workspace = true }
+accesskit_consumer = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true

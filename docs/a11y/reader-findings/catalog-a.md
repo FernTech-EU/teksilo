@@ -112,7 +112,7 @@ Checkbox, Toggle, RadioButton and Slider changes reach AT only with the next unr
   - `pass1 catalog-a-slider-keys 'Right on Volume (2)': +24.8 ms object:property-change:accessible-value [slider] 'Volume'; +31.2 ms ORCA SAYS: '52'`
   - `pass2 catalog-a-slider-keys 'Up on the vertical slider': +36.0 ms object:property-change:accessible-value [slider] 'Vertical slider'; +51.5 ms ORCA SAYS: '0.31'`
   - `pass1 verify-catalog-a-at-click 'AT-SPI click on the two-state check box': +45.5 ms object:state-changed:checked 1 [check box] 'Two-state checkbox'; +53.8 ms ORCA SAYS: 'checked'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/checkbox.rs:390-396, toggle.rs:247, radio\_button.rs:239, slider.rs:355 (each binds its state at BindingLevel::AccessibilityOnly); crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:30-173 (sync\_accessibility, cached update at 85-125)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/checkbox.rs:390-396, toggle.rs:247, radio\_button.rs:239, slider.rs:355 (each binds its state at BindingLevel::AccessibilityOnly); crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:30-173 (sync\_accessibility, cached update at 85-125)
 - **Evidence (`261a218f`):**
   - `toggles 13:18:27 run: act 'Space on the two-state check box' 13:18:37.142399..13:18:40.329627, no events`
   - `13:18:40.655056 harness:grab-focus [check box] 'Tristate checkbox' / 13:18:40.670169 object:state-changed:checked 1 [check box] 'Two-state checkbox' / 13:18:40.670430 object:state-changed:focused 1 [check box] 'Tristate checkbox'`
@@ -185,14 +185,14 @@ The Theme switcher's composite tooltip reaches the reader as the single word 'To
   - `pass2 catalog-a-theme-tooltip 'rest on Theme 3 s (the tooltip turns sticky)': +678.8 ms object:property-change:accessible-role [dialog] 'Tooltip'; FAIL Orca says 'About switching theme at runtime'`
   - `pass1 catalog-a-tooltip-bounce 'Tab: into the sticky tooltip': +109.1 ms ORCA SAYS: "Tooltip dialog About switching theme at runtime Colours retint instantly ..."`
   - `both passes, Tab walks of palette, layout, visuals, containers, chrome, buttons, styling, inputs: 'Theme combo box.' 'Tooltip.' on every arrival (16 of 16)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tooltip/composite.rs:431-438 (unchanged); crates/teksilo-core/src/widget\_tree/accessibility\_description\_impl.rs:380-387 (own\_text) and 401-422 (relation\_text: a target's own name still wins, so the body is never walked)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/tooltip/composite.rs:431-438 (unchanged); crates/teksilo-core/src/widget\_tree/accessibility\_description\_impl.rs:380-387 (own\_text) and 401-422 (relation\_text: a target's own name still wins, so the body is never walked)
 - **Evidence (`261a218f`):**
   - `theme-tooltip 13:16:27 'Tab onto Theme': +20.5 ms object:state-changed:focused 1 [combo box] 'Theme'; +60.7 ms ORCA SAYS: 'Theme combo box.' / 'Tooltip.'`
   - `FAIL [combo box] 'Theme''s description holds 'About switching theme at runtime', [combo box] 'Theme' description='Tooltip'`
   - `'rest on Theme 3 s': +773.9 ms object:property-change:accessible-role [dialog] 'Tooltip'; FAIL Orca says 'About switching theme at runtime' (unheard)`
   - `tree after dwell: [dialog] 'Tooltip' {focusable} > [label] 'About switching theme at runtime' …`
   - `tooltip-bounce 13:12:29 round 2: Tab after a ~3 s dwell: +19.2 ms object:state-changed:focused 1 [dialog] 'Tooltip'; ORCA SAYS: "Tooltip dialog About switching theme at runtime Colours retint instantly …"`
-  - `source: crates/teksilo-widgets/src/tooltip/composite.rs:421-438 (name falls back to tr_widget!(a11y_tooltip_name()) = 'Tooltip', locales/en-US.ftl:32); crates/teksilo-core/src/widget_tree/accessibility_description_impl.rs relation_text (~389-410): a target's own name wins, so the body's labels are never walked`
+  - `source: crates/teksilo-widgets-base/src/tooltip/composite.rs:421-438 (name falls back to tr_widget!(a11y_tooltip_name()) = 'Tooltip', locales/en-US.ftl:32); crates/teksilo-core/src/widget_tree/accessibility_description_impl.rs relation_text (~389-410): a target's own name wins, so the body's labels are never walked`
   - `theme-tooltip 13:42:42: 13:42:54.996537 focused 1 [combo box] 'Theme'; ORCA 13:42:55.045211 'Theme combo box.' 13:42:55.045232 'Tooltip.'; FAIL [combo box] 'Theme' description='Tooltip'; 13:42:57.710521 object:property-change:accessible-role [dialog] 'Tooltip', nothing spoken`
 - **Reproduced:** theme-tooltip 2 of 2 runs; the 'Tooltip.' description on all 16 census walks that reached Theme
 - **Verification:** confirmed. Reproduced: theme-tooltip 2 of 2; 'Tooltip.' as the Theme combo's description on 8 of 8 census walks and every tooltip-bounce arrival
@@ -216,7 +216,7 @@ Disabled buttons read as enabled on Linux
   - `pass1 catalog-a-disabled 'the disabled buttons in the tree': pass [push button] 'Default' #1 has no ['sensitive', 'enabled']; pass [push button] 'Regular' #1 has no ['sensitive', 'enabled']; pass [push button] 'Flat' #1 has no ['sensitive', 'enabled']; pass [push button] 'Default' #0 has ['sensitive', 'enabled']`
   - `pass1 catalog-a-disabled run.json: disabled 'Default' states ['focusable', 'showing', 'visible'], actions [{'name': 'click'}]`
   - `pass2 catalog-a-disabled 'the disabled buttons in the tree': the same four checks pass`
-- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0 node.rs:376-382 (Enabled and Sensitive now only for a node that is not disabled); crates/teksilo-widgets/src/button.rs:1301-1302 (unchanged: Click and Focus still advertised on a disabled Button)
+- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0 node.rs:376-382 (Enabled and Sensitive now only for a node that is not disabled); crates/teksilo-widgets-controls/src/button.rs:1301-1302 (unchanged: Click and Focus still advertised on a disabled Button)
 - **Evidence (`261a218f`):**
   - `disabled 13:28:15: FAIL [push button] 'Default' #1 has no ['sensitive', 'enabled'], [push button] 'Default' #1 states=['enabled', 'focusable', 'sensitive', 'showing', 'visible']`
   - `same for 'Regular' #1 and 'Flat' #1; pass [push button] 'Default' #0 (enabled) has identical states`
@@ -278,7 +278,7 @@ A ComboBox's current value is invisible on Linux (Theme switcher, fruit combo)
   - `pass1 catalog-a-combo run.json after Enter: combo box name '', interfaces ['Accessible', 'Action', 'Component', 'Selection'], child_count 0, selected_children 0`
   - `pass2 catalog-a-combo 'Enter: choose it': +120.5 ms ORCA SAYS: 'Teksilo — Widget Catalog'; ORCA SAYS: 'combo box.'; FAIL Orca says 'Banana'`
   - `both passes, 16 of 16 Tab walks: ORCA SAYS: 'Theme combo box.' then 'Tooltip.', no value`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box.rs:1327-1353 (value set at 1338-1344); accesskit\_atspi\_common-0.21.0 node.rs:38-44 (the value becomes the name only when the label comes from the value), node.rs:504-512 (no Text without runs, no Value without a numeric value)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box.rs:1327-1353 (value set at 1338-1344); accesskit\_atspi\_common-0.21.0 node.rs:38-44 (the value becomes the name only when the label comes from the value), node.rs:504-512 (no Text without runs, no Value without a numeric value)
 - **Evidence (`261a218f`):**
   - `combo 13:11:21, tree after 'Enter: choose it': {'name': '', 'role': 'combo box', 'states': ['enabled', 'focusable', 'focused', 'sensitive', 'showing', 'visible'], 'interfaces': ['Accessible', 'Action', 'Component', 'Selection'], ... 'selected_children': 0, ... 'child_count': 0}`
   - `'Enter: choose it': 13:11:51.840714 object:children-changed:remove -1 [combo box] '' -> [unknown] ''; FAIL Orca says 'Banana' (unheard)`
@@ -307,7 +307,7 @@ The Inputs page's fruit ComboBox has no name
   - `pass1 catalog-a-combo 'Tab onto the fruit combo box': +62.0 ms object:state-changed:focused 1 [combo box] ''; +274.8 ms ORCA SAYS: 'combo box.'; FAIL the tree holds [combo box] 'fruit'`
   - `pass2 catalog-a-combo 'Tab onto the fruit combo box': +102.8 ms ORCA SAYS: 'combo box.'; FAIL the tree holds [combo box] 'fruit'`
   - `pass1 verify-catalog-a-combo-reopen '(scene) Tab onto the fruit combo box': +163.3 ms ORCA SAYS: 'combo box.'`
-- **Where (`c198e4d1`):** examples/widget\_catalog/src/tabs/inputs.rs:265-274 (unchanged, no .label()); crates/teksilo-widgets/src/combo\_box.rs:1331-1333 (the node is named only from label)
+- **Where (`c198e4d1`):** examples/widget\_catalog/src/tabs/inputs.rs:265-274 (unchanged, no .label()); crates/teksilo-widgets-collections/src/combo\_box.rs:1331-1333 (the node is named only from label)
 - **Evidence (`261a218f`):**
   - `combo 13:29:46: +36.1 ms object:state-changed:focused 1 [combo box] ''; +142.2 ms ORCA SAYS: 'combo box.'; FAIL the tree holds [combo box] 'fruit'`
   - `inputs census 13:03:59 Tab 19: '+29.8 ms object:state-changed:focused 1 [combo box] ''' '+102.4 ms ORCA SAYS: 'combo box.''`
@@ -336,7 +336,7 @@ Opening a ComboBox says nothing, and the first Down skips the item a reader neve
   - `pass1 catalog-a-combo 'Down in the open list': +36.1 ms object:state-changed:focused 1 [list item] 'Banana'; +158.2 ms ORCA SAYS: 'Banana.'`
   - `pass2 catalog-a-combo 'Space: open the combo box': +84.9 ms ORCA SAYS: 'List with 3 items'; ORCA SAYS: 'Apple.'`
   - `pass1 catalog-a-combo tree-Space--open-the-combo-box.txt:73-75: [combo box] '' {focusable} rel=['controller-for'] > [list box] '' {vertical} > [list item] 'Apple' {focused,selectable,selected}`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box.rs:984-1000 (the key cursor starts before the first item, so Down from an empty combo box reaches Apple) and 1361-1375 (controls names the list box; the highlighted option is the active descendant)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box.rs:984-1000 (the key cursor starts before the first item, so Down from an empty combo box reaches Apple) and 1361-1375 (controls names the list box; the highlighted option is the active descendant)
 - **Evidence (`261a218f`):**
   - `combo 13:11:21 'Space: open the combo box': 13:11:43.842088 object:children-changed:add 0 [combo box] '' -> [unknown] ''; FAIL Orca says 'Apple'`
   - `'Down in the open list': +28.8 ms object:state-changed:selected 1 [list item] 'Banana'; +29.1 ms object:selection-changed [list box] ''; +93.5 ms ORCA SAYS: 'List with 3 items'; 'Banana.'`
@@ -365,13 +365,13 @@ The selected SegmentedControl segment is announced 'not selected'
   - `pass1 catalog-a-segments 'Right: select the second segment': +40.2 ms object:state-changed:checked 1 [radio button] 'Second'; +187.0 ms ORCA SAYS: 'selected radio button'`
   - `pass2 catalog-a-segments 'Right: select the second segment': +26.2 ms object:state-changed:checked 1 [radio button] 'Second'; +118.3 ms ORCA SAYS: 'Second.'; ORCA SAYS: 'selected radio button'`
   - `pass1 fix-segmented-catalog 'Tab to the overflow segmented control': +291.3 ms ORCA SAYS: 'Overview.'; ORCA SAYS: 'selected radio button'; pass [radio button] 'Overview' is checked`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/segmented\_control/cell.rs:284-294 (Role::RadioButton with set\_toggled, no set\_selected)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/segmented\_control/cell.rs:284-294 (Role::RadioButton with set\_toggled, no set\_selected)
 - **Evidence (`261a218f`):**
   - `segments 13:28:34 'Tab into the segmented control': ORCA SAYS 'Example choice panel.' 'Example choice.' 'First.' 'not selected radio button'`
   - `FAIL [radio button] 'First' #0 has ['checked'], states=['enabled', 'focused', 'selectable', 'selected', 'sensitive', 'showing', 'visible']`
   - `segments 13:08:50: ORCA 13:09:03.034256 SPEECH OUTPUT: 'not selected radio button'`
   - `'Right: select the second segment': +25.1 ms object:state-changed:selected 1 [radio button] 'Second'; ORCA SAYS: 'Second.' 'not selected radio button'`
-  - `source: crates/teksilo-widgets/src/segmented_control/cell.rs:284-287 (Role::RadioButton + set_selected); accesskit_atspi_common node.rs:336-337 and 366-372 (Checkable and Checked come from toggled only)`
+  - `source: crates/teksilo-widgets-controls/src/segmented_control/cell.rs:284-287 (Role::RadioButton + set_selected); accesskit_atspi_common node.rs:336-337 and 366-372 (Checkable and Checked come from toggled only)`
   - `segments 13:38:24 'Tab into the segmented control': ORCA 'Example choice panel.' 'Example choice.' 'First.' 'not selected radio button'; FAIL [radio button] 'First' #0 states=['enabled', 'focused', 'selectable', 'selected', ...]`
 - **Reproduced:** segments 2 of 2, inputs census 2 of 2 (deterministic)
 - **Verification:** corrected by the verifier. Reproduced: segments 2 of 2; inputs census 1 of 1; scroll-reveal and scroll-back ('Overview ... not selected radio button') every run Reproduced on Linux. Orca's \_generateRadioState reads CHECKED (generator.py:661-676), and AT-SPI CHECKED comes only from toggled (node.rs:336-337, 366-372). The platform claim 'Windows probably right' is wrong. accesskit\_windows node.rs:648-656 exposes SelectionItem for Role::RadioButton only when toggled is Some, and node.rs:669-675 takes IsSelected from toggled == True. Toggle needs toggled too (576-578). accesskit\_macos node.rs:344-352 gives a Bool value only from toggled (or Role::Tab). A segment that sets only set\_selected (segmented\_control/cell.rs:284-287) therefore has no checked or selected state on any of the three platforms (from source).
@@ -395,13 +395,13 @@ Opening a PopoverButton puts focus on a nameless, role-less node and the reader 
   - `pass1 catalog-a-popover 'Space on Open popover': +54.1 ms object:children-changed:add [panel] '' -> [dialog] 'Open popover'; +55.7 ms object:state-changed:focused 1 [dialog] 'Open popover'; +109.1 ms ORCA SAYS: 'Open popover dialog Popover content Click outside to dismiss.'`
   - `pass2 catalog-a-popover 'Space on Open popover': +56.2 ms object:state-changed:focused 1 [dialog] 'Open popover'; +106.8 ms ORCA SAYS: 'Open popover dialog Popover content Click outside to dismiss.'`
   - `pass2 catalog-a-popover 'Escape': +171.3 ms object:state-changed:focused 1 [push button] 'Open popover'; ORCA SAYS: 'Open popover push button.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/popover\_widget.rs:641-658 (the dialog is labelled by its trigger and made focusable when its content has nothing to focus) and 817-821 (focus goes into the panel with request\_focus\_into)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/popover\_widget.rs:641-658 (the dialog is labelled by its trigger and made focusable when its content has nothing to focus) and 817-821 (focus goes into the panel with request\_focus\_into)
 - **Evidence (`261a218f`):**
   - `popover 13:12:05: 13:12:25.407646 object:children-changed:add 31 [panel] '' -> [unknown] ''; 13:12:25.408509 object:state-changed:focused 1 [unknown] ''`
   - `orca-debug.out '13:12:25.457588 - SPEECH GENERATOR: Results for [unknown] are pauses only'`
   - `tree: [unknown] '' {focusable,focused} > [dialog] '' > [label] 'Popover content', [label] 'Click outside to dismiss.'`
   - `popover 13:27:37 rerun: FAIL Orca says 'Popover' (unheard); Escape: pass focus lands on [push button] 'Open popover'`
-  - `source: crates/teksilo-widgets/src/popover_widget.rs:683-684 ('Focus targets the panel; request_focus walks to its first focusable descendant', none here, so the PopoverBody itself); PopoverBody (583-660) has no accessibility() and so gets Role::Unknown (crates/teksilo-core/src/accessibility.rs:473-478); surface name defaults to '' (popover_widget.rs:361, 504-511) though popover_surface.rs:262-268 says 'Every dialog node must have an accessible name; use the trigger's label'`
+  - `source: crates/teksilo-widgets-controls/src/popover_widget.rs:683-684 ('Focus targets the panel; request_focus walks to its first focusable descendant', none here, so the PopoverBody itself); PopoverBody (583-660) has no accessibility() and so gets Role::Unknown (crates/teksilo-core/src/accessibility.rs:473-478); surface name defaults to '' (popover_widget.rs:361, 504-511) though crates/teksilo-widgets-base/src/popover_surface.rs:262-268 says 'Every dialog node must have an accessible name; use the trigger's label'`
   - `popover 13:38:53: +82.5 ms focused 1 [unknown] ''; orca-debug.out 13:39:14.856257 'SPEECH GENERATOR: Results for [unknown] are pauses only', 13:39:14.858488 NULL SPEECH: stop, 'SPEECH: Speak []'`
 - **Reproduced:** 2 of 2 runs
 - **Verification:** confirmed. Reproduced: popover 2 of 2
@@ -473,13 +473,13 @@ A Banner announces only its title ('Warning'), never its message; the four banne
   - `pass2 catalog-a-first-open-chrome 'Down: open Chrome for the first time': +76.7 ms object:announcement [status bar] 'Info' text='Info'; +88.6 ms object:state-changed:focused 1 [page tab] 'Chrome'; ORCA SAYS (CUT): 'Info'; FAIL each banner's announcement carries its message`
   - `pass1 catalog-a-chrome 'Down: open Chrome again': observed 'Warning' reached the bus 11.6 ms before the act's focus change, which Orca interrupts to read the new focus; +73.4 ms ORCA SAYS (CUT): 'Warning'`
   - `pass2 catalog-a-chrome 'Down: open Chrome again': observed 'Error' reached the bus 13.8 ms before the act's focus change; +76.9 ms ORCA SAYS (CUT): 'Error'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/banner.rs:256-265 (unchanged); accesskit\_atspi\_common-0.21.0 adapter.rs:72-78 (add\_node announces the name)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/banner.rs:256-265 (unchanged); accesskit\_atspi\_common-0.21.0 adapter.rs:72-78 (add\_node announces the name)
 - **Evidence (`261a218f`):**
   - `first-open-chrome 13:17:23: 13:17:35.514314 object:announcement 1 [status bar] 'Error' text='Error'; 13:17:35.522939 … 'Info'; 13:17:35.523433 … 'Success'; 13:17:35.523918 … 'Warning'; 13:17:35.524820 object:state-changed:focused 1 [page tab] 'Chrome'`
   - `ORCA 13:17:35.539666 'Error' … 13:17:35.552739 'Warning'; 13:17:35.597562 NULL SPEECH: stop`
   - `FAIL each banner's announcement carries its message: 'Warning'+'Disk is 90 % full', 'Error'+'Network connection lost'`
   - `tree: [status bar] 'Warning' > [label] 'Disk is 90 % full.'`
-  - `source: crates/teksilo-widgets/src/banner.rs:256-265 (Role::Status, Live::Polite, set_name(self.title), 'the description is read by descending into the body text widget', which no live-region announcement does); accesskit_atspi_common adapter.rs:72-77 announces the name`
+  - `source: crates/teksilo-widgets-controls/src/banner.rs:256-265 (Role::Status, Live::Polite, set_name(self.title), 'the description is read by descending into the body text widget', which no live-region announcement does); accesskit_atspi_common adapter.rs:72-77 announces the name`
   - `first-open-chrome 13:48:27: 13:48:39.211253..13:48:39.220825 object:announcement [status bar] 'Error','Warning','Success','Info'; 13:48:39.222090 focused 1 [page tab] 'Chrome'; ORCA 13:48:39.250221 'Error' ... 13:48:39.356469 NULL SPEECH: stop`
 - **Reproduced:** titles only 5 of 5 page opens (first-open-chrome 3 of 3, chrome census 2 of 2); cut before focus 3 of 3 first opens; dropped as defunct on reopen 2 of 2
 - **Verification:** confirmed. Reproduced: titles only 5 of 5 page opens (first-open-chrome 3, chrome census launch 2); announcements before the focus change and cut 3 of 3 first opens; dropped as defunct on reopen 2 of 2
@@ -503,12 +503,12 @@ Collapsed Accordion content stays in the tree a reader walks
   - `pass1 catalog-a-accordion tree-the-Show-details-accordion-header--focused.txt:76-81: [push button] 'Show details' {focusable,focused} rel=['controller-for'] / [landmark] 'Show details' / [label] 'Body of the first accordion section.' / [push button] 'Advanced' {focusable} / [landmark] 'Advanced' / [label] 'Body of the second accordion section.'`
   - `pass1 catalog-a-accordion 'Space on Show details': tree-Space-on-Show-details.txt holds the same accordion lines; events.jsonl has only object:bounds-changed ('Advanced', 'Body of the second accordion section.', 'Show details') after the Space`
   - `pass2 catalog-a-accordion 'Space on Show details': +6.8 ms ORCA SAYS: 'space'; no object:state-changed:expanded event`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/accordion.rs:528-535 (unchanged)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/accordion.rs:528-535 (unchanged)
 - **Evidence (`261a218f`):**
   - `accordion 13:10:04 tree 'the Show details accordion header, focused': [push button] 'Show details' {focusable,focused} rel=['controller-for'] / [landmark] 'Show details' / [label] 'Body of the first accordion section.' / [push button] 'Advanced' {focusable} / [landmark] 'Advanced' / [label] 'Body of the second accordion section.'`
   - `'Space on Show details' 13:10:22.544473..13:10:25.231587: no events at all on the bus`
   - `ToolBox in the same tree: only [landmark] 'Editor' present after selecting Editor (collapsed panels hidden, tool_box.rs:1179-1181)`
-  - `source: crates/teksilo-widgets/src/accordion.rs:528-535 (vertical orientation wraps the region in Collapse; only the horizontal orientation uses visible_when); animations/collapse.rs:197-203 (a11y-transparent, clips paint only); signals.rs example accordion_expanded=false for 'Show details'`
+  - `source: crates/teksilo-widgets-base/src/accordion.rs:528-535 (vertical orientation wraps the region in Collapse; only the horizontal orientation uses visible_when); animations/collapse.rs:197-203 (a11y-transparent, clips paint only); signals.rs example accordion_expanded=false for 'Show details'`
   - `accordion 13:36:59 tree-the-Show-details-accordion-header--focused.txt:76-81: [push button] 'Show details' {focusable,focused} > [landmark] 'Show details' > [label] 'Body of the first accordion section.' / [push button] 'Advanced' > [landmark] 'Advanced' > [label] 'Body of the second accordion section.'`
 - **Reproduced:** 2 of 2 runs (deterministic)
 - **Verification:** confirmed. Reproduced: accordion 2 of 2 (deterministic)
@@ -534,12 +534,12 @@ Slider value read as raw float noise: 'Vertical slider vertical slider 0.3000000
   - `pass2 fix-state-publish-slider 'Up on the vertical slider to 0.33': +29.2 ms object:property-change:accessible-value [slider] 'Vertical slider'; +41.5 ms ORCA SAYS: '0.33'`
   - `pass1 catalog-a-segments tree-focus-the-vertical-slider-through-AT-SPI.txt: [slider] 'Vertical slider' {focusable,focused,vertical} value={'current': 0.3, 'minimum': 0.0, 'maximum': 1.0, 'increment': 0.01, 'text': None}`
   - `pass1 tabwalk-widget-catalog-inputs Tab 22: +71.9 ms ORCA SAYS: 'Vertical slider vertical slider 0.3.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/slider.rs:800-808 (accessibility publishes on\_grid values), 829-859 (as\_written, on\_grid)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/slider.rs:800-808 (accessibility publishes on\_grid values), 829-859 (as\_written, on\_grid)
 - **Evidence (`261a218f`):**
   - `segments 13:08:50: ORCA 13:08:59.002020 SPEECH OUTPUT: 'Vertical slider vertical slider 0.30000001192092896.'`
   - `value={'current': 0.30000001192092896, 'minimum': 0.0, 'maximum': 1.0, 'increment': 0.009999999776482582, 'text': None}`
   - `inputs census Tab 13: '+81.0 ms ORCA SAYS: 'Vertical slider vertical slider 0.30000001192092896.''`
-  - `source: crates/teksilo-widgets/src/slider.rs:791 builder.set_numeric_value(self.value.get() as f64) (also 798-799 for step/jump)`
+  - `source: crates/teksilo-widgets-controls/src/slider.rs:791 builder.set_numeric_value(self.value.get() as f64) (also 798-799 for step/jump)`
   - `segments 13:38:24: ORCA SAYS 'Vertical slider vertical slider 0.30000001192092896.'; value={'current': 0.30000001192092896, ..., 'increment': 0.009999999776482582, 'text': None}`
 - **Reproduced:** 4 of 4 (segments 2 of 2, inputs census 2 of 2)
 - **Verification:** confirmed. Reproduced: segments 2 of 2; inputs census; scroll-back 2 of 2; combo-reopen scenes
@@ -565,7 +565,7 @@ A Splitter divider's position is never spoken, on focus or when moved
   - `pass2 catalog-a-splitter 'Tab onto the splitter divider': +189.2 ms ORCA SAYS: 'vertical splitter Splitter divider.'`
   - `pass2 catalog-a-splitter 'Right on the divider': +45.1 ms object:property-change:accessible-value [separator] 'Splitter divider'; +58.8 ms ORCA SAYS: 'vertical splitter'`
   - `source: accesskit_atspi_common-0.21.0 src/node.rs:249 Role::Splitter => AtspiRole::Separator (unchanged from 0.20.0)`
-- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0 src/node.rs:249; orca formatting.py:467-470 (SEPARATOR), 471-475 (SPLIT\_PANE); crates/teksilo-widgets/src/splitter/handle.rs:797-798 (role and generic name)
+- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0 src/node.rs:249; orca formatting.py:467-470 (SEPARATOR), 471-475 (SPLIT\_PANE); crates/teksilo-widgets-containers/src/splitter/handle.rs:797-798 (role and generic name)
 - **Evidence (`261a218f`):**
   - `splitter 13:11:03: 13:11:03.992885 object:state-changed:focused 1 [separator] 'Splitter divider'; ORCA 13:11:04.709411 SPEECH OUTPUT: 'vertical splitter Splitter divider.'`
   - `'Right on the divider': 13:11:07.905568 object:property-change:accessible-value 0 [separator] 'Splitter divider'; ORCA 13:11:07.922080 SPEECH OUTPUT: 'vertical splitter'`
@@ -594,12 +594,12 @@ Non-linear Stepper: every step is its own Tab stop and a step's status is not ex
   - `pass2 tabwalk-widget-catalog-chrome: +108.6 ms ORCA SAYS: 'Account page tab.'; +168.9 ms ORCA SAYS: 'Preferences page tab.'; +229.4 ms ORCA SAYS: 'Review page tab.'`
   - `pass1 tabwalk-widget-catalog-chrome tree-launch.txt: [page tab] 'Account' {focusable,selectable,selected} ... > [label] 'Complete this step to continue'; [push button] 'Next' {focusable}, states ['focusable', 'showing', 'visible'] (no enabled or sensitive)`
   - `pass1 tabwalk-widget-catalog-chrome Tab 18-20: 'Mark step complete', 'Help', then back to 'Menu'; Next is never a Tab stop`
-  - `source: crates/teksilo-widgets/src/stepper/indicator.rs:170-176 (every clickable marker focusable), 304-327 (no StepStatus exposed); unchanged since 261a218f`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/stepper/indicator.rs:170-176, 304-327
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/indicator.rs:170-176 (every clickable marker focusable), 304-327 (no StepStatus exposed); unchanged since 261a218f`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/stepper/indicator.rs:170-176, 304-327
 - **Evidence (`261a218f`):**
   - `chrome census 12:59:24 Tab 8/9/10: focused 1 [page tab] 'Account' / 'Preferences' / 'Review'; '+117.0 ms ORCA SAYS: 'Preferences page tab.'' '+83.1 ms ORCA SAYS: 'Review page tab.''`
   - `tree: [page tab] 'Account' {focusable,selectable,selected} … > [label] 'Complete this step to continue'; [push button] 'Next' {focusable}`
-  - `source: crates/teksilo-widgets/src/stepper/indicator.rs:170-176 (.focusable(true) on every clickable marker, no roving) and 304-327 (only selected, aria_current, name, position; StepStatus not exposed)`
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/indicator.rs:170-176 (.focusable(true) on every clickable marker, no roving) and 304-327 (only selected, aria_current, name, position; StepStatus not exposed)`
   - `chrome census 13:38:23 Tab 8/9/10: focused 1 [page tab] 'Account' (Ignoring defunct), 'Preferences' ('Preferences page tab.'), 'Review' ('Review page tab.'); tree-launch.txt:83 [push button] 'Next' {focusable} while gated`
 - **Reproduced:** 2 of 2 chrome census runs
 - **Verification:** confirmed. Reproduced: chrome census 2 of 2
@@ -623,12 +623,12 @@ TabWidget publishes an unnamed ScrollView inside every tab list, and the tab lis
   - `pass1 tabwalk-widget-catalog-palette tree-launch.txt: [page tab list] '' {vertical} / [panel] '' attrs={'setsize': '22'} / 16 [page tab] rows / [push button] 'Scroll tabs down' ... attrs={'setsize': '22'}`
   - `pass1 tabwalk-widget-catalog-containers tree-launch.txt:53-54 and 61-62: [page tab list] '' {horizontal} / [panel] '' attrs={'setsize': '3'}`
   - `pass1 tabwalk-widget-catalog-palette tree-launch.txt: [scroll pane] 'Palette' / [panel] ''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/tab\_widget/bar.rs:1591-1612, 2199-2218; crates/teksilo-widgets/src/scroll\_area.rs:1304
+- **Where (`c198e4d1`):** crates/teksilo-widgets-containers/src/tab\_widget/bar.rs:1591-1612, 2199-2218; crates/teksilo-widgets-base/src/scroll\_area.rs:1304
 - **Evidence (`261a218f`):**
   - `palette census tree-launch.txt: [page tab list] '' {vertical} / [panel] '' attrs={'setsize': '22'} / [page tab] 'Palette' … / [page tab] 'Menus' … (16 tabs) / [push button] 'Scroll tabs down' desc='Scroll tabs down' {focusable} attrs={'setsize': '22'}`
   - `containers census tree-launch.txt: [page tab list] '' {horizontal} / [panel] '' attrs={'setsize': '3'} / [page tab] 'Overview' …`
   - `[scroll pane] 'Palette' / [panel] '' (the example's TabContent ScrollArea, examples/widget_catalog/src/main.rs:730)`
-  - `source: crates/teksilo-widgets/src/tab_widget/bar.rs:1591-1612 (ScrollArea around the header row), scroll_area.rs:1304 (Role::ScrollView, no name), accesskit_atspi_common node.rs:221 (ScrollView → Panel), tab_widget/bar.rs:2199-2218 (TabList: role, orientation, size_of_set, no name)`
+  - `source: crates/teksilo-widgets-containers/src/tab_widget/bar.rs:1591-1612 (ScrollArea around the header row), crates/teksilo-widgets-base/src/scroll_area.rs:1304 (Role::ScrollView, no name), accesskit_atspi_common node.rs:221 (ScrollView → Panel), crates/teksilo-widgets-containers/src/tab_widget/bar.rs:2199-2218 (TabList: role, orientation, size_of_set, no name)`
   - `palette census tree-launch.txt: [page tab list] '' {vertical} / [panel] '' attrs={'setsize': '22'} / 16 [page tab] rows / [push button] 'Scroll tabs down' ... attrs={'setsize': '22'}`
 - **Reproduced:** every census launch tree (16 of 16)
 - **Verification:** confirmed. Reproduced: every census launch tree (8 of 8 tabs)
@@ -652,12 +652,12 @@ No page has a heading: section titles and GroupHeader are plain labels
   - `pass1 tabwalk-widget-catalog-inputs tree-launch.txt:44,48: [label] 'Checkbox' ... [label] 'RadioButton (in a group)'`
   - `pass1 tabwalk-widget-catalog-containers tree-launch.txt:73-75: [label] 'GroupHeader' / [label] 'Section title' / [separator] ''`
   - `no [heading] node in any of the eight catalog-a tab-walk launch trees`
-  - `source: crates/teksilo-widgets/src/group_header.rs:175 Role::Label; examples/widget_catalog/src/shared.rs:261-277 section() is a TextWidget`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/group\_header.rs:170-175; examples/widget\_catalog/src/shared.rs:261-277
+  - `source: crates/teksilo-widgets-containers/src/group_header.rs:175 Role::Label; examples/widget_catalog/src/shared.rs:261-277 section() is a TextWidget`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-containers/src/group\_header.rs:170-175; examples/widget\_catalog/src/shared.rs:261-277
 - **Evidence (`261a218f`):**
   - `inputs census tree-launch.txt: [label] 'Checkbox' / [check box] 'Two-state checkbox' … [label] 'RadioButton (in a group)' …`
   - `containers census tree: [label] 'GroupHeader' / [label] 'Section title' / [separator] ''`
-  - `source: crates/teksilo-widgets/src/group_header.rs:170-175 (Role::Label); examples/widget_catalog/src/shared.rs:261-277 section() uses a TextWidget`
+  - `source: crates/teksilo-widgets-containers/src/group_header.rs:170-175 (Role::Label); examples/widget_catalog/src/shared.rs:261-277 section() uses a TextWidget`
   - `inputs census tree-launch.txt: [label] 'Checkbox' / [check box] 'Two-state checkbox' ... [label] 'RadioButton (in a group)'`
 - **Reproduced:** every census tree
 - **Verification:** confirmed. Reproduced: every census tree
@@ -686,7 +686,7 @@ Example misuses: radio set not grouped, misleading IconButton names, unnamed bre
   - `pass1 verify-catalog-a-wizard-trigger 'Space on Open wizard': +66.4 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Dialog'; +152.0 ms ORCA SAYS: 'Dialog dialog'`
   - `pass1 verify-catalog-a-wizard-trigger 'AT-SPI click on Open wizard': +61.6 ms == harness:action click [push button] 'Open wizard'; +116.0 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Dialog'`
   - `judge re-run verify-catalog-a-wizard-trigger 17:55 'Space on Open wizard': +56.9 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Dialog'; 'AT-SPI click on Open wizard': +99.0 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Dialog'`
-- **Where (`c198e4d1`):** examples/widget\_catalog/src/tabs/inputs.rs:155-162; examples/widget\_catalog/src/tabs/buttons.rs:87, 96-121; examples/widget\_catalog/src/tabs/chrome.rs:117 (with crates/teksilo-widgets/src/breadcrumb.rs:395, a crumb with no on\_activate is not focusable); examples/widget\_catalog/src/tabs/visuals.rs:100-104; crates/teksilo-widgets/src/primitives/twist\_arrow.rs:213-215; Wizard trigger now crates/teksilo-widgets/src/stepper/wizard.rs:263-282
+- **Where (`c198e4d1`):** examples/widget\_catalog/src/tabs/inputs.rs:155-162; examples/widget\_catalog/src/tabs/buttons.rs:87, 96-121; examples/widget\_catalog/src/tabs/chrome.rs:117 (with crates/teksilo-widgets-controls/src/breadcrumb.rs:395, a crumb with no on\_activate is not focusable); examples/widget\_catalog/src/tabs/visuals.rs:100-104; crates/teksilo-widgets-base/src/primitives/twist\_arrow.rs:213-215; Wizard trigger now crates/teksilo-widgets-dialogs/src/stepper/wizard.rs:263-282
 - **Evidence (`261a218f`):**
   - `inputs census Tab 6/7/8: 'Option A.' 'selected radio button' / 'Option B.' 'not selected radio button' / 'Option C.' …`
   - `buttons census Tab 11/12: '[push button] 'Find…'' twice; Tab 14: 'Compact · 22dp push button.'`
@@ -718,11 +718,11 @@ Framework fallback names are generic and repeat the role ('Toolbar tool bar', 'S
   - `pass1 catalog-a-theme-tooltip 'Tab onto Theme': +86.7 ms ORCA SAYS: 'Theme combo box.'; +86.8 ms ORCA SAYS: 'Tooltip.'; +766.3 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [tool tip] 'Tooltip'`
   - `pass1 tabwalk-widget-catalog-chrome tree-launch.txt: [panel] 'Step content'`
   - `pass1 verify-catalog-a-wizard-trigger 'Space on Open wizard': +152.0 ms ORCA SAYS: 'Dialog dialog'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toolbar.rs:1160-1164; crates/teksilo-widgets/src/splitter/handle.rs:798; crates/teksilo-widgets/src/tooltip/composite.rs:435-437; crates/teksilo-widgets/src/stepper.rs:583; crates/teksilo-widgets/locales/en-US.ftl:31,32,34,39,50
+- **Where (`c198e4d1`):** crates/teksilo-widgets-containers/src/toolbar.rs:1160-1164; crates/teksilo-widgets-containers/src/splitter/handle.rs:798; crates/teksilo-widgets-base/src/tooltip/composite.rs:435-437; crates/teksilo-widgets-dialogs/src/stepper.rs:583; crates/teksilo-widgets/locales/en-US.ftl:31,32,34,39,50
 - **Evidence (`261a218f`):**
   - `chrome census Tab 4: '+490.2 ms ORCA SAYS: 'Toolbar tool bar'' '+490.2 ms ORCA SAYS: 'New push button.''`
   - `splitter: 'vertical splitter Splitter divider.'`
-  - `source: crates/teksilo-widgets/src/toolbar.rs:1160-1164 (tr_widget!(a11y_toolbar_name())), locales/en-US.ftl:32,34,39,50`
+  - `source: crates/teksilo-widgets-containers/src/toolbar.rs:1160-1164 (tr_widget!(a11y_toolbar_name())), locales/en-US.ftl:32,34,39,50`
   - `chrome census Tab 4: ORCA SAYS 'Toolbar tool bar' 'New push button.'`
 - **Reproduced:** 2 of 2 chrome census runs
 - **Verification:** confirmed. Reproduced: chrome census 2 of 2; splitter 2 of 2; wizard-trigger 2 of 2
@@ -748,7 +748,7 @@ Controls scrolled out of a page and back are silent: Shift+Tab back up the Input
   - `pass1 verify-catalog-a-scroll-back 'Shift+Tab 15': +130.3 ms ORCA SAYS: 'Two-state checkbox check box not checked.'`
   - `pass1 verify-catalog-a-scroll-back orca-debug.out: 0 lines 'Ignoring defunct object'`
   - `judge re-run verify-catalog-a-scroll-back 17:57 'Shift+Tab 9' to 'Shift+Tab 15': ORCA SAYS: 'With label toggle button pressed.', 'Enable feature toggle button not pressed.', 'Option C.', 'Option B.', 'Option A.', 'Tristate checkbox check box not checked.', 'Two-state checkbox check box not checked.'; 0 lines 'Ignoring defunct object'`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/adapter\_ids.rs (fresh platform ids for a node that returns), applied in crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196 deliver\_accessibility; trigger unchanged: crates/teksilo-widgets/src/scroll\_area.rs:1305 (set\_clips\_children) with accesskit\_consumer-0.39.1 src/filters.rs:64-86 (a clipped child outside its parent's box is excluded); upstream behaviour unchanged: accesskit\_atspi\_common-0.21.0 src/adapter.rs:91-105 (remove\_node emits Defunct), accesskit\_unix-0.24.0 src/atspi/bus.rs:445,460
+- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/adapter\_ids.rs (fresh platform ids for a node that returns), applied in crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196 deliver\_accessibility; trigger unchanged: crates/teksilo-widgets-base/src/scroll\_area.rs:1305 (set\_clips\_children) with accesskit\_consumer-0.39.1 src/filters.rs:64-86 (a clipped child outside its parent's box is excluded); upstream behaviour unchanged: accesskit\_atspi\_common-0.21.0 src/adapter.rs:91-105 (remove\_node emits Defunct), accesskit\_unix-0.24.0 src/atspi/bus.rs:445,460
 - **Evidence (`261a218f`):**
   - `verify-catalog-a-scroll-back 13:48:48: 13:48:57.920282 object:state-changed:focused 1 'Two-state checkbox' path /org/a11y/atspi/accessible/0/79228227907972078893904429056 (spoken going down)`
   - `13:49:04.919148 object:state-changed:defunct 1 'Two-state checkbox' (scrolled out while Tabbing down); 13:49:33.123032 children-changed:add -> 'Two-state checkbox' (scrolled back); 13:49:35.033967 focused 1 (same path); ORCA 13:49:35.042291 EVENT MANAGER: Ignoring defunct object: [check box: 'Two-state checkbox']`
@@ -778,7 +778,7 @@ A ComboBox's list is silent from its second opening on: arrowing through the opt
   - `pass1 verify-catalog-a-combo-reopen 'Down (2)': +38.4 ms object:state-changed:selected 1 [list item] 'Cherry'; +184.2 ms ORCA SAYS: 'Cherry.'`
   - `pass2 verify-catalog-a-combo-reopen 'Space: open the combo box again (2)': +124.0 ms ORCA SAYS: 'List with 3 items'; +124.0 ms ORCA SAYS: 'Banana.'`
   - `pass2 verify-catalog-a-combo-reopen 'Up (2)': +120.7 ms ORCA SAYS: 'Banana.'; pass Orca ignores nothing as defunct`
-- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/adapter\_ids.rs (fresh platform ids for returning nodes); crates/teksilo-widgets/src/combo\_box.rs:223, 802-851 (dropdown\_content\_id); upstream unchanged: accesskit\_atspi\_common-0.21.0 src/adapter.rs:91-105
+- **Where (`c198e4d1`):** crates/teksilo-core/src/accessibility/adapter\_ids.rs (fresh platform ids for returning nodes); crates/teksilo-widgets-collections/src/combo\_box.rs:223, 802-851 (dropdown\_content\_id); upstream unchanged: accesskit\_atspi\_common-0.21.0 src/adapter.rs:91-105
 - **Evidence (`261a218f`):**
   - `verify-catalog-a-combo-reopen 13:42:36 'Down (1)': +29.4 ms state-changed:selected 1 [list item] 'Banana'; ORCA 'List with 3 items' 'Banana.'`
   - `'Enter: choose Banana': object:state-changed:defunct 1 [unknown] '', [list item] 'Cherry', [list box] '', [list item] 'Banana', [list item] 'Apple'`
@@ -807,13 +807,13 @@ The Chrome page's Wizard opens as 'Dialog dialog', and its step text is never re
   - `pass1 verify-catalog-a-wizard-trigger 'Space on Open wizard': +66.4 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Dialog'; +67.4 ms object:state-changed:focused 1 [push button] 'Cancel'; +152.0 ms ORCA SAYS: 'Dialog dialog'; +152.1 ms ORCA SAYS: 'Step content panel.'; +152.1 ms ORCA SAYS: 'Cancel push button.'`
   - `pass1 verify-catalog-a-wizard-trigger 'AT-SPI click on Open wizard': +418.2 ms ORCA SAYS: 'Dialog dialog'`
   - `judge re-run verify-catalog-a-wizard-trigger 17:55 'Space on Open wizard': +56.9 ms object:children-changed:add [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Dialog'; +210.4 ms ORCA SAYS: 'Dialog dialog'; +210.4 ms ORCA SAYS: 'Step content panel.'; +210.5 ms ORCA SAYS: 'Cancel push button.'`
-  - `source: crates/teksilo-widgets/src/stepper/wizard.rs:81 ModalContainer::boxed with no .title(); wizard.rs:85 .title(title) on the request; crates/teksilo-app/src/app.rs:728-749 (request title read only for NativeWindow)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/stepper/wizard.rs:81, 85; crates/teksilo-app/src/app.rs:155 (present\_in\_tree\_modal\_request ignores the title), 728-749; crates/teksilo-widgets/src/dialog.rs:296-302
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/wizard.rs:81 ModalContainer::boxed with no .title(); wizard.rs:85 .title(title) on the request; crates/teksilo-app/src/app.rs:728-749 (request title read only for NativeWindow)`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/stepper/wizard.rs:81, 85; crates/teksilo-app/src/app.rs:155 (present\_in\_tree\_modal\_request ignores the title), 728-749; crates/teksilo-widgets-dialogs/src/dialog.rs:296-302
 - **Evidence (`261a218f`):**
   - `wizard-trigger 13:52:15 'Space on Open wizard': +68.2 ms object:children-changed:add [frame] '' -> [dialog] 'Dialog'; +69.2 ms object:state-changed:focused 1 [push button] 'Cancel'; +158.2 ms ORCA SAYS: 'Dialog dialog' / 'Step content panel.' / 'Cancel push button.'; FAIL Orca says 'Onboarding', FAIL Orca says 'Welcome'`
   - `same run 'AT-SPI click on Open wizard': +95.1 ms add [dialog] 'Dialog'; ORCA 'Dialog dialog' 'Step content panel.' 'Cancel push button.'`
   - `run 13:53:04 and the 13:49:43 run: identical 'Dialog dialog' / 'Step content panel.' / 'Cancel push button.'`
-  - `source: crates/teksilo-widgets/src/stepper/wizard.rs:85 tree.add(ModalContainer::boxed(Box::new(stepper))) with no .title(); wizard.rs:89 .title(title) on the request; crates/teksilo-app/src/app.rs:722-742 (request title used only for ResolvedModalPresentation::NativeWindow); crates/teksilo-widgets/src/dialog.rs:296-301 (fallback a11y_dialog_name)`
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/wizard.rs:85 tree.add(ModalContainer::boxed(Box::new(stepper))) with no .title(); wizard.rs:89 .title(title) on the request; crates/teksilo-app/src/app.rs:722-742 (request title used only for ResolvedModalPresentation::NativeWindow); crates/teksilo-widgets-dialogs/src/dialog.rs:296-301 (fallback a11y_dialog_name)`
 - **Reproduced:** 3 of 3 openings by keyboard over 3 runs, plus 2 of 2 by AT-SPI click (deterministic)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Name the ModalContainer from the wizard's label (.title(spec.title)). Also honour ModalRequest::title for in-tree presentation. Point the dialog's described\_by (or initial focus) at the current step's content so it is read on opening.
@@ -835,13 +835,13 @@ Pressing Next in a Wizard/Stepper changes the step silently
 - **Evidence (`c198e4d1`):**
   - `pass1 verify-catalog-a-wizard-trigger 'Enter on Next': +49.8 ms object:children-changed:add [panel] 'Step content' -> [scroll pane] 'Configure'; +50.7 ms object:children-changed:remove [panel] 'Step content' -> [scroll pane] 'Welcome'; +50.8 ms object:children-changed:add [panel] '' -> [push button] 'Back'; no ORCA SAYS; FAIL Orca says 'Configure'`
   - `judge re-run verify-catalog-a-wizard-trigger 17:55 'Enter on Next': +57.5 ms object:children-changed:add [panel] 'Step content' -> [scroll pane] 'Configure'; +58.6 ms object:children-changed:remove [panel] 'Step content' -> [scroll pane] 'Welcome'; +58.7 ms object:children-changed:add [panel] '' -> [push button] 'Back'; nothing spoken`
-  - `source: crates/teksilo-widgets/src/stepper/nav.rs:156-167 focus_primary requests focus on the Next button that already has it; no announce call in stepper.rs or stepper/`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/stepper/nav.rs:156-167
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/nav.rs:156-167 focus_primary requests focus on the Next button that already has it; no announce call in stepper.rs or stepper/`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/stepper/nav.rs:156-167
 - **Evidence (`261a218f`):**
   - `wizard-trigger 13:52:15 'Enter on Next': +51.3 ms children-changed:add [panel] 'Step content' -> [scroll pane] 'Configure'; +52.0 ms children-changed:remove -> [scroll pane] 'Welcome'; +52.1 ms children-changed:add [panel] '' -> [push button] 'Back'; no focus event; FAIL Orca says 'Configure' (nothing spoken)`
   - `run 13:53:04: same three events at +55.7/+56.7/+57.1 ms, nothing spoken`
   - `run 13:49:43 (earlier version, same Enter on Next): add 'Configure', remove 'Welcome', add 'Back', no focus change`
-  - `source: crates/teksilo-widgets/src/stepper/nav.rs:156-167 (focus_primary → request_focus on the already-focused Next)`
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/nav.rs:156-167 (focus_primary → request_focus on the already-focused Next)`
 - **Reproduced:** 3 of 3 runs (deterministic)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** On advance or back, announce 'Step N of M: &lt;title&gt;' through the announcer, or move focus to the new step's content or heading.
@@ -864,13 +864,13 @@ Escape does not close the Wizard dialog
   - `pass1 verify-catalog-a-wizard-trigger 'Escape': +5.1 ms ORCA SAYS: 'escape'; FAIL focus lands on [push button] 'Open wizard' (no focus change on the bus in this act)`
   - `judge re-run verify-catalog-a-wizard-trigger 17:55 'Escape': +5.4 ms ORCA SAYS: 'escape'; no focus change on the bus`
   - `judge re-run 'Space on Cancel': +63.6 ms object:children-changed:remove [frame] 'Teksilo — Widget Catalog' -> [dialog] 'Dialog'; +64.0 ms object:state-changed:focused 1 [push button] 'Open wizard'; +179.5 ms ORCA SAYS: 'Open wizard push button.'`
-  - `source: crates/teksilo-widgets/src/stepper/wizard.rs:127 close_behavior: ModalCloseBehavior::Manual`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/stepper/wizard.rs:127; crates/teksilo-core/src/modal.rs:21-31
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/wizard.rs:127 close_behavior: ModalCloseBehavior::Manual`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-dialogs/src/stepper/wizard.rs:127; crates/teksilo-core/src/modal.rs:21-31
 - **Evidence (`261a218f`):**
   - `wizard-trigger 13:52:15 'Escape': no events in the act; FAIL focus lands on [push button] 'Open wizard'`
   - `run 13:53:04 and both Escapes of the 13:49:43 run: no events; the following Shift+Tabs cycled Next/Cancel inside the dialog`
   - `'Space on Cancel': +44.9 ms children-changed:remove [frame] -> [dialog] 'Dialog'; +45.4 ms focused 1 [push button] 'Open wizard'; ORCA 'Open wizard push button.'`
-  - `source: crates/teksilo-widgets/src/stepper/wizard.rs:131 close_behavior: ModalCloseBehavior::Manual; crates/teksilo-core/src/modal.rs:21-31 (default EscapeOrClickOutside)`
+  - `source: crates/teksilo-widgets-dialogs/src/stepper/wizard.rs:131 close_behavior: ModalCloseBehavior::Manual; crates/teksilo-core/src/modal.rs:21-31 (default EscapeOrClickOutside)`
 - **Reproduced:** 4 of 4 Escape presses over 3 runs
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Default the Wizard to EscapeKey (routing Escape through the Cancel path, so an unsaved-changes confirmation can still veto it).
@@ -892,12 +892,12 @@ An Accordion is one push button whose subtree holds its whole content
 - **Evidence (`c198e4d1`):**
   - `pass1 catalog-a-accordion tree-Space-on-Show-details.txt: [push button] 'Show details' {focusable,focused} rel=['controller-for'] > [landmark] 'Show details' > [label] 'Body of the first accordion section.'`
   - `pass2 catalog-a-accordion tree-Space-on-the-ToolBox-s-Editor-header.txt: [push button] 'Show details' > [landmark] 'Show details'; [push button] 'Editor' {focusable,focused} rel=['controller-for'] and [landmark] 'Editor' as siblings`
-  - `source: crates/teksilo-widgets/src/accordion.rs:668-678 Role::Button on the Accordion itself; 680-682 children are the root VStack; 545-549 the VStack holds the header and the region`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/accordion.rs:668-682, 545-549; crates/teksilo-widgets/src/docking/panel.rs:850
+  - `source: crates/teksilo-widgets-base/src/accordion.rs:668-678 Role::Button on the Accordion itself; 680-682 children are the root VStack; 545-549 the VStack holds the header and the region`
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/accordion.rs:668-682, 545-549; crates/teksilo-widgets-containers/src/docking/panel.rs:850
 - **Evidence (`261a218f`):**
   - `accordion 13:36:59 tree-the-Show-details-accordion-header--focused.txt:76-81: [push button] 'Show details' {focusable,focused} rel=['controller-for'] > [landmark] 'Show details' > [label] 'Body of the first accordion section.'`
   - `same run, ToolBox scene: children-changed:add [panel] '' -> [push button] 'General' and children-changed:add [panel] '' -> [landmark] 'General' (siblings)`
-  - `source: crates/teksilo-widgets/src/accordion.rs:668-678 (Role::Button on the Accordion itself), 680-682 (children = root VStack), 545-549 (VStack holds header_with_ring and the Collapse(region))`
+  - `source: crates/teksilo-widgets-base/src/accordion.rs:668-678 (Role::Button on the Accordion itself), 680-682 (children = root VStack), 545-549 (VStack holds header_with_ring and the Collapse(region))`
 - **Reproduced:** 2 of 2 runs (deterministic tree)
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** Put Role::Button (name, expanded, controls) on the header node and give the Accordion root GenericContainer (or Group), so the region is the header's sibling.

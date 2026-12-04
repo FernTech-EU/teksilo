@@ -52,6 +52,7 @@ For a "slide + fade" effect (notification snackbar), wrap the
 child in `Fade` before passing it to `Slide`:
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::animations::{Slide, Fade, SlideEdge};
 # use teksilo_widgets::primitives::TextWidget;
 # use teksilo_core::signal::Signal;

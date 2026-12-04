@@ -5,7 +5,7 @@
 combobox findings (misc-05, menus-07, menus-14, catalog-a-09, winintl-04,
 misc-22, menus-18).
 
-Where each piece comes from (`crates/teksilo-widgets/src/combo_box.rs`,
+Where each piece comes from (`crates/teksilo-widgets-collections/src/combo_box.rs`,
 `combo_box/panel.rs`, `combo_box/item.rs`):
 
 * The keys move a highlight through the open list and only Enter commits it,

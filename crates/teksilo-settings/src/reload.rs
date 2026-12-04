@@ -26,19 +26,24 @@
 //!
 //! Every implementation therefore layers two checks, cheapest first:
 //!
-//! 1. **Stamp check.** Each implementor records the `(mtime, len)` of the
-//!    file as of the last time it either wrote to it or read it. If the
-//!    file's current stamp matches, `reload_from_disk` returns `Ok(false)`
-//!    immediately — no read, no parse, nothing touched. This is the common
-//!    case for a self-write notification.
-//! 2. **Content backstop.** If the stamp *did* change (a real write happened,
-//!    by us or a peer, since a filesystem's mtime resolution can coincide,
-//!    or the write path didn't get a chance to update the stamp), the file
-//!    is read and parsed, then compared *by value* against what's already
-//!    live. Only a genuine difference is pushed into signals / models;
-//!    `Ok(false)` is returned — again touching nothing — when the content
-//!    is unchanged. This is the actual correctness guarantee; the stamp
-//!    check above is purely an optimization to skip the common case cheaply.
+//! 1. **Fingerprint check.** Each implementor records a fingerprint of the
+//!    file's bytes (`file::DiskFingerprint`) as of the last time it read
+//!    them into its live state, or wrote exactly the bytes it holds (a
+//!    `SettingsFile`'s locked write). If the file's bytes are still those,
+//!    `reload_from_disk` returns `Ok(false)` without parsing anything. A
+//!    write of our own that merged a peer's change is never recorded this
+//!    way, since the live state has not taken that change in yet.
+//!
+//!    The fingerprint is of the content, not the `(mtime, len)` pair it
+//!    replaced: a peer can rewrite a file with the same length within one
+//!    tick of the file system's clock (a few milliseconds on ext4, about
+//!    16 on NTFS, a second on HFS+, two on FAT), and a reload trusting that
+//!    pair missed the change for good.
+//! 2. **Content backstop.** If the bytes did change, the file is parsed
+//!    and compared *by value* against what's already live. Only a genuine
+//!    difference is pushed into signals / models; `Ok(false)` is returned,
+//!    again touching nothing, when the value is unchanged (the echo of our
+//!    own write, or a peer rewriting the same values).
 //!
 //! Implementors: [`crate::SettingsFile`], [`crate::SettingsStore`],
 //! [`crate::PersistedListModel`], [`crate::WindowStateService`].

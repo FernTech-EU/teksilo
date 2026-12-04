@@ -141,7 +141,7 @@ impl WidgetTree {
     }
 
     /// The concrete Rust type name of the widget at `id` (e.g.
-    /// `"teksilo_widgets::button::Button"`), or `None` if the id isn't in the
+    /// `"teksilo_widgets_controls::button::Button"`), or `None` if the id isn't in the
     /// arena. The same `Widget::type_name()` the inspector's tree view labels
     /// rows with.
     pub fn widget_type_name(&self, id: WidgetId) -> Option<&'static str> {

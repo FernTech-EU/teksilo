@@ -140,7 +140,7 @@ A control that scrolls out of view and back is defunct to Orca, so focusing it a
   - `pass1 sceneetc-animkit '(scene) focus Toggle content': ORCA SAYS: 'Toggle content push button.'`
   - `pass2 sceneetc-animkit '(scene) focus Toggle content': ORCA SAYS: 'Toggle content push button.'`
   - `accesskit_atspi_common-0.21.0/src/adapter.rs:91-116: remove_node still emits StateChanged(Defunct, true) at 105; add_node (49-83) never clears it`
-- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/adapter.rs:49-116; accesskit\_consumer-0.39.1/src/filters.rs:54-90; Teksilo side: crates/teksilo-widgets/src/scroll\_area.rs:1305; the workaround: crates/teksilo-core/src/accessibility/adapter\_ids.rs:128-336, called from crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196
+- **Where (`c198e4d1`):** accesskit\_atspi\_common-0.21.0/src/adapter.rs:49-116; accesskit\_consumer-0.39.1/src/filters.rs:54-90; Teksilo side: crates/teksilo-widgets-base/src/scroll\_area.rs:1305; the workaround: crates/teksilo-core/src/accessibility/adapter\_ids.rs:128-336, called from crates/teksilo-core/src/widget\_tree/accessibility\_impl.rs:196
 - **Evidence (`261a218f`):**
   - `15:06:55.855995 object:state-changed:defunct 1 [push button] 'Hover or hold me'  (focus then on 'Toggle banner')`
   - `15:07:03.878074 object:children-changed:add 1 [panel] '' -> [push button] 'Hover or hold me'`
@@ -149,7 +149,7 @@ A control that scrolls out of view and back is defunct to Orca, so focusing it a
   - `accesskit_consumer-0.39.0/src/filters.rs:64-86: a child of a clips_children parent whose box leaves the parent's (and whose neighbours' do too) is ExcludeSubtree`
   - `accesskit_atspi_common-0.20.0/src/adapter.rs:103-104: remove_node emits StateChanged(Defunct, true); add_node never clears it for the same id`
   - `sceneetc-animkit-20260925-154345-1585895 '(scene) focus Toggle content': 15:44:30.655150 EVENT MANAGER: object:state-changed:focused for [push button: 'Toggle content'] ... 15:44:30.676118 FOCUS MANAGER: Setting locus of focus to existing locus of focus (no SPEECH OUTPUT), 15:44:30.676348 EVENT MANAGER: Ignoring defunct object: [push button: 'Hover or hold me']`
-  - `crates/teksilo-widgets/src/scroll_area.rs:1305 is the only builder.inner_mut().set_clips_children() in teksilo-core/teksilo-widgets`
+  - `crates/teksilo-widgets-base/src/scroll_area.rs:1305 is the only builder.inner_mut().set_clips_children() in teksilo-core/teksilo-widgets`
 - **Reproduced:** 3 of 3 runs
 - **Verification:** confirmed. Reproduced: 3 of 3 runs
 - **Fix idea:** Teksilo cannot change the adapter. It could stop ScrollArea/SceneView publishing clips\_children to AT so off-screen content stays in the filtered tree, or mint a fresh NodeId for a node re-entering the filtered tree (as the K2 fix does for the announcer). Report the defunct-revival to AccessKit.
@@ -212,17 +212,17 @@ Corkboard: Tab into a card's prose lands on an unnamed 'section', Tab writes a t
   - `pass1 sceneetc-corkboard-cards 'Shift+Tab back to the first card's prose': ORCA SAYS: 'Act I — Opening panel.' / ORCA SAYS: 'entry zz\tAn ordinary morning. '`
   - `pass1 sceneetc-corkboard-cards 'Shift+Tab to the first card': FAIL focus lands on [panel] 'Act I — Opening': no focus change on the bus in this act`
   - `pass2 sceneetc-corkboard-cards: the same in every act`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/rich\_text.rs:3886 (the focusable wrapper), 4321-4336 (GenericContainer role, now with accessibility\_proxy to the body); crates/teksilo-widgets/src/rich\_text/keyboard.rs:430-500; crates/teksilo-scene/src/scene\_card.rs:995-1012
+- **Where (`c198e4d1`):** crates/teksilo-widgets-editors/src/rich\_text.rs:3886 (the focusable wrapper), 4321-4336 (GenericContainer role, now with accessibility\_proxy to the body); crates/teksilo-widgets-editors/src/rich\_text/keyboard.rs:430-500; crates/teksilo-scene/src/scene\_card.rs:995-1012
 - **Evidence (`261a218f`):**
   - `15:05:37.776899 object:state-changed:focused 1 [section] ''  / ORCA 15:05:37.851680 SPEECH OUTPUT: 'section.'`
   - `15:05:41.655266 object:text-changed:insert 0 [entry] ''  'z'  (focus path ...02035801260032, entry paths ...12743370457088 and ...13843561447424)`
   - `15:05:45.600978 object:text-changed:insert 2 [entry] ''  '\t'  (Tab; no focus change)`
   - `Escape: no event, Orca said nothing`
   - `15:05:57.176637 object:state-changed:focused 1 [section] ''  / ORCA 15:05:57.177796 EVENT MANAGER: Ignoring defunct object: [section]`
-  - `crates/teksilo-widgets/src/rich_text/state.rs:376: the wrapper is the .focusable(true) node (a GenericContainer); the text sweep sees the same in rich-text-editor`
+  - `crates/teksilo-widgets-editors/src/rich_text/state.rs:376: the wrapper is the .focusable(true) node (a GenericContainer); the text sweep sees the same in rich-text-editor`
   - `crates/teksilo-scene/src/scene_card.rs:1001-1012: Esc from the body only deactivates when mode == Editing, which Tab-in never sets`
   - `tabwalk-touch-playground-20260925-154451-1604199 Tab 13 -> [section] '' 'section.', Tab 14 -> object:text-changed:insert [entry] '' text='\t' (no focus change)`
-  - `crates/teksilo-widgets/src/rich_text/keyboard.rs:430-462 'Otherwise swallow (prevents focus-navigation bleed)'`
+  - `crates/teksilo-widgets-editors/src/rich_text/keyboard.rs:430-462 'Otherwise swallow (prevents focus-navigation bleed)'`
 - **Reproduced:** 3 of 3 runs (silent return 2 of 2 runs that had the act)
 - **Verification:** confirmed. Reproduced: 3 of 3 runs
 - **Fix idea:** Put focus on the editor's MultilineTextInput node (the text agent's root cause). SceneCard should let Esc return to the card whenever focus is in the body, and could keep the body out of the Tab ring until Enter. Name the editor after the card.
@@ -414,12 +414,12 @@ A Toggle's new state reaches the bus only at the next unrelated update: Space is
   - `pass2 sceneetc-theme-styles 'Space on the Notifications toggle': +103.9 ms object:state-changed:pressed 1 [toggle button] 'Notifications' / ORCA SAYS: 'pressed'`
   - `pass1 verify-sceneetc-toggle-tree 'Space, then read the adapter's tree': pass the adapter's tree shows Notifications pressed; 'Space again (turn it off), with no other update': +33.5 ms object:state-changed:pressed 0 [toggle button] 'Notifications' / ORCA SAYS: 'not pressed'`
   - `pass2 verify-sceneetc-toggle-tree: the same`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/toggle.rs:237-248 (the AccessibilityOnly binding), 445-460
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/toggle.rs:237-248 (the AccessibilityOnly binding), 445-460
 - **Evidence (`261a218f`):**
   - `Space on the Notifications toggle (15:04:33.717 -> 15:04:37.905): no event; FAIL a object:state-changed:pressed event`
   - `15:04:39.114523 object:state-changed:pressed 1 [toggle button] 'Notifications'  (the Tab 5.4 s later)`
   - `ORCA 15:04:39.123650 SPEECH OUTPUT: 'pressed'  / 15:04:39.159688 NULL SPEECH: stop  / 15:04:39.159823 SPEECH OUTPUT: 'Dark mode toggle button pressed.'`
-  - ``crates/teksilo-widgets/src/toggle.rs:459: accessibility() reads self.on.get(), but build() (245-320) binds `on` only for the style; nothing requests an AT re-walk when it changes (catalog-a sees the same on 'Enable feature')``
+  - ``crates/teksilo-widgets-controls/src/toggle.rs:459: accessibility() reads self.on.get(), but build() (245-320) binds `on` only for the style; nothing requests an AT re-walk when it changes (catalog-a sees the same on 'Enable feature')``
   - `sceneetc-theme-styles-20260925-154229-1585894: Space act 15:42:40.94-15:42:45.13 no event; Tab act 15:42:46.337861 object:state-changed:pressed 1 [toggle button] 'Notifications' / ORCA 15:42:46.348942 'pressed' / 15:42:46.393759 NULL SPEECH: stop / 15:42:46.393883 'Dark mode toggle button pressed.'`
   - `verify-sceneetc-toggle-tree-20260925-154100-1580081: 'the adapter's tree shows Notifications pressed' FAIL after Space and after 6 s; after Space x2 the Tab act carries only 15:41:30.248246 focused 1 [toggle button] 'Dark mode', no pressed event`
 - **Reproduced:** 3 of 3 runs
@@ -445,12 +445,12 @@ SegmentedControl's current segment is read as 'not selected radio button'
   - `pass1 sceneetc-touch-density 'Right arrow: switch to Comfortable': ORCA SAYS: 'Comfortable.' / ORCA SAYS: 'selected radio button'`
   - `pass2 sceneetc-touch-density: the same speech in both acts`
   - `pass1 sceneetc-previewer-nav tree-Enter-on-the-navigator-row.txt: [radio button] 'Themed' {checkable,checked} attrs={'posinset': '1', 'setsize': '4'}`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/segmented\_control/cell.rs:284-294
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/segmented\_control/cell.rs:284-294
 - **Evidence (`261a218f`):**
   - `15:06:03.487573 object:state-changed:focused 1 [radio button] 'Compact'`
   - `ORCA 15:06:03.546392 SPEECH OUTPUT: 'Compact.'  / 15:06:03.546416 SPEECH OUTPUT: 'not selected radio button'`
   - `tree: [radio button] 'Compact' {selectable,selected} attrs={'posinset': '1', 'setsize': '3'}`
-  - `crates/teksilo-widgets/src/segmented_control/cell.rs:287: builder.set_selected(...) and no set_toggled`
+  - `crates/teksilo-widgets-controls/src/segmented_control/cell.rs:287: builder.set_selected(...) and no set_toggled`
   - `accesskit_atspi_common-0.20.0/src/node.rs:345-350 (selected -> State::Selected), 366-372 (toggled -> State::Checked)`
   - `accesskit_windows-0.35.0/src/node.rs:654-656, 669-674 (RadioButton SelectionItem from toggled)`
   - `accesskit_macos-0.27.0/src/node.rs:344-352 (value from toggled)`
@@ -571,12 +571,12 @@ A live progress bar is announced again every time it scrolls into view
   - `pass1 sceneetc-animkit 'Tab from Toggle Fade to the next control (scrolls the Loading bar in)': +35.0 ms object:announcement [progress bar] 'Loading' text='Loading' / +46.2 ms object:state-changed:focused 1 [push button] 'Hover or hold me' / ORCA SAYS (CUT): 'Loading'`
   - `pass1 same act: observed Orca's 'Loading' was cut by a stop 76 ms in (estimated)`
   - `pass2 same act: +38.8 ms object:announcement [progress bar] 'Loading' text='Loading' / +40.8 ms object:state-changed:focused 1 [push button] 'Hover or hold me' / ORCA SAYS (CUT): 'Loading' / observed Orca's 'Loading' was cut by a stop 70 ms in (estimated)`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/progress\_bar.rs:296-309; crates/teksilo-widgets/src/spinner.rs:191-197; accesskit\_atspi\_common-0.21.0/src/adapter.rs:72-78; accesskit\_windows-0.35.1/src/adapter.rs:313-323
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/progress\_bar.rs:296-309; crates/teksilo-widgets-controls/src/spinner.rs:191-197; accesskit\_atspi\_common-0.21.0/src/adapter.rs:72-78; accesskit\_windows-0.35.1/src/adapter.rs:313-323
 - **Evidence (`261a218f`):**
   - `+30.6 ms object:announcement [progress bar] 'Loading' text='Loading'`
   - `+31.2 ms object:state-changed:focused 1 [push button] 'Hover or hold me'`
   - `ORCA 15:06:50.375980 SPEECH OUTPUT: 'Loading' (cut 64 ms in by NULL SPEECH: stop)`
-  - `crates/teksilo-widgets/src/progress_bar.rs:296-309 (Live::Polite always); spinner.rs:192-195`
+  - `crates/teksilo-widgets-controls/src/progress_bar.rs:296-309 (Live::Polite always); spinner.rs:192-195`
   - `accesskit_atspi_common adapter.rs:71-77 (announce a live node on add); accesskit_consumer filters.rs:64-86 (clip filter adds/removes it as it scrolls)`
   - `sceneetc-animkit-20260925-154345-1585895: 'Loading' reached the bus 0.3 ms before the act's focus change; Orca's 'Loading' cut`
 - **Reproduced:** 4 of 4 runs
@@ -635,15 +635,15 @@ Collapsed and faded-out content is still read as present (animations-kit)
   - `pass2 sceneetc-animkit 'Collapse is collapsed at launch': found [label] 'Hidden content #1'`
   - `pass1 and pass2 sceneetc-animkit 'Space on Toggle Fade (fades the content out)': found [label] '  ●  Faded content — opacity tweens between 0 and 1.'`
   - `pass1 and pass2 verify-sceneetc-hidden-content 'the Slide banner, slid out and faded at launch': [label] '⚠  Banner — slides + fades.' states=['enabled', 'sensitive', 'showing', 'visible'] extents=[552, 756, 174, 15]`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/animations/collapse.rs:188-203; slide.rs:227-229; fade.rs:164-171; examples/animations\_kit/src/main.rs:102, 118 (compare crates/teksilo-widgets/src/accordion.rs:532-535)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/animations/collapse.rs:188-203; slide.rs:227-229; fade.rs:164-171; examples/animations\_kit/src/main.rs:102, 118 (compare crates/teksilo-widgets-base/src/accordion.rs:532-535)
 - **Evidence (`261a218f`):**
   - `[label] 'Hidden content #1' extents [24, 316, 23, 110] states ['enabled', 'sensitive', 'showing', 'visible'] (collapse_expanded = false)`
   - `FAIL  the tree holds no [*] 'Hidden content #1': found [label] 'Hidden content #1'`
   - `FAIL  the tree holds no [*] 'Faded content': found [label] '  ●  Faded content — opacity tweens between 0 and 1.'`
-  - `crates/teksilo-widgets/src/animations/collapse.rs:188-203: clips_children for paint, but accessibility() publishes nothing, so the clip never reaches AccessKit; its doc says the content is announced 'when expanded'`
-  - `crates/teksilo-widgets/src/animations/fade.rs:164-171 documents that faded content stays in AT; examples/animations_kit/src/main.rs:102, 118 do not pair visible_when`
+  - `crates/teksilo-widgets-base/src/animations/collapse.rs:188-203: clips_children for paint, but accessibility() publishes nothing, so the clip never reaches AccessKit; its doc says the content is announced 'when expanded'`
+  - `crates/teksilo-widgets-base/src/animations/fade.rs:164-171 documents that faded content stays in AT; examples/animations_kit/src/main.rs:102, 118 do not pair visible_when`
   - `verify-sceneetc-hidden-content-20260925-155001-1603608: [label] '⚠  Banner — slides + fades.' states=['enabled','sensitive','showing','visible'] extents=[552, 756, 174, 15] while slide_visible=false`
-  - `crates/teksilo-widgets/src/accordion.rs:532-535 (Accordion pairs visible_when with Collapse; standalone Collapse does not)`
+  - `crates/teksilo-widgets-base/src/accordion.rs:532-535 (Accordion pairs visible_when with Collapse; standalone Collapse does not)`
 - **Reproduced:** Collapse 4 of 4 runs; Fade 3 of 3 runs
 - **Verification:** confirmed. Reproduced: 3 of 3 runs (Collapse, Fade); 3 of 3 (Slide, verify-sceneetc-hidden-content)
 - **Fix idea:** Collapse should mark its child dormant or access-hidden when collapsed (as Accordion does with visible\_when). The example should pair Fade/Slide with visible\_when, as Fade's doc says.
@@ -842,13 +842,13 @@ A rotating Cycle puts remove/add/defunct on the bus every period while idle
   - `pass1 sceneetc-animkit 'idle beside the Cycle': +270.0 ms object:children-changed:add [panel] '' -> [label] 'Tip 2: press Cmd-K to search' / +271.5 ms object:children-changed:remove [panel] '' -> [label] 'Tip 1: hold Shift to multi-select' / +271.7 ms object:state-changed:defunct 1 [label] 'Tip 1: hold Shift to multi-select' ... 12 event(s) in 7.0 s`
   - `pass2 sceneetc-animkit 'idle beside the Cycle': 12 event(s) in 7.0 s, the same add/remove/defunct triple every 2 s; no Orca speech`
   - `pass1 and pass2 sceneetc-animkit 'idle at the top (spinners, sweep)': pass  at most 0 event(s) on the bus while idle`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/animations/cycle.rs:195-198
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/animations/cycle.rs:195-198
 - **Evidence (`261a218f`):**
   - `+1245.2 ms object:children-changed:add [panel] '' -> [label] 'Tip 1: hold Shift to multi-select'`
   - `+1245.7 ms object:children-changed:remove [panel] '' -> [label] 'Tip 3: drag the divider to resize'`
   - `+1246.0 ms object:state-changed:defunct 1 [label] 'Tip 3: drag the divider to resize'`
   - `9 event(s) in 7.0 s`
-  - `crates/teksilo-widgets/src/animations/cycle.rs (a Switcher driven by a frame tick)`
+  - `crates/teksilo-widgets-base/src/animations/cycle.rs (a Switcher driven by a frame tick)`
   - `sceneetc-animkit-20260925-153015-1492251: 15:31:06.429057 children-changed:add 'Tip 1', 15:31:06.429249 remove 'Tip 3', 15:31:06.429333 defunct 'Tip 3' ... 15:31:10.444424 add 'Tip 3' (same node back)`
 - **Reproduced:** 4 of 4 runs
 - **Verification:** confirmed. Reproduced: 3 of 3 runs
@@ -925,7 +925,7 @@ touch-playground list rows carry an \[unknown\]-role child that repeats the row'
   - `pass1 tabwalk-touch-playground tree-launch.txt:36-37 [list item] 'Row 1' {selectable} attrs={'posinset': '1', 'setsize': '50'} > [unknown] 'Row 1' attrs={'setsize': '50'}`
   - `pass2 tabwalk-touch-playground tree-launch.txt:36-37: the same`
   - `pass1 and pass2 sceneetc-touch-density launch audit: unknown-role: [unknown] 'Row 1' ... 'Row 20': a node whose role the adapter could not map`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/standard\_item.rs:916-935
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/standard\_item.rs:916-935
 - **Evidence (`261a218f`):**
   - `{'name': 'Row 1', 'role': 'unknown', 'attributes': {'setsize': '50'}, 'interfaces': ['Accessible', 'Component']}`
   - `audit: unknown-role: [unknown] 'Row 1': a node whose role the adapter could not map`
@@ -952,10 +952,10 @@ Blur's 'click-to-reveal sensitive content' is read out in full by a screen reade
   - `pass1 verify-sceneetc-hidden-content 'the Blur section's numbers, obscured at launch': [label] 'Account #: 1234-5678-9012-3456' states=['enabled', 'sensitive', 'showing', 'visible'] extents=[145, 700, 210, 15]; [label] 'CVV: 042  ·  Exp: 12/29' extents=[145, 717, 141, 15]`
   - `pass2 verify-sceneetc-hidden-content: the same two labels, same states and extents; tree also holds [label] 'Card balance: $42,851.07'`
   - `pass1 verify-sceneetc-hidden-content '(scene) Tab four times, to Reveal / Hide': +2462.2 ms ORCA SAYS: 'Reveal / Hide push button.'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/animations/blur.rs:24-27, 158-164; examples/animations\_kit/src/main.rs:84-85, 360-395
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/animations/blur.rs:24-27, 158-164; examples/animations\_kit/src/main.rs:84-85, 360-395
 - **Evidence (`261a218f`):**
   - `verify-sceneetc-hidden-content-20260925-155001-1603608 (15:50:39): [label] 'Account #: 1234-5678-9012-3456' states=['enabled','sensitive','showing','visible'] extents=[145, 700, 210, 15]; [label] 'CVV: 042  ·  Exp: 12/29' extents=[145, 717, 141, 15]`
-  - `crates/teksilo-widgets/src/animations/blur.rs:24-27 (doc example 'Click-to-reveal sensitive content') and 158-164 (a11y-transparent, 'pair with visible_when')`
+  - `crates/teksilo-widgets-base/src/animations/blur.rs:24-27 (doc example 'Click-to-reveal sensitive content') and 158-164 (a11y-transparent, 'pair with visible_when')`
   - `examples/animations_kit/src/main.rs:84-85 (blur_obscured = true, radius 12 at launch), 360-395 (the caption says 'the numerics below are obscured until you Reveal')`
 - **Reproduced:** 3 of 3 runs (deterministic)
 - **Verification:** found by the verifier, which the sweep missed.
@@ -1034,10 +1034,10 @@ animations-kit: the Shake 'invalid input' demo says nothing to a reader
 - **Evidence (`c198e4d1`):**
   - `pass1 verify-sceneetc-hidden-content 'Space on Submit (shakes the 'incorrect password' field)': +48.8 ms ORCA SAYS: 'space' (no event on the bus)`
   - `pass2 verify-sceneetc-hidden-content 'Space on Submit (shakes the 'incorrect password' field)': +14.6 ms ORCA SAYS: 'space' (no event on the bus)`
-- **Where (`c198e4d1`):** examples/animations\_kit/src/main.rs:262-280; crates/teksilo-widgets/src/animations/shake.rs:25-30
+- **Where (`c198e4d1`):** examples/animations\_kit/src/main.rs:262-280; crates/teksilo-widgets-base/src/animations/shake.rs:25-30
 - **Evidence (`261a218f`):**
   - `verify-sceneetc-hidden-content (3 runs) 'Space on Submit': no event on the bus, Orca said nothing (3 of 3)`
-  - `crates/teksilo-widgets/src/animations/shake.rs:25-30 ('Pair with another a11y-friendly cue (red border, error text)')`
+  - `crates/teksilo-widgets-base/src/animations/shake.rs:25-30 ('Pair with another a11y-friendly cue (red border, error text)')`
   - `examples/animations_kit/src/main.rs:262-280`
 - **Reproduced:** 3 of 3 runs
 - **Verification:** found by the verifier, which the sweep missed.

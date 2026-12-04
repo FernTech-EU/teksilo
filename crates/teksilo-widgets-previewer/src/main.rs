@@ -8,7 +8,7 @@
 //! ```text
 //! cargo run -p teksilo-widgets-previewer
 //! cargo run -p teksilo-widgets-previewer -- --widget=button --variant=disabled
-//! cargo run -p teksilo-widgets-previewer -- --file=crates/teksilo-widgets/src/button.rs
+//! cargo run -p teksilo-widgets-previewer -- --file=crates/teksilo-widgets-controls/src/button.rs
 //! cargo run -p teksilo-widgets-previewer -- --density=touch
 //! cargo run -p teksilo-widgets-previewer -- --list
 //! cargo run -p teksilo-widgets-previewer -- --export-docs
@@ -55,7 +55,8 @@ struct Cli {
     #[command(flatten)]
     preview: PreviewerArgs,
 
-    /// Print every registered catalog entry (group, id, name, source file) and exit.
+    /// Print every registered catalog entry (group, id, name, source file), in
+    /// the navigator's order, and exit.
     #[arg(long, conflicts_with = "export_docs")]
     list: bool,
 
@@ -112,13 +113,20 @@ fn positive_scale(raw: &str) -> Result<f32, String> {
 }
 
 fn main() {
+    // The catalog is registered through `inventory`: keep every widget crate's
+    // entries in this binary, whichever mode runs.
+    teksilo_widgets::link_preview_catalog();
     let cli = Cli::parse();
 
     if let Some(out_dir) = cli.export_docs.clone() {
         std::process::exit(run_doc_export(&cli, out_dir));
     }
     if cli.list {
-        for entry in teksilo_preview::iter_entries() {
+        // The navigator's order, not the registry's (which follows link order).
+        for entry in teksilo_preview::entries_by_group()
+            .into_iter()
+            .flat_map(|(_, entries)| entries)
+        {
             println!(
                 "{}\t{}\t{}\t{}",
                 entry.group(),
@@ -193,6 +201,63 @@ fn run_doc_export(cli: &Cli, out_dir: Option<PathBuf>) -> i32 {
 #[cfg(test)]
 mod tests {
     use teksilo_preview::{find_by_id, iter_entries};
+
+    /// Every stock catalog entry and documentation snippet is registered: the
+    /// widget crates each submit theirs through `inventory`, and a linker
+    /// leaves out a crate's object files that nothing references, which
+    /// `link_preview_catalog` prevents. Counted per crate, so a crate whose
+    /// whole catalog is lost is named.
+    #[test]
+    fn every_widget_crate_registers_its_whole_catalog() {
+        use std::collections::BTreeMap;
+        teksilo_widgets::link_preview_catalog();
+        fn crate_of(file: &str) -> &str {
+            file.split('/').nth(1).unwrap_or(file)
+        }
+        let mut entries: BTreeMap<&str, usize> = BTreeMap::new();
+        for entry in iter_entries() {
+            *entries.entry(crate_of(entry.source().file)).or_default() += 1;
+        }
+        let mut snippets: BTreeMap<&str, usize> = BTreeMap::new();
+        for snippet in teksilo_preview::iter_doc_snippets() {
+            *snippets.entry(crate_of(snippet.source_file)).or_default() += 1;
+        }
+        // teksilo-widgets defines no widget, so it owns no entry and submits
+        // no snippet under a path of its own.
+        let expected_entries = BTreeMap::from([
+            ("teksilo-widgets-base", 17),
+            ("teksilo-widgets-collections", 8),
+            ("teksilo-widgets-containers", 7),
+            ("teksilo-widgets-controls", 16),
+            ("teksilo-widgets-dialogs", 3),
+            ("teksilo-widgets-fields", 3),
+            ("teksilo-widgets-pickers", 3),
+        ]);
+        // teksilo-widgets-text owns no catalog entry: its one documented
+        // widget, the validation strip, is shown with a TextInput, which is
+        // above it, so the facade submits that snippet under its path. The
+        // editors own no catalog entry either; their three snippets (rich
+        // text, code editor, log view) are the facade's, under their paths,
+        // as are the controls' five, the fields' three, the pickers' seven,
+        // the collections' four, the containers' two and the dialogs' eight,
+        // whose crates own their catalog entries.
+        let expected_snippets = BTreeMap::from([
+            ("teksilo-widgets-base", 16),
+            ("teksilo-widgets-collections", 4),
+            ("teksilo-widgets-containers", 2),
+            ("teksilo-widgets-controls", 5),
+            ("teksilo-widgets-dialogs", 8),
+            ("teksilo-widgets-editors", 3),
+            ("teksilo-widgets-fields", 3),
+            ("teksilo-widgets-pickers", 7),
+            ("teksilo-widgets-text", 1),
+        ]);
+        assert_eq!(entries, expected_entries, "catalog entries by source crate");
+        assert_eq!(
+            snippets, expected_snippets,
+            "documentation snippets by source crate"
+        );
+    }
 
     #[test]
     fn registry_contains_button() {

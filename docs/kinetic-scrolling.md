@@ -328,7 +328,7 @@ contract rather than to invent one.
 Per event, delivery is all-or-nothing, exactly as the wheel already is:
 `scroll_response` answers `Handled` if the axis absorbed anything and `Ignored`
 at a hard boundary
-([`common/scroll.rs`](../crates/teksilo-widgets/src/common/scroll.rs)). On
+([`common/scroll.rs`](../crates/teksilo-widgets-base/src/common/scroll.rs)). On
 `Ignored` the router re-delivers **the same whole event** to the next container
 outward.
 
@@ -437,7 +437,7 @@ Flutter's side is anchored the same way: `x(1 s) = 431.964`, `dx(1 s) = 135`,
 `x(0.1 s) = end + 30.437` for the overdamped spring released 50 dp out at rest.
 
 Property tests live in
-[`crates/teksilo-core/tests/prop_kinetic.rs`](../crates/teksilo-core/tests/prop_kinetic.rs)
+[`crates/teksilo-core/tests/it/prop_kinetic.rs`](../crates/teksilo-core/tests/it/prop_kinetic.rs)
 and follow [property-testing.md](https://github.com/ferntech-eu/teksilo/blob/main/engineering/docs/property-testing.md), including its **safe run
 protocol** (`--no-run`, then the binary under `ulimit -v`) and its rule that
 dependent generator inputs must be coupled with `prop_flat_map`, so an extent of
@@ -447,9 +447,9 @@ dependent generator inputs must be coupled with `prop_flat_map`, so an extent of
 
 ## Adopting `ScrollableBehavior`
 
-[`common::scrollable`](../crates/teksilo-widgets/src/common/scrollable.rs) is the
+[`common::scrollable`](../crates/teksilo-widgets-base/src/common/scrollable.rs) is the
 widget-side half. A surface adopts it in four steps, and `ScrollArea`
-([`scroll_area.rs`](../crates/teksilo-widgets/src/scroll_area.rs)) is the
+([`scroll_area.rs`](../crates/teksilo-widgets-base/src/scroll_area.rs)) is the
 reference to copy.
 
 **1. Own a scroller.** One `Rc<RefCell<KineticScroller>>` field, built in the

@@ -44,7 +44,9 @@ actually owns it, when that name is reachable through `teksilo::prelude::*`
 
 Walks the selected crate's `src/` recursively (top-level files plus submodule
 directories like `notification/`, `tab_widget/`, `primitives/`, `animations/`),
-looks up the file for each requested name, and emits:
+and the `src/` of every member crate when the crate is a facade over crates
+split out of it (`_member_crates`), looks up the file for each requested name,
+and emits:
 
   - The file's `//!` module header doc
   - Every `pub struct` / `pub enum` / `pub type` / `pub const` with its `///` doc
@@ -116,6 +118,7 @@ copy it yourself if you want those links live in a local preview.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import difflib
 import json
 import re
@@ -153,6 +156,13 @@ class CrateSpec:
     @property
     def src(self) -> Path:
         return REPO_ROOT / "crates" / self.crate / "src"
+
+    @property
+    def srcs(self) -> "tuple[Path, ...]":
+        """Every source root this entry reads: its own `src/` first, then the
+        `src/` of each member crate it is a facade for (`_member_crates`).
+        A crate that is no facade has the one root `src`."""
+        return (self.src, *(src for _pkg, src in _member_crates(self.crate)))
 
     @property
     def docs_rs(self) -> str:
@@ -298,8 +308,88 @@ CRATE_SPECS: dict[str, CrateSpec] = {
     "text-typeset": CrateSpec("text-typeset", "text_typeset", "text-typeset", "Typesetter", "Text", False, False),
 }
 
+# ----------------------------------------------------------------------------
+# Facades and their member crates
+# ----------------------------------------------------------------------------
+#
+# A crate can be a facade over crates split out of it: `teksilo-widgets`
+# re-exports whole modules of `teksilo-widgets-base`, `-controls`, ... with
+# `#[doc(inline)] pub use teksilo_widgets_controls::button;`, and the modules
+# keep the names they had in it. For a reader nothing moved: the page of
+# `Button` is still `button`, its import paths still start at the facade (or
+# the umbrella), and its rustdoc page is still `teksilo_widgets/button/`,
+# since the facade inlines every module. So an entry reads its member crates'
+# sources as if they were its own, and only the source path (the JSON `file`
+# field, the `Source:` line of a lookup) says which crate a file is in.
+#
+# Members are found from the facade's source alone, never from a manifest: a
+# `cargo teksilo symbol` stage on Windows without symlinks copies `src/` only.
+# A member is a crate whose name extends the facade's (`teksilo-widgets-*`),
+# whose library root the facade's `lib.rs` names in a `pub use`, whose source
+# is on disk at `crates/<name>/src`, and which has no entry of its own here.
+# That leaves out what shares the prefix without being part of the API: the
+# previewer binary (no `lib.rs`) and the test kit (a dev-dependency, never
+# re-exported). The umbrella `teksilo` is no facade in this sense: every
+# crate's name extends its own, and the crates it re-exports are peers with
+# entries of their own. A published version from before the split names no
+# member, so its single crate reads exactly as before.
+_PUB_USE_ROOT_RE = re.compile(r"\bpub\s+use\s+(?:::)?([a-z_][a-z0-9_]*)\s*::")
+_MEMBER_CACHE: "dict[str, tuple[tuple[str, Path], ...]]" = {}
+
+
+def _member_crates(crate: str) -> "tuple[tuple[str, Path], ...]":
+    """(package name, `src/`) of each member crate of the facade `crate`,
+    sorted by name; empty for a crate that is no facade."""
+    if crate in _MEMBER_CACHE:
+        return _MEMBER_CACHE[crate]
+    found: dict[str, Path] = {}
+    if crate != "teksilo":
+        ident = crate.replace("-", "_")
+        own = {spec.crate for spec in CRATE_SPECS.values()}
+        lib = REPO_ROOT / "crates" / crate / "src" / "lib.rs"
+        try:
+            text = "\n".join(preprocess(lib.read_text(encoding="utf-8").splitlines()))
+        except OSError:
+            text = ""
+        for m in _PUB_USE_ROOT_RE.finditer(text):
+            dep = m.group(1)
+            if not dep.startswith(ident + "_"):
+                continue
+            package = dep.replace("_", "-")
+            src = REPO_ROOT / "crates" / package / "src"
+            if package not in own and (src / "lib.rs").is_file():
+                found[package] = src
+    result = tuple(sorted(found.items()))
+    _MEMBER_CACHE[crate] = result
+    return result
+
+
+def _spec_roots(spec: CrateSpec) -> "list[tuple[str, Path]]":
+    """(package name, `src/`) of every crate an entry reads, itself first."""
+    return [(spec.crate, spec.src), *_member_crates(spec.crate)]
+
+
 # The active crate, set by `main()` from `--crate` (default: widgets).
 SPEC: CrateSpec = CRATE_SPECS["widgets"]
+
+
+def _src_root(fp: Path) -> Path:
+    """The source root of the active entry (its own or a member's) that
+    holds `fp`; its own `src` when none does."""
+    for root in SPEC.srcs:
+        try:
+            fp.relative_to(root)
+            return root
+        except ValueError:
+            continue
+    return SPEC.src
+
+
+def _rel_src(fp: Path) -> Path:
+    """`fp` relative to the source root that holds it: its path inside its own
+    crate. A module the facade re-exports under another path has its facade
+    path from `_module_parts`."""
+    return fp.relative_to(_src_root(fp))
 
 # Back-compat aliases for the widget crate (used by widget-only helpers).
 WIDGETS_SRC = CRATE_SPECS["widgets"].src
@@ -638,6 +728,10 @@ class Item:
     assigns: str = ""
     ctor_body: "tuple[str, str] | None" = None
     default_inits: "dict[str, str] | None" = None
+    # The file that declares the item, when that is not the file whose entry
+    # lists it: an item a `#[doc(inline)] pub use` documents at the re-export
+    # (see `_inline_reexports`). Import paths are computed from it.
+    source: "Path | None" = None
 
 
 @dataclass
@@ -1240,6 +1334,23 @@ def extract_impl_target(header: str) -> str:
 # ----------------------------------------------------------------------------
 
 
+def _declared_hidden(text: str, start: int) -> bool:
+    """Whether the declaration at `start` in `text` carries `#[doc(hidden)]`
+    among the attributes, comments and blank lines right above it: an
+    internal shared with other crates of a split (`#[doc(hidden)] pub`),
+    which rustdoc leaves out and so the catalog does too."""
+    attrs: list[str] = []
+    for line in reversed(text[:start].splitlines()):
+        s = line.strip()
+        if not s or s.startswith("//"):
+            continue
+        if s.startswith("#[") or s.startswith("#!["):
+            attrs.append(s)
+            continue
+        break
+    return _is_hidden(attrs)
+
+
 def _is_hidden(attrs: list[str]) -> bool:
     return any(
         re.search(r"#\[\s*doc\s*\(\s*hidden\s*\)\s*\]", a) for a in attrs
@@ -1490,7 +1601,131 @@ def _parse_impl_body(
     return methods
 
 
-def parse_file(path: Path, module_name: str, cfg: list[str]) -> ParsedFile:
+# ----------------------------------------------------------------------------
+# `#[doc(inline)]` re-exports: an item documented where it is re-exported
+# ----------------------------------------------------------------------------
+#
+# A page is a file. An item that has to be declared in one file (a lower
+# module other modules build on) but belongs, for a reader, to another (the
+# widget whose API it is) is re-exported there with `#[doc(inline)] pub use`,
+# which is also what tells rustdoc to document it at the re-export. This tool
+# follows the same attribute: the item is listed in the re-exporting file, at
+# the position of the `pub use`, with its import paths computed from the file
+# that declares it, and is left out of that declaring file's entry, page and
+# lookups. Only a top-level statement of a scannable file counts (never a crate
+# root's re-export list), only a name re-exported under its own name, and only
+# an item the import resolver can find in a file this tool reads.
+
+_DOC_INLINE_RE = re.compile(r"#\[\s*doc\s*\(\s*inline\s*\)\s*\]")
+
+
+def _file_of_module(ident: str, modpath: "tuple[str, ...]") -> "Path | None":
+    """The file holding a module: its own file, or the ancestor file that
+    declares it inline."""
+    for k in range(len(modpath), -1, -1):
+        found = _module_file(ident, modpath[:k])
+        if found is not None:
+            return found
+    return None
+
+
+def _inline_reexport_targets(path: Path, stmt: str) -> "list[tuple[str, Path]]":
+    """(name, declaring file) for each item a `pub use` statement in `path`
+    re-exports under its own name."""
+    loc = _item_location(path)
+    if loc is None or "use" not in stmt:
+        return []
+    ident, modpath = loc
+    body = stmt[stmt.index("use") + 3:].rstrip().rstrip(";")
+    out: list[tuple[str, Path]] = []
+    for segs, alias in _split_use_tree(body):
+        hit = _resolve_use(_UseEntry(alias, segs, (ident, modpath), (), False))
+        if not hit or hit[0] != "item" or hit[3] != alias:
+            continue
+        target = _file_of_module(hit[1], hit[2])
+        if target is not None and target.resolve() != path.resolve():
+            out.append((alias, target))
+    return out
+
+
+_DECLARED_FILES: "dict[Path, ParsedFile]" = {}
+
+
+def _declared_item(target: Path, name: str) -> "Item | None":
+    """The item `name` as its declaring file parses it, marked with that file
+    as its source."""
+    key = target.resolve()
+    pf = _DECLARED_FILES.get(key)
+    if pf is None:
+        pf = parse_file(target, target.stem, [], keep_inlined=True)
+        _DECLARED_FILES[key] = pf
+    for it in pf.items:
+        if it.name == name and it.kind != "external":
+            return dataclasses.replace(it, source=target)
+    return None
+
+
+_INLINE_REEXPORTS: "dict[Path, set[str]] | None" = None
+# Re-exporting file -> the names it documents that way, in file order.
+_INLINE_HOMES: "dict[Path, list[str]]" = {}
+
+
+def _inline_homes(path: Path) -> "list[str]":
+    """The names a `#[doc(inline)]` re-export in `path` documents there."""
+    _inline_reexports()
+    return _INLINE_HOMES.get(path.resolve(), [])
+
+
+def _inline_reexports() -> "dict[Path, set[str]]":
+    """Declaring file -> the names a `#[doc(inline)]` re-export in another
+    file documents, over every crate this tool reads."""
+    global _INLINE_REEXPORTS
+    if _INLINE_REEXPORTS is not None:
+        return _INLINE_REEXPORTS
+    found: dict[Path, set[str]] = {}
+    for _ident, (_crate, src) in list(_imports().roots.items()):
+        if not src.is_dir():
+            continue
+        for path in sorted(src.rglob("*.rs")):
+            if not _is_scannable(path):
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            if "doc(inline)" not in text:
+                continue
+            raw = text.splitlines()
+            cleaned = preprocess(raw)
+            attrs: list[str] = []
+            i = 0
+            while i < len(raw):
+                line = raw[i]
+                if line.startswith("#["):
+                    attr, end = consume_attribute(raw, cleaned, i)
+                    attrs.append(attr)
+                    i = end + 1
+                    continue
+                if DOC_OUTER.match(line):
+                    i += 1
+                    continue
+                if line.startswith("pub use ") and any(_DOC_INLINE_RE.search(a) for a in attrs):
+                    stmt, end = consume_stmt(raw, cleaned, i)
+                    for name, target in _inline_reexport_targets(path, stmt):
+                        found.setdefault(target.resolve(), set()).add(name)
+                        _INLINE_HOMES.setdefault(path.resolve(), []).append(name)
+                    i = end + 1
+                    attrs = []
+                    continue
+                attrs = []
+                i += 1
+    _INLINE_REEXPORTS = found
+    return found
+
+
+def parse_file(
+    path: Path, module_name: str, cfg: list[str], keep_inlined: bool = False
+) -> ParsedFile:
     raw = path.read_text(encoding="utf-8").splitlines()
     cleaned = preprocess(raw)
     n = len(raw)
@@ -1750,16 +1985,36 @@ def parse_file(path: Path, module_name: str, cfg: list[str]) -> ParsedFile:
             i = end_line + 1
             continue
 
+        if (
+            line.startswith("pub use ")
+            and any(_DOC_INLINE_RE.search(a) for a in attr_buf)
+        ):
+            sig, end_line = consume_stmt(raw, cleaned, i)
+            for name, target in _inline_reexport_targets(path, sig):
+                item = _declared_item(target, name)
+                if item is not None and name not in item_by_name:
+                    items.append(item)
+                    item_by_name[name] = item
+            clear()
+            i = end_line + 1
+            continue
+
         # Anything else (use, mod, private items…) — drop pending metadata.
         clear()
         i += 1
 
     # Drop `external` placeholder items that never received any methods —
-    # they're types defined elsewhere that we don't care about.
+    # they're types defined elsewhere that we don't care about. Also dropped,
+    # unless this parse is the one fetching them: the items a
+    # `#[doc(inline)]` re-export in another file documents.
+    documented_elsewhere = (
+        set() if keep_inlined else _inline_reexports().get(path.resolve(), set())
+    )
     items = [
         it
         for it in items
-        if it.kind != "external" or it.methods
+        if (it.kind != "external" or it.methods)
+        and it.name not in documented_elsewhere
     ]
     for it in items:
         it.default_inits = default_inits_by_type.get(it.name)
@@ -1896,39 +2151,46 @@ def build_registry() -> Registry:
     src = SPEC.src
     if not src.exists():
         raise SystemExit(f"{SPEC.crate} src not found at {src}")
+    roots = SPEC.srcs
 
     # Recursive discovery so types defined in submodule directories are found
     # too. Shallow paths sort first so the conventional top-level file wins any
-    # name/module collision.
+    # name/module collision. The key is the module path in the facade, so files
+    # spread over a facade's member crates sort exactly as they did when they
+    # were all in one crate.
     files = sorted(
         (
             p
-            for p in src.rglob("*.rs")
+            for root in roots
+            for p in root.rglob("*.rs")
             if _is_scannable(p)
         ),
-        key=lambda p: (len(p.relative_to(src).parts), str(p)),
+        key=lambda p: (len(_module_parts(p)), "/".join(_module_parts(p)), str(p)),
     )
 
     cfg_by_file: dict[Path, list[str]] = {}
-    cfg_by_file.update(_collect_cfgs_from_aggregator(src / "lib.rs", src))
-    if SPEC.is_widget:
-        cfg_by_file.update(
-            _collect_cfgs_from_aggregator(src / "primitives.rs", src / "primitives")
-        )
-        cfg_by_file.update(
-            _collect_cfgs_from_aggregator(src / "animations.rs", src / "animations")
-        )
+    for root in roots:
+        cfg_by_file.update(_collect_cfgs_from_aggregator(root / "lib.rs", root))
+        if SPEC.is_widget:
+            cfg_by_file.update(
+                _collect_cfgs_from_aggregator(root / "primitives.rs", root / "primitives")
+            )
+            cfg_by_file.update(
+                _collect_cfgs_from_aggregator(root / "animations.rs", root / "animations")
+            )
 
     # Nested files inherit the cfg of their top-level ancestor module
     # (e.g. color_picker/swatch.rs inherits color_picker.rs's rich-text gate).
     for fp in files:
-        rel = fp.relative_to(src)
+        rel = _rel_src(fp)
         if len(rel.parts) > 1 and fp.resolve() not in cfg_by_file:
-            ancestor = (src / f"{rel.parts[0]}.rs").resolve()
+            ancestor = (_src_root(fp) / f"{rel.parts[0]}.rs").resolve()
             inherited = cfg_by_file.get(ancestor)
             if inherited:
                 cfg_by_file[fp.resolve()] = list(inherited)
 
+    # The public surface is the facade's: a member's own `lib.rs` re-exports
+    # nothing an app writes.
     exported = _parse_public_exports(src / "lib.rs")
 
     type_to_file: dict[str, Path] = {}
@@ -1943,7 +2205,12 @@ def build_registry() -> Registry:
     for fp in files:
         module_to_file.setdefault(fp.stem.lower(), fp)
         text = fp.read_text(encoding="utf-8")
-        names = [m.group(1) for m in type_re.finditer(text)]
+        elsewhere = _inline_reexports().get(fp.resolve(), set())
+        names = [
+            m.group(1) for m in type_re.finditer(text)
+            if m.group(1) not in elsewhere and not _declared_hidden(text, m.start())
+        ]
+        names += [n for n in _inline_homes(fp) if n not in names]
         type_display[fp] = names
         widget_impls = (
             {m.group(1) for m in WIDGET_IMPL_RE.finditer(text)} if SPEC.is_widget else set()
@@ -1951,7 +2218,7 @@ def build_registry() -> Registry:
         # `primitives/` and `animations/` are flat one-type-per-file collections,
         # like the top-level dir, so they keep the lenient fallback. Per-widget
         # submodule dirs use strict re-export filtering to drop internal helpers.
-        rel_parts = fp.relative_to(src).parts
+        rel_parts = _module_parts(fp)
         lenient = len(rel_parts) == 1 or (
             len(rel_parts) == 2 and rel_parts[0] in ("primitives", "animations")
         )
@@ -2278,7 +2545,7 @@ def _find_macros(query: str) -> "tuple[str, list[MacroMatch]]":
     if not re.fullmatch(r"[A-Za-z_]\w*", name):
         return name, []
     dirs: list[tuple[str, Path]] = [(c, REPO_ROOT / "crates" / c / "src") for c in PROC_MACRO_CRATES]
-    dirs += [(spec.crate, spec.src) for spec in CRATE_SPECS.values()]
+    dirs += [root for spec in CRATE_SPECS.values() for root in _spec_roots(spec)]
     mentions = re.compile(rf"\b{re.escape(name)}\b")
     found: list[MacroMatch] = []
     seen: set[Path] = set()
@@ -2531,7 +2798,12 @@ def _member_candidates(name: str, matches: "list[MemberMatch]") -> str:
 # Module-level statements are read line by line at their module's indent,
 # which rustfmt makes reliable: a file module's items sit at column 0, an
 # inline `mod x { … }` block's at the next four, and deeper lines are bodies.
-# No public `pub use` in these crates is a glob, so names resolve one by one.
+# Names resolve one by one through `use` entries, public or private (a
+# private `use` brings a name into scope for the module's own paths, which is
+# how a crate split out of a facade reaches a lower crate's module under its
+# old name), and through glob imports, which re-export every public name of
+# their module (`pub mod primitives { pub use teksilo_widgets_base::primitives::*; }`).
+# A path an app can write goes through public entries only.
 
 # A `cfg` predicate, tagged with the package whose source declares it: the
 # same feature name means different things in different crates.
@@ -2561,6 +2833,12 @@ class _ModDecl:
 class _ModInfo:
     decls: "dict[str, _ModDecl]" = field(default_factory=dict)
     uses: "list[_UseEntry]" = field(default_factory=list)
+    # Names a non-public `use` brings into scope: they resolve the module's
+    # own paths and export nothing.
+    private_uses: "list[_UseEntry]" = field(default_factory=list)
+    # Glob imports, by the module path they import from (alias `*`).
+    globs: "list[_UseEntry]" = field(default_factory=list)
+    private_globs: "list[_UseEntry]" = field(default_factory=list)
     # Public item name -> the cfgs on the item itself.
     defines: "dict[str, tuple[_Cond, ...]]" = field(default_factory=dict)
 
@@ -2580,8 +2858,15 @@ class _ImportState:
 
     def __init__(self) -> None:
         self.roots: dict[str, tuple[str, Path]] = {}
+        # Member crate ident -> its facade's ident (`_member_crates`).
+        self.facade_of: dict[str, str] = {}
         for spec in CRATE_SPECS.values():
-            self.roots[spec.crate.replace("-", "_")] = (spec.crate, spec.src)
+            ident = spec.crate.replace("-", "_")
+            self.roots[ident] = (spec.crate, spec.src)
+            for package, src in _member_crates(spec.crate):
+                member = package.replace("-", "_")
+                self.roots[member] = (package, src)
+                self.facade_of[member] = ident
         for crate in PROC_MACRO_CRATES:
             self.roots[crate.replace("-", "_")] = (crate, REPO_ROOT / "crates" / crate / "src")
         self.files: dict[tuple[str, tuple[str, ...]], "Path | None"] = {}
@@ -2589,6 +2874,8 @@ class _ImportState:
         self.parsed: set[Path] = set()
         self.all_parsed = False
         self.use_index: "dict[str, list[_UseEntry]] | None" = None
+        # Every public glob import, collected with `use_index`.
+        self.public_globs: "list[_UseEntry]" = []
         self.tomls: dict[str, dict] = {}
         self.closures: dict[frozenset, set[tuple[str, str]]] = {}
 
@@ -2653,9 +2940,12 @@ def _module_path_of_file(ident: str, path: Path) -> "tuple[str, ...] | None":
     return tuple(parts)
 
 
-def _split_use_tree(text: str) -> "list[tuple[list[str], str]]":
+def _split_use_tree(
+    text: str, globs: "list[list[str]] | None" = None
+) -> "list[tuple[list[str], str]]":
     """`a::{b, c::D as E, self}` → [([a, b], b), ([a, c, D], E), ([a, self], a)].
-    A glob or an `_` alias names nothing."""
+    A glob or an `_` alias names nothing; the module path of each glob is
+    appended to `globs` when it is given (`a::{b::*}` → [a, b])."""
     toks = _USE_TOKEN.findall(text)
     out: list[tuple[list[str], str]] = []
     pos = 0
@@ -2678,6 +2968,8 @@ def _split_use_tree(text: str) -> "list[tuple[list[str], str]]":
                 return
             elif t == "*":
                 pos += 1
+                if globs is not None:
+                    globs.append(list(segs))
                 return
             elif t in (",", "}"):
                 break
@@ -2773,12 +3065,20 @@ def _parse_module_file(ident: str, path: Path, modpath: "tuple[str, ...]") -> No
             while ";" not in cleaned[j] and j + 1 < len(raw):
                 j += 1
             vis = m.group(1)
-            if vis and "(" not in vis and not test_only:
+            if not test_only:
+                public = bool(vis) and "(" not in vis
                 body = " ".join(cleaned[k] for k in range(i, j + 1))
                 body = body[body.index("use") + 3: body.rindex(";")]
                 hidden = _is_hidden(attrs)
-                for segs, alias in _split_use_tree(body):
-                    info.uses.append(_UseEntry(alias, segs, (ident, cur), conds, hidden))
+                globs: list[list[str]] = []
+                names = info.uses if public else info.private_uses
+                for segs, alias in _split_use_tree(body, globs):
+                    names.append(_UseEntry(alias, segs, (ident, cur), conds, hidden))
+                for segs in globs:
+                    if segs:
+                        (info.globs if public else info.private_globs).append(
+                            _UseEntry("*", segs, (ident, cur), conds, hidden)
+                        )
             attrs = []
             i = j + 1
             continue
@@ -2839,8 +3139,18 @@ def _use_index() -> "dict[str, list[_UseEntry]]":
                 if last == "self":
                     last = u.path[-2] if len(u.path) > 1 else ""
                 index.setdefault(last, []).append(u)
+            st.public_globs.extend(info.globs)
         st.use_index = index
     return st.use_index
+
+
+def _glob_exports(glob: _UseEntry, name: str, depth: int = 0) -> "tuple | None":
+    """What `name` is through the glob import `glob`: the target of the
+    public name `name` of the module it imports from, or None."""
+    target = _resolve_use(glob, depth + 1)
+    if target is None or target[0] != "module":
+        return None
+    return _lookup_name(target[1], target[2], name, True, depth + 1, public_only=True)
 
 
 def _resolve_use(entry: _UseEntry, depth: int = 0) -> "tuple | None":
@@ -2860,11 +3170,44 @@ def _resolve_use(entry: _UseEntry, depth: int = 0) -> "tuple | None":
         while segs and segs[0] == "super":
             cur, segs = cur[:-1], segs[1:]
     elif first not in _module_info(ident, cur).decls:
+        info = _module_info(ident, cur)
         if first in st.roots:
             ident, cur, segs = first, (), segs[1:]
-        elif not any(u.alias == first for u in _module_info(ident, cur).uses):
+        elif not (
+            any(u.alias == first for u in info.uses + info.private_uses)
+            or info.globs
+            or info.private_globs
+        ):
             return None  # std, or a crate this tool does not read
     return _resolve_segments(ident, cur, segs, depth)
+
+
+def _lookup_name(
+    ident: str, cur: "tuple[str, ...]", seg: str, last: bool, depth: int,
+    public_only: bool = False,
+) -> "tuple | None":
+    """What the name `seg` is in module `cur`: an item (only as the last
+    segment of a path), a submodule, or what a `use` or a glob import brings
+    in under that name. `public_only` keeps to the names the module exports,
+    which is what a glob import of it sees."""
+    if depth > 12:
+        return None
+    info = _module_info(ident, cur)
+    if last and seg in info.defines:
+        return ("item", ident, cur, seg)
+    decl = info.decls.get(seg)
+    if decl is not None and (decl.public or not public_only):
+        return ("module", ident, cur + (seg,), "")
+    for u in info.uses if public_only else info.uses + info.private_uses:
+        if u.alias == seg:
+            hit = _resolve_use(u, depth + 1)
+            if hit is not None:
+                return hit
+    for g in info.globs if public_only else info.globs + info.private_globs:
+        hit = _glob_exports(g, seg, depth)
+        if hit is not None:
+            return hit
+    return None
 
 
 def _resolve_segments(ident: str, cur: "tuple[str, ...]", segs: "list[str]", depth: int) -> "tuple | None":
@@ -2872,20 +3215,7 @@ def _resolve_segments(ident: str, cur: "tuple[str, ...]", segs: "list[str]", dep
         last = k == len(segs) - 1
         if seg == "self" and last:
             return ("module", ident, cur, "")
-        info = _module_info(ident, cur)
-        if last and seg in info.defines:
-            return ("item", ident, cur, seg)
-        if seg in info.decls:
-            if last:
-                return ("module", ident, cur + (seg,), "")
-            cur = cur + (seg,)
-            continue
-        hit = None
-        for u in info.uses:
-            if u.alias == seg:
-                hit = _resolve_use(u, depth + 1)
-                if hit is not None:
-                    break
+        hit = _lookup_name(ident, cur, seg, last, depth)
         if hit is None:
             return None
         if last:
@@ -2919,6 +3249,11 @@ def _module_paths(ident: str, modpath: "tuple[str, ...]", seen: "frozenset" = fr
         if target and target[0] == "module" and (target[1], target[2]) == key:
             for root, segs, conds, hidden in _module_paths(u.module[0], u.module[1], seen):
                 out.append((root, segs + (u.alias,), conds + u.conds, hidden or u.hidden))
+    for g in _imports().public_globs:
+        target = _glob_exports(g, name)
+        if target and target[0] == "module" and (target[1], target[2]) == key:
+            for root, segs, conds, hidden in _module_paths(g.module[0], g.module[1], seen):
+                out.append((root, segs + (name,), conds + g.conds, hidden or g.hidden))
     return out
 
 
@@ -2934,6 +3269,10 @@ def _item_raw_paths(ident: str, modpath: "tuple[str, ...]", name: str) -> "list"
         if _resolve_use(u) == ("item", ident, modpath, name):
             for root, segs, conds, hidden in _module_paths(u.module[0], u.module[1]):
                 out.append((root, segs + (u.alias,), conds + u.conds, hidden or u.hidden))
+    for g in _imports().public_globs:
+        if _glob_exports(g, name) == ("item", ident, modpath, name):
+            for root, segs, conds, hidden in _module_paths(g.module[0], g.module[1]):
+                out.append((root, segs + (name,), conds + g.conds, hidden or g.hidden))
     unique: dict = {}
     for root, segs, conds, hidden in out:
         unique.setdefault((root, segs), (root, segs, own + conds, hidden))
@@ -3105,6 +3444,10 @@ def import_paths(ident: str, modpath: "tuple[str, ...]", name: str) -> "list[dic
     st = _imports()
     ranked = []
     for root, segs, conds, hidden in _item_raw_paths(ident, modpath, name):
+        if root in st.facade_of:
+            # A member crate's own path: the facade re-exports every public
+            # module of it, and is the crate an app depends on.
+            continue
         needs: list[str] = []
         for c in conds:
             n = _cond_needs(c)
@@ -3151,7 +3494,7 @@ def import_line(path: Path, item: Item) -> "str | None":
     """The `**Import:**` line for an item defined in `path`, in Markdown."""
     if item.hidden or item.kind not in ("struct", "enum", "trait", "type", "const", "fn", "macro"):
         return None
-    loc = _item_location(path)
+    loc = _item_location(item.source or path)
     if loc is None:
         return None
     ident, modpath = loc
@@ -3159,6 +3502,9 @@ def import_line(path: Path, item: Item) -> "str | None":
     modpath = () if item.kind == "macro" else _definition_module(ident, modpath, name)
     paths = import_paths(ident, modpath, name)
     crate = _imports().roots[ident][0]
+    if crate in dict(_member_crates(SPEC.crate)):
+        # A member of the facade: the crate an app depends on is the facade.
+        crate = SPEC.crate
     if not paths:
         return (
             f"**Import:** none — `{name}` is public in a private module of "
@@ -3189,7 +3535,10 @@ def _fmt_cfg(cfg: list[str]) -> str:
 
 def format_markdown(pf: ParsedFile) -> str:
     out: list[str] = []
-    rel = pf.file_path.relative_to(REPO_ROOT) if REPO_ROOT in pf.file_path.parents else pf.file_path
+    # A link target: forward slashes on every platform.
+    rel = (
+        pf.file_path.relative_to(REPO_ROOT) if REPO_ROOT in pf.file_path.parents else pf.file_path
+    ).as_posix()
     out.append(f"# `{pf.module_name}.rs`")
     out.append("")
     out.append(f"> Source: [{rel}]({rel})")
@@ -3538,7 +3887,7 @@ def format_json(pfs: list[ParsedFile]) -> str:
     def imports_of(path: Path, it: Item) -> "list[dict] | None":
         if it.hidden or it.kind not in ("struct", "enum", "trait", "type", "const", "fn", "macro"):
             return None
-        loc = _item_location(path)
+        loc = _item_location(it.source or path)
         if loc is None:
             return None
         modpath = () if it.kind == "macro" else _definition_module(loc[0], loc[1], it.name)
@@ -3622,7 +3971,10 @@ _MD_SPDX_HEADER = [
 
 _OVERVIEW = REPO_ROOT / "docs" / "widgets-overview.md"
 _OV_SECTION_RE = re.compile(r"^#{2,3}\s+(.+?)(?:\s+[—-].*)?$")
-_OV_LINK_RE = re.compile(r"\]\([^)]*crates/teksilo-widgets/src/([^)\s]+?\.rs)[^)]*\)")
+# A link into the facade's own source or into a member crate's
+# (`crates/teksilo-widgets-controls/src/button.rs`): either way the key is the
+# path inside the crate, which a file keeps when it moves to a member.
+_OV_LINK_RE = re.compile(r"\]\([^)]*crates/teksilo-widgets(?:-[a-z0-9]+)*/src/([^)\s]+?\.rs)[^)]*\)")
 
 
 def _overview_category_map() -> "tuple[dict[str, str], list[str]]":
@@ -3665,23 +4017,23 @@ def _catalog_title(reg: "Registry", pf: ParsedFile) -> str:
 def _catalog_category(fp: Path, overview: "dict[str, str] | None" = None) -> str:
     """Group label for a catalog file. The widget crate prefers the section it
     appears under in widgets-overview.md; other crates group by directory."""
-    rel = fp.relative_to(SPEC.src)
+    parts = _module_parts(fp)
     if SPEC.is_widget:
         if overview:
-            hit = overview.get(rel.as_posix())
+            hit = overview.get(_rel_src(fp).as_posix())
             if hit:
                 return hit
-        if len(rel.parts) == 1:
+        if len(parts) == 1:
             return "Other"  # top-level file not in the overview
-        top = rel.parts[0]
+        top = parts[0]
         return {
             "primitives": "Layout primitives",
             "animations": "Animations",
         }.get(top, f"{_stem_to_camel(top)} (submodule)")
     # Non-widget crate: top-level files share one group; submodules group by dir.
-    if len(rel.parts) == 1:
+    if len(parts) == 1:
         return SPEC.group
-    return _stem_to_camel(rel.parts[0])
+    return _stem_to_camel(parts[0])
 
 
 def _build_slugs(parsed: list[ParsedFile]) -> dict[Path, str]:
@@ -3693,8 +4045,7 @@ def _build_slugs(parsed: list[ParsedFile]) -> dict[Path, str]:
     for pf in parsed:
         slug = pf.module_name
         if slug in used:
-            rel = pf.file_path.relative_to(SPEC.src).with_suffix("")
-            slug = "_".join(rel.parts)
+            slug = "_".join(_module_parts(pf.file_path))
         while slug in used:  # still collides (e.g. a top-level index.rs)
             slug = f"{slug}_"
         used.add(slug)
@@ -3717,9 +4068,11 @@ def _rustdoc_module_url(
     cfg-gated modules that rustdoc omits. Without it, nested files (other than the
     widget crate's public `primitives/` & `animations/`) link to their top-level
     module as a best-effort guess.
+
+    A file of a member crate links to the module it is in the facade
+    (`_module_parts`), since the facade inlines it.
     """
-    rel = fp.relative_to(SPEC.src).with_suffix("")
-    parts = list(rel.parts)
+    parts = _module_parts(fp)
 
     base = SPEC.docs_rs if api_base is None else api_base
 
@@ -3739,6 +4092,37 @@ def _rustdoc_module_url(
     if len(parts) >= 2 and not (SPEC.is_widget and parts[0] in ("primitives", "animations")):
         parts = parts[:1]
     return url(parts)
+
+
+_MODULE_PARTS: "dict[tuple[str, Path], list[str]]" = {}
+
+
+def _module_parts(fp: Path) -> "list[str]":
+    """The module path of a source file in the active crate: what its page's
+    rustdoc link, category, slug fallback and listing order are read from.
+
+    A file of the crate itself: its path under `src`, as always. A file of a
+    member crate (`_member_crates`): the public, not hidden module path of the
+    facade that reaches its module, preferring the one that spells its path
+    inside its crate, which is what a module that kept its name has. A module
+    the facade does not re-export publicly falls back to that path too, as a
+    private module of a single crate does."""
+    key = (SPEC.crate, fp)
+    cached = _MODULE_PARTS.get(key)
+    if cached is not None:
+        return cached
+    parts = list(_rel_src(fp).with_suffix("").parts)
+    if _src_root(fp) != SPEC.src:
+        loc = _item_location(fp)
+        facade = SPEC.crate.replace("-", "_")
+        found = {
+            segs for root, segs, _conds, hidden in (_module_paths(*loc) if loc else [])
+            if root == facade and not hidden
+        }
+        if found and tuple(parts) not in found:
+            parts = list(min(found, key=lambda s: (len(s), s)))
+    _MODULE_PARTS[key] = parts
+    return parts
 
 
 def _first_sentence(text: str, limit: int = 160) -> str:
@@ -3777,13 +4161,64 @@ def _first_sentence(text: str, limit: int = 160) -> str:
             sentence = joined[:i]
             break
     sentence = sentence.strip()
-    if len(sentence) > limit:
-        # At a word boundary, and never inside a code span left open.
-        cut = sentence[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:—- ")
+    if _rendered_len(sentence) > limit:
+        # At a word boundary outside any link, and never inside a code span
+        # left open.
+        cut = _cut_rendered(sentence, limit - 1).rstrip(",;:—- ")
         if cut.count("`") % 2:
             cut = cut[: cut.rindex("`")].rstrip(",;:—- ")
         sentence = cut + "…"
     return sentence
+
+
+# A Markdown link in doc text: inline `[label](target)`, full reference
+# `[label][ref]`, or a backticked shortcut reference `` [`X`] `` (the
+# rustdoc intra-doc form). A reader sees the label only.
+_LINK_SPAN_RE = re.compile(
+    r"\[([^\]]+)\]\([^)]*\)|\[([^\]]+)\]\[[^\]]*\]|\[(`[^`\]]+`)\](?![(\[])"
+)
+
+
+def _link_spans(text: str) -> "list[tuple[int, int, int, int]]":
+    """(start, end, label start, label end) of each link in `text`."""
+    out = []
+    for m in _LINK_SPAN_RE.finditer(text):
+        g = next(i for i in (1, 2, 3) if m.group(i) is not None)
+        out.append((m.start(), m.end(), m.start(g), m.end(g)))
+    return out
+
+
+def _rendered_len(text: str) -> int:
+    """The length of `text` as read: a link counts as its label, so where its
+    target points (which a module move rewrites) does not change a brief."""
+    return len(text) - sum((e - s) - (le - ls) for s, e, ls, le in _link_spans(text))
+
+
+def _cut_rendered(text: str, budget: int) -> str:
+    """The longest prefix of `text` that ends at a space outside every link
+    and whose rendered length (`_rendered_len`) stays within `budget`, the
+    space excluded; the prefix up to the last such space when the text is
+    plain, exactly as cutting the raw text at `budget` characters did."""
+    spans = _link_spans(text)
+    hidden = [False] * len(text)
+    inside = [False] * len(text)
+    for s, e, ls, le in spans:
+        for i in range(s, e):
+            inside[i] = True
+            hidden[i] = not ls <= i < le
+    shown = 0
+    end = len(text)
+    for i, ch in enumerate(text):
+        if not hidden[i]:
+            if shown == budget:
+                end = i
+                break
+            shown += 1
+    head = text[:end]
+    for i in range(len(head) - 1, -1, -1):
+        if head[i] == " " and not inside[i]:
+            return head[:i]
+    return head
 
 
 # Doc text swept from Rust source carries link targets that don't resolve inside
@@ -4942,7 +5377,7 @@ impl Built {
     assert "documented" in md and "(default: `2.0`)" not in md
 
     # The real thing: the example this was written for.
-    real = parse_file(SPEC.src / "primitives" / "hstack.rs", "hstack", [])
+    real = parse_file(build_registry().module_to_file["hstack"], "hstack", [])
     hstack = next(it for it in real.items if it.name == "HStack")
     assert {m.name: m.default for m in hstack.methods if m.default} == {
         "spacing": "0.0",
@@ -5021,6 +5456,288 @@ def _test_split_impls() -> None:
     assert _impl_group_title("Searchable-mode builders.") == (None, "Searchable-mode builders.")
 
 
+def _test_inline_reexports() -> None:
+    """An item re-exported with `#[doc(inline)] pub use` is documented at the
+    re-export, with its import paths, and nowhere else."""
+    reg = _registry_for("widgets")
+    button = reg.module_to_file["button"]
+    declared = reg.module_to_file["interaction"]
+    pf = parse_file(button, button.stem, [])
+    found = [it for it in pf.items if it.name == "InteractionState"]
+    assert len(found) == 1 and found[0].kind == "enum", "not folded into button.rs"
+    assert found[0].source is not None and found[0].source.resolve() == declared.resolve()
+    assert {v.name for v in found[0].variants} >= {"Idle", "Pressed"}, "variants lost"
+    line = import_line(button, found[0]) or ""
+    assert "teksilo::widgets::button::InteractionState" in line, line
+    there = parse_file(declared, declared.stem, [])
+    assert all(it.name != "InteractionState" for it in there.items), "listed twice"
+    assert resolve_name(reg, "InteractionState") == button, "lookup does not land on the re-export"
+
+
+# Two layouts of one API: a single crate, and the same modules spread over
+# a facade and member crates the way `teksilo-widgets` is being split.
+_FACADE_COMMON = {
+    "crates/teksilo/Cargo.toml": (
+        '[package]\nname = "teksilo"\n\n[dependencies]\n'
+        'teksilo-widgets = { path = "../teksilo-widgets" }\n\n'
+        '[features]\ndefault = []\ntelemetry = ["teksilo-widgets/telemetry"]\n'
+    ),
+    "crates/teksilo/src/lib.rs": (
+        "//! The umbrella.\n"
+        "pub use teksilo_widgets as widgets;\n"
+        "pub mod prelude {\n"
+        "    pub use teksilo_widgets::{Button, Card, Dialog, HStack};\n"
+        "}\n"
+    ),
+    # Test support and a binary share the facade's name prefix and are not
+    # part of its API.
+    "crates/teksilo-widgets-testkit/src/lib.rs": (
+        "//! Test support.\n/// A focus stop.\npub struct FocusSink;\nimpl Widget for FocusSink {}\n"
+    ),
+    "crates/teksilo-widgets-previewer/src/main.rs": "fn main() {}\n",
+}
+_FACADE_MODULES = {
+    "button": (
+        "//! A push button.\n//!\n//! More about buttons.\n\n"
+        "#[doc(inline)]\npub use crate::common::interaction::InteractionState;\n"
+        "use crate::primitives::HStack;\n\n"
+        "/// A clickable button.\npub struct Button {\n    label: String,\n}\n\n"
+        "impl Button {\n    /// Creates a button.\n"
+        "    pub fn new(label: &str) -> Self {\n        Self { label: label.into() }\n    }\n\n"
+        "    /// Sets the label.\n"
+        "    pub fn label(mut self, label: &str) -> Self {\n        self.label = label.into();\n        self\n    }\n}\n\n"
+        "impl Widget for Button {}\n"
+    ),
+    "card": "//! A card surface.\n\n/// A card.\npub struct Card;\n\nimpl Widget for Card {}\n",
+    "common/interaction": (
+        "//! Interaction states.\n\n/// How a control is being interacted with.\n"
+        "pub enum InteractionState {\n    /// Nothing.\n    Idle,\n    /// Held down.\n    Pressed,\n}\n"
+    ),
+    "dialog": (
+        "//! A modal dialog.\n\n#[doc(inline)]\npub use crate::modal::ModalScrim;\n\n"
+        "/// A dialog.\npub struct Dialog;\n\nimpl Widget for Dialog {}\n"
+    ),
+    "modal": "//! Modal chrome.\n\n/// The dimming scrim.\npub struct ModalScrim;\n\nimpl Widget for ModalScrim {}\n",
+    "privacy": "//! Privacy settings.\n\n/// The settings panel.\npub struct PrivacySettings;\n\nimpl Widget for PrivacySettings {}\n",
+    "primitives/hstack": "//! A horizontal stack.\n\n/// Lays out in a row.\npub struct HStack;\n\nimpl Widget for HStack {}\n",
+    "primitives/vstack": "//! A vertical stack.\n\n/// Lays out in a column.\npub struct VStack;\n\nimpl Widget for VStack {}\n",
+}
+_FACADE_FLAT = (
+    "pub use button::{Button, InteractionState};\n"
+    "pub use card::Card;\n"
+    "pub use dialog::{Dialog, ModalScrim};\n"
+    "pub use primitives::{HStack, VStack};\n"
+    '#[cfg(feature = "telemetry")]\n'
+    "pub use privacy::PrivacySettings;\n"
+)
+_FACADE_PRIMITIVES = "//! Layout primitives.\npub mod hstack;\npub mod vstack;\npub use hstack::HStack;\npub use vstack::VStack;\n"
+_FACADE_COMMON_RS = "//! Shared helpers.\n"
+
+
+def _facade_fixture(split: bool) -> "dict[str, str]":
+    """The files of one layout, by path under the repository root."""
+    files = dict(_FACADE_COMMON)
+    m = _FACADE_MODULES
+    if not split:
+        w = "crates/teksilo-widgets/"
+        files[w + "Cargo.toml"] = '[package]\nname = "teksilo-widgets"\n\n[features]\ntelemetry = []\n'
+        files[w + "src/lib.rs"] = (
+            "//! Widgets.\npub mod button;\npub mod card;\npub(crate) mod common;\npub mod dialog;\n"
+            "mod modal;\npub mod primitives;\n"
+            '#[cfg(feature = "telemetry")]\npub mod privacy;\n\n' + _FACADE_FLAT
+        )
+        files[w + "src/primitives.rs"] = _FACADE_PRIMITIVES
+        files[w + "src/common.rs"] = _FACADE_COMMON_RS + "pub(crate) mod interaction;\n"
+        for name, body in m.items():
+            files[f"{w}src/{name}.rs"] = body
+        return files
+    base, controls, dialogs = (
+        "crates/teksilo-widgets-base/src/",
+        "crates/teksilo-widgets-controls/src/",
+        "crates/teksilo-widgets-dialogs/src/",
+    )
+    files["crates/teksilo-widgets/Cargo.toml"] = (
+        '[package]\nname = "teksilo-widgets"\n\n[dependencies]\n'
+        'teksilo-widgets-dialogs = { path = "../teksilo-widgets-dialogs" }\n\n'
+        '[features]\ntelemetry = ["teksilo-widgets-dialogs/telemetry"]\n'
+    )
+    files["crates/teksilo-widgets/src/lib.rs"] = (
+        "//! Widgets.\n"
+        "#[doc(inline)]\npub use teksilo_widgets_controls::button;\n"
+        # A module that sits elsewhere in its crate keeps its facade path.
+        "#[doc(inline)]\npub use teksilo_widgets_base::surfaces::card;\n"
+        "#[doc(inline)]\npub use teksilo_widgets_dialogs::dialog;\n"
+        '#[cfg(feature = "telemetry")]\n#[doc(inline)]\npub use teksilo_widgets_dialogs::privacy;\n'
+        "pub mod primitives {\n    #[doc(inline)]\n    pub use teksilo_widgets_base::primitives::*;\n}\n\n"
+        + _FACADE_FLAT
+    )
+    files["crates/teksilo-widgets-dialogs/Cargo.toml"] = (
+        '[package]\nname = "teksilo-widgets-dialogs"\n\n[features]\ntelemetry = []\n'
+    )
+    files[base + "lib.rs"] = (
+        "//! Base.\n#[doc(hidden)]\npub mod common;\n#[doc(hidden)]\npub mod modal;\npub mod primitives;\n"
+        "#[doc(hidden)]\npub mod surfaces {\n    pub mod card;\n}\n"
+    )
+    files[base + "primitives.rs"] = _FACADE_PRIMITIVES
+    files[base + "common.rs"] = _FACADE_COMMON_RS + "pub mod interaction;\n"
+    # Mirror modules: a private glob and a private `use` of a lower crate.
+    files[controls + "lib.rs"] = (
+        "//! Controls.\npub mod button;\n"
+        "pub(crate) mod common {\n    pub(crate) use teksilo_widgets_base::common::*;\n}\n"
+        "pub(crate) use teksilo_widgets_base::primitives;\n"
+    )
+    files[dialogs + "lib.rs"] = (
+        "//! Dialogs.\npub mod dialog;\n"
+        '#[cfg(feature = "telemetry")]\npub mod privacy;\n'
+        "pub(crate) use teksilo_widgets_base::modal;\n"
+    )
+    home = {"button": controls, "dialog": dialogs, "privacy": dialogs, "card": base + "surfaces/"}
+    for name, body in m.items():
+        files[f"{home.get(name, base)}{name}.rs"] = body
+    return files
+
+
+def _test_facade_members() -> None:
+    """Modules spread over a facade and its member crates give the pages, the
+    index, the JSON, the listing and the lookups they give from one crate;
+    only source paths differ."""
+    import subprocess
+    import tempfile
+
+    tool = Path(__file__).resolve().read_text(encoding="utf-8")
+    runs: dict[bool, dict[str, str]] = {}
+    with tempfile.TemporaryDirectory() as td:
+        for split in (False, True):
+            root = Path(td) / ("split" if split else "single")
+            for rel, body in _facade_fixture(split).items():
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(body, encoding="utf-8")
+            (root / "tools").mkdir()
+            (root / "tools" / "extract_widget_api.py").write_text(tool, encoding="utf-8")
+
+            def run(*args: str) -> str:
+                done = subprocess.run(
+                    [sys.executable, str(root / "tools" / "extract_widget_api.py"), *args],
+                    capture_output=True, text=True, cwd=root,
+                )
+                assert done.returncode == 0, (args, done.stderr)
+                return done.stdout.replace(str(root), "ROOT")
+
+            out: dict[str, str] = {}
+            data = json.loads(run("--all", "-f", "json"))
+            out["files"] = "\n".join(entry.pop("file") for entry in data)
+            out["json"] = json.dumps(data, indent=1)
+            run("--md-dir", str(root / "pages"))
+            for page in sorted((root / "pages").glob("*.md")):
+                out["page " + page.name] = page.read_text(encoding="utf-8")
+            listing = run("--list")
+            out["list source"] = listing
+            out["list"] = re.sub(r"  \(\S+\)| under .*", "", listing)
+            lookup = run("Button", "Card", "Dialog", "HStack")
+            out["lookup source"] = lookup
+            out["lookup"] = re.sub(r"(?m)^> Source: .*$", "", lookup)
+            runs[split] = out
+
+    one, many = runs[False], runs[True]
+    for key in sorted(set(one) | set(many)):
+        if "source" in key or key == "files":
+            continue
+        assert one.get(key) == many.get(key), (
+            f"{key} differs between one crate and a facade:\n"
+            + "".join(difflib.unified_diff(
+                (one.get(key) or "").splitlines(True), (many.get(key) or "").splitlines(True)
+            ))
+        )
+    # The pages themselves: a module elsewhere in its crate links to its
+    # facade module, and nothing outside the facade's members is read.
+    pages = [k for k in many if k.startswith("page ")]
+    assert sorted(pages) == [
+        "page button.md", "page card.md", "page dialog.md", "page hstack.md",
+        "page index.md", "page privacy.md", "page vstack.md",
+    ], pages
+    assert "teksilo_widgets/card/index.html" in many["page card.md"]
+    assert "teksilo_widgets/primitives/hstack/index.html" in many["page hstack.md"]
+    assert "`ModalScrim`" in many["page dialog.md"], "cross-crate doc(inline) lost"
+    assert "`InteractionState`" in many["page button.md"], "re-export through a glob mirror lost"
+    assert "FocusSink" not in many["json"] and "FocusSink" not in many["list"]
+    # Paths an app writes start at the facade or the umbrella, never at a member.
+    assert "teksilo_widgets_" not in many["json"].replace("teksilo_widgets_testkit", "")
+    assert '"path": "teksilo_widgets::primitives::HStack"' in many["json"], "public glob path lost"
+    assert "use teksilo::prelude::Button;" in many["lookup"], many["lookup"]
+    try:
+        import tomllib  # noqa: F401
+    except ImportError:
+        pass
+    else:
+        assert "teksilo's `telemetry` feature" in many["json"], "feature requirement lost"
+    # What does differ: where a file is.
+    assert "crates/teksilo-widgets-controls/src/button.rs" in many["files"]
+    assert "> Source: [crates/teksilo-widgets-controls/src/button.rs]" in many["lookup source"]
+    assert "crates/teksilo-widgets-base/src/surfaces/card.rs" in many["list source"]
+    assert "under crates/teksilo-widgets/src, crates/teksilo-widgets-base/src" in many["list source"]
+
+
+def _test_hidden_types_get_no_page() -> None:
+    """A `#[doc(hidden)] pub` type (an internal a member crate of a split
+    shares with the others) gets no catalog page and no listing, as rustdoc
+    gives it none. And a type public in a private module of a member crate is
+    reported as in the facade, the crate an app depends on."""
+    import subprocess
+    import tempfile
+
+    w = "crates/teksilo-widgets/"
+    base = "crates/teksilo-widgets-base/"
+    files = {
+        w + "Cargo.toml": '[package]\nname = "teksilo-widgets"\n',
+        w + "src/lib.rs": (
+            "//! Widgets.\n#[doc(inline)]\npub use teksilo_widgets_base::{caret, icon, shown};\n"
+            "pub use shown::Shown;\n"
+        ),
+        base + "Cargo.toml": '[package]\nname = "teksilo-widgets-base"\n',
+        base + "src/lib.rs": (
+            "//! Base.\npub mod shown;\npub mod icon;\n// Used by teksilo-widgets.\n"
+            "#[doc(hidden)]\npub mod caret;\n"
+        ),
+        base + "src/shown.rs": (
+            "//! Shown.\n\n/// A widget.\npub struct Shown;\n\nimpl Widget for Shown {}\n\n"
+            "/// An internal one in the same file.\n// Used by teksilo-widgets.\n#[doc(hidden)]\n"
+            "#[derive(Debug)]\npub struct Helper;\n\nimpl Widget for Helper {}\n"
+        ),
+        base + "src/caret.rs": (
+            "//! A caret.\n\n/// The caret.\n// Used by teksilo-widgets.\n#[doc(hidden)]\n"
+            "pub struct DisclosureCaret;\n\nimpl Widget for DisclosureCaret {}\n"
+        ),
+        base + "src/icon.rs": "//! Icons.\n\nmod service;\n",
+        base + "src/icon/service.rs": "//! The service.\n\n/// Themes.\npub struct ThemeService;\n",
+    }
+    tool = Path(__file__).resolve().read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        for rel, body in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(body, encoding="utf-8")
+        (root / "tools").mkdir()
+        (root / "tools" / "extract_widget_api.py").write_text(tool, encoding="utf-8")
+
+        def run(*args: str) -> str:
+            done = subprocess.run(
+                [sys.executable, str(root / "tools" / "extract_widget_api.py"), *args],
+                capture_output=True, text=True, cwd=root,
+            )
+            assert done.returncode == 0, (args, done.stderr)
+            return done.stdout
+
+        run("--md-dir", str(root / "pages"))
+        pages = sorted(p.name for p in (root / "pages").glob("*.md"))
+        assert pages == ["index.md", "shown.md"], pages
+        index = (root / "pages" / "index.md").read_text(encoding="utf-8")
+        assert "DisclosureCaret" not in index and "Helper" not in index, index
+        listing = run("--list")
+        assert "DisclosureCaret" not in listing and "Helper" not in listing, listing
+        lookup = run("ThemeService")
+        assert "a private module of `teksilo-widgets` " in lookup, lookup
+
+
 def run_self_tests() -> int:
     """Smoke tests for the catalog generator (`--test`). stdlib-only, runs
     against the live source tree."""
@@ -5033,9 +5750,12 @@ def run_self_tests() -> int:
     _test_builder_defaults()
     _test_import_paths()
     _test_split_impls()
+    _test_inline_reexports()
+    _test_facade_members()
     _test_prune()
     _test_density_images()
     _test_hidden_items_on_catalog_pages()
+    _test_hidden_types_get_no_page()
     _test_summary_scope()
     reg = build_registry()
     slider = reg.module_to_file["slider"]
@@ -5078,14 +5798,18 @@ def run_self_tests() -> int:
     # Slug collision fallback.
     # Default base is docs.rs, the form that resolves on GitHub; fix_book_links
     # rewrites it to ../api/ for the book.
-    assert _rustdoc_module_url(None, WIDGETS_SRC / "button.rs") == (
+    # The files are found through the registry, wherever the split put them.
+    def live(*tail: str) -> Path:
+        return next(fp for fp in reg.files if fp.parts[-len(tail):] == tail)
+
+    assert _rustdoc_module_url(None, live("button.rs")) == (
         "https://docs.rs/teksilo-widgets/latest/teksilo_widgets/button/index.html"
-    ), _rustdoc_module_url(None, WIDGETS_SRC / "button.rs")
-    assert _rustdoc_module_url("../api", PRIMITIVES_DIR / "hstack.rs").endswith(
+    ), _rustdoc_module_url(None, live("button.rs"))
+    assert _rustdoc_module_url("../api", live("primitives", "hstack.rs")).endswith(
         "teksilo_widgets/primitives/hstack/index.html"
     ), "rustdoc url for nested module wrong"
     # Nested per-widget submodule -> public parent module.
-    assert _rustdoc_module_url("../api", WIDGETS_SRC / "tab_widget" / "bar.rs").endswith(
+    assert _rustdoc_module_url("../api", live("tab_widget", "bar.rs")).endswith(
         "teksilo_widgets/tab_widget/index.html"
     ), "rustdoc url for private submodule should fall back to parent"
 
@@ -5131,6 +5855,23 @@ def run_self_tests() -> int:
         "A flexible gap that claims all the space"
     ), "a brief must join the lines its sentence was wrapped on"
     assert _first_sentence("Keys, e.g. `a.b`, stay. Next.") == "Keys, e.g. `a.b`, stay"
+    # A brief is cut by what a reader sees: a link counts as its label, so
+    # moving its target to a longer path changes nothing, and a cut never
+    # falls inside a link.
+    words = "word " * 30
+    for target in ("crate::X", "crate::some::much::longer::module::path::X", "https://x.io/a/b"):
+        linked = f"See [`Item`]({target}) and {words}end"
+        assert _first_sentence(linked) == (
+            _first_sentence(f"See [`Item`](crate::X) and {words}end")
+            .replace("(crate::X)", f"({target})")
+        ), (target, _first_sentence(linked))
+        assert _rendered_len(_first_sentence(linked)) <= 160, _first_sentence(linked)
+    plain = "alpha " * 40
+    assert _first_sentence(plain) == plain[:159].rsplit(" ", 1)[0] + "…", "plain text cut moved"
+    straddling = "x" * 150 + " [`a long label`](crate::a::b) tail"
+    cut = _first_sentence(straddling)
+    assert cut == "x" * 150 + "…", cut
+    assert _rendered_len("[`A`](crate::a::b) [b][r] [`C`] d") == len("`A` b `C` d")
     for bad in ("](crate::", "](Self::", "](self)", "](TreeView)", "](../crates/", "[`Ref`]:"):
         assert bad not in nz, f"{bad} survived: {nz}"
     assert "`HStack`" in nz and "see `Ref`." in nz, nz
@@ -5294,7 +6035,8 @@ def cmd_list(reg: Registry) -> int:
         print("No catalog files found.", file=sys.stderr)
         return 1
 
-    print(f"{len(rows)} files under {SPEC.src.relative_to(REPO_ROOT)}:\n")
+    under = ", ".join(str(root.relative_to(REPO_ROOT)) for root in SPEC.srcs)
+    print(f"{len(rows)} files under {under}:\n")
     for stem, body in sorted(rows):
         print(f"{stem}:")
         print(body)
@@ -5542,5 +6284,19 @@ def main(argv: list[str]) -> int:
     return 0
 
 
+def _utf8_streams() -> None:
+    """Write UTF-8 whatever the locale says.
+
+    The docs this prints hold arrows, ellipses and non-Latin samples. On
+    Windows a redirected stdout takes the ANSI code page, which cannot encode
+    them, and the caller (`cargo teksilo symbol`, a pipe, a file) reads UTF-8.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8")
+
+
 if __name__ == "__main__":
+    _utf8_streams()
     raise SystemExit(main(sys.argv[1:]))

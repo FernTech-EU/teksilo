@@ -1,0 +1,185 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+# teksilo-widgets-dialogs: the Romanian messages of the widgets in this crate.
+# teksilo_widgets::framework_locales() registers them with the rest of the
+# framework bundle; the header of crates/teksilo-widgets/locales/ro-RO.ftl says
+# how an application registers and overrides it.
+
+a11y-snackbar-name = Notificare
+a11y-language-switcher-name = Limbă
+a11y-stepper-indicator-strip-name = Pași
+a11y-stepper-step-announcement = Pasul { $n } din { $total }, { $title }
+a11y-stepper-content-name = Conținutul pasului
+notifications-title = Notificări
+notifications-empty = Nicio notificare
+notifications-mark-all-read = Marcare toate ca citite
+notifications-clear = Ștergere totală
+notifications-filter-placeholder = Căutați în notificări
+notifications-bucket-today = Astăzi
+notifications-bucket-yesterday = Ieri
+notifications-bucket-this-week = Săptămâna aceasta
+notifications-bucket-earlier = Mai devreme
+notifications-archive-replay-disabled = (nu mai este disponibilă)
+a11y-shortcut-settings-name = Setări pentru comenzi rapide
+
+# MessageBox — butoane standard și afișarea detaliilor. Vezi
+# crates/teksilo-widgets-dialogs/src/message_box.rs.
+messagebox-btn-close = Închidere
+messagebox-btn-yes = Da
+messagebox-btn-no = Nu
+messagebox-btn-yes-to-all = Da la toate
+messagebox-btn-no-to-all = Nu la toate
+messagebox-btn-save = Salvare
+messagebox-btn-save-all = Salvare toate
+messagebox-btn-discard = Renunțare
+messagebox-btn-apply = Aplicare
+messagebox-btn-reset = Resetare
+messagebox-btn-restore-defaults = Restabilire valori implicite
+messagebox-btn-abort = Abandonare
+messagebox-btn-retry = Reîncercare
+messagebox-btn-ignore = Ignorare
+messagebox-btn-open = Deschidere
+messagebox-btn-help = Ajutor
+messagebox-show-details = Afișare detalii
+
+# Widgetul PrivacySettings. Vezi crates/teksilo-widgets-dialogs/src/privacy_settings.rs.
+# Informare RGPD art. 13 plus butoanele de acțiune. Cheile cu parametri
+# folosesc sintaxa Fluent { $nume }.
+privacy-not-configured = Telemetria nu este configurată pentru această aplicație.
+privacy-a11y-group-name = Setări de confidențialitate și telemetrie
+privacy-heading = Confidențialitate și telemetrie
+privacy-notice-controller = Datele sunt prelucrate de { $processor }; persoana împuternicită de operator pentru partea tehnică este { $adapter } (punct de colectare: { $endpoint }).
+privacy-notice-purposes = Scopuri: îmbunătățirea aplicației — ce funcționalități sunt utilizate, unde se concentrează erorile, pe ce platforme rulăm. Niciun conținut al documentelor, nimic din clipboard, nicio tastă apăsată, nicio captură de ecran.
+privacy-notice-lawful-anonymous = Temei juridic: interesul nostru legitim de a îmbunătăți produsul (RGPD art. 6 alin. (1) lit. (f); exceptarea CNIL pentru măsurarea audienței).
+privacy-notice-lawful-pseudonymous = Temei juridic: consimțământul dumneavoastră explicit (RGPD art. 6 alin. (1) lit. (a)).
+privacy-notice-retention = Perioadă de stocare: numărul maxim de zile în care datele sunt păstrate pe server este { $days }.
+privacy-notice-withdrawal-right = Dreptul de retragere: puteți dezactiva oricând oricare dintre comutatoarele de mai jos, puteți apăsa „Retragerea consimțământului” pentru a opri orice colectare sau, în modul pseudonim, „Ștergerea datelor mele” pentru a elimina înregistrările de pe server.
+privacy-notice-policy-link = Politica de confidențialitate completă: { $url }
+
+privacy-scope-section-heading = Ce poate partaja aplicația?
+privacy-scope-anonymous-metrics-label = Statistici anonime de utilizare
+privacy-scope-anonymous-metrics-description = Numărul de utilizări ale butoanelor / elementelor de meniu / comenzilor rapide, plus versiunea aplicației și sistemul de operare.
+privacy-scope-crash-reports-label = Rapoarte de blocare
+privacy-scope-crash-reports-description = Urme de stivă și metadate ale procesului atunci când aplicația se blochează. Niciun conținut al documentelor, nicio cale de fișier.
+privacy-scope-feature-flags-label = Indicatori de funcționalitate
+privacy-scope-feature-flags-description = Permite aplicației să primească actualizări ale indicatorilor de funcționalitate (de exemplu, lansarea treptată a unor instrumente noi).
+
+privacy-btn-reject-all = Respingere totală
+privacy-btn-accept-all = Acceptare totală
+privacy-btn-erase = Ștergerea datelor mele
+privacy-btn-erase-tooltip = Solicită serverului să șteargă toate evenimentele înregistrate pentru această instalare, apoi retrage consimțământul la nivel local.
+privacy-btn-fetch = Obținerea datelor mele
+privacy-btn-fetch-tooltip = Preia toate evenimentele pe care serverul le-a înregistrat sub identificatorul dumneavoastră de instalare. Rezultatul poate fi salvat în format JSON.
+privacy-btn-withdraw = Retragerea consimțământului
+privacy-btn-withdraw-tooltip = Oprește colectarea de date noi. Datele deja înregistrate pe server sunt păstrate — folosiți mai întâi „Ștergerea datelor mele” dacă doriți eliminarea lor.
+privacy-btn-switch-to-anonymous = Comutare la modul Anonim
+privacy-btn-switch-to-pseudonymous = Comutare la modul Pseudonim
+
+privacy-identity-heading = Datele dumneavoastră de pe server
+privacy-identity-install-id = Identificator de instalare: { $id }
+privacy-identity-retention = Numărul maxim de zile în care serverul păstrează înregistrările dumneavoastră este { $days }.
+
+privacy-mode-heading = Mod de confidențialitate
+privacy-mode-current-anonymous = În prezent: Anonim (fără identificator de instalare)
+privacy-mode-current-pseudonymous = În prezent: Pseudonim (identificator de instalare prezent)
+privacy-mode-blurb-anonymous = Modul anonim nu transmite niciun identificator de dispozitiv. Comutarea va șterge înregistrările dumneavoastră existente de pe server și va elimina UUID-ul de instalare local — această acțiune este ireversibilă.
+privacy-mode-blurb-pseudonymous = Modul pseudonim generează un UUID de instalare aleatoriu. Veți putea obține sau șterge înregistrările dumneavoastră de pe server. Necesită consimțământ explicit și îl solicită din nou la comutare.
+
+privacy-confirm-mode-switch-title = Schimbați modul de confidențialitate?
+privacy-confirm-mode-switch-leaving-pseudonymous = Această acțiune va solicita serverului să șteargă toate evenimentele înregistrate sub identificatorul dumneavoastră de instalare, va elimina UUID-ul de instalare local, va reseta decizia dumneavoastră privind consimțământul și va schimba modul de confidențialitate. Doriți să continuați?
+privacy-confirm-mode-switch-leaving-anonymous = Această acțiune va reseta decizia dumneavoastră privind consimțământul și va schimba modul de confidențialitate. Veți fi întrebat din nou înainte de colectarea oricăror date noi. Continuați?
+privacy-confirm-erase-title = Ștergeți datele dumneavoastră?
+privacy-confirm-erase-text = Această acțiune trimite o cerere de ștergere pentru fiecare eveniment înregistrat sub identificatorul dumneavoastră de instalare, elimină tot ce se află încă în memoria tampon locală și retrage consimțământul, astfel încât nicio altă dată să nu mai fie colectată. Acțiunea este ireversibilă.
+privacy-confirm-withdraw-title = Retrageți consimțământul?
+privacy-confirm-withdraw-text = Nu vor mai fi colectate evenimente de analiză din această aplicație. Datele deja înregistrate pe server sunt păstrate — folosiți „Ștergerea datelor mele” înainte de retragere dacă doriți eliminarea lor.
+
+privacy-fetch-success-title = Datele dumneavoastră de pe server
+privacy-fetch-success-text = Evenimente preluate pentru această instalare: { $count }.
+privacy-fetch-saved-to = Salvat în: { $path }
+privacy-fetch-write-error = Nu s-a putut scrie fișierul { $path }: { $error }
+privacy-fetch-error-title = Nu s-au putut prelua datele dumneavoastră
+
+privacy-inspect-title = Inspectați datele trimise (evenimente în memoria tampon: { $count })
+privacy-inspect-empty = Niciun eveniment nu a fost emis încă în această sesiune. Interacționați cu aplicația — clicurile, meniurile și comenzile rapide trec toate pe aici.
+privacy-inspect-summary = Se afișează cele mai recente evenimente ({ $count }), în ordine invers cronologică.
+
+# Widgetul ThemeSwitcher. Vezi crates/teksilo-widgets-dialogs/src/theme_switcher.rs.
+theme-switcher-label = Temă
+theme-switcher-light = Luminoasă
+theme-switcher-dark = Întunecată
+theme-switcher-system = Sistem
+
+# Notificare de eșec la scrierea setărilor. Vezi en-US.ftl pentru contextul
+# complet (declanșată de ToastRegistry::show_settings_write_failed prin
+# teksilo::install_toast). Semnalează o pierdere reală de date, deci este
+# de severitate Eroare și persistentă.
+settings-write-failed-toast-title = Setările nu au putut fi salvate
+settings-write-failed-toast-body = Salvarea { $file } a eșuat; număr de încercări: { $attempts }; modificări în așteptare abandonate: { $dropped }. { $message }
+
+# Extinderea corpului unei notificări toast. Vezi en-US.ftl pentru contextul
+# complet și crates/teksilo-widgets-dialogs/src/toast/body.rs.
+toast-show-more = Mai mult
+toast-show-less = Mai puțin
+toast-copy-body = Copiere
+toast-body-copied = Copiat
+
+# Paleta de comenzi. Vezi en-US.ftl pentru contextul complet și
+# crates/teksilo-widgets-dialogs/src/command_palette.rs.
+command-palette-placeholder = Tastați o comandă
+command-palette-empty = Nicio comandă corespunzătoare
+command-palette-category = { $category }:
+# Numele accesibil al casetei de dialog a paletei și al câmpului său de
+# căutare. Nu apare niciodată pe ecran.
+command-palette-title = Paletă de comenzi
+# Anunțat ca descriere a casetei de dialog și reanunțat pe măsură ce
+# interogarea se restrânge. Categoriile de plural CLDR pentru română sunt
+# one / few / other (few acoperă 0, 2–19 și n % 100 = 1–19).
+command-palette-result-count =
+    { $count ->
+        [0] Nicio comandă corespunzătoare
+        [one] O comandă
+        [few] { $count } comenzi
+       *[other] { $count } de comenzi
+    }
+
+shortcut-settings-uncategorized = Generale
+shortcut-settings-search-placeholder = Caută comenzi sau taste
+shortcut-settings-search-label = Caută comenzi rapide
+shortcut-settings-find-by-keys = Caută după taste
+shortcut-settings-find-hint = Apăsați tastele căutate. { $escape } oprește căutarea.
+shortcut-settings-modified-only = Doar cele modificate
+shortcut-settings-reset-all = Resetează tot…
+shortcut-settings-reset-all-prompt = Resetați toate comenzile rapide la valorile implicite?
+shortcut-settings-reset-all-confirm = Resetează tot
+shortcut-settings-cancel = Anulare
+shortcut-settings-reassign = Reatribuie
+shortcut-settings-reset = Resetează la implicit
+shortcut-settings-add-alternative = Adaugă o comandă rapidă alternativă
+shortcut-settings-not-set = Nesetată
+shortcut-settings-recording = Apăsați tastele…
+shortcut-settings-recording-hint = Apăsați noua comandă rapidă. { $escape } anulează, { $delete } o elimină.
+shortcut-settings-conflict = { $chord } este deja folosită de { $command }.
+shortcut-settings-needs-modifier = { $chord } are nevoie de o tastă modificatoare: adăugați { $first } sau { $second }.
+shortcut-settings-reserved = { $chord } este rezervată și nu poate fi atribuită.
+shortcut-settings-unusable = { $chord } nu poate fi folosită drept comandă rapidă.
+shortcut-settings-empty = Nicio comandă rapidă de afișat.
+shortcut-settings-no-match = Nicio comandă rapidă nu corespunde cu „{ $query }”.
+shortcut-settings-no-chord-match = Nicio comandă rapidă nu folosește { $chord }.
+shortcut-settings-none-modified = Nicio comandă rapidă nu a fost modificată.
+a11y-shortcut-settings-primary = { $command }: { $chord }
+a11y-shortcut-settings-primary-unset = { $command }: nicio comandă rapidă
+a11y-shortcut-settings-alternative = { $command }, alternativă: { $chord }
+a11y-shortcut-settings-add-alternative = { $command }: adaugă o comandă rapidă alternativă
+a11y-shortcut-settings-reset = Resetează { $command } la valoarea implicită
+a11y-shortcut-settings-recording = Se înregistrează o comandă rapidă pentru { $command }
+a11y-shortcut-settings-modified = Modificată față de valoarea implicită.
+a11y-shortcut-settings-removed-from = { $chord } eliminată de la { $command }.
+a11y-shortcut-settings-reset-all-done = Toate comenzile rapide au revenit la valorile implicite.
+a11y-shortcut-settings-find-result =
+    { $count ->
+        [0] Nicio comandă rapidă nu folosește { $chord }.
+        [one] O comandă rapidă folosește { $chord }.
+        [few] { $count } comenzi rapide folosesc { $chord }.
+       *[other] { $count } de comenzi rapide folosesc { $chord }.
+    }

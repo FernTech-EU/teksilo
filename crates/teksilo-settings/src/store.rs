@@ -90,7 +90,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::rc::{Rc, Weak};
-use std::time::{Duration, SystemTime};
+use std::time::Duration;
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -98,7 +98,9 @@ use serde::de::DeserializeOwned;
 use teksilo_core::ObserverHandle;
 use teksilo_core::signal::Signal;
 
-use crate::file::{SettingsFileError, disk_stamp, read_toml_with_retry, recover_from_load_error};
+use crate::file::{
+    DiskFingerprint, SettingsFileError, read_toml_with_retry, recover_from_load_error,
+};
 use crate::flush::{DebouncedWriter, FlushError, Patch};
 use crate::reload::Reloadable;
 
@@ -230,10 +232,10 @@ struct StoreInner {
     /// implementation) and does nothing while it's set, so a reload cannot
     /// bounce straight back out to disk as if it were a local edit.
     applying_external: Cell<bool>,
-    /// `(mtime, len)` as of the last time this store read or wrote the
-    /// file — the cheap staleness / self-write-suppression stamp behind
+    /// The fingerprint of the file's bytes as of the last time this store
+    /// read them: the staleness / self-write suppression behind
     /// [`Reloadable::reload_from_disk`].
-    last_known_stamp: Cell<(Option<SystemTime>, Option<u64>)>,
+    last_known_stamp: Cell<DiskFingerprint>,
 }
 
 impl StoreInner {
@@ -318,7 +320,8 @@ impl SettingsStore {
         // Same load-failure policy as `SettingsFile::load`: an unparsable
         // file is quarantined, an unreadable one left alone, and either
         // way the store opens on an empty document rather than failing
-        // every launch.
+        // every launch. The fingerprint comes first: see `DiskFingerprint`.
+        let stamp = DiskFingerprint::read(&path);
         let raw = recover_from_load_error(
             &path,
             read_toml_with_retry(&path).map(|v| v.unwrap_or_else(empty_table)),
@@ -332,7 +335,6 @@ impl SettingsStore {
             _ => empty_table(),
         };
 
-        let stamp = disk_stamp(&path);
         let writer = DebouncedWriter::new(path.clone(), delay);
         let inner = Rc::new(RefCell::new(StoreInner {
             raw,
@@ -590,16 +592,20 @@ impl SettingsStore {
     /// `SettingsFileError` for a case that can only ever produce the I/O /
     /// parse variants.
     fn resync_with_disk(&self) -> Result<bool, SettingsStoreError> {
-        let current_stamp = disk_stamp(&self.path);
-        if current_stamp == self.inner.borrow().last_known_stamp.get() {
-            return Ok(false);
-        }
-
-        let raw_text = match fs::read_to_string(&self.path) {
-            Ok(s) => s,
-            Err(e) if e.kind() == io::ErrorKind::NotFound => String::new(),
+        // One read: the fingerprint is of the very bytes parsed below.
+        let (raw_text, current_stamp) = match fs::read_to_string(&self.path) {
+            Ok(s) => {
+                let stamp = DiskFingerprint::of_bytes(s.as_bytes());
+                (s, stamp)
+            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                (String::new(), DiskFingerprint::Missing)
+            }
             Err(e) => return Err(SettingsStoreError::Io(e)),
         };
+        if current_stamp.same_as(self.inner.borrow().last_known_stamp.get()) {
+            return Ok(false);
+        }
         let parsed: toml::Value = if raw_text.trim().is_empty() {
             empty_table()
         } else {
@@ -1136,6 +1142,28 @@ mod tests {
         let c = SettingsStore::open_with_delay(path, Duration::ZERO).unwrap();
         assert!(c.signal::<bool>("ui.dark", false).get());
         assert_eq!(c.signal::<f32>("editor.column_width", 80.0).get(), 120.0);
+    }
+
+    /// A peer's change that leaves the file's length and modification
+    /// time as they were must still reach the live signal.
+    #[test]
+    fn a_peer_write_within_one_timestamp_is_seen() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("coarse_store.toml");
+        let a = SettingsStore::open_with_delay(path.clone(), Duration::ZERO).unwrap();
+        a.signal::<String>("ui.theme", String::new())
+            .set("aaaa".to_string());
+        a.flush_now().unwrap();
+        let b = SettingsStore::open_with_delay(path.clone(), Duration::ZERO).unwrap();
+        let theme_b = b.signal::<String>("ui.theme", String::new());
+        assert_eq!(theme_b.get(), "aaaa");
+
+        crate::file::peer_rewrite_within_one_timestamp(&path, "aaaa", "bbbb");
+        assert!(
+            Reloadable::reload_from_disk(&b).unwrap(),
+            "a change the timestamp could not show was missed"
+        );
+        assert_eq!(theme_b.get(), "bbbb");
     }
 
     #[test]

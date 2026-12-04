@@ -161,7 +161,6 @@ ctx.add(
 );
 ```
 
-
 ## API reference
 
 📖 [Full rustdoc API for this module](https://docs.rs/teksilo-widgets/latest/teksilo_widgets/primitives/text_input_field/index.html)
@@ -674,7 +673,6 @@ source `char`.
 Bind the reveal toggle. When the signal is `true` the field
 shows plaintext regardless of `EchoMode`; when `false` it
 masks. Shared with the eye `IconButton::visibility_toggle`.
-
 
 <a id="textinputfield-at_reveal_policy"></a>
 

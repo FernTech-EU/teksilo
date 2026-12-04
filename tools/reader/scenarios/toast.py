@@ -14,12 +14,12 @@ a live region that enters the tree with a name.
 
 Where the reader's share is produced:
 
-* `crates/teksilo-widgets/src/toast/surface.rs`, `ToastSurface::accessibility`:
+* `crates/teksilo-widgets-dialogs/src/toast/surface.rs`, `ToastSurface::accessibility`:
   one node per toast, `Role::Status` (polite; AT-SPI "status bar") or
   `Role::Alert` (assertive, for an error; AT-SPI "notification"), named by
   the title, the body as its description only. Focusable (Escape dismisses).
   The close button is `IconButton::clear()`.
-* `crates/teksilo-widgets/src/toast/host.rs`, `ToastHost::build`: binds the
+* `crates/teksilo-widgets-dialogs/src/toast/host.rs`, `ToastHost::build`: binds the
   registry's version at `Rebuild` and builds a fresh `ToastSurface` for every
   live entry on every queue change (show, update, dismiss, expiry). A fresh
   widget is a fresh AccessKit node, and every adapter announces a live node
@@ -27,10 +27,10 @@ Where the reader's share is produced:
 * `crates/teksilo-core/src/widget_tree/layout_impl.rs`: when a rebuild
   destroys the focused node, focus goes to the first focusable descendant of
   the rebuilt root, which for the host is the oldest toast.
-* `crates/teksilo-widgets/src/notification/center_button.rs`: the bell, an
+* `crates/teksilo-widgets-dialogs/src/notification/center_button.rs`: the bell, an
   `IconButton::bell()` named by its tooltip, rebuilt on every archive change,
   with the unread count in a separate `Badge`.
-* `crates/teksilo-widgets/src/notification/log.rs`: the log, `Role::List`
+* `crates/teksilo-widgets-dialogs/src/notification/log.rs`: the log, `Role::List`
   named "Notifications", rows are `StandardListItem`s.
 """
 

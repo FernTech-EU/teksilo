@@ -142,7 +142,7 @@ line edge, `⌘↑/↓` for the document, where Windows and Linux use `Ctrl+←/
 plus bare `Home`/`End`. No single "is the accelerator held?" flag can express
 that, so `RichTextEditor`, `CodeEditor` and every field built on
 `TextInputField` read their arrows through
-[`common::text_nav`](../crates/teksilo-widgets/src/common/text_nav.rs) instead.
+[`common::text_nav`](../crates/teksilo-widgets-base/src/common/text_nav.rs) instead.
 That is internal to the widgets; app-declared `Shortcut`s are unaffected.
 
 ---
@@ -291,7 +291,7 @@ fine for always-mounted widgets, `build()` runs immediately on
 insert. It's **not** fine when the widget lives behind a lazy
 boundary:
 
-- A [`Switcher`](../crates/teksilo-widgets/src/primitives/switcher.rs)
+- A [`Switcher`](../crates/teksilo-widgets-base/src/primitives/switcher.rs)
   arm that hasn't been selected yet (lazy mount: the page widget
   stays Boxed until first selection).
 - A subtree gated by a feature flag or a closed disclosure.
@@ -461,7 +461,7 @@ targeted slot, they do **not** auto-unbind conflicting shortcuts.
 Use `ShortcutRegistry::find_conflict(keystroke, excluding_id)` before
 rebinding if you want the "exactly one effective binding per chord"
 invariant; that is what the pre-built
-[`ShortcutSettings`](../crates/teksilo-widgets/src/shortcut_settings.rs)
+[`ShortcutSettings`](../crates/teksilo-widgets-dialogs/src/shortcut_settings.rs)
 widget does when it records a chord. By default it asks first: the
 row shows "Ctrl+S is already used by Save" with Reassign and Cancel,
 and nothing changes until the user answers.
@@ -488,7 +488,7 @@ Re-arming (calling `begin_key_capture` again while a previous handle
 is still alive) creates a fresh slot; the old slot is already orphaned
 so dropping the old handle cancels only the old slot, no race with
 the newer capture. The pre-built
-[`ShortcutSettings`](../crates/teksilo-widgets/src/shortcut_settings.rs)
+[`ShortcutSettings`](../crates/teksilo-widgets-dialogs/src/shortcut_settings.rs)
 widget packages this flow: each chord is a control that records a new
 chord when activated, refuses keys that cannot be shortcuts (a bare
 letter, Shift plus a letter, reserved chords such as Ctrl+Tab), asks
@@ -712,7 +712,7 @@ once the intent has walked on to the page, and never for a key pressed there
 - A **global shortcut** with no widget focused starts at the window's root; a
   scoped action deep in the tree won't be on that walk.
 - A command whose handler belongs to a widget off to the side, such as a
-  popover's [`open_action`](../crates/teksilo-widgets/src/popover_widget.rs),
+  popover's [`open_action`](../crates/teksilo-widgets-controls/src/popover_widget.rs),
   fired from a menu row or a shortcut.
 
 A **menu bar** needs neither. A `MenuModel` entry chosen in the window sends its
@@ -1068,7 +1068,7 @@ exist only while an editor that runs them does.
 | Duplicate | `code.duplicate` | `Ctrl+D` | `CodeEditor` |
 
 The ids are on
-[`FormatShortcut` and `CodeShortcut`](../crates/teksilo-widgets/src/editor_shortcuts.rs).
+[`FormatShortcut` and `CodeShortcut`](../crates/teksilo-widgets-editors/src/editor_shortcuts.rs).
 On a layout that types `/` with Shift (AZERTY, German) the chord arrives with
 Shift held and still matches: the registry tries a punctuation chord again
 without Shift when nothing matches as pressed, and never for a letter or
@@ -1296,5 +1296,5 @@ impl Widget for Root {
   [`intent.rs`](../crates/teksilo-core/src/intent.rs),
   [`action.rs`](../crates/teksilo-core/src/action.rs)
 - Derive macro: [`crates/teksilo-macros/src/intent_kind.rs`](../crates/teksilo-macros/src/intent_kind.rs)
-- Pre-built settings widget: [`crates/teksilo-widgets/src/shortcut_settings.rs`](../crates/teksilo-widgets/src/shortcut_settings.rs)
+- Pre-built settings widget: [`crates/teksilo-widgets-dialogs/src/shortcut_settings.rs`](../crates/teksilo-widgets-dialogs/src/shortcut_settings.rs)
 - [Architecture §11](architecture.md#input-and-accessibility): one-paragraph summary pointing back here

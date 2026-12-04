@@ -15,13 +15,13 @@ consulted by nothing. Retuning one changes nothing on screen.
 
 This page is the sweep. Two earlier counts — four, then six — were spot checks
 and both were low; the numbers here are derived mechanically by
-`crates/teksilo-widgets/tests/density_projection_gaps.rs`, which also holds this
+`crates/teksilo-widgets/tests/it/density_projection_gaps.rs`, which also holds this
 page to the set so a **newly added** projected field with no reader fails a test
 instead of joining the pile.
 
 ## How the set is derived
 
-Scope: `crates/teksilo-widgets/src/styles/*.rs`. A field is **projected** when it
+Scope: `crates/teksilo-widgets*/src/styles/*.rs`. A field is **projected** when it
 is initialised in a struct literal whose initialiser expression mentions `dp(`,
 `spacing(` or `density_min_size(`. A projected field counts as **read** when the
 token `recipe.<field>` — optionally `self.recipe.`, or with the binding named
@@ -40,7 +40,7 @@ not scope by owner reports every one of them as read.
 `teksilo-core`'s own projected recipe (`HandleMetrics`, in `text_touch.rs`) is
 outside the scope and was checked by hand: both its projected fields are read, by
 `text_touch.rs` and `text_touch/affordance_layer.rs`. `TextSelectionRecipe`, once
-listed beside it, lives in `teksilo-widgets/src/styles/recipe_text_selection_style.rs`
+listed beside it, lives in `teksilo-widgets-text/src/styles/recipe_text_selection_style.rs`
 and is therefore inside the scope; the rule finds both its projected fields read.
 
 ## The counts
@@ -251,7 +251,7 @@ Neither preset sets either, so nothing is lost today.
 Writing a field that no widget reads is writing a number nobody renders, and a
 preset whose design language publishes the number would look faithful in its own
 tests while painting the IntUI constant. The KDE preset is held to that from the
-page itself: `crates/teksilo-theme-kde/tests/density_gaps.rs` parses sections 1
+page itself: `crates/teksilo-theme-kde/tests/repo/density_gaps.rs` parses sections 1
 to 3 and fails when a recipe struct literal in the crate sets a listed field, or
 when a factory that builds such a recipe gives one a value other than the stock
 recipe's at any density. A row added here is covered there with no edit, and a
@@ -262,7 +262,7 @@ length) take effect rather than only be written.
 
 ## The guard
 
-`crates/teksilo-widgets/tests/density_projection_gaps.rs` re-derives the unread
+`crates/teksilo-widgets/tests/it/density_projection_gaps.rs` re-derives the unread
 set from the source on every run and holds it to this page:
 
 * a projected field with no reader that this page does not list **fails**, and
@@ -282,7 +282,7 @@ finding anything fails instead of passing mute.
 
 * [density-inventory.md](density-inventory.md) — the constant-by-constant audit
   the density sweep produced, and the rules
-  `crates/teksilo-widgets/tests/density_projection.rs` holds it to.
+  `crates/teksilo-widgets/tests/it/density_projection.rs` holds it to.
 * [density-and-targets.md](../../docs/density-and-targets.md) — what `dp`, `spacing` and
   `density_min_size` mean, and the ladder they walk.
 * [touch-and-pen.md](../../docs/touch-and-pen.md) §10.1 — the dead-API ledger this page was

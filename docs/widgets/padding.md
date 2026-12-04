@@ -44,6 +44,7 @@ Use `Padding::uniform` when all four sides are equal, and
 `Padding::symmetric` when horizontal and vertical insets differ.
 
 ```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
 # use teksilo_widgets::primitives::{Padding, TextWidget};
 # use teksilo_i18n::lit;
 // 12 dp padding on every side:

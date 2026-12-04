@@ -9,7 +9,7 @@ and `TableView`. It is bound to a `ListModel<T>` / `ListDataSource`, realizes
 only the tiles currently visible (plus a buffer), reflows on resize, and is
 supports keyboard navigation and AccessKit.
 
-Source: [crates/teksilo-widgets/src/grid_view.rs](../crates/teksilo-widgets/src/grid_view.rs)
+Source: [crates/teksilo-widgets-collections/src/grid_view.rs](../crates/teksilo-widgets-collections/src/grid_view.rs)
 (+ `grid_view/` submodules). Demo: `cargo run -p grid-view`.
 
 ```rust
@@ -510,7 +510,7 @@ contents.
 
 ## Tests
 
-Headless (no GPU): [crates/teksilo-widgets/src/grid_view/tests.rs](../crates/teksilo-widgets/src/grid_view/tests.rs)
+Headless (no GPU): [crates/teksilo-widgets-collections/src/grid_view/tests.rs](../crates/teksilo-widgets-collections/src/grid_view/tests.rs)
 plus unit tests in `layout/strategy.rs` and, for the prefix-sum table
 (`layout/offsets.rs` is now only a re-export shim), `common/row_offsets.rs`. Coverage:
 virtualization window, column derivation, tile placement (uniform / variable /
@@ -520,6 +520,6 @@ lazy loading (`fetch_more` + placeholder rows), the detail band (layout,
 following its tile, keys, rubber band, accessibility, reveal, focus, scroll
 anchoring, tile node identity, a lazy source's window loads, its visible span),
 `GridViewHandle` (before mount, across rebuilds, in the same turn as opening a
-band; the cursor read, set, clamped and observed), and accessibility roles. `tests/grid_view_keyed_selection_cost.rs` bounds what a
+band; the cursor read, set, clamped and observed), and accessibility roles. `tests/alloc_probes/grid_view_keyed_selection_cost.rs` bounds what a
 keyed selection costs as the grid grows, counting allocated bytes and key
 reads rather than time.

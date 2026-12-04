@@ -61,7 +61,7 @@ A ColorPicker's Live::Polite root makes every named control inside it announce i
   - `pass1 misc-color-scroll 'Tab into the Compact picker, which scrolls into view': '+61.1 ms object:announcement [slider] 'Hue' text='Hue'' ... '+68.5 ms object:announcement [panel] 'Color picker' text='Color picker'' then '+72.5 ms object:state-changed:focused 1 [panel] 'Saturation and brightness''; 'ORCA SAYS (CUT): 'Hue'' x5 of 5, then 'ORCA SAYS: 'Saturation and brightness panel.''`
   - `pass2 misc-color-scroll 'Shift+Tab wraps to the last control of the page': 'FAIL at most 1 object:announcement events' / '53 object:announcement events', then 'ORCA SAYS: ',  push button.'' at +834.0 ms`
   - `pass2 misc-color-scroll 'Space opens its picker popover': '+104.6 ms object:announcement [panel] 'Color picker' text='Color picker'' ... '+112.2 ms object:announcement [entry] 'Hex' text='Hex'', 'ORCA SAYS (CUT): 'Color picker'' ... 'ORCA SAYS (CUT): 'Hex'', then 'ORCA SAYS: '#E91E63 dialog''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/color\_picker.rs:813-833 (builder.set\_live(Live::Polite) on the root Group at 821; file unchanged). Adapter: accesskit\_atspi\_common-0.21.0/src/adapter.rs:72-78 still announces every added node with a name whose inherited live is not Off
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/color\_picker.rs:813-833 (builder.set\_live(Live::Polite) on the root Group at 821; file unchanged). Adapter: accesskit\_atspi\_common-0.21.0/src/adapter.rs:72-78 still announces every added node with a name whose inherited live is not Off
 - **Evidence (`261a218f`):**
   - `tree-color-picker-demo report.txt launch: '+1601.8 ms object:announcement [push button] 'Swatch #F29933' text='Swatch #F29933'' ... '+1679.8 ms object:announcement [label] 'B' text='B'' then '+1685.9 ms object:state-changed:focused 1 [entry] 'Hex''`
   - `misc-color-channels-20260925-150110 orca-debug.out: '15:01:13.476144 - SPEECH OUTPUT: 'Swatch #F29933'' / '15:01:13.476148 - NULL SPEECH: speak 'Swatch #F29933' interrupt=True' ... '15:01:13.672731 - SPEECH OUTPUT: 'frame.'' / '15:01:13.777490 - SPEECH OUTPUT: 'Color picker panel.''`
@@ -94,7 +94,7 @@ The ColorPicker's 'Color changed to #…' announcement never fires: the message 
   - `pass2 misc-color-hex 'select all and type #FF8800, then Enter': no object:announcement; 'ORCA SAYS: '00'' is the last speech; 'FAIL Orca says one of ['Color changed to #FF8800']'`
   - `pass1 misc-color-channels 'Up arrow on it': 'ORCA SAYS: '54'' / 'FAIL Orca says one of ['Color changed to #3684E4', '3684E4']' (same in pass2)`
   - `pass1 and pass2 misc-color-swatches 'Space on Swatch #3685E3': only text-changed and accessible-value events, no object:announcement, Orca silent`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/color\_picker.rs:813-833 (set\_value of color-picker-changed-announcement on the live Group at 827-830); cache effect at ~464-484 (file unchanged)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/color\_picker.rs:813-833 (set\_value of color-picker-changed-announcement on the live Group at 827-830); cache effect at ~464-484 (file unchanged)
 - **Evidence (`261a218f`):**
   - `misc-color-hex-20260925-150036 'select all and type #FF8800, then Enter': events '+602.4 ms object:property-change:accessible-value [spin button] ''' ... '+611.7 ms object:property-change:accessible-value [slider] 'Hue''; 'FAIL Orca says one of ['Color changed to #FF8800'] / Orca said nothing in the act'; orca-debug.out has no SPEECH OUTPUT between 15:00:49.839 and 15:00:53.586`
   - `misc-color-channels 'Up arrow on it': 'ORCA SAYS: '54'' / 'FAIL Orca says one of ['Color changed to #3684E4', '3684E4']'`
@@ -125,7 +125,7 @@ Every RGB / HSV / alpha spinner of the ColorPicker has no accessible name ('53 s
   - `pass2 misc-color-channels 'Tab to the next spinner': 'ORCA SAYS: '132 spin button.'' / 'FAIL Orca says one of ['Green', 'G spin']'`
   - `pass1 misc-color-channels 'launch' audit: 13 x 'unnamed-control: [spin button] '': a focusable spin button with no name (its text is '53')' ...`
   - `pass1 tabwalk-color-picker-demo: 'ORCA SAYS: '53 spin button.'', ''132 spin button.'', ''228 spin button.'', ''213 spin button.'', ''77 spin button.'', ''89 spin button.''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/color\_picker.rs:862-989 (make\_\*\_spinner\_from\_value never call .label(); spinner\_cell 981-987 adds an unlinked TextWidget; file unchanged)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/color\_picker.rs:862-989 (make\_\*\_spinner\_from\_value never call .label(); spinner\_cell 981-987 adds an unlinked TextWidget; file unchanged)
 - **Evidence (`261a218f`):**
   - `tree audit at launch: 13 x 'unnamed-control: [spin button] '': a focusable spin button with no name (its text is '53')' …`
   - `tabwalk-color-picker-demo: '+30.8 ms object:state-changed:focused 1 [spin button] ''' / 'ORCA SAYS: '53 spin button.''`
@@ -157,7 +157,7 @@ Checking 'Monospace only' (a Checkbox) never reaches the bus until focus moves a
   - `pass2 misc-font-mono-toggle 'AT-SPI click on Monospace only': '+11.0 ms object:state-changed:checked 1 [check box] 'Monospace only'' / 'ORCA SAYS: 'checked''`
   - `pass2 verify-misc-mono-tree 'Space, then read the adapter's tree': '+24.1 ms object:state-changed:checked 1 [check box] 'Monospace only'' / 'pass the tree the adapter holds shows the box checked'; 'Tab to Writing system': no checked event, 'ORCA SAYS: 'Writing system combo box.''`
   - `pass1 misc-font-picker 'Space checks Monospace only': '+24.3 ms object:state-changed:checked 1 [check box] 'Monospace only'' / 'ORCA SAYS: 'checked''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/checkbox.rs:389-396 (the check state bound at BindingLevel::AccessibilityOnly on the check box's own node); accessibility() at 653
+- **Where (`c198e4d1`):** crates/teksilo-widgets-controls/src/checkbox.rs:389-396 (the check state bound at BindingLevel::AccessibilityOnly on the check box's own node); accessibility() at 653
 - **Evidence (`261a218f`):**
   - `misc-font-picker-20260925-150305 'Space checks Monospace only' (15:03:47.13-15:03:50.32): 'FAIL a object:state-changed:checked event from [check box] '*' / no object:state-changed:checked event'`
   - `same run events.jsonl: '15:03:51.547505 object:state-changed:checked 1' arrives with the Shift+Tab act (started 15:03:51.526); orca-debug.out '15:03:51.558289 - SPEECH OUTPUT: 'checked'' / '15:03:51.603931 - NULL SPEECH: stop' / '15:03:51.604042 - SPEECH OUTPUT: 'Font family combo box.''`
@@ -192,7 +192,7 @@ Arrowing through an open ComboBox list is silent: the font list (searchable) and
   - `pass2 misc-font-picker 'Down arrow in the writing-system list': '+17.0 ms object:state-changed:focused 1 [list item] 'Latin'' / 'ORCA SAYS: 'Latin.''`
   - `pass1 misc-font-picker 'Enter to pick it': '+25.7 ms object:children-changed:add [panel] '' -> [label] 'The quick brown fox jumps over the lazy dog. — 0123456789 ?!&@'' (the preview changes on Enter, not on the arrows)`
   - `pass2 verify-misc-combo-ws 'Down arrow again': '+19.4 ms object:state-changed:focused 1 [list item] 'Greek'' / 'ORCA SAYS: 'Greek.''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box.rs:1360-1375 (the combo names the highlighted option as its active\_descendant while open); combo\_box/panel.rs:630-650 (the search field does the same); combo\_box/item.rs:128-150 (the highlighted row publishes its node)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box.rs:1360-1375 (the combo names the highlighted option as its active\_descendant while open); combo\_box/panel.rs:630-650 (the search field does the same); combo\_box/item.rs:128-150 (the highlighted row publishes its node)
 - **Evidence (`261a218f`):**
   - `misc-font-picker-20260925-150305 'Down arrow': '+28.9 ms object:state-changed:selected 1 [list item] 'C059'' / '+30.5 ms object:selection-changed [list box] ''' / 'FAIL Orca says something / Orca said nothing in the act' / 'FAIL … no focus change on the bus in this act'`
   - `same run 'Down arrow in the writing-system list': '+9.3 ms object:state-changed:selected 1 [list item] 'Latin'' / 'FAIL Orca says 'Latin''; 'Enter picks it': 'no focus change on the bus in this act', Orca silent`
@@ -227,7 +227,7 @@ A ComboBox's current value is not exported on AT-SPI: 'Font family combo box.' a
   - `pass1 and pass2 misc-text-layout 'Tab to the theme switcher': 'ORCA SAYS: 'Theme combo box.'' / 'FAIL Orca says one of ['Light', 'Dark', 'System']'`
   - `pass1 misc-font-picker tree-launch.txt: '[combo box] 'Font family' {focusable}' with no child`
   - `source: accesskit_atspi_common-0.21.0/src/node.rs:38-44 uses the value as a name only when label_comes_from_value (Role::Label, accesskit_consumer-0.39.1/src/node.rs:744-746); node.rs:476-482 gives Text only for text ranges and Value only for a numeric value`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box.rs:1327-1350 (value set correctly at 1342); gap in accesskit\_atspi\_common-0.21.0/src/node.rs:38-44, 476-482
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box.rs:1327-1350 (value set correctly at 1342); gap in accesskit\_atspi\_common-0.21.0/src/node.rs:38-44, 476-482
 - **Evidence (`261a218f`):**
   - `misc-font-picker 'Enter to pick it': '+8.5 ms object:state-changed:focused 1 [combo box] 'Font family'' / 'ORCA SAYS: 'Font family combo box.'' / 'FAIL Orca says one of ['Mono', 'mono']'`
   - `misc-text-layout 'Tab to the theme switcher': 'ORCA SAYS: 'Theme combo box.'' / 'FAIL Orca says one of ['Light', 'Dark', 'System']'`
@@ -258,7 +258,7 @@ The row context menu (the non-drag reorder's menu route) is silent: focus sits o
   - `pass1 misc-drag-and-drop 'Down arrow in the menu': '+16.0 ms object:state-changed:focused 1 [menu item] 'Move Up'' / 'ORCA SAYS: 'Move Up.''`
   - `pass2 misc-drag-and-drop 'Down arrow in the menu': '+16.0 ms object:state-changed:focused 1 [menu item] 'Move Up'' / 'ORCA SAYS: 'Move Up.''`
   - `pass2 misc-drag-and-drop 'Enter on the current menu row': '+69.2 ms object:state-changed:focused 1 [list item] 'Unravel'' / '+72.1 ms object:announcement [status bar] 'Moved to 2 of 10' text='Moved to 2 of 10'' / 'ORCA SAYS: 'Moved to 2 of 10''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/menu\_list.rs:1121-1156 (Role::Menu names the highlighted row as its active\_descendant, labelled\_by the opener when there is one); 596-602 (the highlight bound at AccessibilityOnly)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/menu\_list.rs:1121-1156 (Role::Menu names the highlighted row as its active\_descendant, labelled\_by the opener when there is one); 596-602 (the highlight bound at AccessibilityOnly)
 - **Evidence (`261a218f`):**
   - `misc-drag-and-drop-20260925-150304 'open the row's context menu': '+22.1 ms object:state-changed:focused 1 [menu] ''' / 'ORCA SAYS: 'menu.''; tree: [menu] '' {focusable,focused} with [menu item] 'Move Up' / 'Move Down' / 'Move to Top' / 'Move to Bottom' (not focusable)`
   - `'Down arrow in the menu': no events; 'FAIL Orca says 'Move''`
@@ -289,7 +289,7 @@ No keyboard route for cross-view drags: songs cannot reach the Playlist, Up next
   - `pass1 misc-file-drop 'the tree: a keyboard route to the drag-out rows and the internal target': 'FAIL the drag-out rows are focusable, or offer an action' / 'FAIL the internal drop target is named' (same in pass2)`
   - `pass1 misc-file-drop tree: '[panel] ''' > '[label] '⠿  Drag this file out →  (main.rs)'' (no focusable state); '[panel] ''' > '[label] 'Internal drop target — drop a row here (recovers the typed value)''`
   - `pass1 tabwalk-file-drop: '+56.0 ms object:state-changed:focused 1 [push button] 'Browse…'' / 'ORCA SAYS: 'Drop images here panel.'', then the second Browse…`
-- **Where (`c198e4d1`):** docs/a11y/non-drag-alternatives.md:176-183; crates/teksilo-widgets/src/list\_view/body\_pane.rs:475-491 (RowCommands extra: Vec::new() at 489); crates/teksilo-widgets/src/drop\_target.rs:864-868 (unnamed Role::Group); examples/file\_drop/src/main.rs:97-176
+- **Where (`c198e4d1`):** docs/a11y/non-drag-alternatives.md:176-183; crates/teksilo-widgets-collections/src/list\_view/body\_pane.rs:475-491 (RowCommands extra: Vec::new() at 489); crates/teksilo-widgets-controls/src/drop\_target.rs:864-868 (unnamed Role::Group); examples/file\_drop/src/main.rs:97-176
 - **Evidence (`261a218f`):**
   - `misc-drag-and-drop 'open the row's context menu': 'FAIL the menu offers a way to copy the song to the playlist / no node matched'`
   - `misc-file-drop 'the tree': 'FAIL the drag-out rows are focusable, or offer an action / no node matched'; 'FAIL the internal drop target is named / no node matched'`
@@ -321,7 +321,7 @@ A keyboard reorder's 'Moved to N of 10' is sent in the same update as focus movi
   - `pass1 misc-drag-and-drop 'Alt+Down again': 'ORCA SAYS: 'Unravel.'' / 'ORCA SAYS: 'Moved to 4 of 10''`
   - `pass2 misc-drag-and-drop 'Alt+Up moves it back': '+45.1 ms object:state-changed:focused 1 [list item] 'Unravel'' / '+53.9 ms object:announcement [status bar] 'Moved to 3 of 10' text='Moved to 3 of 10'' / 'ORCA SAYS: 'Moved to 3 of 10''`
   - `pass2 misc-drag-and-drop 'Enter on the current menu row': 'ORCA SAYS: 'Unravel.'' / 'ORCA SAYS: 'Moved to 2 of 10''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/list\_view/widget\_impl.rs:234-264 (commit, select, ctx.announce in one handler, as before); crates/teksilo-core/src/announcer.rs:71-105 and crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:401-440 hold a message out of an update that moves focus
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/list\_view/widget\_impl.rs:234-264 (commit, select, ctx.announce in one handler, as before); crates/teksilo-core/src/announcer.rs:71-105 and crates/teksilo-core/src/widget\_tree/accessibility\_emit\_impl.rs:401-440 hold a message out of an update that moves focus
 - **Evidence (`261a218f`):**
   - `misc-drag-and-drop-20260925-150304 report: '+39.1 ms object:announcement [status bar] 'Moved to 3 of 10'' / '+49.9 ms object:state-changed:focused 1 [list item] 'Unravel'' / 'ORCA SAYS (CUT): 'Moved to 3 of 10'' / 'ORCA SAYS: 'Unravel.''`
   - `orca-debug.out: '15:03:24.694088 - SPEECH OUTPUT: 'Moved to 3 of 10'' / '15:03:24.728618 - OBJECT EVENT: object:state-changed:focused for [list item: 'Unravel']' / '15:03:24.781776 - NULL SPEECH: stop'`
@@ -410,7 +410,7 @@ The ColorPicker preset grid: arrows move an invisible index (silent), Enter appl
   - `pass1 misc-color-swatches 'Right arrow inside the grid': no events; 'FAIL Orca says 'Swatch'' (same in pass2)`
   - `pass2 misc-color-swatches 'Tab once from the grid': '+32.7 ms object:state-changed:focused 1 [push button] 'Swatch #E84D3D'' / 'ORCA SAYS: 'Swatch #E84D3D push button.'' / 'FAIL Tab leaves the grid (one tab stop for the whole grid)'`
   - `pass1 tabwalk-color-picker-demo: 'ORCA SAYS: 'Color presets.'' then 'Swatch #E84D3D push button.' ... 'Swatch #F5F5F5 push button.', 12 swatch stops`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/color\_picker/swatch\_grid.rs:120-189 (arrows set focused\_index only; file unchanged); color\_picker/swatch.rs:204 (each cell focusable)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/color\_picker/swatch\_grid.rs:120-189 (arrows set focused\_index only; file unchanged); color\_picker/swatch.rs:204 (each cell focusable)
 - **Evidence (`261a218f`):**
   - `misc-color-swatches 'Right arrow inside the grid': no events; 'FAIL Orca says 'Swatch''`
   - `'Tab once from the grid': '+26.9 ms object:state-changed:focused 1 [push button] 'Swatch #E84D3D'' / 'FAIL Tab leaves the grid (one tab stop for the whole grid)'`
@@ -439,7 +439,7 @@ A picked swatch never becomes 'selected' for AT: its name and state are computed
   - `pass1 misc-color-swatches 'Space on Swatch #3685E3': only text-changed and accessible-value events on the spinners, Hex and Hue; 'FAIL Orca says 'selected''`
   - `pass2 misc-color-swatches 'Space on Swatch #3685E3': same events, 'FAIL Orca says 'selected''`
   - `pass2 misc-color-swatches tree-Space-on-Swatch--3685E3.txt: '[push button] 'Swatch #3685E3' {focusable,focused}' while '[entry] 'Hex' {editable,selectable-text,single-line} text='#3685E3''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/color\_picker/swatch\_grid.rs:88-116 (is\_selected computed at build; `selected` bound RepaintOnly; file unchanged)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/color\_picker/swatch\_grid.rs:88-116 (is\_selected computed at build; `selected` bound RepaintOnly; file unchanged)
 - **Evidence (`261a218f`):**
   - `misc-color-swatches 'Space on Swatch #3685E3': only accessible-value events on spin buttons and the Hue slider; 'FAIL Orca says 'selected' / Orca unheard: 'selected''`
   - `tree after the act: name 'Swatch #3685E3' states ['enabled','focusable','focused','sensitive','showing','visible']; Hex entry text '#3685E3'`
@@ -468,7 +468,7 @@ HexColorInput is two nested entries with the same name, so every focus speaks th
   - `pass2 misc-color-hex 'Tab away and back to the Hex field': 'ORCA SAYS: 'Hex entry #FF8800'' / 'ORCA SAYS: 'Hex entry #FF8800 selected.''`
   - `pass1 and pass2, every color-picker-demo 'launch' (12 of 12): 'ORCA SAYS: 'Hex entry #3584E4'' / 'ORCA SAYS: 'Hex entry #3584E4 selected.''`
   - `pass2 misc-color-swatches tree: '[entry] 'Hex' {editable,selectable-text,single-line} text='#3685E3'' > '[entry] 'Hex' {editable,focusable,selectable-text,single-line} text='#3685E3''`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/hex\_color\_input.rs:599-630 (file unchanged)
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/hex\_color\_input.rs:599-630 (file unchanged)
 - **Evidence (`261a218f`):**
   - `tree: [entry] 'Hex' {editable,selectable-text,single-line} text='#3584E4' > [entry] 'Hex' {editable,focusable,focused,…} text='#3584E4' + [status bar] ''`
   - `misc-color-hex-20260925-150036 'Tab away and back': 'ORCA SAYS: 'Hex entry #FF8800'' / 'ORCA SAYS: 'Hex entry #FF8800 selected.''; orca-debug.out '15:00:56.332578 - SPEECH OUTPUT: 'Hex entry #FF8800'' / '15:00:56.332616 - SPEECH OUTPUT: 'Hex entry #FF8800 selected.''`
@@ -500,7 +500,7 @@ The ColorPicker's preview and saturation × brightness field carry their value o
   - `pass2 misc-color-channels 'Shift+Tab three times to the Selected color preview': ORCA SAYS: 'Selected color push button.'`
   - `pass2 misc-color-channels 'Shift+Tab to Saturation and brightness': ORCA SAYS: 'Saturation and brightness panel.'`
   - `pass1 misc-color-channels 'Right arrow on Saturation and brightness': +59.5 ms object:announcement [status bar] 'Saturation 77%, brightness 89%' / ORCA SAYS: 'Saturation 77%, brightness 89%'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/color\_picker/swatch.rs:363-381; crates/teksilo-widgets/src/color\_picker/hsv\_canvas.rs:385-401
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/color\_picker/swatch.rs:363-381; crates/teksilo-widgets-pickers/src/color\_picker/hsv\_canvas.rs:385-401
 - **Evidence (`261a218f`):**
   - `misc-color-channels: '+504.1 ms object:state-changed:focused 1 [push button] 'Selected color'' / 'ORCA SAYS: 'Selected color push button.'' / 'FAIL Orca says one of ['#3684E4', '3684E4']'`
   - `'Shift+Tab to Saturation and brightness': 'ORCA SAYS: 'Saturation and brightness panel.'' / 'FAIL Orca says one of ['Saturation 77', '77%']'`
@@ -531,7 +531,7 @@ ColorEdit triggers are named only by their hex, and the nullable one by an em da
   - `pass2 misc-color-scroll 'Shift+Tab wraps to the last control of the page': ORCA SAYS: '— push button.'`
   - `pass2 misc-color-scroll 'Shift+Tab twice to the first ColorEdit': ORCA SAYS: '#E91E63 push button.'`
   - `pass2 misc-color-scroll 'Space opens its picker popover': ORCA SAYS: '#E91E63 dialog'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/color\_edit.rs:432-467; the popover's name comes from crates/teksilo-widgets/src/popover\_widget.rs:648 (labelled\_by its trigger); color-edit-trigger-name and -name-empty still unused at crates/teksilo-widgets/locales/en-US.ftl:334-335
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/color\_edit.rs:432-467; the popover's name comes from crates/teksilo-widgets-controls/src/popover\_widget.rs:648 (labelled\_by its trigger); color-edit-trigger-name and -name-empty still unused at crates/teksilo-widgets/locales/en-US.ftl:334-335
 - **Evidence (`261a218f`):**
   - `misc-color-scroll (3 runs): '+156.6 ms object:state-changed:focused 1 [push button] ', '' / 'ORCA SAYS: ',  push button.''`
   - `'Shift+Tab twice to the first ColorEdit': '+258.2 ms object:state-changed:focused 1 [push button] '#E91E63'' / 'ORCA SAYS: '#E91E63 push button.''`
@@ -562,7 +562,7 @@ A plain window opens with focus in its first TextInput, wherever it is: color-pi
   - `pass1 misc-color-scroll launch: +1833.2 ms object:state-changed:focused 1 [entry] 'Hex'`
   - `pass2 misc-color-scroll launch: +2122.2 ms object:state-changed:focused 1 [entry] 'Hex'`
   - `pass1 verify-misc-color-fr launch: ORCA SAYS: 'Hex entry #3584E4 selected.'`
-- **Where (`c198e4d1`):** crates/teksilo-app/src/window\_manager.rs:121-135 with crates/teksilo-core/src/widget\_tree/focus\_impl.rs:420-438 and crates/teksilo-widgets/src/text\_input/widget\_impl.rs:457-459
+- **Where (`c198e4d1`):** crates/teksilo-app/src/window\_manager.rs:121-135 with crates/teksilo-core/src/widget\_tree/focus\_impl.rs:420-438 and crates/teksilo-widgets-fields/src/text\_input/widget\_impl.rs:457-459
 - **Evidence (`261a218f`):**
   - `misc-color-channels-20260925-150110 launch: '+1469.6 ms window:activate [frame] ''' / '+1469.8 ms object:state-changed:focused 1 [entry] 'Hex''`
   - `7 of 7 color-picker launches`
@@ -622,7 +622,7 @@ TreeView hierarchy is invisible on AT-SPI: no expandable/expanded state and no l
   - `pass1 misc-drag-and-drop tree after 'Right arrow expands Documents': [tree item] 'Documents' {focused,selectable,selected} attrs={'posinset': '1'} / [tree item] 'notes.md' {selectable} attrs={'posinset': '1'}`
   - `pass2 misc-drag-and-drop 'Right arrow expands Documents': ORCA SAYS: 'Documents.'`
   - `source: accesskit_atspi_common-0.21.0/src/node.rs:301-387 state() maps no Expandable/Expanded/Collapsed; node.rs:417-440 attributes() has no level`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/list\_item\_a11y.rs:285-311 (correct); gap in accesskit\_atspi\_common-0.21.0/src/node.rs:301-387 and 417-440
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/list\_item\_a11y.rs:285-311 (correct); gap in accesskit\_atspi\_common-0.21.0/src/node.rs:301-387 and 417-440
 - **Evidence (`261a218f`):**
   - `misc-drag-and-drop 'Down arrow in Folders': 'ORCA SAYS: 'Documents.'' / 'FAIL Orca says one of ['collapsed', 'expandable']'; 'Right arrow expands Documents': 'ORCA SAYS: 'Documents.'' / 'FAIL Orca says 'expanded''`
   - `tree after expanding: Documents states ['enabled','focused','selectable','selected','sensitive','showing','visible'] attrs {'posinset': '1'}; notes.md {'posinset': '1'} as a sibling`
@@ -714,7 +714,7 @@ The searchable ComboBox popup: unnamed search entry (placeholder only), an \[unk
   - `pass1 misc-font-picker 'Down arrow': +13.3 ms object:selection-changed [list box] '' / ORCA SAYS: 'List with 30 items' / ORCA SAYS: 'C059.'`
   - `pass2 misc-font-picker 'open the font list with Alt+Down': ORCA SAYS: 'Font family editable combo box Search.'`
   - `pass2 misc-font-picker tree-Alt-Down-opens-the-writing-system-list.txt: [list box] '' > [list item] '(all scripts)' {focused,selectable,selected}; no doubled items`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/combo\_box/panel.rs:225-228 (ListView made presentational), 644-651 (search field labelled and localized placeholder); crates/teksilo-widgets/src/combo\_box/item.rs:255
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/combo\_box/panel.rs:225-228 (ListView made presentational), 644-651 (search field labelled and localized placeholder); crates/teksilo-widgets-collections/src/combo\_box/item.rs:255
 - **Evidence (`261a218f`):**
   - `misc-font-picker tree-open-the-font-list-with-Alt-Down.txt: '[list item] '' {selectable} attrs={'setsize': '277', 'posinset': '1'}' > '[list item] 'C059' {selectable} attrs={'posinset': '1', 'setsize': '277'}' (30 of 60 list items unnamed)`
   - `'+192.8 ms object:state-changed:focused 1 [entry] ''' / 'ORCA SAYS: 'list box'' / 'ORCA SAYS: 'Search…''`
@@ -744,7 +744,7 @@ Section titles are plain labels, never headings (text-and-layout and every other
   - `pass1 misc-text-layout tree-read-the-window-as-a-reader-browses-it.txt: [label] 'Text & Layout' / [label] 'Typography Styles' / [label] 'Layout Primitives'`
   - `pass2 misc-text-layout 'read the window as a reader browses it': the same three FAIL lines`
   - `source: no Role::Heading emitter in crates/teksilo-widgets/src outside rich_text and code_editor at c198e4d1`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/primitives/text\_widget.rs:954-958
+- **Where (`c198e4d1`):** crates/teksilo-widgets-base/src/primitives/text\_widget.rs:954-958
 - **Evidence (`261a218f`):**
   - `misc-text-layout: 'FAIL the tree holds [heading] 'Typography Styles' / no such node in the tree after the act' (same for 'Layout Primitives', 'Text & Layout')`
   - `source: text_widget.rs:954-999 always Role::Label; no Role::Heading emitter in teksilo-widgets outside rich_text/code_editor`
@@ -828,12 +828,12 @@ Every StandardListItem / StandardTreeItem row exposes a second, role-less node w
   - `pass2 misc-drag-and-drop launch tree audit: the same 13 entries`
   - `pass1 misc-drag-and-drop 'Down arrow in Songs': +16.4 ms object:children-changed:add [list item] 'Hyperballad' -> [unknown] 'Hyperballad' / +16.9 ms object:children-changed:remove [list item] 'Hyperballad' -> [unknown] 'Hyperballad' / +17.2 ms object:state-changed:defunct 1 [unknown] 'Hyperballad'`
   - `pass1 misc-drag-and-drop tree-Right-arrow-expands-Documents.txt: [list item] 'Hyperballad' {selectable} attrs={'setsize': '10', 'posinset': '1'} > [unknown] 'Hyperballad' attrs={'setsize': '10'}`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/standard\_item.rs:916-935, 1383-1385; crates/teksilo-core/src/accessibility.rs:473-479
+- **Where (`c198e4d1`):** crates/teksilo-widgets-collections/src/standard\_item.rs:916-935, 1383-1385; crates/teksilo-core/src/accessibility.rs:473-479
 - **Evidence (`261a218f`):**
   - `misc-drag-and-drop-20260925-151249 launch tree audit: 'unknown-role: [unknown] 'Hyperballad': a node whose role the adapter could not map' … 13 entries ('Documents', 'Downloads', 'README.txt' for the tree too); 13 in each of 3 runs`
   - `tree: '[list item] 'Hyperballad' {selectable} attrs={'setsize': '10', 'posinset': '1'}' > '[unknown] 'Hyperballad' attrs={'setsize': '10'}'`
   - `'Down arrow in Songs': '+10.1 ms object:children-changed:add [list item] 'Hyperballad' -> [unknown] 'Hyperballad'' / '+11.1 ms object:children-changed:remove …' / '+11.5 ms object:state-changed:defunct 1 [unknown] 'Hyperballad''`
-  - `source: crates/teksilo-widgets/src/standard_item.rs:916-935 sets a name and no role (comment: the parent sets the role); crates/teksilo-core/src/accessibility.rs:473-478 AccessNodeBuilder starts at Role::Unknown; accesskit_atspi_common node.rs:291 Role::Unknown → AtspiRole::Unknown`
+  - `source: crates/teksilo-widgets-collections/src/standard_item.rs:916-935 sets a name and no role (comment: the parent sets the role); crates/teksilo-core/src/accessibility.rs:473-478 AccessNodeBuilder starts at Role::Unknown; accesskit_atspi_common node.rs:291 Role::Unknown → AtspiRole::Unknown`
 - **Reproduced:** 3 of 3 drag-and-drop runs
 - **Verification:** found by the verifier, which the sweep missed.
 - **Fix idea:** StandardListItem/StandardTreeItem should emit no node of their own (GenericContainer, pruned by the walker), leaving the name to the ListItemWrapper/TreeItemWrapper row, or set the name there.
@@ -853,14 +853,14 @@ Framework accessibility strings hard-coded in English: the ColorPicker's saturat
 - **Now (`c198e4d1`):** The searchable ComboBox's field is now named by the combo box and its placeholder is a localized key, so that half is gone. The ColorPicker's saturation and brightness field is still English whatever the locale: its name, its value, its announcement and its four custom actions.
 - **Measured again:** read from source; verify-misc-color-fr 2 of 2 runs cannot show it, as the example supports only en-US
 - **Evidence (`c198e4d1`):**
-  - `source: crates/teksilo-widgets/src/color_picker/hsv_canvas.rs:97-100 lit!("Increase saturation") etc.; :238-242 ctx.announce(format!("Saturation {}%, brightness {}%", …)); :395-400 set_name(lit!("Saturation and brightness"))`
-  - `source: crates/teksilo-widgets/src/combo_box/panel.rs:646-647 .label(self.search_label.clone()).placeholder(teksilo_i18n::tr_widget!(a11y_builtin_search())); a11y-builtin-search is in all 23 locale files`
+  - `source: crates/teksilo-widgets-pickers/src/color_picker/hsv_canvas.rs:97-100 lit!("Increase saturation") etc.; :238-242 ctx.announce(format!("Saturation {}%, brightness {}%", …)); :395-400 set_name(lit!("Saturation and brightness"))`
+  - `source: crates/teksilo-widgets-collections/src/combo_box/panel.rs:646-647 .label(self.search_label.clone()).placeholder(teksilo_i18n::tr_widget!(a11y_builtin_search())); a11y-builtin-search is in all 23 locale files`
   - `pass1 verify-misc-color-fr 'Shift+Tab three times to the saturation × brightness field': ORCA SAYS: 'Saturation and brightness panel.'`
   - `pass1 verify-misc-color-fr 'Right arrow on it': ORCA SAYS: 'Saturation 78%, brightness 89%'`
-- **Where (`c198e4d1`):** crates/teksilo-widgets/src/color\_picker/hsv\_canvas.rs:97-100, 238-242, 395-400
+- **Where (`c198e4d1`):** crates/teksilo-widgets-pickers/src/color\_picker/hsv\_canvas.rs:97-100, 238-242, 395-400
 - **Evidence (`261a218f`):**
-  - `crates/teksilo-widgets/src/color_picker/hsv_canvas.rs:97-100 lit!("Increase saturation") etc.; :238-242 ctx.announce(format!("Saturation {}%, brightness {}%", …)); :395-400 set_name(lit!("Saturation and brightness")) and set_value(format!(…))`
-  - `crates/teksilo-widgets/src/combo_box/panel.rs:565 .placeholder(lit!("Search…")): that placeholder is the search entry's only accessible text (misc-22)`
+  - `crates/teksilo-widgets-pickers/src/color_picker/hsv_canvas.rs:97-100 lit!("Increase saturation") etc.; :238-242 ctx.announce(format!("Saturation {}%, brightness {}%", …)); :395-400 set_name(lit!("Saturation and brightness")) and set_value(format!(…))`
+  - `crates/teksilo-widgets-collections/src/combo_box/panel.rs:565 .placeholder(lit!("Search…")): that placeholder is the search entry's only accessible text (misc-22)`
   - `no key for either in crates/teksilo-widgets/locales/en-US.ftl (color-picker-saturation-label/-value-label exist but are for other uses)`
   - `measurement not possible here: verify-misc-color-fr (LANG=fr_FR.UTF-8) left every name English, because the example supports only en-US (I18nConfig's supported_locales defaults to [en-US], teksilo-i18n config.rs:66; manager.rs:162-176 only picks an OS locale that is supported)`
 - **Reproduced:** source only (the example cannot be switched to another locale)

@@ -3,7 +3,7 @@
 
 //! [`SceneScrollView`] — a thin composite that gives a [`SceneView`] draggable
 //! scroll bars, mirroring the widget-tier
-//! [`ScrollArea`](teksilo_widgets::ScrollArea)'s options: the same
+//! [`ScrollArea`](teksilo_widgets_base::scroll_area::ScrollArea)'s options: the same
 //! [`ScrollBarMode`] (Overlay / Permanent / Thin, with its Tier-3
 //! `ScrollBarStyle`), per-axis [`ScrollBarPolicy`] (AsNeeded / AlwaysOn /
 //! AlwaysOff), and thickness. Smooth wheel / keyboard panning and the
@@ -65,8 +65,8 @@ use teksilo_core::signal::Signal;
 use teksilo_core::widget::{LayoutContext, LayoutResponse, PaintContext, Widget, WidgetPlacement};
 use teksilo_core::widget_id::WidgetId;
 
-use teksilo_widgets::scroll_bar::{ScrollBar, ScrollBarOrientation, ScrollBarVisual};
-pub use teksilo_widgets::{ScrollBarMode, ScrollBarPolicy};
+pub use teksilo_widgets_base::scroll_area::{ScrollBarMode, ScrollBarPolicy};
+use teksilo_widgets_base::scroll_bar::{ScrollBar, ScrollBarOrientation, ScrollBarVisual};
 
 use crate::scene::PanAxes;
 use crate::scene_model::SceneModel;

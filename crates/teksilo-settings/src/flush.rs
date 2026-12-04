@@ -180,10 +180,9 @@ pub fn set_write_failure_sink(sink: WriteFailureSink) {
     let _ = pool().send(PoolMsg::SetFailureSink(sink));
 }
 
-/// The `(mtime, len)` stamp `disk_stamp` computes for a settings file —
-/// named so every `Arc<Mutex<...>>` wrapping it (here and in
-/// `WindowStateService`) reads as one term instead of clippy's
-/// `type_complexity`-tripping nested-generics spelling.
+/// The `(mtime, len)` stamp `disk_stamp` computes for a settings file,
+/// named so an `Arc<Mutex<...>>` wrapping it reads as one term instead of
+/// clippy's `type_complexity`-tripping nested-generics spelling.
 pub type LandedStamp = (Option<SystemTime>, Option<u64>);
 
 /// Invoked on the shared worker thread the instant a `DebouncedWriter`'s
@@ -192,13 +191,33 @@ pub type LandedStamp = (Option<SystemTime>, Option<u64>);
 /// negligible cost). The write-side analogue of `WriteFailureSink`. `Send +
 /// Sync` because it runs off the caller's thread — a consumer that needs to
 /// update `!Send` state (an `Rc<Cell<_>>`) must copy the value out on its
-/// own thread the next time it looks (see
-/// `WindowStateService::reload_from_disk`).
+/// own thread the next time it looks.
+///
+/// The stamp says the write landed. It does not say that the file now holds
+/// what the caller has in memory: the write merged the caller's patches
+/// into whatever a peer had written, so a caller that skipped its next
+/// reload on the strength of this stamp would never take in that peer's
+/// change. This crate's own types do not use it for that reason.
 pub type WriteLandedSink = Arc<dyn Fn(LandedStamp) + Send + Sync + 'static>;
 
 // ---------------------------------------------------------------------------
 // Shared worker pool
 // ---------------------------------------------------------------------------
+
+#[cfg(test)]
+thread_local! {
+    /// How many writers this thread has registered with the worker, so a
+    /// test can show that a type never registers one by counting, instead
+    /// of timing a loop: every test runs on a thread of its own, and a
+    /// timing budget fails on a loaded machine.
+    static REGISTERED_ON_THIS_THREAD: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+}
+
+/// How many [`DebouncedWriter`]s the calling thread has created.
+#[cfg(test)]
+pub(crate) fn writers_registered_on_this_thread() -> u64 {
+    REGISTERED_ON_THIS_THREAD.with(std::cell::Cell::get)
+}
 
 /// Opaque per-writer identifier minted by [`next_writer_id`]. Used by
 /// the shared worker thread to key pending payloads.
@@ -472,12 +491,11 @@ fn flush_writer(state: &mut PoolState, id: WriterId) -> Result<(), FlushError> {
     match result {
         Ok(()) => {
             state.pending.remove(&id);
-            // F11: report the fresh post-write stamp to whoever
-            // registered a `WriteLandedSink` for this writer (one extra
-            // `fs::metadata`, computed once, right after the write —
+            // Report the fresh post-write stamp to whoever registered a
+            // `WriteLandedSink` for this writer (one extra
+            // `fs::metadata`, computed once, right after the write,
             // negligible next to the write itself). Consumers that need
-            // to mutate `!Send` state off this thread (e.g.
-            // `WindowStateService`'s `Rc<Cell<_>>`) stash the value and
+            // to mutate `!Send` state off this thread stash the value and
             // pick it up next time they run on their own thread.
             if let Some(sink) = state.landed_sinks.get(&id) {
                 sink(crate::file::disk_stamp(&path));
@@ -598,6 +616,8 @@ impl DebouncedWriter {
     /// `delay = Duration::ZERO` makes every `schedule` flush on the
     /// worker's very next iteration — useful for tests.
     pub fn new(path: PathBuf, delay: Duration) -> Self {
+        #[cfg(test)]
+        REGISTERED_ON_THIS_THREAD.with(|n| n.set(n.get() + 1));
         let id = next_writer_id();
         let _ = pool().send(PoolMsg::Register {
             id,
@@ -648,8 +668,7 @@ impl DebouncedWriter {
     /// its own debounced write, without guessing: `apply()` schedules a
     /// patch and returns before it lands, so only the worker thread — right
     /// after the write actually succeeds — knows the resulting `(mtime,
-    /// len)`. See `WindowStateService::reload_from_disk` for the consumer
-    /// side (F11).
+    /// len)`. See [`WriteLandedSink`] for what the stamp does not say.
     pub fn set_landed_sink(&self, sink: WriteLandedSink) {
         let _ = pool().send(PoolMsg::SetLandedSink { id: self.id, sink });
     }
@@ -790,6 +809,68 @@ mod tests {
         })
     }
 
+    /// How long a test waits for something the worker must do before it
+    /// calls the worker hung. Only a defect reaches it: the tests below
+    /// never race the worker against a wall-clock budget, because a loaded
+    /// machine (a Windows VM running the workspace's tests, its file system
+    /// syncs and its antivirus) has delayed a write on the process-wide
+    /// worker by more than three seconds.
+    const HANG_GUARD: Duration = Duration::from_secs(30);
+
+    /// A worker thread of the test's own, running the real [`worker_loop`]
+    /// behind a channel nobody else can reach.
+    ///
+    /// The process-wide [`pool`] serves every writer of every test in this
+    /// binary, so a test there waits behind the others' writes, and a
+    /// writer a test keeps failing on purpose is seen by every other test's
+    /// [`flush_every_writer`] (which returns the first error of any writer
+    /// in the process). A private worker has neither problem, and since its
+    /// requests come from one thread down one channel, it serves them in
+    /// the order they were sent: a test can make the worker reach one
+    /// writer before another, which the shared pool, flushing its due
+    /// writers in hash order, cannot promise.
+    struct PrivateWorker {
+        tx: Sender<PoolMsg>,
+    }
+
+    impl PrivateWorker {
+        fn start() -> Self {
+            let (tx, rx) = mpsc::channel();
+            // Not joined: dropping `tx` ends the loop, and a worker a defect
+            // has left blocked must not hang the test that found it.
+            thread::Builder::new()
+                .name("teksilo-settings-test-writer".into())
+                .spawn(move || worker_loop(rx))
+                .unwrap();
+            Self { tx }
+        }
+
+        fn register(&self, path: PathBuf, delay: Duration) -> WriterId {
+            let id = next_writer_id();
+            self.tx.send(PoolMsg::Register { id, path, delay }).unwrap();
+            id
+        }
+
+        fn schedule(&self, id: WriterId, patch: Patch) {
+            self.tx.send(PoolMsg::Schedule { id, patch }).unwrap();
+        }
+
+        /// Ask for `id`'s queue to be written now, without waiting: the
+        /// answer arrives on the returned receiver once the worker has
+        /// served every request sent before this one.
+        fn request_flush(&self, id: WriterId) -> Receiver<Result<(), FlushError>> {
+            let (ack, answer) = mpsc::sync_channel(1);
+            self.tx.send(PoolMsg::FlushNow { id, ack }).unwrap();
+            answer
+        }
+
+        fn flush(&self, id: WriterId) -> Result<(), FlushError> {
+            self.request_flush(id)
+                .recv_timeout(HANG_GUARD)
+                .expect("the worker did not answer a flush request: it is hung")
+        }
+    }
+
     #[test]
     fn flush_now_writes_pending_payload() {
         let dir = tempdir().unwrap();
@@ -844,46 +925,56 @@ mod tests {
         );
     }
 
+    /// A debounced writer writes neither before its window has passed
+    /// since the last `schedule`, nor never: it writes on its own once the
+    /// window has passed, with nobody asking it to.
+    ///
+    /// Both halves are judged against the time this thread measured itself,
+    /// never against a budget the worker must meet: a file seen on disk
+    /// sooner after a `schedule` than the window is a defect whatever the
+    /// load, while a late write only makes the test wait longer.
     #[test]
     fn debounce_window_actually_waits() {
-        // The worker thread is shared with every other writer in the
-        // process, so under `cargo test` parallelism it can be heavily
-        // contended. Generous windows keep the test robust:
-        //   - 300 ms debounce window,
-        //   - up to 3 seconds of polling for the post-window write.
-        // Polling beats a single long sleep because most invocations
-        // finish well within ~400 ms; we only pay the long tail when
-        // the worker is actually backlogged.
+        const WINDOW: Duration = Duration::from_millis(300);
         let dir = tempdir().unwrap();
         let path = dir.path().join("debounced.toml");
-        let writer = DebouncedWriter::new(path.clone(), Duration::from_millis(300));
+        let worker = PrivateWorker::start();
+        let writer = worker.register(path.clone(), WINDOW);
 
-        writer.schedule(const_patch("first = 1\n"));
-        // Sleep well under 1/3 of the window — file must not exist.
+        let first_scheduled = Instant::now();
+        worker.schedule(writer, const_patch("first = 1\n"));
         thread::sleep(Duration::from_millis(50));
+        let written = path.exists();
+        let since_first = first_scheduled.elapsed();
         assert!(
-            !path.exists(),
-            "file should not exist before debounce window expires"
+            !written || since_first >= WINDOW,
+            "the file was written {since_first:?} after the patch was scheduled, \
+             inside the {WINDOW:?} debounce window",
         );
 
-        // Queue a second patch — deadline resets, and since `const_patch`
-        // ignores `current`, the net result is just its own payload.
-        writer.schedule(const_patch("second = 2\n"));
+        // A second patch restarts the window. `const_patch` ignores what is
+        // on disk, so the file ends up holding the second payload alone.
+        let second_scheduled = Instant::now();
+        worker.schedule(writer, const_patch("second = 2\n"));
 
-        // Poll up to 3 s for the file to materialize with the second
-        // payload. (We can't read the file mid-write — atomic rename
-        // means it either has the old or new contents, never partial.)
-        let deadline = std::time::Instant::now() + Duration::from_millis(3000);
+        // Atomic rename: the file holds one payload or the other, never a
+        // mix of both.
         loop {
-            if path.exists() && read(&path) == "second = 2\n" {
+            if fs::read_to_string(&path).ok().as_deref() == Some("second = 2\n") {
                 break;
             }
             assert!(
-                std::time::Instant::now() < deadline,
-                "debounced flush did not complete within 3 s",
+                second_scheduled.elapsed() < HANG_GUARD,
+                "the debounced write never landed: nothing asked for it but the window",
             );
             thread::sleep(Duration::from_millis(25));
         }
+        let since_second = second_scheduled.elapsed();
+        assert!(
+            since_second >= WINDOW,
+            "the second patch was on disk {since_second:?} after it was scheduled, \
+             inside the {WINDOW:?} debounce window",
+        );
     }
 
     #[test]
@@ -937,44 +1028,47 @@ mod tests {
         }
     }
 
-    /// A failing write must **retain** the queued patch(es) and retry —
-    /// never silently drop a mutation just because one attempt hit a
-    /// transient disk error. We force a failure deterministically by
-    /// making the target path an existing *directory*, so the atomic
-    /// rename onto it fails at the OS level; clearing the obstruction
-    /// must let a later retry succeed with the originally-queued payload
-    /// intact.
+    /// A failing write must **retain** the queued patch(es): never
+    /// silently drop a mutation just because one attempt hit a transient
+    /// disk error. We force a failure deterministically by making the
+    /// target path an existing *directory*, so the atomic rename onto it
+    /// fails at the OS level; clearing the obstruction must let a later
+    /// attempt succeed with the originally-queued payload intact.
+    ///
+    /// Both attempts are asked for explicitly, on a worker of the test's
+    /// own, with a debounce long enough that the worker never retries on
+    /// its own in between: an automatic retry every `RETRY_BACKOFF` would
+    /// give up after `MAX_WRITE_ATTEMPTS` while a loaded machine kept this
+    /// thread from clearing the obstruction, and a writer failing on the
+    /// shared worker would fail every other test's `flush_every_writer`.
+    /// That a failure arms a retry is
+    /// `schedule_after_a_failure_resets_attempts_and_does_not_rewind_the_backoff_deadline`'s
+    /// subject.
     #[test]
     fn failed_write_retains_the_queue_and_lands_once_unblocked() {
         let dir = tempdir().unwrap();
         let path = dir.path().join("obstructed.toml");
         fs::create_dir_all(&path).unwrap();
 
-        let writer = DebouncedWriter::new(path.clone(), Duration::ZERO);
-        writer.schedule(const_patch("v = 1\n"));
+        let worker = PrivateWorker::start();
+        let writer = worker.register(path.clone(), Duration::from_secs(3600));
+        worker.schedule(writer, const_patch("v = 1\n"));
 
-        // Give the worker a moment to hit (and fail) its first attempt.
-        thread::sleep(Duration::from_millis(150));
         assert!(
-            path.is_dir(),
-            "the write must have failed while the obstruction stood"
+            worker.flush(writer).is_err(),
+            "the write must fail while the obstruction stands"
         );
+        assert!(path.is_dir(), "the obstruction must still stand");
 
-        // Clear the obstruction. The retained patch must land on a later
-        // retry rather than having been dropped after the first failure.
+        // Clear the obstruction. The retained patch must land on the next
+        // attempt rather than having been dropped after the first failure.
         fs::remove_dir(&path).unwrap();
-
-        let deadline = std::time::Instant::now() + Duration::from_secs(5);
-        loop {
-            if path.is_file() && fs::read_to_string(&path).ok().as_deref() == Some("v = 1\n") {
-                break;
-            }
-            assert!(
-                std::time::Instant::now() < deadline,
-                "the queued patch was not retried/retained after the obstruction cleared",
-            );
-            thread::sleep(Duration::from_millis(50));
-        }
+        worker.flush(writer).unwrap();
+        assert_eq!(
+            fs::read_to_string(&path).ok().as_deref(),
+            Some("v = 1\n"),
+            "the queued patch was not retained after the failed attempt",
+        );
     }
 
     // -- F9: Schedule must reset attempts and never pull the deadline
@@ -1089,55 +1183,75 @@ mod tests {
     // -- F10: a contended lock on one writer must not stall the shared
     // worker thread's service of every other writer -----------------------
 
-    /// THE HEADLINE F10 test. Two real `DebouncedWriter`s share the one
-    /// process-global worker thread. One target's sidecar lock is held
-    /// externally (as a peer process holding it would). Before the fix,
-    /// `apply_and_write`'s blocking `FileLock::acquire_exclusive` would
-    /// stall the *entire* shared worker thread on that single contended
-    /// lock, so the unrelated, perfectly healthy writer's flush would
-    /// never land either — this asserts it lands promptly regardless.
+    /// THE HEADLINE F10 test. Two writers share one worker thread. One
+    /// target's sidecar lock is held externally (as a peer process holding
+    /// it would). Before the fix, `apply_and_write`'s blocking
+    /// `FileLock::acquire_exclusive` stalled the *entire* worker thread on
+    /// that single contended lock, so the unrelated, perfectly healthy
+    /// writer's flush would never land either.
+    ///
+    /// The worker is made to reach the contended writer first (requests on
+    /// a private worker are served in the order they were sent), and the
+    /// healthy write must then land **while the lock is still held**: that
+    /// is the property, and no wall-clock budget is part of it. A blocking
+    /// acquire leaves the healthy request unanswered until the lock goes,
+    /// which [`HANG_GUARD`] turns into a failure. Debounce windows of an
+    /// hour keep the worker from writing anything nobody asked for.
     #[test]
     fn contended_lock_on_one_writer_does_not_stall_others_on_the_shared_thread() {
         let dir = tempdir().unwrap();
         let locked_path = dir.path().join("locked.toml");
         let healthy_path = dir.path().join("healthy.toml");
+        let worker = PrivateWorker::start();
 
         // Hold the "locked" writer's sidecar lock externally, exactly as
         // a peer process would.
         let external_lock = crate::lock::FileLock::acquire_exclusive(&locked_path).unwrap();
 
-        let locked_writer = DebouncedWriter::new(locked_path.clone(), Duration::ZERO);
-        let healthy_writer = DebouncedWriter::new(healthy_path.clone(), Duration::ZERO);
+        let locked_writer = worker.register(locked_path.clone(), Duration::from_secs(3600));
+        let healthy_writer = worker.register(healthy_path.clone(), Duration::from_secs(3600));
+        worker.schedule(locked_writer, const_patch("v = locked\n"));
+        worker.schedule(healthy_writer, const_patch("v = healthy\n"));
 
-        locked_writer.schedule(const_patch("v = locked\n"));
-        healthy_writer.schedule(const_patch("v = healthy\n"));
+        let locked_answer = worker.request_flush(locked_writer);
+        let healthy_answer = worker.request_flush(healthy_writer);
 
-        // The healthy writer must land well within a couple of seconds —
-        // it shares the worker thread with the contended writer, but must
-        // not be stuck behind it.
-        let deadline = std::time::Instant::now() + Duration::from_secs(2);
-        loop {
-            if healthy_path.exists() && read(&healthy_path) == "v = healthy\n" {
-                break;
-            }
-            assert!(
-                std::time::Instant::now() < deadline,
-                "the healthy writer's write did not land promptly — the shared \
-                 worker thread appears stalled behind the other writer's \
-                 contended lock",
-            );
-            thread::sleep(Duration::from_millis(20));
-        }
+        // Everything observed while the lock is held, then the lock is let
+        // go before any assertion, so a failing run leaves no worker blocked.
+        let healthy_result = healthy_answer.recv_timeout(HANG_GUARD);
+        let healthy_on_disk = fs::read_to_string(&healthy_path).ok();
+        // Answered before the healthy request, which came after it.
+        let locked_result = locked_answer.try_recv();
+        let locked_on_disk = locked_path.exists();
+        drop(external_lock);
 
-        // And the locked writer correctly has NOT succeeded yet — it is
-        // still contended, not silently skipped.
         assert!(
-            !locked_path.exists(),
+            matches!(healthy_result, Ok(Ok(()))),
+            "the healthy writer's flush was not answered within {HANG_GUARD:?} while \
+             the other writer's lock was held: the shared worker thread is stalled \
+             behind that contended lock ({healthy_result:?})",
+        );
+        assert_eq!(
+            healthy_on_disk.as_deref(),
+            Some("v = healthy\n"),
+            "the healthy write must be on disk while the other lock is still held",
+        );
+        match locked_result {
+            Ok(Err(FlushError::Io(e))) if e.kind() == io::ErrorKind::WouldBlock => {}
+            other => panic!(
+                "the contended writer's attempt must fail at once as WouldBlock, got {other:?}"
+            ),
+        }
+        assert!(
+            !locked_on_disk,
             "the locked writer should not have been able to write while its \
              lock is still externally held"
         );
 
-        drop(external_lock);
+        // And the contended write was retained, not silently skipped: once
+        // the lock is free it lands.
+        worker.flush(locked_writer).unwrap();
+        assert_eq!(read(&locked_path), "v = locked\n");
     }
 
     // -- F3: a permanently-discarded write must reach the failure sink ----

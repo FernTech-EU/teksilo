@@ -51,6 +51,21 @@ Teksilo is built under the following seven rules. They apply to your contributio
 5. Test your changes
 6. Submit a pull request
 
+### Where widget code goes
+
+`teksilo-widgets` is a facade: it re-exports the widgets of nine member crates
+(`teksilo-widgets-base`, `-text`, `-editors`, `-controls`, `-fields`,
+`-pickers`, `-collections`, `-containers`, `-dialogs`) at the paths
+applications use, and defines none itself. A new widget goes into the member
+crate whose widgets it resembles, and the lowest one whose dependencies cover
+what it uses; a member never depends on a crate above it. Its messages go into
+that crate's `locales/`, its tests into that crate, and its public module into
+the facade's `lib.rs` as `#[doc(inline)] pub use`. Run a widget's tests with
+`cargo test -p teksilo-widgets-<crate>`. An internal item another widget crate
+needs becomes `#[doc(hidden)] pub` with a `// Used by` comment, never plain
+`pub`. The details are in `.claude/CLAUDE.md`, Coding Conventions, "Widget
+crates".
+
 ### Running the GPU tests
 
 GPU tests need an adapter and return early without one. CI runs them on
@@ -98,6 +113,85 @@ Keep the `loom_` filter: under the cfg, the facade's types panic outside a
 model, so every other test would fail. The cfg is `teksilo_loom`, never a bare
 `loom`, which other crates in the lockfile react to. A separate
 `CARGO_TARGET_DIR` keeps the loom build from invalidating the ordinary one.
+
+## Versions and releases
+
+Every crate of the workspace carries the same version, and a release publishes
+all of them (`release.toml`, `shared-version = true`). That is deliberate: the
+crates share types (`Signal`, `Theme`, `Widget`), so an application must never
+resolve two versions of `teksilo-core` in one build, and one version for all
+makes that impossible. A crate whose code did not change is therefore released
+again with the others.
+
+Which number moves is decided by the public API, not by the size of the change:
+
+- **Patch** (`0.30.3` to `0.30.4`): fixes and additions. Everything that
+  compiled against the previous release still compiles. A new widget, a new
+  builder method or a new feature flag is a patch.
+- **Minor** (`0.30.3` to `0.31.0`): a breaking change in any published crate.
+  Before 1.0 cargo treats the minor number as the breaking one, so a
+  requirement `teksilo = "0.30"` never picks up `0.31.0`, and every application
+  has to edit its requirement to follow. Keep these for changes that need it,
+  and group them.
+
+Breaking means that code written against the public API may stop compiling or
+change meaning: an item removed or renamed, a parameter or return type changed,
+a trait given a required method, a variant added to an enum that is not
+`#[non_exhaustive]`, a field added to a struct that callers can build with a
+literal. An item marked `#[doc(hidden)]` is not public API.
+
+CI's `semver` job compares the public API with the last release on crates.io
+(`cargo semver-checks`). Between releases a breaking change is reported as a
+notice that says the next release must be a minor. On a release tag the same
+finding fails the job, so a breaking change cannot be published as a patch.
+Locally:
+
+```bash
+cargo install cargo-semver-checks --locked
+tools/semver-check.sh                    # every published crate, about half an hour
+tools/semver-check.sh -p teksilo-core    # one crate
+```
+
+A published crate that makes no stability promise opts out of the check in its
+own manifest, and `tools/semver-check.sh` skips it with a note:
+
+```toml
+[package.metadata.teksilo]
+semver-check = false
+```
+
+`teksilo-widgets-testkit` is the one such crate: the test helpers of the widget
+crates, published only so that their packaged unit tests build.
+
+### A release that adds crates
+
+The Release workflow publishes with trusted publishing, which can only
+publish a crate that already exists on crates.io. A release that adds crate
+names (the first release with the `teksilo-widgets-*` crates adds ten) is
+therefore published from a maintainer's machine with an API token, before the
+tag is pushed:
+
+```bash
+# on main, gates green: bump, run the release hook, commit and tag, locally only
+RUSTC_WRAPPER= cargo release <version> --workspace --execute --no-push
+python3 tools/publish_crates.py --plan   # every crate at <version>; the new ones "would publish"
+python3 tools/publish_crates.py          # needs `cargo login` with a token that may publish new crates
+git push origin main v<version>          # the workflow finds every crate published and cuts the GitHub release
+```
+
+The script publishes every crate at `<version>` in dependency order, the
+existing ones too, because a new crate depends on them at that version; it
+sleeps through crates.io's limit on new names and resumes where it stopped.
+It refuses to run on a commit whose version is already tagged elsewhere, so a
+new crate cannot go out under the previous release's number. Then, on
+crates.io, add the repository's trusted publisher to each new crate, so the
+next release publishes it from the workflow.
+
+`cargo semver-checks` does not follow a re-export from another crate: against
+a release in which `teksilo-widgets` still defined its widgets, it reports
+every item of the facade's member crates as removed, although no path changed.
+On a patch tag the semver job can count these as breaking and fail, and the
+GitHub release waits on it: release the first split as a minor.
 
 ## Developer Certificate of Origin
 

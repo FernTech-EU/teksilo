@@ -162,7 +162,7 @@ impl From<Size> for LayoutResponse {
 /// omission surfaces as a lint on them rather than as a defect in an app.
 pub trait Widget: std::fmt::Debug + std::any::Any {
     /// Concrete type name of this widget (e.g.
-    /// `"teksilo_widgets::button::Button"`). The default implementation
+    /// `"teksilo_widgets_controls::button::Button"`). The default implementation
     /// resolves at the impl site via `std::any::type_name::<Self>()`,
     /// so calls through `&dyn Widget` correctly dispatch to the
     /// monomorphized fn for the concrete type — getting the

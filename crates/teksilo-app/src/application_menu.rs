@@ -4,7 +4,7 @@
 //! The application menu's reach into the windows.
 //!
 //! The application tree declares the application menu
-//! ([`ApplicationMenuExt::set_application_menu`](teksilo_widgets::menu::ApplicationMenuExt)),
+//! ([`ApplicationMenuExt::set_application_menu`](teksilo_widgets_base::menu::ApplicationMenuExt)),
 //! and registers the shortcuts its rows name there. A key, though, is
 //! resolved in the window it is pressed in, against that window's
 //! [`ShortcutRegistry`]: a shortcut only the application tree registers

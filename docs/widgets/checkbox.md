@@ -80,7 +80,8 @@ row that owns the AT name). Keyboard: Space toggles; lone-KeyUp guard
 prevents spurious toggle when focus is restored after a shortcut.
 
 ```rust
-# use teksilo_widgets::Checkbox;
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::checkbox::Checkbox;
 # use teksilo_core::signal::Signal;
 # use teksilo_i18n::lit;
 let checked = Signal::new(false);

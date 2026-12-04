@@ -10,7 +10,7 @@
 | Kind | Name |
 | ---: | :--- |
 | `struct` | [`ChartDatum`](#chartdatum) — One numeric data point at a category/x-axis position, with an optional per-point color that overrides the series color (bar charts only) |
-| `struct` | [`ChartSeries`](#chartseries) — A named series of data points with an optional explicit color and a visibility flag, used to construct a `ChartModel` (via `ChartModel::from_series_vec`)… |
+| `struct` | [`ChartSeries`](#chartseries) — A named series of data points with an optional explicit color and a visibility flag, used to construct a `ChartModel` (via `ChartModel::from_series_vec`) or… |
 | `struct` | [`SeriesView`](#seriesview) — A read-only, borrowed view over one series — returned by `ChartModel::with_series_view` / `ChartModel::with_all_series` |
 | `struct` | [`ChartModel`](#chartmodel) — A concrete reactive multi-series chart data model |
 

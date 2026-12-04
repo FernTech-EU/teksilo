@@ -32,7 +32,8 @@ does not re-run between frames and there's no signal-dirty-mark
 cascade.
 
 ```rust
-# use teksilo_widgets::Spinner;
+# extern crate teksilo_widgets_controls as teksilo_widgets;
+# use teksilo_widgets::spinner::Spinner;
 # use teksilo_tokens::TextRole;
 # use teksilo_i18n::lit;
 let _s = Spinner::new(24.0)

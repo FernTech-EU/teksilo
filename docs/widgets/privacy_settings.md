@@ -38,7 +38,7 @@ analytics pay nothing.
 1. **Plain-language Art. 13 notice** — controller, processor name,
    purposes, lawful basis, retention, recipients, withdrawal right.
    All strings flow through `tr_widget!` against keys defined in
-   `crates/teksilo-widgets/locales/en-US.ftl`
+   `crates/teksilo-widgets-dialogs/locales/en-US.ftl`
    and `fr-FR.ftl` under the
    `privacy-*` namespace. Apps install the framework bundle via
    `I18nConfig::framework_locales(teksilo_widgets::framework_locales())`.

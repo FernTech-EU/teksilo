@@ -66,8 +66,9 @@ Every read and every write goes through the exclusive advisory lock on
   the debounce.
 * `reload_if_stale` and
   `reload_from_disk` are how
-  *reads* pick up a peer's change — a cheap mtime/len check, escalating
-  to a full re-read only when something actually moved.
+  *reads* pick up a peer's change: a `DiskFingerprint` of the file's
+  bytes, escalating to a parse only when the bytes differ from those
+  this handle last read or wrote.
 
 ```ignore
 use teksilo_settings::{SettingsFile, Migrator, Versioned};
@@ -230,12 +231,13 @@ a `Send`/`Fn` requirement it doesn't need.
 
 #### `pub fn reload_if_stale(&self) -> Result<bool, SettingsFileError>`
 
-Pick up a peer's change: if the on-disk `(mtime, len)` differs from
-the last one this handle observed, re-read and re-migrate the file
-and refresh `current`. Returns whether a reload happened.
+Pick up a peer's change: if the file's bytes differ from the last
+ones this handle read or wrote, re-read and re-migrate the file and
+refresh `current`. Returns whether a reload happened.
 
-This is the cheap public probe — a `stat`, safe to call
-speculatively (e.g. on every focus-in, or on a timer). It does not
+This is the cheap public probe (one read of a small file, and a
+parse only when the bytes changed), safe to call speculatively
+(e.g. on every focus-in, or on a timer). It does not
 perform the content-equality backstop that
 `Reloadable::reload_from_disk` adds on top (which additionally
 requires `T: PartialEq`); use that when a value-level "did anything

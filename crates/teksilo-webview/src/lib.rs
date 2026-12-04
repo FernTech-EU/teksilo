@@ -1182,7 +1182,7 @@ impl Widget for WebView {
         // `on_pointer_event` fires in the *preview* pass, before the target's,
         // and is unreachable from here; its recognizers are denied by the
         // cancel. Measured: returning `Ignored` instead leaves every test in
-        // `tests/input_and_clip.rs` green.
+        // `tests/it/input_and_clip.rs` green.
         if let Some(surface) = self.surface.clone() {
             handlers = forward_surface_pointer(handlers, surface, self.handle.clone(), self.input);
         } else if self.input.is_native() {
