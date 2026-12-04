@@ -72,6 +72,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import email.utils
 import json
 import os
 import re
@@ -105,6 +106,9 @@ _RATE_LIMIT_RES = [
     # status 429" from a linker is a build failure, and reading one as a
     # rate limit would make the script sleep and retry it forever.
     re.compile(r"too many requests|\b429\b[^\n]{0,40}rate.?limit", re.I),
+    # The proxy in front of crates.io refuses with an empty body, and cargo
+    # then prints only this sentence.
+    re.compile(r"failed to get a 200 OK response, got 429\b"),
 ]
 # "this exact version is already on the registry" — the one failure that
 # means "done", so it has to be the registry saying it. A bare "already
@@ -134,6 +138,10 @@ _SCOPE_FALLBACK_LINES = 40
 _TIMESTAMP_RE = re.compile(
     r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?"
     r"(?:\s*(?:Z|UTC|GMT|[+-]\d{2}:?\d{2}))?")
+# The HTTP-date form crates.io sends today: "Fri, 04 Dec 2026 08:26:59 GMT".
+_HTTP_DATE_RE = re.compile(
+    r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{1,2} [A-Z][a-z]{2} \d{4} "
+    r"\d{2}:\d{2}:\d{2} (?:GMT|UTC|[+-]\d{4})")
 # Relative forms, in case a proxy or a future crates.io answers that way.
 _RETRY_AFTER_SECS_RE = re.compile(
     r"retry[- ]after\s*[:=]?\s*(\d+)", re.I)
@@ -183,6 +191,14 @@ def parse_timestamp(raw: str) -> dt.datetime | None:
     means, and guessing local time would under-sleep by the UTC offset.
     """
     s = raw.strip()
+    if _HTTP_DATE_RE.fullmatch(s):
+        try:
+            parsed = email.utils.parsedate_to_datetime(s.replace("UTC", "GMT"))
+        except (TypeError, ValueError):
+            return None
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed.astimezone(dt.timezone.utc)
     # Normalize the zone suffix into something %z accepts.
     s = re.sub(r"\s*(?:UTC|GMT)$", "+0000", s)
     s = re.sub(r"Z$", "+0000", s)
@@ -208,11 +224,12 @@ def parse_retry_at(text: str, reference: dt.datetime | None = None
     measured from when we happened to read it).
     """
     reference = reference or now_utc()
-    m = _TIMESTAMP_RE.search(text)
-    if m:
-        parsed = parse_timestamp(m.group(0))
-        if parsed:
-            return parsed
+    for rx in (_TIMESTAMP_RE, _HTTP_DATE_RE):
+        m = rx.search(text)
+        if m:
+            parsed = parse_timestamp(m.group(0))
+            if parsed:
+                return parsed
     m = _RETRY_AFTER_SECS_RE.search(text)
     if m:
         return reference + dt.timedelta(seconds=int(m.group(1)))
@@ -722,6 +739,18 @@ def self_test() -> int:
           dt.datetime(2026, 7, 23, 15, 4, 5, tzinfo=utc))
 
     ref = dt.datetime(2026, 1, 1, tzinfo=utc)
+    msg_http_date = (
+        "the remote server responded with an error (status 429 Too Many "
+        "Requests): You have published too many new crates in a short period "
+        "of time. Please try again after Fri, 04 Dec 2026 08:26:59 GMT and "
+        "see https://crates.io/docs/rate-limits for more details.")
+    check("http-date instant", parse_retry_at(msg_http_date),
+          dt.datetime(2026, 12, 4, 8, 26, 59, tzinfo=utc))
+    check("http-date is rate limited", is_rate_limited(msg_http_date), True)
+    check("proxy 429 is rate limited", is_rate_limited(
+        "Caused by:\n  failed to get a 200 OK response, got 429\n  headers:"), True)
+    check("exit status 429 is not", is_rate_limited(
+        "linker exited with exit status 429"), False)
     check("retry-after header", parse_retry_at("Retry-After: 90", ref),
           ref + dt.timedelta(seconds=90))
     check("try again in", parse_retry_at("please try again in 5 minutes", ref),
