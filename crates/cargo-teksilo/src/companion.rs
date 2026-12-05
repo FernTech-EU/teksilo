@@ -364,9 +364,18 @@ mod tests {
         let script = dir.path().join("answer");
         std::fs::write(&script, "#!/bin/sh\necho 'teksilo-automation-mcp 0.15.1'\n").unwrap();
         std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
-        assert_eq!(
-            run_version(&script, Duration::from_secs(5)).as_deref(),
-            Some("0.15.1")
-        );
+        // A script written a moment ago can fail to start with "text file
+        // busy": another test's `spawn` forks while this one still has the
+        // script open for writing, and the forked child holds that
+        // descriptor until its own `exec`. `run_version` reads that as no
+        // answer, so the script is run again once the other child has gone.
+        let answer = (0..20).find_map(|_| {
+            let answer = run_version(&script, Duration::from_secs(5));
+            if answer.is_none() {
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            answer
+        });
+        assert_eq!(answer.as_deref(), Some("0.15.1"));
     }
 }
