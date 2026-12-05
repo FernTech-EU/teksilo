@@ -137,6 +137,31 @@ pub(crate) fn kde_icon_theme(
     Some(theme.unwrap_or_else(|| "breeze".to_owned()))
 }
 
+/// The KDE desktop's double-click time, `kdeglobals [KDE]
+/// DoubleClickInterval` in milliseconds:
+/// [`KDE_DEFAULT_DOUBLE_CLICK`](crate::double_click::KDE_DEFAULT_DOUBLE_CLICK)
+/// when the key is absent, `None` when no file of the `kdeglobals` cascade
+/// can be read or the value is not a positive number. A value out of range
+/// is clamped ([`crate::double_click::parse_millis`]).
+pub(crate) fn kde_double_click_interval(
+    locations: &KdeConfigLocations,
+    var: EnvVar<'_>,
+    read: impl Fn(&Path) -> Option<Vec<u8>>,
+) -> Option<std::time::Duration> {
+    let kdeglobals = read_cascade(&locations.kdeglobals_cascade(), &read);
+    if kdeglobals.is_empty() {
+        return None;
+    }
+    match KConfig::cascade(&kdeglobals).read_string(
+        &["KDE"],
+        "DoubleClickInterval",
+        &locations.expansion_env(var),
+    ) {
+        Some(value) => crate::double_click::parse_millis(&value),
+        None => Some(crate::double_click::KDE_DEFAULT_DOUBLE_CLICK),
+    }
+}
+
 /// `desktop` with the light or dark preference of the desktop portal
 /// (`org.freedesktop.appearance color-scheme`), `portal`: `None` when the
 /// portal does not answer.
@@ -307,6 +332,56 @@ mod tests {
     fn prefers_dark(tree: &Tree) -> Option<bool> {
         let var = kde_env();
         kde_prefers_dark(&KdeConfigLocations::from_env(&var), &var, tree.read())
+    }
+
+    fn double_click(tree: &Tree) -> Option<std::time::Duration> {
+        let var = kde_env();
+        kde_double_click_interval(&KdeConfigLocations::from_env(&var), &var, tree.read())
+    }
+
+    #[test]
+    fn the_double_click_time_is_read_from_kdeglobals() {
+        use std::time::Duration;
+        let ms = |m| Some(Duration::from_millis(m));
+        let with = |text: &str| Tree::default().file(USER_KDEGLOBALS, text);
+
+        assert_eq!(
+            double_click(&with("[KDE]\nDoubleClickInterval=650\n")),
+            ms(650)
+        );
+        // Absent: KDE's own default.
+        assert_eq!(double_click(&with("[KDE]\nSingleClick=false\n")), ms(400));
+        assert_eq!(
+            double_click(&with("[General]\nDoubleClickInterval=650\n")),
+            ms(400)
+        );
+        // Out of range: clamped.
+        assert_eq!(
+            double_click(&with("[KDE]\nDoubleClickInterval=20\n")),
+            ms(100)
+        );
+        assert_eq!(
+            double_click(&with("[KDE]\nDoubleClickInterval=600000\n")),
+            ms(5000)
+        );
+        // Nonsense: no answer, so the caller keeps its own default.
+        assert_eq!(
+            double_click(&with("[KDE]\nDoubleClickInterval=fast\n")),
+            None
+        );
+        assert_eq!(double_click(&with("[KDE]\nDoubleClickInterval=0\n")), None);
+        // A system layer sets it and the user's file does not.
+        let tree = Tree::default()
+            .file(ETC_KDEGLOBALS, "[KDE]\nDoubleClickInterval=550\n")
+            .file(USER_KDEGLOBALS, "[General]\nfont=Noto Sans\n");
+        assert_eq!(double_click(&tree), ms(550));
+        // The user's file wins over the system layer.
+        let tree = Tree::default()
+            .file(ETC_KDEGLOBALS, "[KDE]\nDoubleClickInterval=550\n")
+            .file(USER_KDEGLOBALS, "[KDE]\nDoubleClickInterval=300\n");
+        assert_eq!(double_click(&tree), ms(300));
+        // No kdeglobals at all.
+        assert_eq!(double_click(&Tree::default()), None);
     }
 
     fn reduced_motion(tree: &Tree) -> Option<bool> {

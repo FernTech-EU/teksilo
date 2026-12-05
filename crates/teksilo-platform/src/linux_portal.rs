@@ -14,7 +14,7 @@
 //! by every later one. A connection that breaks is dropped and made again on
 //! the next read.
 //!
-//! The decoding is pure ([`decode_u32`], [`decode_rgb`], [`decode_string`],
+//! The decoding is pure ([`decode_u32`], [`decode_i32`], [`decode_rgb`], [`decode_string`],
 //! [`decode_bool`], [`read_reply_value`]) so its rules are tested without a
 //! bus.
 
@@ -67,6 +67,12 @@ pub(crate) fn read_portal_u32(namespace: &str, key: &str) -> Option<u32> {
     SESSION.read_portal_u32(namespace, key)
 }
 
+/// An `i32` setting of the portal (`double-click` in
+/// `org.gnome.desktop.peripherals.mouse`).
+pub(crate) fn read_portal_i32(namespace: &str, key: &str) -> Option<i32> {
+    SESSION.read_portal_i32(namespace, key)
+}
+
 /// A `(ddd)` colour setting of the portal (`accent-color` in
 /// `org.freedesktop.appearance`), as red, green and blue in `0.0..=1.0`.
 pub(crate) fn read_portal_rgb(namespace: &str, key: &str) -> Option<(f64, f64, f64)> {
@@ -96,6 +102,14 @@ pub(crate) fn read_bool_property(
 pub(crate) fn decode_u32(value: &Value<'_>) -> Option<u32> {
     match value {
         Value::U32(v) => Some(*v),
+        _ => None,
+    }
+}
+
+/// An `i32` value, and nothing else, as [`decode_u32`] for its type.
+pub(crate) fn decode_i32(value: &Value<'_>) -> Option<i32> {
+    match value {
+        Value::I32(v) => Some(*v),
         _ => None,
     }
 }
@@ -221,6 +235,10 @@ impl Bus {
 
     pub(crate) fn read_portal_u32(&self, namespace: &str, key: &str) -> Option<u32> {
         self.read_setting(namespace, key, decode_u32)
+    }
+
+    pub(crate) fn read_portal_i32(&self, namespace: &str, key: &str) -> Option<i32> {
+        self.read_setting(namespace, key, decode_i32)
     }
 
     pub(crate) fn read_portal_rgb(&self, namespace: &str, key: &str) -> Option<(f64, f64, f64)> {

@@ -13,6 +13,45 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+### Added
+
+#### Core
+
+- **A tree can be given the desktop's double-click time.**
+  `WidgetTree::set_desktop_double_click_interval` makes it the mouse's
+  multi-tap interval, kept between `GestureProfile::DESKTOP_DOUBLE_CLICK_MIN`
+  (100 ms) and `GestureProfile::DESKTOP_DOUBLE_CLICK_MAX` (5 s), whatever the
+  theme says; touch and pen keep their own.
+
+#### Platform
+
+- **`double_click::query_desktop_double_click_interval` reads the desktop's
+  double-click time**: KDE's `DoubleClickInterval`, GNOME's
+  `org.gnome.desktop.peripherals.mouse double-click` (through the settings
+  portal, else `gsettings`), Windows' `GetDoubleClickTime` and macOS's
+  `NSEvent.doubleClickInterval`.
+
+### Changed
+
+#### Core
+
+- **The mouse's default double-click time is 400 ms**, the default of KDE
+  Plasma and GNOME, instead of 300 ms (`GestureProfile::MOUSE`). It is what a
+  tree with no application layer uses, and what an application falls back
+  on when the desktop's setting cannot be read.
+
+### Fixed
+
+#### App
+
+- **A double-click follows the desktop's double-click time.** Teksilo read
+  two clicks more than 300 ms apart as two single clicks, whatever the
+  desktop was set to, so a double-click the rest of the desktop accepted was
+  sometimes lost. Every window now takes the desktop's time at startup and
+  again when a window takes focus or the desktop's settings change, so a
+  list row, a text editor and a terminal agree with the desktop and with
+  each other.
+
 ## [0.32.0] - 2026-12-05
 
 ### Added

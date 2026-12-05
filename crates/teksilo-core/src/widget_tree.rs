@@ -220,8 +220,15 @@ pub struct WidgetTree {
     /// `user_text_scale * text_scale_factor`. Recomputed by
     /// `recompute_effective_theme` whenever the theme or either scale factor
     /// changes; the layout and paint walkers read this instead of `theme` so
-    /// all text grows uniformly. Equal to `theme` when the combined factor is 1.
+    /// all text grows uniformly, and whose mouse double-click time is
+    /// `desktop_double_click` when one is set. Equal to `theme` when the
+    /// combined factor is 1 and no desktop double-click time is set.
     effective_theme: Theme,
+    /// The desktop's double-click time, set by the application layer from
+    /// the platform's setting. `None` (the default, and what every tree with
+    /// no application layer keeps) leaves the theme's own mouse
+    /// `multi_tap_interval`. See [`Self::set_desktop_double_click_interval`].
+    desktop_double_click: Option<std::time::Duration>,
     /// The combined `user_text_scale * text_scale_factor`, cached so the
     /// layout/paint context construction sites don't recompute it. The single
     /// scalar published to widgets that size from a source *other* than
@@ -1170,6 +1177,7 @@ impl WidgetTree {
             density_policy: teksilo_tokens::DensityPolicy::default(),
             user_text_scale: 1.0,
             effective_theme: initial_theme,
+            desktop_double_click: None,
             effective_text_scale: 1.0,
             text_scale_signal: crate::signal::Signal::new(1.0),
             // Starts active: winit may not send `Focused(true)` for the first
@@ -2887,9 +2895,51 @@ impl WidgetTree {
         self.recompute_effective_theme();
     }
 
-    /// Recompute [`Self::effective_theme`] from the current `theme` and the
-    /// combined text scale (`user_text_scale * text_scale_factor`). Callers
-    /// that change either input are responsible for `mark_all_dirty()`.
+    /// The desktop's double-click time, when the application layer set one.
+    /// See [`Self::set_desktop_double_click_interval`].
+    pub fn desktop_double_click_interval(&self) -> Option<std::time::Duration> {
+        self.desktop_double_click
+    }
+
+    /// Use `interval`, the desktop's double-click time, as the mouse's
+    /// multi-tap interval: the longest gap between two clicks (release to
+    /// release) that still makes a double-click, and between the second and
+    /// third of a triple-click. Every reader of the mouse profile follows it:
+    /// the double- and triple-tap recognizers, so a tree row, a text editor's
+    /// word and paragraph selection and the terminal agree on one window.
+    ///
+    /// Called by `teksilo-app` with what the platform reports, at startup and
+    /// when the desktop's settings change. The value is kept between
+    /// [`GestureProfile::DESKTOP_DOUBLE_CLICK_MIN`] and
+    /// [`GestureProfile::DESKTOP_DOUBLE_CLICK_MAX`]. It wins over the theme's
+    /// own mouse `multi_tap_interval`, and survives a theme change. `None`
+    /// goes back to the theme's value, which is
+    /// [`GestureProfile::MOUSE`]'s 400 ms unless the theme retuned it; a tree
+    /// with no application layer (a headless test, the automation bridge's
+    /// own tree) never has one set, so it never depends on the machine it
+    /// runs on. Touch and pen keep their own interval.
+    ///
+    /// [`GestureProfile::DESKTOP_DOUBLE_CLICK_MIN`]: teksilo_tokens::GestureProfile::DESKTOP_DOUBLE_CLICK_MIN
+    /// [`GestureProfile::DESKTOP_DOUBLE_CLICK_MAX`]: teksilo_tokens::GestureProfile::DESKTOP_DOUBLE_CLICK_MAX
+    /// [`GestureProfile::MOUSE`]: teksilo_tokens::GestureProfile::MOUSE
+    pub fn set_desktop_double_click_interval(&mut self, interval: Option<std::time::Duration>) {
+        let interval = interval.map(teksilo_tokens::GestureProfile::clamp_desktop_double_click);
+        if self.desktop_double_click == interval {
+            return;
+        }
+        self.desktop_double_click = interval;
+        // Only gesture timing changes: nothing is laid out or painted
+        // differently, and the recognizers read the profile per dispatch, so
+        // the one field is patched rather than the whole projection redone
+        // (which would also re-publish the text scale).
+        self.effective_theme.input.gestures.mouse.multi_tap_interval =
+            interval.unwrap_or(self.theme.input.gestures.mouse.multi_tap_interval);
+    }
+
+    /// Recompute [`Self::effective_theme`] from the current `theme`, the
+    /// combined text scale (`user_text_scale * text_scale_factor`) and the
+    /// desktop's double-click time. Callers that change the theme or a text
+    /// scale are responsible for `mark_all_dirty()`.
     fn recompute_effective_theme(&mut self) {
         let combined = (self.user_text_scale as f64 * self.text_scale_factor) as f32;
         self.effective_theme = if (combined - 1.0).abs() < f32::EPSILON {
@@ -2899,6 +2949,9 @@ impl WidgetTree {
             t.typography = t.typography.scaled(combined);
             t
         };
+        if let Some(interval) = self.desktop_double_click {
+            self.effective_theme.input.gestures.mouse.multi_tap_interval = interval;
+        }
         // Single source: every downstream consumer (the layout/paint context
         // `text_scale` field, the reactive `text_scale_signal`) reads from here.
         self.effective_text_scale = combined;

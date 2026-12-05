@@ -60,6 +60,21 @@ fn of_gnomes_interface_settings_only_the_font_ones_matter() {
 }
 
 #[test]
+fn of_gnomes_mouse_settings_only_the_double_click_time_matters() {
+    let mouse = |key| {
+        signal_matters(
+            PORTAL_SETTINGS,
+            SETTING_CHANGED,
+            PORTAL_PATH,
+            Some(("org.gnome.desktop.peripherals.mouse", key)),
+        )
+    };
+    assert!(mouse("double-click"));
+    assert!(!mouse("speed"));
+    assert!(!mouse("natural-scroll"));
+}
+
+#[test]
 fn the_kde_signals_matter_on_their_paths_only() {
     assert!(signal_matters(
         GLOBAL_SETTINGS,

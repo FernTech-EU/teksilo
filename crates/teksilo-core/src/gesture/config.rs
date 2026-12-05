@@ -461,8 +461,9 @@ mod tests {
             p,
             PointerButton::Primary,
         );
+        let interval = mouse().multi_tap_interval.as_millis() as u64;
         let count = streak.advance(
-            EventTime::from_millis(10 + 301),
+            EventTime::from_millis(10 + interval + 1),
             &mouse(),
             p,
             PointerButton::Primary,

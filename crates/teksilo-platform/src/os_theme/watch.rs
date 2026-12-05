@@ -13,8 +13,9 @@
 //!   on `/org/freedesktop/portal/desktop`, for a setting of the
 //!   `org.freedesktop.appearance` namespace (colour scheme, accent colour,
 //!   contrast, reduced motion) or of an `org.kde.kdeglobals.<Group>`
-//!   namespace (KDE's palette, font and widget style), and GNOME's
-//!   `org.gnome.desktop.interface` `font-hinting`; any
+//!   namespace (KDE's palette, font and widget style), GNOME's
+//!   `org.gnome.desktop.interface` `font-hinting` and GNOME's
+//!   `org.gnome.desktop.peripherals.mouse` `double-click`; any
 //!   other setting is not heard;
 //! - KDE's `org.kde.KGlobalSettings.notifyChange` on `/KGlobalSettings`;
 //! - KDE's `org.kde.kconfig.notify.ConfigChanged` on `/kdeglobals` and on
@@ -216,13 +217,15 @@ fn signal_matters(
 }
 
 /// Whether the portal setting `key` of `namespace` can change the theme, the
-/// animation speed or the font hinting: every key of
+/// animation speed, the font hinting or the double-click time: every key of
 /// `org.freedesktop.appearance` and of the `org.kde.kdeglobals.<Group>`
-/// namespaces KDE's portal serves `kdeglobals` under, and GNOME's
-/// `font-hinting` (see [`crate::font_hinting`]).
+/// namespaces KDE's portal serves `kdeglobals` under, GNOME's
+/// `font-hinting` (see [`crate::font_hinting`]) and GNOME's mouse
+/// `double-click` (see [`crate::double_click`]).
 fn portal_setting_matters(namespace: &str, key: &str) -> bool {
     namespace == "org.freedesktop.appearance"
         || (namespace == "org.gnome.desktop.interface" && key == "font-hinting")
+        || (namespace == "org.gnome.desktop.peripherals.mouse" && key == "double-click")
         || namespace
             .strip_prefix("org.kde.kdeglobals.")
             .is_some_and(|group| !group.is_empty())

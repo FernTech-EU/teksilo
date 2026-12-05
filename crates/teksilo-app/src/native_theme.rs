@@ -91,6 +91,9 @@ pub(crate) struct OsQueries {
     /// The desktop's font hinting, read again with the rest, for
     /// [`GlyphRenderingPreference::FollowDesktop`](crate::GlyphRenderingPreference::FollowDesktop).
     pub(crate) font_hinting: fn() -> Option<teksilo_platform::font_hinting::DesktopFontHinting>,
+    /// The desktop's double-click time, read again with the rest, for the
+    /// mouse's multi-tap interval.
+    pub(crate) double_click: fn() -> Option<std::time::Duration>,
 }
 
 impl OsQueries {
@@ -104,6 +107,7 @@ impl OsQueries {
         color_scheme: teksilo_platform::os_theme::query_color_scheme,
         accessibility: teksilo_platform::AccessibilityPreferences::query,
         font_hinting: teksilo_platform::font_hinting::query_desktop_font_hinting,
+        double_click: teksilo_platform::double_click::query_desktop_double_click_interval,
     };
 
     /// Whether [`ThemeMode::FollowSystem`](crate::ThemeMode::FollowSystem)

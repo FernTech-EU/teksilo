@@ -911,6 +911,12 @@ pub struct WindowManager {
     /// on every window focus gain by
     /// [`refresh_accessibility_preferences`](Self::refresh_accessibility_preferences).
     a11y_prefs: AccessibilityPreferences,
+    /// The desktop's double-click time, which every tree uses as the mouse's
+    /// multi-tap interval. `None` (the trees keep the mouse profile's own
+    /// 400 ms) until [`refresh_desktop_double_click`](Self::refresh_desktop_double_click)
+    /// reads it, which the event loop does at startup and when a window takes
+    /// focus; a manager made in a test never reads the machine's setting.
+    desktop_double_click: Option<std::time::Duration>,
     /// User-controlled global text-scale factor (`1.0` = 100 %). Seeded from
     /// `teksilo_settings::TEXT_SCALE_KEY` before the first window opens and
     /// applied to every tree created afterwards; updated at runtime via
@@ -1170,6 +1176,7 @@ impl WindowManager {
             refocus_due: Vec::new(),
             app_menu_declarations: None,
             a11y_prefs,
+            desktop_double_click: None,
             user_text_scale: 1.0,
             theme_mode: ThemeMode::Manual,
             pen_batching: teksilo_platform::PenBatching::default(),
@@ -1400,6 +1407,7 @@ impl WindowManager {
             self.a11y_prefs.text_scale_factor,
         );
         tree.set_screen_reader_state(self.a11y_prefs.screen_reader);
+        tree.set_desktop_double_click_interval(self.desktop_double_click);
         if (self.user_text_scale - 1.0).abs() > f32::EPSILON {
             tree.set_user_text_scale(self.user_text_scale);
         }
@@ -1907,6 +1915,8 @@ impl WindowManager {
         }
         let themed = self.reapply_os_theme_from(queries);
         let preferences = self.refresh_accessibility_preferences_from(queries.accessibility);
+        // Gesture timing only: nothing to redraw for it.
+        self.refresh_desktop_double_click_from(queries.double_click);
         // Read the font hinting again, if anything follows it.
         if self.seen_glyph_preference == GlyphRenderingPreference::FollowDesktop {
             self.desktop_font_hinting = Some((queries.font_hinting)());
@@ -4807,6 +4817,34 @@ impl WindowManager {
         self.refresh_accessibility_preferences_from(AccessibilityPreferences::query)
     }
 
+    /// Read the desktop's double-click time again
+    /// ([`query_desktop_double_click_interval`](teksilo_platform::double_click::query_desktop_double_click_interval))
+    /// and give it to every tree as the mouse's multi-tap interval, so a
+    /// double-click follows the desktop's setting in a list row, a text
+    /// editor and a terminal alike. Called by the event loop at startup and
+    /// whenever a window takes focus, and on a desktop change the theme
+    /// watch hears. Whether the time changed; a change needs no redraw.
+    pub(crate) fn refresh_desktop_double_click(&mut self) -> bool {
+        self.refresh_desktop_double_click_from(OsQueries::PLATFORM.double_click)
+    }
+
+    /// [`refresh_desktop_double_click`](Self::refresh_desktop_double_click),
+    /// reading the time through `query`.
+    fn refresh_desktop_double_click_from(
+        &mut self,
+        query: fn() -> Option<std::time::Duration>,
+    ) -> bool {
+        let fresh = query();
+        if fresh == self.desktop_double_click {
+            return false;
+        }
+        self.desktop_double_click = fresh;
+        for tree in self.trees_mut() {
+            tree.set_desktop_double_click_interval(fresh);
+        }
+        true
+    }
+
     /// [`refresh_accessibility_preferences`](Self::refresh_accessibility_preferences),
     /// reading the preferences through `query`.
     fn refresh_accessibility_preferences_from(
@@ -7225,6 +7263,7 @@ mod os_theme_tests {
             color_scheme,
             accessibility: AccessibilityPreferences::default,
             font_hinting: || None,
+            double_click: || None,
         }
     }
 
@@ -7682,6 +7721,40 @@ mod os_theme_tests {
         wm.follow_system_theme(queries(light_desktop, says_light));
         assert!(wm.os_theme_watch.is_some());
         assert_eq!(watches(), (1, 1));
+    }
+
+    /// A desktop whose double-click time is 650 ms.
+    fn slow_double_click() -> Option<std::time::Duration> {
+        Some(std::time::Duration::from_millis(650))
+    }
+
+    #[test]
+    fn a_desktop_change_reads_the_double_click_time_again() {
+        let mut wm = WindowManager::new(teksilo_core::presets::intui::light());
+        wm.install_app_tree(|tree| tree.add(crate::app::AppTreeAnchor));
+        let read = |wm: &WindowManager| {
+            wm.app_tree()
+                .and_then(WidgetTree::desktop_double_click_interval)
+        };
+        assert_eq!(
+            read(&wm),
+            None,
+            "a manager reads no desktop setting by itself"
+        );
+        let q = OsQueries {
+            double_click: slow_double_click,
+            ..queries(light_desktop, says_nothing)
+        };
+        wm.route_os_theme_payload_from(changed(), q).expect("taken");
+        assert_eq!(wm.desktop_double_click, slow_double_click());
+        assert_eq!(read(&wm), slow_double_click());
+        // A tree made afterwards is seeded with it.
+        wm.install_app_tree(|tree| tree.add(crate::app::AppTreeAnchor));
+        assert_eq!(read(&wm), slow_double_click());
+        // The desktop stops answering: back to the profile's own time.
+        assert!(wm.refresh_desktop_double_click_from(|| None));
+        assert!(!wm.refresh_desktop_double_click_from(|| None), "no change");
+        assert_eq!(read(&wm), None);
     }
 
     /// The defaults with reduced motion asked for, as KDE's animation speed

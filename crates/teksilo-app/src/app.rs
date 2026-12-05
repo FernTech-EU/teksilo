@@ -1462,6 +1462,9 @@ impl TeksiloAppHandler {
         let mut wm = WindowManager::new(theme);
         wm.set_theme_mode(theme_mode);
         wm.set_event_proxy(event_proxy);
+        // The desktop's double-click time, before the first window is made,
+        // so every tree is born with it.
+        wm.refresh_desktop_double_click();
         if let Some(template) = app_context_template {
             // Seed the persisted user text-scale factor (if settings are
             // installed) so every initially-created window opens at the saved
@@ -5171,6 +5174,9 @@ impl TeksiloAppHandler {
                         self.wm.request_redraw_all();
                     }
                     self.wm.refresh_accessibility_preferences();
+                    // The double-click time may have been changed in the
+                    // desktop's settings too; no redraw needed for it.
+                    self.wm.refresh_desktop_double_click();
                 }
                 // The global native menu (macOS) follows window focus: make the
                 // focused window's installed menu the visible one.

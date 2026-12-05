@@ -586,6 +586,81 @@ mod tests {
         assert!(tapped.get());
     }
 
+    /// Two clicks 350 ms apart (release to release) are a double-click under
+    /// a 400 ms desktop double-click time and two clicks under a 300 ms one.
+    /// The tree's default, with no desktop time set, is 400 ms.
+    #[test]
+    fn the_desktop_double_click_time_decides_a_double_click() {
+        use std::cell::Cell;
+        use std::rc::Rc;
+        use std::time::Duration;
+
+        let gap = Duration::from_millis(350);
+        for (desktop, expected) in [
+            (Some(Duration::from_millis(400)), 1),
+            (Some(Duration::from_millis(300)), 0),
+            (None, 1),
+        ] {
+            let doubles = Rc::new(Cell::new(0_u32));
+            let seen = doubles.clone();
+            let mut tree = WidgetTree::new();
+            tree.set_desktop_double_click_interval(desktop);
+            let id =
+                tree.add(FillWidget::new().on_double_tap(move |_e, _ctx| seen.set(seen.get() + 1)));
+            tree.layout(SizeProposal::exact(100.0, 50.0));
+            let at = tree.bounds(id).center();
+            tree.enter_simulated_mode();
+            tree.pointer_down_button(at, crate::event::PointerButton::Primary);
+            tree.pointer_up_button(at, crate::event::PointerButton::Primary);
+            tree.advance_input_time(gap);
+            tree.pointer_down_button(at, crate::event::PointerButton::Primary);
+            tree.pointer_up_button(at, crate::event::PointerButton::Primary);
+            assert_eq!(doubles.get(), expected, "desktop time {desktop:?}");
+        }
+    }
+
+    /// The desktop's time is clamped, survives a theme change, and leaves a
+    /// finger's and a pen's interval alone.
+    #[test]
+    fn the_desktop_double_click_time_is_the_mouse_profile_s_only() {
+        use std::time::Duration;
+        use teksilo_tokens::PointerKind;
+
+        let mut tree = WidgetTree::new();
+        tree.set_desktop_double_click_interval(Some(Duration::from_millis(500)));
+        let input = |tree: &WidgetTree| tree.effective_theme.input;
+        assert_eq!(
+            input(&tree).profile(PointerKind::Mouse).multi_tap_interval,
+            Duration::from_millis(500)
+        );
+        assert_eq!(
+            input(&tree).profile(PointerKind::Touch).multi_tap_interval,
+            Duration::from_millis(300)
+        );
+        let theme = tree.theme().clone();
+        tree.set_theme(theme);
+        assert_eq!(
+            input(&tree).profile(PointerKind::Mouse).multi_tap_interval,
+            Duration::from_millis(500),
+            "a theme change keeps the desktop's time"
+        );
+        tree.set_desktop_double_click_interval(Some(Duration::from_secs(60)));
+        assert_eq!(
+            tree.desktop_double_click_interval(),
+            Some(Duration::from_secs(5))
+        );
+        tree.set_desktop_double_click_interval(Some(Duration::ZERO));
+        assert_eq!(
+            input(&tree).profile(PointerKind::Mouse).multi_tap_interval,
+            Duration::from_millis(100)
+        );
+        tree.set_desktop_double_click_interval(None);
+        assert_eq!(
+            input(&tree).profile(PointerKind::Mouse).multi_tap_interval,
+            teksilo_tokens::GestureProfile::MOUSE.multi_tap_interval
+        );
+    }
+
     #[test]
     fn gesture_drag_recognized_on_drag() {
         use crate::gesture::DragPhase;

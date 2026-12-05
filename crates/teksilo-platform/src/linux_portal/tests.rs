@@ -5,7 +5,9 @@ use std::time::{Duration, Instant};
 
 use zbus::zvariant::Value;
 
-use super::{QuietList, decode_bool, decode_rgb, decode_string, decode_u32, read_reply_value};
+use super::{
+    QuietList, decode_bool, decode_i32, decode_rgb, decode_string, decode_u32, read_reply_value,
+};
 
 fn rgb(r: f64, g: f64, b: f64) -> Value<'static> {
     Value::from((r, g, b))
@@ -26,6 +28,16 @@ fn a_u32_setting_of_another_type_is_unknown() {
     assert_eq!(decode_u32(&Value::from("1")), None);
     // A `Read` reply handed to the decoder without its extra layer removed.
     assert_eq!(decode_u32(&Value::Value(Box::new(Value::U32(1)))), None);
+}
+
+#[test]
+fn an_i32_setting_decodes_and_no_other_type_does() {
+    assert_eq!(decode_i32(&Value::I32(400)), Some(400));
+    assert_eq!(decode_i32(&Value::I32(-1)), Some(-1));
+    assert_eq!(decode_i32(&Value::U32(400)), None);
+    assert_eq!(decode_i32(&Value::I64(400)), None);
+    assert_eq!(decode_i32(&Value::from("400")), None);
+    assert_eq!(decode_i32(&Value::Value(Box::new(Value::I32(400)))), None);
 }
 
 #[test]

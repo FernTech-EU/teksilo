@@ -403,7 +403,7 @@ Distances are logical pixels (dp), velocities are dp/second.
 | `hit_slop` | 0.0 | 8.0 | 2.0 |
 | `pan_slop` | `None` | 36.0 | 8.0 |
 | `long_press` | 500 ms | 500 ms | 500 ms |
-| `multi_tap_interval` | 300 ms | 300 ms | 300 ms |
+| `multi_tap_interval` | 400 ms | 300 ms | 300 ms |
 | `press_feedback_delay` | 100 ms | 100 ms | 100 ms |
 | `max_hold` | 250 ms | 250 ms | 250 ms |
 | `min_fling_velocity` | 50.0 | 50.0 | 50.0 |
@@ -426,7 +426,16 @@ gesture unusable.
 ### Where each constant comes from
 
 The `MOUSE` column is exactly what Teksilo shipped before the touch programme,
-so selecting it is a no-op. The citations below are **provenance**: they name the
+except `multi_tap_interval`, the double-click time. That was 300 ms, shorter
+than any desktop's default, and is now 400 ms, the default of KDE Plasma and
+GNOME. It is only the value a tree with no application layer uses (a headless
+test, the automation bridge's own tree): an application window takes the
+desktop's double-click time instead (KDE's `DoubleClickInterval`, GNOME's
+`org.gnome.desktop.peripherals.mouse double-click`, Windows'
+`GetDoubleClickTime`, macOS's `NSEvent.doubleClickInterval`), kept between
+100 ms and 5 s, through `WidgetTree::set_desktop_double_click_interval`, and
+falls back to 400 ms when the desktop's cannot be read. The touch and pen
+columns never follow the desktop. The citations below are **provenance**: they name the
 pre-programme site each number was read off, which is why several of them are
 overrides or hardcoded constants the tokens have since replaced. They are the
 place to grep from, not a claim about where the value is read today, that is
@@ -441,7 +450,7 @@ against this page by `the_documented_gesture_profiles_are_the_shipped_ones` in
 | `multi_tap_slop` 10.0 | `max_distance` on `DoubleTapRecognizer::new` (`gesture/multi_tap.rs`) and `TripleTapRecognizer::new` (`:216`) |
 | `long_press_slop` 5.0 | `LongPressRecognizer::new`'s `max_distance`, `gesture/long_press.rs` |
 | `long_press` 500 ms | `LongPressRecognizer::new`'s `min_duration`, `gesture/long_press.rs` |
-| `multi_tap_interval` 300 ms | `max_interval` on both multi-tap recognizers, `gesture/multi_tap.rs` and `:217` |
+| `multi_tap_interval` 400 ms | KDE Plasma's and GNOME's default double-click time; it was 300 ms, `max_interval` on both multi-tap recognizers, `gesture/multi_tap.rs` and `:217` |
 | `swipe_min_velocity` 200.0 | `SwipeRecognizer::new`, `gesture/swipe.rs` |
 | `swipe_min_distance` 30.0 | `SwipeRecognizer::new`, `gesture/swipe.rs` |
 | `hit_slop` 0.0 | no slop pass exists today, a mouse hit is exact |

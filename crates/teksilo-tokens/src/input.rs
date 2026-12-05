@@ -387,10 +387,13 @@ impl Default for DensityPolicy {
 /// [`InputTokens::profile`]. The distances are in logical pixels (dp); the
 /// velocities are in dp/second.
 ///
-/// Every field of [`Self::MOUSE`] is exactly the constant Teksilo shipped
-/// before the touch programme — see that constant's docs for the file and line
-/// each was read from. The `TOUCH` and `PEN` columns are new; their provenance
-/// is cited on those constants.
+/// Every field of [`Self::MOUSE`] but one is exactly the constant Teksilo
+/// shipped before the touch programme — see that constant's docs for the file
+/// and line each was read from. The exception is `multi_tap_interval`, the
+/// double-click time, which is 400 ms and which an application replaces with
+/// the desktop's own setting (`WidgetTree::set_desktop_double_click_interval`).
+/// The `TOUCH` and `PEN` columns are new; their provenance is cited on those
+/// constants.
 ///
 /// # Invariant
 ///
@@ -445,8 +448,8 @@ pub struct GestureProfile {
 impl GestureProfile {
     /// Indirect precise pointer (mouse, trackpad).
     ///
-    /// **Every value here is the constant Teksilo already used**, so selecting
-    /// this profile is a no-op. Provenance, verified by reading the source:
+    /// **Every value here but the double-click time is the constant Teksilo
+    /// already used.** Provenance, verified by reading the source:
     ///
     /// - `tap_slop = 5.0` — `TapRecognizer::new`'s `max_distance`,
     ///   `teksilo-core/src/gesture/tap.rs:28`.
@@ -460,8 +463,16 @@ impl GestureProfile {
     /// - `long_press_slop = 5.0`, `long_press = 500 ms` — `max_distance` and
     ///   `min_duration` in `LongPressRecognizer::new`,
     ///   `teksilo-core/src/gesture/long_press.rs:39-40`.
-    /// - `multi_tap_interval = 300 ms` — `max_interval` on both multi-tap
-    ///   recognizers, `gesture/multi_tap.rs:36` and `:217`.
+    /// - `multi_tap_interval = 400 ms` — the double-click time KDE Plasma and
+    ///   GNOME ship by default. It was 300 ms (`max_interval` on both
+    ///   multi-tap recognizers, `gesture/multi_tap.rs:36` and `:217`), shorter
+    ///   than every desktop's default, so a double-click the rest of the
+    ///   desktop accepted was sometimes read as two clicks. This is the value
+    ///   a tree with no application layer uses (a headless test, the
+    ///   automation bridge's own tree); a window of an application uses the
+    ///   desktop's setting instead, through
+    ///   `WidgetTree::set_desktop_double_click_interval`, and this value when
+    ///   the desktop's cannot be read.
     /// - `swipe_min_velocity = 200.0`, `swipe_min_distance = 30.0` —
     ///   `SwipeRecognizer::new`, `teksilo-core/src/gesture/swipe.rs:23-24`.
     /// - `hit_slop = 0.0` — the miss-only slop pass short-circuits on a zero
@@ -495,7 +506,7 @@ impl GestureProfile {
         hit_slop: 0.0,
         pan_slop: None,
         long_press: Duration::from_millis(500),
-        multi_tap_interval: Duration::from_millis(300),
+        multi_tap_interval: Duration::from_millis(400),
         press_feedback_delay: Duration::from_millis(100),
         max_hold: Duration::from_millis(250),
         min_fling_velocity: 50.0,
@@ -504,6 +515,27 @@ impl GestureProfile {
         swipe_min_distance: 30.0,
         drag_activation: DragActivation::Auto,
     };
+
+    /// The shortest double-click time taken from a desktop setting. A
+    /// shorter value is raised to this, so a corrupt setting cannot make a
+    /// double-click impossible to perform. Windows and macOS bound their own
+    /// settings about here.
+    pub const DESKTOP_DOUBLE_CLICK_MIN: Duration = Duration::from_millis(100);
+
+    /// The longest double-click time taken from a desktop setting. A longer
+    /// value is lowered to this, so a corrupt setting cannot make two clicks
+    /// minutes apart one double-click.
+    pub const DESKTOP_DOUBLE_CLICK_MAX: Duration = Duration::from_secs(5);
+
+    /// `interval` brought into
+    /// [`DESKTOP_DOUBLE_CLICK_MIN`](Self::DESKTOP_DOUBLE_CLICK_MIN)`..=`[`DESKTOP_DOUBLE_CLICK_MAX`](Self::DESKTOP_DOUBLE_CLICK_MAX),
+    /// the range a desktop's double-click time is accepted in.
+    pub fn clamp_desktop_double_click(interval: Duration) -> Duration {
+        interval.clamp(
+            Self::DESKTOP_DOUBLE_CLICK_MIN,
+            Self::DESKTOP_DOUBLE_CLICK_MAX,
+        )
+    }
 
     /// Direct coarse pointer (a finger).
     ///
@@ -564,7 +596,9 @@ impl GestureProfile {
     ///   a finger.
     /// - `pan_slop = 8.0` — a pen can pan, but a small travel should still let
     ///   a drag win.
-    /// - timings and fling velocities — as [`Self::MOUSE`].
+    /// - `multi_tap_interval = 300 ms` — as [`Self::TOUCH`]. A pen does not
+    ///   follow the desktop's double-click time; only the mouse does.
+    /// - the other timings and the fling velocities — as [`Self::MOUSE`].
     pub const PEN: Self = Self {
         tap_slop: 2.0,
         drag_slop: 2.0,
@@ -825,6 +859,42 @@ mod tests {
         }
     }
 
+    /// Only the mouse takes the desktop's double-click time; a finger and a
+    /// pen keep Flutter's 300 ms.
+    #[test]
+    fn touch_and_pen_keep_a_300_ms_double_tap() {
+        assert_eq!(
+            GestureProfile::MOUSE.multi_tap_interval,
+            Duration::from_millis(400)
+        );
+        assert_eq!(
+            GestureProfile::TOUCH.multi_tap_interval,
+            Duration::from_millis(300)
+        );
+        assert_eq!(
+            GestureProfile::PEN.multi_tap_interval,
+            Duration::from_millis(300)
+        );
+    }
+
+    /// A desktop's double-click time is kept between 100 ms and 5 s.
+    #[test]
+    fn a_desktop_double_click_time_is_clamped() {
+        let clamp = GestureProfile::clamp_desktop_double_click;
+        assert_eq!(clamp(Duration::ZERO), Duration::from_millis(100));
+        assert_eq!(clamp(Duration::from_millis(99)), Duration::from_millis(100));
+        assert_eq!(
+            clamp(Duration::from_millis(100)),
+            Duration::from_millis(100)
+        );
+        assert_eq!(
+            clamp(Duration::from_millis(500)),
+            Duration::from_millis(500)
+        );
+        assert_eq!(clamp(Duration::from_secs(5)), Duration::from_secs(5));
+        assert_eq!(clamp(Duration::from_secs(3600)), Duration::from_secs(5));
+    }
+
     #[test]
     fn the_mouse_never_pans() {
         assert_eq!(GestureProfile::MOUSE.pan_slop, None);
@@ -876,8 +946,9 @@ mod tests {
         assert_eq!(m.long_press_slop, 5.0);
         // gesture/long_press.rs:40 — min_duration: from_millis(500)
         assert_eq!(m.long_press, Duration::from_millis(500));
-        // gesture/multi_tap.rs:36 and :217 — max_interval: from_millis(300)
-        assert_eq!(m.multi_tap_interval, Duration::from_millis(300));
+        // The one change: the double-click time is 400 ms (KDE's and GNOME's
+        // default), where gesture/multi_tap.rs:36 and :217 had 300 ms.
+        assert_eq!(m.multi_tap_interval, Duration::from_millis(400));
         // gesture/swipe.rs:23 — min_velocity: 200.0
         assert_eq!(m.swipe_min_velocity, 200.0);
         // gesture/swipe.rs:24 — min_distance: 30.0

@@ -487,8 +487,10 @@ pub struct RecognizerContext<'a> {
 
 `profile` is `theme.input.profile(pointer.kind)`: the mouse column is byte-for-byte the
 constants Teksilo shipped before the touch programme (5 dp tap and drag slop, 10 dp
-multi-tap slop, 300 ms multi-tap window, 500 ms long press, 200 dp/s and 30 dp for a
-swipe), so a mouse behaves exactly as it did. A finger reads the touch column instead,
+multi-tap slop, 500 ms long press, 200 dp/s and 30 dp for a swipe), so a mouse behaves
+as it did. The one exception is the multi-tap window, the double-click time: 400 ms on
+a tree with no application layer, and the desktop's own double-click time in an
+application window (see `WidgetTree::set_desktop_double_click_interval`). A finger reads the touch column instead,
 18 dp of slop, 40 dp of multi-tap slop, without any recognizer knowing that a finger
 exists. Retuning `Theme::input` retunes every recognizer live, because the context is
 rebuilt per dispatch rather than captured.
