@@ -129,6 +129,10 @@ impl Fixture {
     /// test process was given by cargo: they would reach the fixture's
     /// compiles (and sccache's cache keys), and `TEKSILO_I18N_*` would
     /// point the macro somewhere else.
+    ///
+    /// Incremental compilation is asked for by name. Cargo turns it off
+    /// when the `CI` variable is set, which leaves step 3 with no session
+    /// to reuse, and this test runs on CI.
     fn cargo(&self) -> Command {
         let mut cmd = Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
         for (name, _) in std::env::vars_os() {
@@ -138,7 +142,12 @@ impl Fixture {
                 cmd.env_remove(name.as_ref());
             }
         }
-        cmd.current_dir(&self.dir).args(["--offline", "--quiet"]);
+        cmd.current_dir(&self.dir).args([
+            "--offline",
+            "--quiet",
+            "--config",
+            "build.incremental=true",
+        ]);
         cmd
     }
 
