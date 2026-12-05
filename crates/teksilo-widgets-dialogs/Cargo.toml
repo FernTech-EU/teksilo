@@ -83,7 +83,7 @@ thiserror = { workspace = true }
 # The message box's details pane holds a `TextDocument`. Declared directly (not
 # `workspace = true`) to keep `default-features = false`, as every widget crate
 # does: font selection stays an app-level decision.
-teksilo-text = { path = "../teksilo-text", version = "0.32.0", default-features = false }
+teksilo-text = { path = "../teksilo-text", version = "0.32.1", default-features = false }
 
 [dev-dependencies]
 # The helpers the unit tests share. Versioned, so the packaged crate keeps the
