@@ -87,7 +87,7 @@ jiff = { workspace = true, optional = true }
 # (teksilo-text's `default` set) off at the widget level, so font selection
 # stays an app-level decision driven through the umbrella's `fonts-*`
 # features. The member crates declare it the same way.
-teksilo-text = { path = "../teksilo-text", version = "0.31.0", default-features = false, optional = true }
+teksilo-text = { path = "../teksilo-text", version = "0.32.0", default-features = false, optional = true }
 
 [dev-dependencies]
 # The helpers the unit tests share (the assistive-technology listener, touch
@@ -98,7 +98,7 @@ accesskit_consumer = { workspace = true }
 # The cross-crate unit tests build trees, strings and documents with these.
 teksilo-canvas = { workspace = true }
 teksilo-i18n = { workspace = true }
-teksilo-text = { path = "../teksilo-text", version = "0.31.0", default-features = false }
+teksilo-text = { path = "../teksilo-text", version = "0.32.0", default-features = false }
 # The privacy settings' label invariant test opens its settings in a
 # `tempfile` directory.
 tempfile = { workspace = true }

@@ -48,6 +48,7 @@ ListView — a virtualized, scrollable list backed by a reactive data model.
 | `Self` | [`accept_foreign_rows(accept: bool)`](#listview-accept_foreign_rows) |
 | `Self` | [`on_rows_received(f: impl Fn(Vec<T>, usize, &mut teksilo_core::widget::EventContext) + 'static)`](#listview-on_rows_received) |
 | `Self` | [`on_activate(f: impl Fn(usize, &mut teksilo_core::widget::EventContext) + 'static)`](#listview-on_activate) |
+| `Self` | [`on_activate_with(f: impl Fn(usize, crate::data_views::Activation, &mut teksilo_core::widget::EventContext) + 'static)`](#listview-on_activate_with) |
 | `Self` | [`activate_on(mode: crate::data_views::ActivateOn)`](#listview-activate_on) |
 | `Self` | [`row_keyboard(mode: RowKeyboard)`](#listview-row_keyboard) |
 | `Self` | [`row_tooltip_sticky(on: bool)`](#listview-row_tooltip_sticky) |
@@ -694,6 +695,21 @@ matching `TableView::on_row_activate`
 / `GridView::on_tile_activate`.
 Distinct from *selection*: arrow-key navigation and **Space** move /
 toggle the selection but do **not** activate.
+
+<a id="listview-on_activate_with"></a>
+
+#### `pub fn on_activate_with( mut self, f: impl Fn(usize, crate::data_views::Activation, &mut teksilo_core::widget::EventContext) + 'static, ) -> Self`
+
+Set the row-**activation** handler, told what activated the row as well.
+
+The same as `on_activate`, with an
+`Activation` between the index and the
+context: the tap of a click, with its place in a run of clicks, or the
+keyboard, or an assistive action. A view that opens a row on one click
+(`ActivateOn::SingleClick`) and does
+something else on the second click of a double click reads
+`click_count` here, and
+keeps no count of its own. Replaces a handler set by `on_activate`.
 
 <a id="listview-activate_on"></a>
 

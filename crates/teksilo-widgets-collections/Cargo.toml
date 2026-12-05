@@ -41,7 +41,7 @@ teksilo-preview = { workspace = true, optional = true }
 # `FontPicker` lists the installed font families through the typesetter.
 # Declared directly (not `workspace = true`) to keep `default-features = false`,
 # as every widget crate does: font bundles stay an application decision.
-teksilo-text = { path = "../teksilo-text", version = "0.31.0", default-features = false }
+teksilo-text = { path = "../teksilo-text", version = "0.32.0", default-features = false }
 
 [dev-dependencies]
 # The helpers the unit tests share. Versioned, so the packaged crate keeps the

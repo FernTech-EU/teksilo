@@ -71,6 +71,7 @@ Virtualized 2D tile grid bound to a `ListModel<T>` / `ListDataSource`.
 | `Self` | [`on_rows_received(f: impl Fn(Vec<T>, usize, &mut teksilo_core::widget::EventContext) + 'static)`](#gridview-on_rows_received) |
 | `Self` | [`on_item_drop(f: impl Fn( teksilo_core::drag_payload::DragPayload, usize, &mut teksilo_core::widget::EventContext, ) -> bool + 'static)`](#gridview-on_item_drop) |
 | `Self` | [`on_tile_activate(f: impl Fn(usize, &mut teksilo_core::widget::EventContext) + 'static)`](#gridview-on_tile_activate) |
+| `Self` | [`on_tile_activate_with(f: impl Fn(usize, crate::data_views::Activation, &mut teksilo_core::widget::EventContext) + 'static)`](#gridview-on_tile_activate_with) |
 | `Self` | [`activate_on(mode: crate::data_views::ActivateOn)`](#gridview-activate_on) |
 | `Self` | [`tile_context_menu(f: impl Fn(usize, Point, &mut teksilo_core::widget::EventContext) -> Option<Box<dyn Widget>> + 'static)`](#gridview-tile_context_menu) |
 | `Self` | [`type_ahead_label(f: impl Fn(usize) -> String + 'static)`](#gridview-type_ahead_label) |
@@ -848,6 +849,20 @@ the drop is accepted.
 Called when a tile is activated (a click per `activate_on`,
 or Enter on the focused tile) — the "open / default action", distinct
 from selection.
+
+<a id="gridview-on_tile_activate_with"></a>
+
+#### `pub fn on_tile_activate_with( mut self, f: impl Fn(usize, crate::data_views::Activation, &mut teksilo_core::widget::EventContext) + 'static, ) -> Self`
+
+The same as `on_tile_activate`, told what activated the tile as
+well: an `Activation` between the index
+and the context, which is the tap of a click (with its place in a run of
+clicks), the keyboard, or an assistive action. A view that opens a
+tile on one click
+(`ActivateOn::SingleClick`) and does
+something else on the second click of a double click reads
+`click_count` here, and
+keeps no count of its own. Replaces a handler set by `on_tile_activate`.
 
 <a id="gridview-activate_on"></a>
 

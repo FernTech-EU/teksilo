@@ -47,6 +47,7 @@ TreeView — a virtualized, expandable/collapsible hierarchical list widget.
 | `Self` | [`accept_foreign_rows(accept: bool)`](#treeview-accept_foreign_rows) |
 | `Self` | [`on_rows_received(f: impl Fn(Vec<T>, usize, &mut teksilo_core::widget::EventContext) + 'static)`](#treeview-on_rows_received) |
 | `Self` | [`on_activate(f: impl Fn(usize, &mut teksilo_core::widget::EventContext) + 'static)`](#treeview-on_activate) |
+| `Self` | [`on_activate_with(f: impl Fn(usize, crate::data_views::Activation, &mut teksilo_core::widget::EventContext) + 'static)`](#treeview-on_activate_with) |
 | `Self` | [`activate_on(mode: crate::data_views::ActivateOn)`](#treeview-activate_on) |
 | `Self` | [`row_tooltip_sticky(on: bool)`](#treeview-row_tooltip_sticky) |
 | `Self` | [`row_tooltip(f: impl Fn(usize, &T) -> Option<teksilo_i18n::LocalizedString> + 'static)`](#treeview-row_tooltip) |
@@ -564,6 +565,21 @@ Activation is distinct from *selection*: arrow-key navigation and
 **Space** move / toggle the selection but do **not** activate, so a view
 can open/commit a row on a deliberate click/Enter without firing on
 every navigation step.
+
+<a id="treeview-on_activate_with"></a>
+
+#### `pub fn on_activate_with( mut self, f: impl Fn(usize, crate::data_views::Activation, &mut teksilo_core::widget::EventContext) + 'static, ) -> Self`
+
+Set the row-**activation** handler, told what activated the row as well.
+
+The same as `on_activate`, with an
+`Activation` between the index and the
+context: the tap of a click, with its place in a run of clicks, or the
+keyboard, or an assistive action. A view that opens a row on one click
+(`ActivateOn::SingleClick`) and does
+something else on the second click of a double click reads
+`click_count` here, and
+keeps no count of its own. Replaces a handler set by `on_activate`.
 
 <a id="treeview-activate_on"></a>
 

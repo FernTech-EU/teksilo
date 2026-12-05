@@ -59,6 +59,7 @@
 | `Self` | [`on_cell_edit_request(f: impl Fn(usize, &str, &mut teksilo_core::widget::EventContext) + 'static)`](#tableview-on_cell_edit_request) |
 | `Self` | [`on_cell_edit_dismissed(f: impl Fn(usize, &str, &mut teksilo_core::widget::EventContext) + 'static)`](#tableview-on_cell_edit_dismissed) |
 | `Self` | [`on_row_activate(f: impl Fn(usize, &mut teksilo_core::widget::EventContext) + 'static)`](#tableview-on_row_activate) |
+| `Self` | [`on_row_activate_with(f: impl Fn(usize, crate::data_views::Activation, &mut teksilo_core::widget::EventContext) + 'static)`](#tableview-on_row_activate_with) |
 | `Self` | [`reorderable(enabled: bool)`](#tableview-reorderable) |
 | `Self` | [`exportable(mode: DragTransferMode)`](#tableview-exportable) |
 | `Self` | [`export_external(f: impl Fn(&[T]) -> Vec<(String, Vec<u8>)> + 'static)`](#tableview-export_external) |
@@ -571,6 +572,20 @@ Receives the flat row index.
 The pointer half is a **gesture**, so it arbitrates against a pan and
 against the reorder drag through the gesture arena: a click activates,
 a drag does not.
+
+<a id="tableview-on_row_activate_with"></a>
+
+#### `pub fn on_row_activate_with( mut self, f: impl Fn(usize, crate::data_views::Activation, &mut teksilo_core::widget::EventContext) + 'static, ) -> Self`
+
+The same as `on_row_activate`, told what activated the row as
+well: an `Activation` between the index
+and the context, which is the tap of a click (with its place in a run of
+clicks), the keyboard, or an assistive action. A view that opens a
+row on one click
+(`ActivateOn::SingleClick`) and does
+something else on the second click of a double click reads
+`click_count` here, and
+keeps no count of its own. Replaces a handler set by `on_row_activate`.
 
 <a id="tableview-reorderable"></a>
 

@@ -11,6 +11,7 @@ loading.
 | Kind | Name |
 | ---: | :--- |
 | `enum` | [`ActivateOn`](#activateon) — How a data-view row/tile is *activated* (opened/committed) by pointer — distinct from *selection*, which also moves on arrow-key navigation |
+| `enum` | [`Activation`](#activation) — What activated a data-view row, handed to `ListView::on_activate_with` and `TreeView::on_activate_with` |
 | `enum` | [`RowKeyboard`](#rowkeyboard) — How the keyboard reaches the controls inside a data-view row |
 | `struct` | [`ViewId`](#viewid) — Opaque, kind-tagged, process-unique identity of a drag-capable data-view instance |
 | `enum` | [`DragTransferMode`](#dragtransfermode) — What the *origin* view does to its own rows once a drag is accepted by a **foreign** target (a different `DropTarget` / view / the OS) |
@@ -18,6 +19,13 @@ loading.
 | `struct` | [`RowAnchor`](#rowanchor) — Active drag-drop feedback a tree data view paints itself: a between-rows insertion line (Before/After) or a highlighted row (an into-container drop) |
 
 ## Public functions
+
+### `Activation`
+
+| Returns | Function |
+| ---: | :--- |
+| | **Methods** |
+| `Option<u8>` | [`click_count()`](#activation-click_count) |
 
 ### `RowDragData`
 
@@ -83,6 +91,44 @@ pub enum ActivateOn { /* variants */ }
 
 - **`SingleClick`** — One primary click activates the row (KDE / web / Scrivener convention). Selection and activation happen on the same click.
 - **`DoubleClick`** — A double primary click activates the row; the first click only selects it (Finder / Explorer / Qt and GTK default). This is the `Default`.
+
+<a id="activation"></a>
+
+## `pub enum Activation`
+
+**Import:** `use teksilo::widgets::Activation;`
+
+What activated a data-view row, handed to `ListView::on_activate_with` and
+`TreeView::on_activate_with`.
+
+`on_activate` says only *which* row. This says *how*, for a view where the
+answer changes what the activation does: under
+`ActivateOn::SingleClick` a double click activates the row twice, and
+`click_count` tells the second from the first.
+
+```rust
+pub enum Activation { /* variants */ }
+```
+
+### Variants
+
+- **`Pointer`** `(teksilo_core::gesture::TapEvent)` — A click or a tap on the row. The tap carries the pointer, the modifiers and `count`, its place in a run of taps on that row.
+- **`Keyboard`** — Enter (or Space, where it activates) on the cursor's row.
+- **`Assistive`** — An assistive technology's activate action, or the automation bridge's.
+
+### Methods
+
+<a id="activation-click_count"></a>
+
+#### `pub fn click_count(&self) -> Option<u8>`
+
+Which click of a run on the row this activation is: `1` for a click on
+its own, `2` for the second click of a double click. `None` when no
+pointer activated the row.
+
+The run is counted by the pointer's own double-click rules and survives
+the row rebuilding between its clicks (a row whose selection changes
+rebuilds). See `TapEvent::count`.
 
 <a id="rowkeyboard"></a>
 

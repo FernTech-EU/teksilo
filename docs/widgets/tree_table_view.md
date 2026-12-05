@@ -69,6 +69,7 @@
 | `Self` | [`on_cell_edit_request(f: impl Fn(usize, &str, &mut EventContext) + 'static)`](#treetableview-on_cell_edit_request) |
 | `Self` | [`on_cell_edit_dismissed(f: impl Fn(usize, &str, &mut EventContext) + 'static)`](#treetableview-on_cell_edit_dismissed) |
 | `Self` | [`on_row_activate(f: impl Fn(usize, &mut EventContext) + 'static)`](#treetableview-on_row_activate) |
+| `Self` | [`on_row_activate_with(f: impl Fn(usize, crate::data_views::Activation, &mut teksilo_core::widget::EventContext) + 'static)`](#treetableview-on_row_activate_with) |
 | `Self` | [`filter_mode(mode: TreeFilterMode)`](#treetableview-filter_mode) |
 | `Self` | [`bind_sort(sort: Signal<Option<(String, SortDirection)>>)`](#treetableview-bind_sort) |
 | `Self` | [`bind_column_widths(widths: Signal<HashMap<String, f32>>)`](#treetableview-bind_column_widths) |
@@ -825,6 +826,20 @@ unambiguous and happens exactly once.
 
 Callback invoked when a row is activated (double-click or Enter, per
 `activate_on`). Receives the flat row index.
+
+<a id="treetableview-on_row_activate_with"></a>
+
+#### `pub fn on_row_activate_with( mut self, f: impl Fn(usize, crate::data_views::Activation, &mut teksilo_core::widget::EventContext) + 'static, ) -> Self`
+
+The same as `on_row_activate`, told what activated the row as
+well: an `Activation` between the index
+and the context, which is the tap of a click (with its place in a run of
+clicks), the keyboard, or an assistive action. A view that opens a
+row on one click
+(`ActivateOn::SingleClick`) and does
+something else on the second click of a double click reads
+`click_count` here, and
+keeps no count of its own. Replaces a handler set by `on_row_activate`.
 
 <a id="treetableview-filter_mode"></a>
 
