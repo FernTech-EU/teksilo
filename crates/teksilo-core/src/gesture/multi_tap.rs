@@ -161,6 +161,7 @@ impl GestureRecognizer for DoubleTapRecognizer {
                         button: *button,
                         modifiers: *modifiers,
                         pointer: *pointer,
+                        count: 2,
                     }));
                 }
                 GestureResult::Pending
@@ -324,6 +325,7 @@ impl GestureRecognizer for TripleTapRecognizer {
                         button: *button,
                         modifiers: *modifiers,
                         pointer: *pointer,
+                        count: 3,
                     }));
                 }
                 GestureResult::Pending

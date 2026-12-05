@@ -8418,6 +8418,8 @@ mod selection_rebuild_boundary {
         table: WidgetId,
         selection: SelectionModel,
         activated: Rc<RefCell<Vec<usize>>>,
+        /// The click count each activation was told, in order.
+        counts: Rc<RefCell<Vec<Option<u8>>>>,
         /// `(row, column id, is_selected, is_focused)` of every cell delegate
         /// call, in order.
         built: Rc<RefCell<Vec<(usize, String, bool, bool)>>>,
@@ -8474,6 +8476,8 @@ mod selection_rebuild_boundary {
             selection.select(i);
         }
         let log = activated.clone();
+        let counts = Rc::new(RefCell::new(Vec::new()));
+        let count_log = counts.clone();
         let edit_log = edits.clone();
         let model = rows(8);
         let mut tv = TableView::new(model.clone())
@@ -8488,7 +8492,10 @@ mod selection_rebuild_boundary {
             .selection_mode(setup.mode)
             .selection(selection.clone())
             .activate_on(ActivateOn::DoubleClick)
-            .on_row_activate(move |row, _ctx| log.borrow_mut().push(row))
+            .on_row_activate_with(move |row, how, _ctx| {
+                log.borrow_mut().push(row);
+                count_log.borrow_mut().push(how.click_count());
+            })
             .on_cell_edit_request(move |row, col, _ctx| {
                 edit_log.borrow_mut().push((row, col.to_string()))
             });
@@ -8509,6 +8516,7 @@ mod selection_rebuild_boundary {
             table,
             selection,
             activated,
+            counts,
             built,
             edits,
             model,
@@ -8585,6 +8593,8 @@ mod selection_rebuild_boundary {
             let at = cell_center(&b, 2, 1);
             double_click_across_a_frame(&mut b.tree, at, size());
             assert_eq!(*b.activated.borrow(), vec![2], "{label}");
+            // The activation is told it was the second click of the run.
+            assert_eq!(*b.counts.borrow(), vec![Some(2)], "{label}");
             b.tree.assert_no_leaked_pointer_state();
         }
     }

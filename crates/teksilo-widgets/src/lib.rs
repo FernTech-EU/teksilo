@@ -77,7 +77,7 @@ pub(crate) mod a11y_label_invariant;
 pub(crate) mod a11y_reachability;
 pub mod common;
 pub use teksilo_widgets_collections::{
-    ActivateOn, DragTransferMode, RowDragData, RowKeyboard, ViewId,
+    ActivateOn, Activation, DragTransferMode, RowDragData, RowKeyboard, ViewId,
 };
 // The Option rule for single-key commands, for the sibling widget crates.
 /// When an exporting drag is handed to the platform; see `export_os_handoff` on the data views.

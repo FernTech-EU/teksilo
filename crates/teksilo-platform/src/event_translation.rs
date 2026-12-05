@@ -1585,7 +1585,9 @@ fn rotation_gesture(
 
 /// A winit DoubleTapGesture as a Teksilo gesture.
 fn double_tap_gesture(position: Point, modifiers: Modifiers) -> GestureEvent {
-    GestureEvent::DoubleTap(TapEvent::new(position, PointerButton::Primary, modifiers))
+    GestureEvent::DoubleTap(
+        TapEvent::new(position, PointerButton::Primary, modifiers).with_count(2),
+    )
 }
 
 /// Translate a winit PinchGesture into a Teksilo gesture event.

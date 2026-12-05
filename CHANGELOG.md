@@ -13,6 +13,30 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+### Added
+
+#### Core
+
+- **A tap says which tap of its run it is.** `TapEvent` has a new field,
+  `count`: `1` for a tap on its own, `2` for the second tap of a double tap,
+  `3` for the third, counted by the node's tap streak (the pointer's own
+  interval and slop, kept across a rebuild of the node). An `on_tap` handler
+  that does one thing on a click and another on the second click of a double
+  click reads it, and keeps no count of its own. `TapEvent::with_count` sets
+  it on an event built by hand.
+
+#### Widgets
+
+- **The data views say what activated a row.** `ListView::on_activate_with`,
+  `TreeView::on_activate_with`, `TableView::on_row_activate_with`,
+  `TreeTableView::on_row_activate_with` and `GridView::on_tile_activate_with`
+  are the existing activation handlers with one more argument, an
+  `Activation`: the tap of a click, the keyboard, or an assistive action.
+  `Activation::click_count()` is the click's place in a run of clicks on the
+  row. Under `ActivateOn::SingleClick` a double click activates a row twice,
+  and this is how a view tells the second from the first, for instance to
+  open a row on a click and rename it on a double click.
+
 ## [0.31.0] - 2026-12-04
 
 ### Added

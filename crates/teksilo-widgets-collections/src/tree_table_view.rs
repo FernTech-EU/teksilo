@@ -309,7 +309,7 @@ pub struct TreeTableView<T: 'static> {
     on_cell_edit_request: Option<Rc<dyn Fn(usize, &str, &mut EventContext)>>,
     on_cell_edit_dismissed: Option<Rc<dyn Fn(usize, &str, &mut EventContext)>>,
     #[allow(clippy::type_complexity)]
-    on_row_activate: Option<Rc<dyn Fn(usize, &mut EventContext)>>,
+    on_row_activate: Option<crate::data_views::ActivateFn>,
 
     /// Animate wheel scrolling instead of snapping to the new offset.
     /// Enabled by default — mirrors `ScrollArea`. Without it, each wheel
@@ -1275,6 +1275,24 @@ impl<T: 'static> TreeTableView<T> {
     /// Callback invoked when a row is activated (double-click or Enter, per
     /// `activate_on`). Receives the flat row index.
     pub fn on_row_activate(mut self, f: impl Fn(usize, &mut EventContext) + 'static) -> Self {
+        self.on_row_activate = Some(Rc::new(move |index, _how, ctx| f(index, ctx)));
+        self
+    }
+
+    /// The same as [`on_row_activate`](Self::on_row_activate), told what activated the row as
+    /// well: an [`Activation`](crate::data_views::Activation) between the index
+    /// and the context, which is the tap of a click (with its place in a run of
+    /// clicks), the keyboard, or an assistive action. A view that opens a
+    /// row on one click
+    /// ([`ActivateOn::SingleClick`](crate::data_views::ActivateOn)) and does
+    /// something else on the second click of a double click reads
+    /// [`click_count`](crate::data_views::Activation::click_count) here, and
+    /// keeps no count of its own. Replaces a handler set by `on_row_activate`.
+    pub fn on_row_activate_with(
+        mut self,
+        f: impl Fn(usize, crate::data_views::Activation, &mut teksilo_core::widget::EventContext)
+        + 'static,
+    ) -> Self {
         self.on_row_activate = Some(Rc::new(f));
         self
     }

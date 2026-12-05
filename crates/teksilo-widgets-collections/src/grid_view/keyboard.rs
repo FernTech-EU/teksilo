@@ -70,7 +70,7 @@ pub(crate) struct GridKeyConfig {
     /// item from its own model handle. The detail band's part in an
     /// activation is `detail`'s, handled here (`activate_tile`).
     #[allow(clippy::type_complexity)]
-    pub(crate) on_tile_activate: Option<Rc<dyn Fn(usize, &mut EventContext)>>,
+    pub(crate) on_tile_activate: Option<crate::data_views::ActivateFn>,
     /// The detail band, when one is in force: Enter opens and closes it,
     /// Space closes it, ↓ from the open tile moves into it, and the grid's
     /// keys stand aside while focus is inside it.
@@ -491,7 +491,7 @@ fn activate_tile(cfg: &GridKeyConfig, current: usize, ctx: &mut EventContext) {
         sel.select(current);
     }
     if let Some(ref cb) = cfg.on_tile_activate {
-        cb(current, ctx);
+        cb(current, crate::data_views::Activation::Keyboard, ctx);
     }
 }
 

@@ -4152,6 +4152,41 @@ mod selection_rebuild_boundary {
         }
     }
 
+    /// Under single-click activation a double click activates the row twice,
+    /// and `on_activate_with` says which click each one is: the first click
+    /// selects the row, which rebuilds it, and the count is kept across that.
+    #[test]
+    fn a_single_click_tree_says_which_click_of_a_double_click_activated() {
+        let model = TreeModel::new();
+        for i in 0..10 {
+            model.insert_root(i, format!("Node {i}"));
+        }
+        let selection = SelectionModel::new(SelectionMode::Single);
+        let seen = Rc::new(RefCell::new(Vec::new()));
+        let log = seen.clone();
+        let tv = TreeView::new(model, |_item: &String, _entry, _sel| {
+            Box::new(FixedLeaf(120.0, 20.0)) as Box<dyn Widget>
+        })
+        .item_height(20.0)
+        .selection(selection.clone())
+        .activate_on(ActivateOn::SingleClick)
+        .on_activate_with(move |i, how, _ctx| log.borrow_mut().push((i, how.click_count())));
+        let mut tree = WidgetTree::new();
+        tree.add(tv);
+        tree.layout(size());
+        tree.layout(size());
+
+        double_click_across_a_frame(&mut tree, row_center(2), size());
+        assert!(selection.is_selected(2));
+        assert_eq!(*seen.borrow(), vec![(2, Some(1)), (2, Some(2))]);
+
+        // Another row starts its own count.
+        seen.borrow_mut().clear();
+        click(&mut tree, row_center(5));
+        assert_eq!(*seen.borrow(), vec![(5, Some(1))]);
+        tree.assert_no_leaked_pointer_state();
+    }
+
     #[test]
     fn a_selection_move_rebuilds_only_the_two_rows_it_flips() {
         let mut b = build(SelectionMode::Single, Some(1), false);

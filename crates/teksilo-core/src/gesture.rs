@@ -89,19 +89,39 @@ pub struct TapEvent {
     /// stylus. A handler reads `pointer.kind` to tell a finger tap from a
     /// click without consulting the tree.
     pub pointer: PointerInfo,
+
+    /// Which tap of a run on the same node this is: `1` for a tap on its own,
+    /// `2` for one that follows another closely enough to be a double tap,
+    /// `3` for the third. A fourth starts again at `1`. The run is the node's
+    /// [`TapStreak`], so it is counted by the pointer's own rules
+    /// (`multi_tap_interval` from the previous release, `multi_tap_slop`
+    /// from the previous press) and survives a rebuild of the node.
+    ///
+    /// An `on_tap` handler reads it to tell the second click of a double
+    /// click from a click, when both do something. A double tap carries `2`,
+    /// a triple tap `3`, and a long press `1`.
+    pub count: u8,
 }
 
 impl TapEvent {
     /// Construct a `TapEvent` directly. Useful for tests; widgets receive
     /// `&TapEvent` from the recognizer pipeline and rarely need to build
-    /// one by hand.
+    /// one by hand. The tap is one on its own ([`count`](Self::count) `1`).
     pub fn new(position: Point, button: PointerButton, modifiers: Modifiers) -> Self {
         Self {
             position,
             button,
             modifiers,
             pointer: PointerInfo::mouse(EventTime::ZERO),
+            count: 1,
         }
+    }
+
+    /// The same event as the `count`th tap of its run. See
+    /// [`count`](Self::count).
+    pub fn with_count(mut self, count: u8) -> Self {
+        self.count = count;
+        self
     }
 
     /// The same event attributed to `pointer`. The recognizers build their

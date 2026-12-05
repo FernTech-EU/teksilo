@@ -1884,7 +1884,7 @@ impl<T: 'static> TreeTableView<T> {
         full_width: Option<full_width::FullWidthRows<T>>,
         reveal: pinned::PinnedReveal,
     ) -> WidgetId {
-        let on_pick: Rc<dyn Fn(usize, &mut EventContext)> = {
+        let on_pick: Rc<dyn Fn(usize, &teksilo_core::gesture::TapEvent, &mut EventContext)> = {
             let selection = self.row_selection.clone();
             let cells = self.cell_selection.clone();
             let mode = self.selection_mode;
@@ -1896,7 +1896,7 @@ impl<T: 'static> TreeTableView<T> {
                 crate::data_views::ActivateOn::SingleClick => self.on_row_activate.clone(),
                 crate::data_views::ActivateOn::DoubleClick => None,
             };
-            Rc::new(move |row, ctx| {
+            Rc::new(move |row, tap, ctx| {
                 let col = focused.get().map_or(0, |(_row, col)| col);
                 match mode {
                     TableSelectionMode::SingleRow | TableSelectionMode::MultiRow => {
@@ -1918,7 +1918,7 @@ impl<T: 'static> TreeTableView<T> {
                     scroll_y.set(target);
                 }
                 if let Some(activate) = &activate {
-                    activate(row, ctx);
+                    activate(row, crate::data_views::Activation::Pointer(*tap), ctx);
                 }
             })
         };

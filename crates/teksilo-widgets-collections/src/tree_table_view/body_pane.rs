@@ -122,7 +122,7 @@ pub(crate) struct TreeBodyPane<T: 'static> {
     /// Optional row-activation callback (a click per `activate_on`, or
     /// Enter/Space on the focused row) — distinct from *selection*, which also
     /// moves on arrow navigation.
-    pub(crate) on_row_activate: Option<Rc<dyn Fn(usize, &mut teksilo_core::widget::EventContext)>>,
+    pub(crate) on_row_activate: Option<crate::data_views::ActivateFn>,
     /// Whether activation is a single or double click (default `DoubleClick`).
     pub(crate) activate_on: crate::data_views::ActivateOn,
     /// Which gestures open a cell editor. The pane implements the
@@ -1227,9 +1227,9 @@ impl<T: 'static> Widget for TreeBodyPane<T> {
                 let handlers = match self.activate_on {
                     crate::data_views::ActivateOn::SingleClick => {
                         let a = activate_anchor;
-                        HandlerSet::new().on_tap(move |_tap, ctx| {
+                        HandlerSet::new().on_tap(move |tap, ctx| {
                             if let Some(i) = a.index() {
-                                cb(i, ctx);
+                                cb(i, crate::data_views::Activation::Pointer(*tap), ctx);
                             }
                         })
                     }
@@ -1244,9 +1244,9 @@ impl<T: 'static> Widget for TreeBodyPane<T> {
                         // reading: a column that edits on double-click must not
                         // also open the row on the same gesture. Every other
                         // column still activates.
-                        HandlerSet::new().on_double_tap(move |_tap, ctx| {
+                        HandlerSet::new().on_double_tap(move |tap, ctx| {
                             if let Some(i) = a.index() {
-                                cb(i, ctx);
+                                cb(i, crate::data_views::Activation::Pointer(*tap), ctx);
                             }
                         })
                     }

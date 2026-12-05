@@ -815,7 +815,7 @@ impl<T: 'static> Widget for TreeView<T> {
                                     sel.select(current);
                                 }
                                 if let Some(ref cb) = activate_key {
-                                    cb(current, ctx);
+                                    cb(current, crate::data_views::Activation::Keyboard, ctx);
                                 }
                                 true
                             }
@@ -890,7 +890,7 @@ impl<T: 'static> Widget for TreeView<T> {
                                     sel.select(current);
                                 }
                                 if let Some(ref cb) = activate_key {
-                                    cb(current, ctx);
+                                    cb(current, crate::data_views::Activation::Keyboard, ctx);
                                 }
                                 return teksilo_core::event::EventResponse::Handled;
                             }

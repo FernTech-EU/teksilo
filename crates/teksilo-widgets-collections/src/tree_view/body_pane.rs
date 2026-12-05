@@ -76,7 +76,7 @@ pub(crate) struct TreeViewBodyPane<T: 'static> {
     /// completion (installed on the root's own clone).
     pub(crate) export: crate::data_views::RowExport<T>,
 
-    pub(crate) on_activate: Option<Rc<dyn Fn(usize, &mut teksilo_core::widget::EventContext)>>,
+    pub(crate) on_activate: Option<crate::data_views::ActivateFn>,
     pub(crate) activate_on: crate::data_views::ActivateOn,
     /// Stable, kind-tagged id of the owning `TreeView` instance — stamped into
     /// the `RowDragData` payload so the source can tell a same-view reorder
@@ -517,14 +517,14 @@ impl<T: 'static> Widget for TreeViewBodyPane<T> {
                                         return;
                                     }
                                     if let Some(cur) = a.index() {
-                                        cb(cur, ctx)
+                                        cb(cur, crate::data_views::Activation::Pointer(*tap), ctx)
                                     }
                                 })
                             }
                             crate::data_views::ActivateOn::DoubleClick => HandlerSet::new()
-                                .on_double_tap(move |_tap, ctx| {
+                                .on_double_tap(move |tap, ctx| {
                                     if let Some(cur) = a.index() {
-                                        cb(cur, ctx)
+                                        cb(cur, crate::data_views::Activation::Pointer(*tap), ctx)
                                     }
                                 }),
                         };
@@ -582,7 +582,7 @@ impl<T: 'static> Widget for TreeViewBodyPane<T> {
                                     fi_a11y.set(Some(row));
                                     *fi_anchor_a11y.borrow_mut() = Some(source_a11y.anchor(row));
                                     if let Some(ref cb) = activate_a11y {
-                                        cb(row, ctx);
+                                        cb(row, crate::data_views::Activation::Assistive, ctx);
                                     }
                                     EventResponse::Handled
                                 }

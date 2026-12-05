@@ -4861,3 +4861,32 @@ fn a_drag_move_that_leaves_the_insertion_line_where_it_was_notifies_nothing() {
     assert_ne!(moved, line);
     assert!(tree.needs_reconcile(), "a moved line is repainted");
 }
+
+/// Under single-click activation a double click activates the row twice, and
+/// `on_activate_with` says which click each one is: the first click selects
+/// the row, which rebuilds it, and the count is kept across that.
+#[test]
+fn a_single_click_list_says_which_click_of_a_double_click_activated() {
+    use teksilo_widgets_testkit::double_click_test::double_click_across_a_frame;
+    let seen = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let log = seen.clone();
+    let selection = teksilo_data::SelectionModel::new(teksilo_data::SelectionMode::Single);
+    let mut tree = WidgetTree::new();
+    tree.add(
+        ListView::new(
+            ListModel::from_vec((0..10usize).collect()),
+            |_i, _item, _sel| Box::new(FixedLeaf(100.0, 20.0)),
+        )
+        .item_height(20.0)
+        .selection(selection.clone())
+        .activate_on(crate::data_views::ActivateOn::SingleClick)
+        .on_activate_with(move |i, how, _ctx| log.borrow_mut().push((i, how.click_count()))),
+    );
+    let size = SizeProposal::exact(400.0, 300.0);
+    tree.layout(size);
+    tree.layout(size);
+    double_click_across_a_frame(&mut tree, teksilo_canvas::Point::new(50.0, 50.0), size);
+    assert!(selection.is_selected(2));
+    assert_eq!(*seen.borrow(), vec![(2, Some(1)), (2, Some(2))]);
+    tree.assert_no_leaked_pointer_state();
+}

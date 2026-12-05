@@ -88,7 +88,7 @@ pub(crate) struct GridBodyPane<T: 'static> {
 
     // Per-tile interaction callbacks (Phase 3).
     #[allow(clippy::type_complexity)]
-    pub(crate) on_tile_activate: Option<Rc<dyn Fn(usize, &mut teksilo_core::widget::EventContext)>>,
+    pub(crate) on_tile_activate: Option<crate::data_views::ActivateFn>,
     pub(crate) activate_on: crate::data_views::ActivateOn,
     /// The detail band, when one is in force: the tiles publish whether
     /// theirs is open, and opening one moves the tiles after it.
@@ -435,11 +435,13 @@ impl<T: 'static> Widget for GridBodyPane<T> {
                 let cb = cb.clone();
                 let idx = i;
                 extra = match self.activate_on {
-                    crate::data_views::ActivateOn::SingleClick => {
-                        extra.on_tap(move |_tap, ctx| cb(idx, ctx))
-                    }
+                    crate::data_views::ActivateOn::SingleClick => extra.on_tap(move |tap, ctx| {
+                        cb(idx, crate::data_views::Activation::Pointer(*tap), ctx)
+                    }),
                     crate::data_views::ActivateOn::DoubleClick => {
-                        extra.on_double_tap(move |_tap, ctx| cb(idx, ctx))
+                        extra.on_double_tap(move |tap, ctx| {
+                            cb(idx, crate::data_views::Activation::Pointer(*tap), ctx)
+                        })
                     }
                 };
             }
@@ -589,7 +591,7 @@ impl<T: 'static> Widget for GridBodyPane<T> {
                     if activate_on == crate::data_views::ActivateOn::SingleClick
                         && let Some(cb) = activate.as_ref()
                     {
-                        cb(idx, ctx);
+                        cb(idx, crate::data_views::Activation::Assistive, ctx);
                     }
                     EventResponse::Handled
                 });

@@ -2651,6 +2651,42 @@ mod streak_across_rebuild_tests {
         }
     }
 
+    /// A plain tap carries its place in the run, so an `on_tap` handler can
+    /// tell the second click of a double click from a click. The count
+    /// survives a rebuild between the clicks, and a slow click starts again.
+    #[test]
+    fn a_tap_says_which_tap_of_its_run_it_is() {
+        let version = Signal::new(0_u32);
+        let counts = Rc::new(std::cell::RefCell::new(Vec::new()));
+        let seen = counts.clone();
+        let widget = Rebuilder {
+            version: version.clone(),
+            own_double_tap: Rc::new(Cell::new(false)),
+            own_doubles: Rc::new(Cell::new(0)),
+        };
+        let mut tree = WidgetTree::new();
+        let id = tree.add(widget.on_tap(move |tap, _c| seen.borrow_mut().push(tap.count)));
+        tree.layout(SizeProposal::exact(100.0, 50.0));
+        let at = tree.bounds(id).center();
+        let click = |tree: &mut WidgetTree, after: u64| {
+            tree.advance_input_time(Duration::from_millis(after));
+            tree.enter_simulated_mode();
+            tree.pointer_down_button(at, PointerButton::Primary);
+            tree.pointer_up_button(at, PointerButton::Primary);
+        };
+
+        click(&mut tree, 0);
+        version.set(1);
+        tree.layout(SizeProposal::exact(100.0, 50.0));
+        click(&mut tree, 80);
+        click(&mut tree, 80);
+        click(&mut tree, 80);
+        click(&mut tree, 1_000);
+
+        assert_eq!(*counts.borrow(), vec![1, 2, 3, 1, 1]);
+        tree.assert_no_leaked_pointer_state();
+    }
+
     #[test]
     fn two_rebuilds_before_the_second_click_still_count_two() {
         let mut f = Fixture::new(true);

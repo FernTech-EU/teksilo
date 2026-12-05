@@ -49,7 +49,7 @@ pub(crate) use teksilo_widgets_fields::text_input;
 pub mod combo_box;
 pub mod common;
 pub(crate) mod data_views;
-pub use data_views::{ActivateOn, DragTransferMode, RowDragData, RowKeyboard, ViewId};
+pub use data_views::{ActivateOn, Activation, DragTransferMode, RowDragData, RowKeyboard, ViewId};
 // The drag preview card of a dragged row. Used by teksilo-widgets (the tab
 // headers).
 #[doc(hidden)]

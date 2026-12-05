@@ -313,7 +313,7 @@ pub struct ListView<T: 'static> {
     /// Optional row-activation callback (a click per `activate_on`, or
     /// Enter/Space on the focused row) — distinct from *selection*, which also
     /// moves on arrow navigation.
-    on_activate: Option<Rc<dyn Fn(usize, &mut teksilo_core::widget::EventContext)>>,
+    on_activate: Option<crate::data_views::ActivateFn>,
     /// Whether activation is a single or double click (default `DoubleClick`).
     activate_on: crate::data_views::ActivateOn,
     /// Action-mode state, present exactly when the view is in
@@ -1190,6 +1190,25 @@ impl<T: 'static> ListView<T> {
     pub fn on_activate(
         mut self,
         f: impl Fn(usize, &mut teksilo_core::widget::EventContext) + 'static,
+    ) -> Self {
+        self.on_activate = Some(Rc::new(move |index, _how, ctx| f(index, ctx)));
+        self
+    }
+
+    /// Set the row-**activation** handler, told what activated the row as well.
+    ///
+    /// The same as [`on_activate`](Self::on_activate), with an
+    /// [`Activation`](crate::data_views::Activation) between the index and the
+    /// context: the tap of a click, with its place in a run of clicks, or the
+    /// keyboard, or an assistive action. A view that opens a row on one click
+    /// ([`ActivateOn::SingleClick`](crate::data_views::ActivateOn)) and does
+    /// something else on the second click of a double click reads
+    /// [`click_count`](crate::data_views::Activation::click_count) here, and
+    /// keeps no count of its own. Replaces a handler set by `on_activate`.
+    pub fn on_activate_with(
+        mut self,
+        f: impl Fn(usize, crate::data_views::Activation, &mut teksilo_core::widget::EventContext)
+        + 'static,
     ) -> Self {
         self.on_activate = Some(Rc::new(f));
         self

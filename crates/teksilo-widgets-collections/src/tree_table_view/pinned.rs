@@ -476,7 +476,7 @@ pub(crate) struct PinnedStack<T: 'static> {
     pub(crate) layout: Rc<RefCell<Vec<StackLine>>>,
     pub(crate) copies: RowCopies<T>,
     /// What a press on a line does with its row: select it and reveal it.
-    pub(crate) on_pick: Rc<dyn Fn(usize, &mut EventContext)>,
+    pub(crate) on_pick: Rc<dyn Fn(usize, &teksilo_core::gesture::TapEvent, &mut EventContext)>,
     /// Ends the open cell edit, when the view has an owner to tell: a press on
     /// a line is a press away from the edited cell, which no copy draws.
     pub(crate) end_edit: Option<Rc<dyn Fn(&mut EventContext)>>,
@@ -566,9 +566,9 @@ impl<T: 'static> Widget for PinnedStack<T> {
             // Anchored: rows above may come and go before the press lands.
             let anchor = self.copies.source.anchor(row);
             let pick = self.on_pick.clone();
-            let mut handlers = HandlerSet::new().on_tap(move |_tap, ctx| {
+            let mut handlers = HandlerSet::new().on_tap(move |tap, ctx| {
                 if let Some(index) = anchor.index() {
-                    pick(index, ctx);
+                    pick(index, tap, ctx);
                 }
             });
             // On the press, as a press on a real cell ends it, and before the

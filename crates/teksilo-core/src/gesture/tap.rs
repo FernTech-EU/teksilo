@@ -127,6 +127,9 @@ impl GestureRecognizer for TapRecognizer {
                         button: *button,
                         modifiers: *modifiers,
                         pointer: *pointer,
+                        // A recognizer driven with no node behind it has no
+                        // streak: its tap is a tap on its own.
+                        count: cx.streak.count().max(1),
                     }));
                 }
                 GestureResult::Failed

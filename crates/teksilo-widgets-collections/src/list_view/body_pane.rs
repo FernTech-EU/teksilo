@@ -94,7 +94,7 @@ pub(crate) struct ListBodyPane<T: 'static> {
     /// `on_drag_ended` completion (installed on the root's own clone).
     pub(crate) export: crate::data_views::RowExport<T>,
 
-    pub(crate) on_activate: Option<Rc<dyn Fn(usize, &mut teksilo_core::widget::EventContext)>>,
+    pub(crate) on_activate: Option<crate::data_views::ActivateFn>,
     pub(crate) activate_on: crate::data_views::ActivateOn,
     /// Stable, kind-tagged id of the owning `ListView` instance — stamped
     /// into the `RowDragData` payload so the source can tell a same-view
@@ -731,16 +731,16 @@ impl<T: 'static> Widget for ListBodyPane<T> {
                     let handlers = match self.activate_on {
                         crate::data_views::ActivateOn::SingleClick => {
                             let a = a.clone();
-                            HandlerSet::new().on_tap(move |_tap, ctx| {
+                            HandlerSet::new().on_tap(move |tap, ctx| {
                                 if let Some(cur) = a.index() {
-                                    cb(cur, ctx)
+                                    cb(cur, crate::data_views::Activation::Pointer(*tap), ctx)
                                 }
                             })
                         }
                         crate::data_views::ActivateOn::DoubleClick => HandlerSet::new()
-                            .on_double_tap(move |_tap, ctx| {
+                            .on_double_tap(move |tap, ctx| {
                                 if let Some(cur) = a.index() {
-                                    cb(cur, ctx)
+                                    cb(cur, crate::data_views::Activation::Pointer(*tap), ctx)
                                 }
                             }),
                     };
@@ -786,7 +786,7 @@ impl<T: 'static> Widget for ListBodyPane<T> {
                                     }
                                     fi_a11y.set(Some(row));
                                     if let Some(ref cb) = activate_a11y {
-                                        cb(row, ctx);
+                                        cb(row, crate::data_views::Activation::Assistive, ctx);
                                     }
                                     EventResponse::Handled
                                 }

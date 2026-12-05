@@ -53,6 +53,46 @@ pub enum ActivateOn {
     DoubleClick,
 }
 
+/// What activated a data-view row, handed to `ListView::on_activate_with` and
+/// `TreeView::on_activate_with`.
+///
+/// `on_activate` says only *which* row. This says *how*, for a view where the
+/// answer changes what the activation does: under
+/// [`ActivateOn::SingleClick`] a double click activates the row twice, and
+/// [`click_count`](Self::click_count) tells the second from the first.
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy)]
+pub enum Activation {
+    /// A click or a tap on the row. The tap carries the pointer, the
+    /// modifiers and [`count`](teksilo_core::gesture::TapEvent::count), its
+    /// place in a run of taps on that row.
+    Pointer(teksilo_core::gesture::TapEvent),
+    /// Enter (or Space, where it activates) on the cursor's row.
+    Keyboard,
+    /// An assistive technology's activate action, or the automation bridge's.
+    Assistive,
+}
+
+impl Activation {
+    /// Which click of a run on the row this activation is: `1` for a click on
+    /// its own, `2` for the second click of a double click. `None` when no
+    /// pointer activated the row.
+    ///
+    /// The run is counted by the pointer's own double-click rules and survives
+    /// the row rebuilding between its clicks (a row whose selection changes
+    /// rebuilds). See [`TapEvent::count`](teksilo_core::gesture::TapEvent::count).
+    pub fn click_count(&self) -> Option<u8> {
+        match self {
+            Self::Pointer(tap) => Some(tap.count),
+            Self::Keyboard | Self::Assistive => None,
+        }
+    }
+}
+
+/// The stored form of a list's or a tree's activation handler.
+pub(crate) type ActivateFn =
+    std::rc::Rc<dyn Fn(usize, Activation, &mut teksilo_core::widget::EventContext)>;
+
 /// How the keyboard reaches the controls inside a data-view row.
 ///
 /// A list is one Tab stop with a cursor moving inside it, so a control the

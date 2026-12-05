@@ -4608,3 +4608,30 @@ fn a_double_click_activates_a_tile_the_first_click_selects() {
         tree.assert_no_leaked_pointer_state();
     }
 }
+
+/// Under single-click activation a double click activates the tile twice, and
+/// `on_tile_activate_with` says which click each one is. Enter is no click.
+#[test]
+fn a_single_click_grid_says_which_click_of_a_double_click_activated() {
+    use teksilo_widgets_testkit::double_click_test::double_click_across_a_frame;
+    let seen = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let log = seen.clone();
+    let mut tree = WidgetTree::new();
+    let id = tree.add(
+        GridView::new(ListModel::from_vec((0..12).collect()), |_tc| {
+            Box::new(FixedLeaf(100.0, 50.0))
+        })
+        .tile_size(100.0, 50.0)
+        .selection(SelectionModel::new(SelectionMode::Single))
+        .activate_on(crate::data_views::ActivateOn::SingleClick)
+        .on_tile_activate_with(move |i, how, _ctx| log.borrow_mut().push((i, how.click_count()))),
+    );
+    let size = SizeProposal::exact(400.0, 300.0);
+    // Twice: the grid builds its tiles once it knows its width.
+    tree.layout(size);
+    tree.layout(size);
+    let at = tree.bounds(tiles(&tree, id)[2]).center();
+    double_click_across_a_frame(&mut tree, at, size);
+    assert_eq!(*seen.borrow(), vec![(2, Some(1)), (2, Some(2))]);
+    tree.assert_no_leaked_pointer_state();
+}

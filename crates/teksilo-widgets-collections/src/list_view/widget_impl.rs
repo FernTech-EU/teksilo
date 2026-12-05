@@ -472,7 +472,7 @@ impl<T: 'static> Widget for ListView<T> {
                                 sel.select(row);
                             }
                             if let Some(ref cb) = activate_key {
-                                cb(row, ctx);
+                                cb(row, crate::data_views::Activation::Keyboard, ctx);
                             }
                             return teksilo_core::event::EventResponse::Handled;
                         }
@@ -612,7 +612,7 @@ impl<T: 'static> Widget for ListView<T> {
                                     sel.select(current);
                                 }
                                 if let Some(ref cb) = activate_key {
-                                    cb(current, ctx);
+                                    cb(current, crate::data_views::Activation::Keyboard, ctx);
                                 }
                                 return teksilo_core::event::EventResponse::Handled;
                             }

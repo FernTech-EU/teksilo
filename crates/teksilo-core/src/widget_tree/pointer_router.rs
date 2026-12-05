@@ -2833,7 +2833,9 @@ impl WidgetTree {
     fn localize_gesture(frame: &crate::arena::LocalFrame, gesture: &GestureEvent) -> GestureEvent {
         let loc = |p: teksilo_canvas::Point| frame.to_local(p);
         let tap = |t: &TapEvent| {
-            TapEvent::new(loc(t.position), t.button, t.modifiers).with_pointer(t.pointer)
+            TapEvent::new(loc(t.position), t.button, t.modifiers)
+                .with_pointer(t.pointer)
+                .with_count(t.count)
         };
         match gesture {
             GestureEvent::Tap(t) => GestureEvent::Tap(tap(t)),

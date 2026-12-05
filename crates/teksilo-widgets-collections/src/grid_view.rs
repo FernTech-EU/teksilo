@@ -445,7 +445,7 @@ pub struct GridView<T: 'static> {
 
     // Activation / context menu / type-ahead
     #[allow(clippy::type_complexity)]
-    on_tile_activate: Option<Rc<dyn Fn(usize, &mut teksilo_core::widget::EventContext)>>,
+    on_tile_activate: Option<crate::data_views::ActivateFn>,
     /// Whether tile activation is a single or double click (default
     /// `DoubleClick`). Enter always activates.
     activate_on: crate::data_views::ActivateOn,
@@ -1378,6 +1378,24 @@ impl<T: 'static> GridView<T> {
     pub fn on_tile_activate(
         mut self,
         f: impl Fn(usize, &mut teksilo_core::widget::EventContext) + 'static,
+    ) -> Self {
+        self.on_tile_activate = Some(Rc::new(move |index, _how, ctx| f(index, ctx)));
+        self
+    }
+
+    /// The same as [`on_tile_activate`](Self::on_tile_activate), told what activated the tile as
+    /// well: an [`Activation`](crate::data_views::Activation) between the index
+    /// and the context, which is the tap of a click (with its place in a run of
+    /// clicks), the keyboard, or an assistive action. A view that opens a
+    /// tile on one click
+    /// ([`ActivateOn::SingleClick`](crate::data_views::ActivateOn)) and does
+    /// something else on the second click of a double click reads
+    /// [`click_count`](crate::data_views::Activation::click_count) here, and
+    /// keeps no count of its own. Replaces a handler set by `on_tile_activate`.
+    pub fn on_tile_activate_with(
+        mut self,
+        f: impl Fn(usize, crate::data_views::Activation, &mut teksilo_core::widget::EventContext)
+        + 'static,
     ) -> Self {
         self.on_tile_activate = Some(Rc::new(f));
         self
@@ -2344,21 +2362,19 @@ impl<T: 'static> Widget for GridView<T> {
         // first, so the application's own handler sees the state the
         // activation left. The keys do the same in `keyboard::activate_tile`,
         // which also decides what Enter does to the selection.
-        #[allow(clippy::type_complexity)]
-        let activate: Option<Rc<dyn Fn(usize, &mut teksilo_core::widget::EventContext)>> =
-            match &detail {
-                Some(d) => {
-                    let d = d.clone();
-                    let user = self.on_tile_activate.clone();
-                    Some(Rc::new(move |index, ctx| {
-                        d.activate(index);
-                        if let Some(user) = &user {
-                            user(index, ctx);
-                        }
-                    }))
-                }
-                None => self.on_tile_activate.clone(),
-            };
+        let activate: Option<crate::data_views::ActivateFn> = match &detail {
+            Some(d) => {
+                let d = d.clone();
+                let user = self.on_tile_activate.clone();
+                Some(Rc::new(move |index, how, ctx| {
+                    d.activate(index);
+                    if let Some(user) = &user {
+                        user(index, how, ctx);
+                    }
+                }))
+            }
+            None => self.on_tile_activate.clone(),
+        };
 
         // Select all comes through the rebindable `edit.select_all`, inside
         // the same count voice as the keys.

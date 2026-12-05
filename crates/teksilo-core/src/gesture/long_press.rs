@@ -201,6 +201,7 @@ impl GestureRecognizer for LongPressRecognizer {
                 button,
                 modifiers: self.down_modifiers,
                 pointer: self.down_pointer.unwrap_or(cx.pointer),
+                count: 1,
             }));
         }
         GestureResult::Pending

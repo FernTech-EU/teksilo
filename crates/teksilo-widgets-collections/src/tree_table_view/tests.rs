@@ -7288,6 +7288,8 @@ mod selection_rebuild_boundary {
         table: WidgetId,
         selection: SelectionModel,
         activated: Rc<RefCell<Vec<usize>>>,
+        /// The click count each activation was told, in order.
+        counts: Rc<RefCell<Vec<Option<u8>>>>,
         /// `(item, column id, is_selected, is_focused)` per delegate call.
         built: Calls,
     }
@@ -7327,6 +7329,8 @@ mod selection_rebuild_boundary {
         let built: Calls = Rc::new(RefCell::new(Vec::new()));
         let activated = Rc::new(RefCell::new(Vec::new()));
         let log = activated.clone();
+        let counts = Rc::new(RefCell::new(Vec::new()));
+        let count_log = counts.clone();
         let selection = SelectionModel::new(SelectionMode::Single);
         let mut tv = TreeTableView::from_source(slice)
             .add_column(
@@ -7340,7 +7344,10 @@ mod selection_rebuild_boundary {
             .selection(selection.clone())
             .activate_on(ActivateOn::DoubleClick)
             .on_cell_edit_request(|_row, _col, _ctx| {})
-            .on_row_activate(move |row, _ctx| log.borrow_mut().push(row));
+            .on_row_activate_with(move |row, how, _ctx| {
+                log.borrow_mut().push(row);
+                count_log.borrow_mut().push(how.click_count());
+            });
         if full_width {
             let calls = built.clone();
             tv = tv
@@ -7365,6 +7372,7 @@ mod selection_rebuild_boundary {
             table,
             selection,
             activated,
+            counts,
             built,
         }
     }
@@ -7408,6 +7416,8 @@ mod selection_rebuild_boundary {
         let at = b.tree.bounds(cell(&b, 2, 1)).center();
         double_click_across_a_frame(&mut b.tree, at, size());
         assert_eq!(*b.activated.borrow(), vec![2]);
+        // The activation is told it was the second click of the run.
+        assert_eq!(*b.counts.borrow(), vec![Some(2)]);
         b.tree.assert_no_leaked_pointer_state();
     }
 

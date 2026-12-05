@@ -90,7 +90,7 @@ pub(crate) struct KeyHandlerConfig {
         Option<Rc<dyn Fn(usize, &str, &mut teksilo_core::widget::EventContext)>>,
     /// Optional: row-activate (Enter) callback.
     #[allow(clippy::type_complexity)]
-    pub on_row_activate: Option<Rc<dyn Fn(usize, &mut teksilo_core::widget::EventContext)>>,
+    pub on_row_activate: Option<crate::data_views::ActivateFn>,
     /// Persistent type-ahead buffer (survives the per-keystroke rebuild).
     pub type_ahead: Rc<TypeAheadState>,
     /// Type-ahead label resolver: `row -> Some(text)` for a resident row.
@@ -264,7 +264,7 @@ pub(crate) fn build_key_handler(
             let handled = match alias {
                 list_nav::MacAlias::Activate => {
                     if let Some(ref f) = cfg.on_row_activate {
-                        f(row, ctx);
+                        f(row, crate::data_views::Activation::Keyboard, ctx);
                         true
                     } else {
                         false
@@ -547,7 +547,7 @@ pub(crate) fn build_key_handler(
             }
             Key::Enter => {
                 if let Some(ref f) = cfg.on_row_activate {
-                    f(row, ctx);
+                    f(row, crate::data_views::Activation::Keyboard, ctx);
                 } else {
                     // With nothing to activate, Enter selects the focused row
                     // (or cell) alone, as `ListView`'s Enter selects before
