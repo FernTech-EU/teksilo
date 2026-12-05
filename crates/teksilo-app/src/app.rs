@@ -1397,6 +1397,9 @@ struct TeksiloAppHandler {
     /// `WaitUntil`. Read by the pen pump: an external wake with a digitizer
     /// attached is the moment a packet may be one shim-poll away.
     woken_externally: bool,
+    /// Since when each turn's input may have been waiting; see
+    /// [`crate::turn_clock`].
+    turn_clock: crate::turn_clock::TurnClock,
     /// One-shot catch-up deadline for the pen shim. See
     /// [`TeksiloAppHandler::pen_deadline`].
     pen_recheck_at: Option<Instant>,
@@ -1494,6 +1497,7 @@ impl TeksiloAppHandler {
             loop_tick: None,
             loop_tick_poll: None,
             woken_externally: true,
+            turn_clock: crate::turn_clock::TurnClock::default(),
             pen_recheck_at: None,
             held_move: crate::input_loop::MoveBuffer::new(),
             osk_polled_at: None,
@@ -5326,6 +5330,10 @@ impl ApplicationHandler<AppEvent> for TeksiloAppHandler {
     }
 
     fn new_events(&mut self, event_loop: &ActiveEventLoop, cause: StartCause) {
+        // Before anything is dispatched: the trees stamp a pointer event when
+        // they get it, and a double click needs to know when that is late.
+        let pending_since = self.turn_clock.begin_turn(Instant::now());
+        self.wm.set_input_pending_since(pending_since);
         // Whether the OS woke us or our own timer did. A pen shim reads the
         // digitizer on a thread of its own and buffers what it sees, so an
         // external wake is the signal that a packet may be in flight: the
@@ -5739,6 +5747,7 @@ impl ApplicationHandler<AppEvent> for TeksiloAppHandler {
         }
         self.wm.request_redraw_all();
         self.post_event(event_loop);
+        self.turn_clock.work_ended(Instant::now());
     }
 
     fn window_event(
@@ -5766,6 +5775,7 @@ impl ApplicationHandler<AppEvent> for TeksiloAppHandler {
             self.release_held_move(event_loop);
         }
         self.handle_window_event_inner(event_loop, window_id, event);
+        self.turn_clock.work_ended(Instant::now());
     }
 
     /// winit asks for no redraw after this, and on X11 panics if one is
@@ -5884,6 +5894,7 @@ impl ApplicationHandler<AppEvent> for TeksiloAppHandler {
         #[cfg(debug_assertions)]
         self.report_stalled_redraws();
         self.update_control_flow(event_loop);
+        self.turn_clock.work_ended(Instant::now());
     }
 }
 

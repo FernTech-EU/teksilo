@@ -37,6 +37,25 @@ by crate for clarity, not because crates version independently.
   and this is how a view tells the second from the first, for instance to
   open a row on a click and rename it on a double click.
 
+### Fixed
+
+#### Core
+
+- **A double click is no longer lost to the work its first click starts.**
+  winit gives an event no time, so a pointer event is stamped when it is
+  dispatched. When the first click made the application busy (it opened a
+  document, and the frame showing it took a while), the second click waited
+  unread and was stamped at the end of the wait: past `multi_tap_interval`,
+  the pair read as two slow clicks. The event loop now tells every tree since
+  when a turn's input may have been waiting
+  (`WidgetTree::set_input_pending_since`), and the tap streak measures its
+  interval from there (`TapStreak::advance_between`,
+  `RecognizerContext::earliest`). Input the loop slept before reading is
+  stamped as before, and so is every other deadline. The reverse mistake is
+  possible in one case: two clicks more than the interval apart count as a
+  double click when the application was busy without a pause from within the
+  interval of the first click until it read the second.
+
 ## [0.31.0] - 2026-12-04
 
 ### Added

@@ -177,12 +177,48 @@ impl WidgetTree {
         } else {
             pointer.time
         };
-        crate::gesture::RecognizerContext::new(
+        let cx = crate::gesture::RecognizerContext::new(
             now,
             profile,
             Rect::new(0.0, 0.0, size.width, size.height),
             pointer,
-        )
+        );
+        crate::gesture::RecognizerContext {
+            earliest: self.input_earliest(now),
+            ..cx
+        }
+    }
+
+    /// Say since when the input about to be dispatched may have been waiting.
+    ///
+    /// For a host that stamps an event when it dispatches it, which is every
+    /// winit backend: the event then carries the time the event loop got to
+    /// it, not the time it happened. When the loop comes back from a long
+    /// piece of work and finds events already waiting, the host passes the
+    /// last moment it knows they were **not** there (its previous read of the
+    /// event queue). When it slept before these events woke it, they are as
+    /// fresh as their stamp and it passes `None`.
+    ///
+    /// The tap streak reads this through
+    /// [`RecognizerContext::earliest`](crate::gesture::RecognizerContext::earliest),
+    /// so a double click is not lost to the work its first click started.
+    /// Nothing else does: every other deadline keeps the dispatch stamp.
+    /// Ignored while the input timeline is simulated or has no wall-clock
+    /// anchor, where the stamps are already exact.
+    pub fn set_input_pending_since(&mut self, since: Option<std::time::Instant>) {
+        self.input_pending_since = since;
+    }
+
+    /// The earliest an event stamped `now` can have happened: `now` itself,
+    /// unless the host said the input was already waiting.
+    fn input_earliest(&self, now: crate::pointer::EventTime) -> crate::pointer::EventTime {
+        let Some(since) = self.input_pending_since else {
+            return now;
+        };
+        if self.sim_input_origin.is_some() || self.input_clock.epoch().is_none() {
+            return now;
+        }
+        self.event_time_for(since).min(now)
     }
 
     // -----------------------------------------------------------------
@@ -1610,7 +1646,11 @@ impl WidgetTree {
         let now = self.event_time_for(now);
         for &id in &ids {
             let cx = self.recognizer_context(id);
-            let cx = crate::gesture::RecognizerContext { now, ..cx };
+            let cx = crate::gesture::RecognizerContext {
+                now,
+                earliest: now,
+                ..cx
+            };
             let gestures = match self.arena.get_mut(id) {
                 Some(node) => node
                     .handlers

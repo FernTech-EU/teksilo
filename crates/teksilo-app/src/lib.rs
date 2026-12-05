@@ -20,6 +20,7 @@ pub(crate) mod redraw_gate;
 #[cfg(feature = "single-instance")]
 pub mod single_instance;
 pub mod termination_watch;
+pub(crate) mod turn_clock;
 pub mod window_config;
 pub(crate) mod window_identity;
 pub mod window_manager;

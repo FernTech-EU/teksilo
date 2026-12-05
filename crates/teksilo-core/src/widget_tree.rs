@@ -515,6 +515,9 @@ pub struct WidgetTree {
     /// loop at a *future* `Instant` rather than one in the past that can never
     /// ripen.
     sim_input_offset: std::time::Duration,
+    /// Since when the input being dispatched may have been waiting unread;
+    /// see [`set_input_pending_since`](Self::set_input_pending_since).
+    input_pending_since: Option<std::time::Instant>,
     /// Overlay manager for tooltips, menus, popovers.
     pub(crate) overlay_manager: crate::overlay::OverlayManager,
     /// Re-entrancy guard for the dismissal-callback drain. A callback may
@@ -1221,6 +1224,7 @@ impl WidgetTree {
             sim_time_frozen: false,
             sim_input_origin: None,
             sim_input_offset: std::time::Duration::ZERO,
+            input_pending_since: None,
             focus_origin: None,
             focus_lend: None,
             lending_to: std::rc::Rc::default(),

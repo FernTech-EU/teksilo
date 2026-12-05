@@ -60,6 +60,19 @@ pub struct RecognizerContext<'a> {
     /// Now, on the tree's input timeline. Never `Instant::now()` — see
     /// [`EventTime`].
     pub now: EventTime,
+    /// The earliest the event being processed can have happened. Equal to
+    /// [`now`](Self::now) unless the event sat unread while the application
+    /// was busy: a backend that cannot give an event the time it happened
+    /// stamps it when it is dispatched, which is later by however long the
+    /// event loop took to come back. The host then says since when the event
+    /// may have been waiting (see
+    /// [`WidgetTree::set_input_pending_since`](crate::WidgetTree::set_input_pending_since)).
+    ///
+    /// The tap streak measures its interval from here, so a double click
+    /// whose first click made the application work for a while is still a
+    /// double click. Deadlines that must not fire early (a long press) keep
+    /// reading `now`.
+    pub earliest: EventTime,
     /// The thresholds for this pointer's kind. A recognizer reads its slop and
     /// its timings from here unless the call site set an explicit override.
     pub profile: GestureProfile,
@@ -89,6 +102,7 @@ impl<'a> RecognizerContext<'a> {
     ) -> RecognizerContext<'static> {
         RecognizerContext {
             now,
+            earliest: now,
             profile,
             local_bounds,
             pointer,
@@ -102,6 +116,7 @@ impl<'a> RecognizerContext<'a> {
     pub fn with_streak<'b>(&self, streak: &'b TapStreak) -> RecognizerContext<'b> {
         RecognizerContext {
             now: self.now,
+            earliest: self.earliest,
             profile: self.profile,
             local_bounds: self.local_bounds,
             pointer: self.pointer,
@@ -147,7 +162,9 @@ const MAX_STREAK: u8 = 3;
 /// 1. it landed on the same node — true by construction, the streak *is* the
 ///    node's;
 /// 2. it used the same button as the previous tap;
-/// 3. `now - last_up <= profile.multi_tap_interval`;
+/// 3. `now - last_up <= profile.multi_tap_interval`, where a tap that sat
+///    unread while the application was busy counts from the earliest it can
+///    have been released (see [`advance_between`](Self::advance_between));
 /// 4. `distance(press point, last_position) <= profile.multi_tap_slop`;
 /// 5. no other gesture completed on the node in between — the arena set calls
 ///    [`reset`](Self::reset) when a non-tap gesture wins.
@@ -229,7 +246,34 @@ impl TapStreak {
         position: Point,
         button: PointerButton,
     ) -> u8 {
-        let gap = self.last_up.map(|last| now.saturating_since(last));
+        self.advance_between(now, now, profile, position, button)
+    }
+
+    /// [`advance`](Self::advance) for a tap whose release was dispatched at
+    /// `now` but can have happened as early as `earliest`.
+    ///
+    /// A backend that cannot say when an event happened stamps it when it is
+    /// dispatched. While the application is busy (the first click opened a
+    /// document, say) the second click waits unread, and its stamp is late by
+    /// that wait: measured from the stamp, a quick double click reads as two
+    /// slow clicks. So the interval is measured from `earliest`, the benefit
+    /// of the doubt going to the double click. The release is still recorded
+    /// at `now`, which is when the next tap's interval starts.
+    ///
+    /// The cost is the reverse mistake, in one case only: two clicks more
+    /// than the interval apart count as a double click when the application
+    /// was busy without a pause from within the interval of the first until
+    /// it read the second.
+    pub fn advance_between(
+        &mut self,
+        earliest: EventTime,
+        now: EventTime,
+        profile: &GestureProfile,
+        position: Point,
+        button: PointerButton,
+    ) -> u8 {
+        let earliest = earliest.min(now);
+        let gap = self.last_up.map(|last| earliest.saturating_since(last));
         let travel = self.last_up.map(|_| distance(position, self.last_position));
         let continues = match (gap, travel, self.button) {
             (Some(gap), Some(travel), Some(previous)) => {
@@ -424,6 +468,44 @@ mod tests {
             PointerButton::Primary,
         );
         assert_eq!(count, 1);
+    }
+
+    /// A release dispatched late, after the application was busy, counts from
+    /// the earliest it can have happened; the next interval still starts at
+    /// its dispatch.
+    #[test]
+    fn a_release_read_late_counts_from_the_earliest_it_can_have_happened() {
+        let p = Point::new(10.0, 10.0);
+        let ms = EventTime::from_millis;
+        let interval = mouse().multi_tap_interval.as_millis() as u64;
+
+        let mut streak = TapStreak::EMPTY;
+        streak.advance(ms(1_000), &mouse(), p, PointerButton::Primary);
+        // Dispatched 900 ms after the first release, waiting since 100 ms after it.
+        let count =
+            streak.advance_between(ms(1_100), ms(1_900), &mouse(), p, PointerButton::Primary);
+        assert_eq!(count, 2);
+        assert_eq!(streak.since_previous(), Duration::from_millis(100));
+        assert_eq!(streak.last_up(), Some(ms(1_900)));
+
+        // It cannot have been released within the interval: two clicks.
+        let mut streak = TapStreak::EMPTY;
+        streak.advance(ms(1_000), &mouse(), p, PointerButton::Primary);
+        let count = streak.advance_between(
+            ms(1_001 + interval),
+            ms(2_500),
+            &mouse(),
+            p,
+            PointerButton::Primary,
+        );
+        assert_eq!(count, 1);
+
+        // An `earliest` after `now` is no information: it reads as `now`.
+        let mut streak = TapStreak::EMPTY;
+        streak.advance(ms(1_000), &mouse(), p, PointerButton::Primary);
+        let count =
+            streak.advance_between(ms(9_000), ms(1_100), &mouse(), p, PointerButton::Primary);
+        assert_eq!(count, 2);
     }
 
     #[test]

@@ -1456,6 +1456,14 @@ impl WindowManager {
         }
     }
 
+    /// Tell every tree since when the input of this turn may have been
+    /// waiting unread; see [`crate::turn_clock`].
+    pub(crate) fn set_input_pending_since(&mut self, since: Option<std::time::Instant>) {
+        for tree in self.trees_mut() {
+            tree.set_input_pending_since(since);
+        }
+    }
+
     /// Every window's tree, then the application tree: the trees a request
     /// that applies application-wide (locale, theme, text scale) can come
     /// from.

@@ -213,7 +213,8 @@ impl GestureArenaSet {
         };
 
         if let Some((press, button)) = self.live[index].1.observe_tap(event, &cx.profile) {
-            self.streak.advance(cx.now, &cx.profile, press, button);
+            self.streak
+                .advance_between(cx.earliest, cx.now, &cx.profile, press, button);
         }
 
         // Splice the node streak into the context. `mem::take` is what lets the

@@ -2687,6 +2687,58 @@ mod streak_across_rebuild_tests {
         tree.assert_no_leaked_pointer_state();
     }
 
+    /// On the real clock a click is stamped when it is dispatched. A second
+    /// click that waited while the application worked is stamped late, and is
+    /// a double click only because the host says since when it was waiting.
+    #[test]
+    fn a_click_that_waited_out_a_stall_still_makes_a_double_click() {
+        let stall =
+            teksilo_tokens::GestureProfile::MOUSE.multi_tap_interval + Duration::from_millis(60);
+        for host_says_it_waited in [true, false] {
+            let counts = Rc::new(std::cell::RefCell::new(Vec::new()));
+            let seen = counts.clone();
+            let widget = Rebuilder {
+                version: Signal::new(0_u32),
+                own_double_tap: Rc::new(Cell::new(false)),
+                own_doubles: Rc::new(Cell::new(0)),
+            };
+            let mut tree = WidgetTree::new();
+            let id = tree.add(widget.on_tap(move |tap, _c| seen.borrow_mut().push(tap.count)));
+            tree.layout(SizeProposal::exact(100.0, 50.0));
+            let at = tree.bounds(id).center();
+
+            tree.pointer_down_button(at, PointerButton::Primary);
+            tree.pointer_up_button(at, PointerButton::Primary);
+            let read_at = std::time::Instant::now();
+            // The work the first click started; the second click arrives
+            // during it and is read only afterwards.
+            std::thread::sleep(stall);
+            tree.set_input_pending_since(host_says_it_waited.then_some(read_at));
+            tree.pointer_down_button(at, PointerButton::Primary);
+            tree.pointer_up_button(at, PointerButton::Primary);
+
+            let expected = if host_says_it_waited {
+                vec![1, 2]
+            } else {
+                vec![1, 1]
+            };
+            assert_eq!(*counts.borrow(), expected, "waited = {host_says_it_waited}");
+        }
+    }
+
+    /// A simulated timeline stamps exactly, so the host's bound is not used:
+    /// two clicks a second apart stay two clicks whatever it says.
+    #[test]
+    fn a_simulated_timeline_ignores_the_pending_bound() {
+        let mut f = Fixture::new(true);
+        f.click(PointerButton::Primary);
+        f.tree
+            .set_input_pending_since(Some(std::time::Instant::now()));
+        f.tree.advance_input_time(Duration::from_secs(1));
+        f.click(PointerButton::Primary);
+        assert_eq!(f.total_doubles(), 0);
+    }
+
     #[test]
     fn two_rebuilds_before_the_second_click_still_count_two() {
         let mut f = Fixture::new(true);
