@@ -1123,6 +1123,11 @@ pending request at a time, and anything that moves focus in the meantime (a
 newer request, a click, Tab) or `clear_focus` cancels it. The request also
 takes precedence over the rebuild's own focus restore, so a request for the
 second control on a page lands there and not on the page's first.
+`ctx.ensure_widget_visible(id)` waits for a target on a hidden page in the same
+way and is settled in the same pass, after focus (see "Programmatic scrolling
+and the reveal walk" in [scroll-area.md](scroll-area.md)). Either kind of
+waiting request makes the window lay out right after the handler, before the
+next event, so it is decided by that pass and not by a later one.
 
 **A click on space with nothing focusable keeps focus where it was.** A press
 moves focus only when the router finds a focusable node at or above the hit

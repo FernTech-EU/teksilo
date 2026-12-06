@@ -4138,19 +4138,12 @@ impl WidgetTree {
         // before the drain). Walking from the target — not `source_widget` —
         // means the request reveals that widget wherever it sits, even when the
         // handler runs on a different node (a group's roving-key handler
-        // revealing the child tile it just selected).
+        // revealing the child tile it just selected). A target that exists but
+        // is dormant (a page the same handler has just selected) is held for
+        // the end of the next layout pass, when it has woken and has bounds:
+        // see `request_widget_reveal`.
         for (id, margin) in ctx.scroll_widget_into_view_requests {
-            if self.arena.get(id).is_some() {
-                let bounds = self.arena.bounds(id);
-                self.scroll_rect_into_view(
-                    id,
-                    bounds,
-                    margin,
-                    crate::event::ScrollAlign::Minimal,
-                    crate::event::ScrollMotion::Instant,
-                    &mut *ops,
-                );
-            }
+            self.request_widget_reveal(id, margin, &mut *ops);
         }
 
         // Keyboard-highlight tooltip: surface the highlighted (menu) item's

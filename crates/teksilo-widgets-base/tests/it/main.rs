@@ -9,6 +9,7 @@
 //! allocator, which is binary-wide, so they live in `tests/alloc_probes/`.
 
 mod child_opt_accepts_ids;
+mod deferred_widget_reveal;
 mod locale_parity;
 mod menu_safe_triangle;
 mod menu_submenu_focus;

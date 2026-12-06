@@ -13,6 +13,24 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+### Fixed
+
+#### Core
+
+- **`ctx.ensure_widget_visible` reveals a widget on a page the same handler
+  shows.** A handler that selected a `Switcher` page (or showed a
+  `visible_when` branch) and asked to reveal a widget on it was answered at
+  once, from the bounds the parked page had, so the page came up without
+  scrolling. A request whose target is on a hidden page now waits, with its
+  margin, for the end of the next layout pass, as a focus request does, and
+  that pass runs right after the handler: the widget is revealed then if the pass woke
+  it, against the bounds the pass gave it, and the request is dropped
+  otherwise. A later request for the same widget replaces a waiting one. An
+  active target is revealed at once, as before, and so is a child a
+  `culls_children` parent parked (a `SceneView` card off screen), whose
+  position its parent keeps current; either one waits behind a held request,
+  so that reveals land in the order they were asked.
+
 ## [0.32.1] - 2026-12-05
 
 ### Added

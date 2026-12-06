@@ -1012,3 +1012,69 @@ fn a_mode_that_reaches_further_than_the_margin_publishes_the_whole_band() {
         "`ViewportPlusN {{ n: 1 }}` reaches 400 px past the edge and says so"
     );
 }
+
+// ───────────────────────────────────── reveal by id of a parked card
+
+/// A card whose tap asks the framework to reveal another widget by id, the
+/// way a "jump to" list or a search result does.
+#[derive(Debug)]
+struct Jumper {
+    target: std::rc::Rc<std::cell::Cell<Option<WidgetId>>>,
+}
+
+impl Widget for Jumper {
+    fn build(&mut self, ctx: &mut teksilo_core::build_context::BuildContext) -> Vec<WidgetId> {
+        let target = self.target.clone();
+        ctx.apply_self_handlers(teksilo_core::widget_builder::HandlerSet::new().on_tap(
+            move |_e, ctx| {
+                if let Some(id) = target.get() {
+                    ctx.ensure_widget_visible(id);
+                }
+            },
+        ));
+        vec![]
+    }
+    fn layout_response(&self, _p: SizeProposal, _c: &LayoutContext) -> LayoutResponse {
+        Size::new(50.0, 50.0).into()
+    }
+}
+
+#[test]
+fn ensure_widget_visible_on_a_parked_card_pans_the_camera_to_it() {
+    // A card outside the retention region is dormant, but not stale: the view
+    // writes its scene position on every pass precisely so a reveal can read
+    // it. So `ensure_widget_visible` must pan to it at once, as it always did.
+    // Holding the request for the next pass, as is right for a hidden
+    // `Switcher` page, would wait for a pass that parks the card again, since
+    // nothing has panned, and the request would be dropped.
+    let target = std::rc::Rc::new(std::cell::Cell::new(None));
+    let mut scene = Scene::new();
+    let jumper = scene.add_widget(
+        Jumper {
+            target: target.clone(),
+        },
+        Rect::new(10.0, 10.0, 50.0, 50.0),
+    );
+    let far = scene.add_widget(Card, Rect::new(5_000.0, 10.0, 50.0, 50.0));
+
+    let mut tree = WidgetTree::new();
+    let view_id = tree.add(SceneView::new(scene));
+    tree.layout(VIEWPORT);
+
+    let far_widget = view_handle(&tree, view_id).widget_id_for(far).unwrap();
+    let jumper_widget = view_handle(&tree, view_id).widget_id_for(jumper).unwrap();
+    assert!(!tree.is_active(far_widget), "precondition: parked");
+    target.set(Some(far_widget));
+
+    tree.click(jumper_widget);
+    tree.layout(VIEWPORT);
+
+    // A parked card's size is zero, so the reveal brings its origin (scene
+    // x 5000) to the viewport's trailing edge: a pan of 5000 - 400.
+    let pan = view_handle(&tree, view_id).pan();
+    assert_eq!(
+        pan.x, -4_600.0,
+        "the camera must pan to the card's position; pan is {pan:?}"
+    );
+    assert!(tree.is_active(far_widget), "and the pan wakes the card");
+}

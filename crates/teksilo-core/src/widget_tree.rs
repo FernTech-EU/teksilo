@@ -52,6 +52,8 @@ mod focus_region_impl;
 mod focus_region_tests;
 #[cfg(test)]
 mod focus_request_tests;
+#[cfg(test)]
+mod widget_reveal_request_tests;
 pub(crate) use focus_impl::FocusRequestMode;
 mod gesture_dispatch_impl;
 #[cfg(test)]
@@ -340,6 +342,28 @@ pub struct WidgetTree {
     /// and [`WidgetTree::clear_focus`] cancel it; a target still dormant, or
     /// gone, when the pass ends drops it.
     pending_focus_request: Option<focus_impl::PendingFocusRequest>,
+    /// `EventContext::ensure_widget_visible` requests whose target was in a
+    /// **hidden branch** when they were drained, with the margin each asked for:
+    /// the same case as [`pending_focus_request`](Self::pending_focus_request),
+    /// a control on a `Switcher` page the handler has just selected. A dormant
+    /// node's bounds are whatever its last pass left (or nothing, for a page
+    /// never laid out), so revealing them then would scroll to the wrong place.
+    /// The tail of `layout_with_ops` reveals each target that the pass woke,
+    /// against fresh bounds, and drops the rest (see
+    /// `settle_pending_widget_reveals`). A card that a `culls_children`
+    /// parent parked is not in a hidden branch: its parent keeps its position
+    /// current, so it is revealed at once (`has_revealable_bounds`).
+    ///
+    /// A request whose target can be revealed at once also waits here, behind
+    /// a held one, so that the reveals land in the order they were asked.
+    ///
+    /// One entry per target: a later request for the same id replaces the
+    /// earlier one. Every entry is decided by the next pass, so none outlives
+    /// it, and a held entry makes
+    /// [`needs_structural_layout`](Self::needs_structural_layout) ask for that
+    /// pass at once, so that it is the pass right after the handler and not
+    /// a later, unrelated one.
+    pending_widget_reveals: Vec<(WidgetId, f32)>,
     /// The interaction anchors as of the last layout walk — the focused node,
     /// each live pointer's captor, and an in-flight drag's source.
     ///
@@ -1201,6 +1225,7 @@ impl WidgetTree {
             tooltip_dwell_held: false,
             pending_focus_restore: Vec::new(),
             pending_focus_request: None,
+            pending_widget_reveals: Vec::new(),
             last_interaction_anchors: Vec::new(),
             last_proposal: SizeProposal::exact(800.0, 600.0),
             layout_passes: 0,
@@ -2305,6 +2330,11 @@ impl WidgetTree {
     /// - a focus request waits for a dormant target to wake (see
     ///   [`focus`](Self::focus)): until a pass runs, keys go to the widget
     ///   focused before it;
+    /// - an `ensure_widget_visible` request waits for a hidden target to wake:
+    ///   only a pass decides it, and a pass that came later, for an unrelated
+    ///   reason, would find the target shown by then and scroll to it long
+    ///   after the user asked; until a pass runs, a wheel or a click lands on
+    ///   the content the scroll container shows before the reveal;
     /// - an active widget was marked for a rebuild since the last pass: until
     ///   then its old children take the events;
     /// - a rebuild the last pass held back for a pointer capture
@@ -2331,6 +2361,7 @@ impl WidgetTree {
     #[doc(hidden)]
     pub fn needs_structural_layout(&self) -> bool {
         self.pending_focus_request.is_some()
+            || !self.pending_widget_reveals.is_empty()
             || self.activation_pending
             || self.arena.rebuild_marks() != self.rebuild_marks_laid_out
             || (self.rebuild_deferred && !self.captures_defer_rebuilds())

@@ -333,6 +333,36 @@ ctx.ensure_widget_visible(id);               // a mounted child, by id
 ctx.ensure_visible_aligned(caret, 0.5, ScrollMotion::Instant);  // pin at mid-viewport
 ```
 
+**A widget on a hidden page is revealed once the page shows.**
+`ensure_widget_visible(id)` reads the target's bounds from the last layout
+pass, and a target on a parked `Switcher` page or in a `visible_when(false)`
+branch is **dormant**: its bounds are stale, or were never laid out. So a
+handler that selects a page and asks to reveal a control on it is not answered
+at once. The request is kept, with its margin, and settled at the end of the
+next layout pass, the same pass that settles a
+[focus request into a hidden page](events-and-gestures.md). A held request
+makes the window lay out right after the handler, before the next event, even
+when nothing else changed, so that pass is the one that decides it: if the
+target is active by then, it is revealed (`Minimal`, `Instant`) against the
+bounds that pass gave it; if it is still hidden, or gone, the request is
+dropped and does not come back when the target wakes later. Several targets can
+wait at once; a later request for the same id replaces the earlier one. The
+reveal comes after every focus move of that pass, so when the same handler also
+focused the target, focus's own reveal moves the view first and this one moves
+it only as far as the rest of the widget needs, which is usually not at all.
+
+An active target is revealed as soon as the handler returns, as before. So is
+a child that a `culls_children` parent parked, such as a `SceneView` card
+outside the retention region: it is dormant, but its parent writes its
+position on every pass, and the reveal is what pans the camera that wakes it.
+Either one waits behind a request that is already held, so that requests land
+in the order they were made: otherwise a reveal of something already on screen,
+asked after one on the page being shown, would be undone when the held one
+settled. An id that is not in the tree (destroyed, or on a lazy page never
+built) is a no-op. The rect forms have no such deferral: a rect is the
+caller's, and the framework cannot know it belongs to a page that is about to
+wake.
+
 `ensure_visible` is `ScrollAlign::Minimal`: it does nothing when the rect is
 already fully visible. `ensure_visible_aligned` is `ScrollAlign::Fraction(f)`,
 `0.0` flush top, `0.5` centred, `1.0` flush bottom, and scrolls **whether or not

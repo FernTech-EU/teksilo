@@ -570,6 +570,139 @@ impl WidgetTree {
         }
     }
 
+    /// Reveal `id` inside every enclosing scroll container, the drain of
+    /// [`EventContext::ensure_widget_visible`](crate::widget::EventContext::ensure_widget_visible),
+    /// or, when `id` sits in a hidden branch, hold the request for the end of
+    /// the next layout pass, as [`request_focus_with_ops`](Self::request_focus_with_ops)
+    /// does for focus.
+    ///
+    /// A target whose bounds can be trusted (see
+    /// [`has_revealable_bounds`](Self::has_revealable_bounds)) is revealed now,
+    /// against the bounds of the last pass, exactly as before deferral existed,
+    /// unless a held request is already waiting: then this one waits behind
+    /// it, so that the reveals land in the order they were asked. Revealing it
+    /// now and the held one after the pass would let the earlier request undo
+    /// the later one when both move the same scroll container. An id that is
+    /// not in the arena is a no-op. A later request for the same id replaces a
+    /// held one, whichever branch it takes, so a target is never revealed twice
+    /// for one intent.
+    pub(super) fn request_widget_reveal(
+        &mut self,
+        id: WidgetId,
+        margin: f32,
+        ops: &mut dyn crate::window::WindowOps,
+    ) {
+        self.pending_widget_reveals.retain(|&(held, _)| held != id);
+        if self.arena.get(id).is_none() {
+            return;
+        }
+        if !self.pending_widget_reveals.is_empty() || !self.has_revealable_bounds(id) {
+            self.pending_widget_reveals.push((id, margin));
+            return;
+        }
+        self.reveal_widget(id, margin, ops);
+    }
+
+    /// Whether `id`'s arena bounds say where it is, so that a reveal can be
+    /// answered from them now.
+    ///
+    /// An active node's bounds are the last pass's. So are those of a node
+    /// that is dormant only because a `culls_children` parent parked it (or
+    /// parked an ancestor of it), such as a `SceneView` card outside the
+    /// retention region: the layout walk writes a parked child's position on
+    /// every pass precisely so that a reveal can read it, and revealing it is
+    /// what moves the camera that wakes it. Waiting for the next pass would be
+    /// wrong for such a node, because nothing would have moved by then, the
+    /// pass would park it again and the request would be dropped.
+    ///
+    /// Any other dormancy is a hidden branch: a `visible_when(false)` gate, a
+    /// `Switcher` page or an overlay's content parked with `set_dormant`.
+    /// Nobody lays such a branch out, so its bounds are stale or were never
+    /// set, and the answer is `false`. So it is for an id not in the arena.
+    fn has_revealable_bounds(&self, id: WidgetId) -> bool {
+        if self.arena.is_active(id) {
+            return true;
+        }
+        // Walk up the dormant chain. Every node on it must be asleep only
+        // because of the node above it, until the top of the chain, whose
+        // parent is active and so is the one that parked it.
+        let mut node = id;
+        loop {
+            let Some(entry) = self.arena.get(node) else {
+                return false;
+            };
+            if entry
+                .visible_state
+                .as_ref()
+                .is_some_and(|visible| !visible.get())
+            {
+                return false;
+            }
+            let parent = entry.parent;
+            let parent_culls = parent
+                .and_then(|p| self.arena.get(p))
+                .is_some_and(|p| p.widget.culls_children());
+            // Parked on its own account by anything but a culling parent.
+            if entry.self_dormant && !parent_culls {
+                return false;
+            }
+            match parent {
+                Some(p) if !self.arena.is_active(p) => node = p,
+                _ => return parent_culls,
+            }
+        }
+    }
+
+    /// Walk `id`'s clipping ancestors with its current arena bounds.
+    fn reveal_widget(&mut self, id: WidgetId, margin: f32, ops: &mut dyn crate::window::WindowOps) {
+        let bounds = self.arena.bounds(id);
+        self.scroll_rect_into_view(
+            id,
+            bounds,
+            margin,
+            crate::event::ScrollAlign::Minimal,
+            crate::event::ScrollMotion::Instant,
+            ops,
+        );
+    }
+
+    /// Whether an `ensure_widget_visible` request is held for the next layout
+    /// pass.
+    #[cfg(test)]
+    pub(crate) fn has_pending_widget_reveal(&self) -> bool {
+        !self.pending_widget_reveals.is_empty()
+    }
+
+    /// Honour the reveals that were held, now that the layout pass has settled
+    /// activation: reveal each target whose bounds the pass made reliable
+    /// (it woke it, or it was waiting only behind another request), against
+    /// the bounds it was just given, in the order they were asked, and drop
+    /// every target still in a hidden branch.
+    ///
+    /// Runs in the same two places as
+    /// [`settle_pending_focus_request`](Self::settle_pending_focus_request)
+    /// (the tail of `layout_with_ops` and its idle early return), after it and
+    /// after every other focus move of the pass. Focus first, because that is
+    /// the order the drain in `collect_from_ctx` uses for a handler that both
+    /// focuses and reveals, and because a focus move that is not a pointer's
+    /// scrolls by itself (`focus_with_origin_ops` reveals the newly focused
+    /// node, or the rect it nominates, `Minimal` and `Instant` like this). The
+    /// two cannot fight: a scroll container judges a reveal against its live
+    /// offset, which already includes the move focus made, so a reveal of what
+    /// focus brought into view moves nothing, and a reveal of something else
+    /// moves only as far as that target needs. Last, so that no focus restore
+    /// later in the pass scrolls the explicitly requested target away again.
+    pub(super) fn settle_pending_widget_reveals(&mut self, ops: &mut dyn crate::window::WindowOps) {
+        if self.pending_widget_reveals.is_empty() {
+            return;
+        }
+        for (id, margin) in std::mem::take(&mut self.pending_widget_reveals) {
+            if self.has_revealable_bounds(id) {
+                self.reveal_widget(id, margin, &mut *ops);
+            }
+        }
+    }
+
     /// Record that `owner`, which has focus, is about to lend it to the context
     /// menu `menu` opened for it or for a part of it. Called by the context
     /// menu path just before it focuses the menu. A loan still running for a

@@ -850,6 +850,9 @@ impl WidgetTree {
             // and one of them may have disabled the focused control.
             self.move_focus_off_disabled(&mut *ops);
             self.settle_focus_lend(&mut *ops);
+            // So is a reveal waiting on a dormant node, after every focus move
+            // for the reason given at the tail below.
+            self.settle_pending_widget_reveals(&mut *ops);
             return;
         }
 
@@ -1232,6 +1235,15 @@ impl WidgetTree {
         // A context menu that closed by a path that gave focus to nobody ends
         // the loan its widget made to it.
         self.settle_focus_lend(&mut *ops);
+        // A reveal held for a dormant target (`ensure_widget_visible`) settles
+        // with the same fresh bounds as the focus request above, and after
+        // every focus move of the pass (the request, a rebuild's restore, the
+        // move off a disabled control): each of those scrolls the node it
+        // focuses into view on its own, and each scroll container judges a
+        // reveal against the offset such a move left, so the reveal, coming
+        // last, adds only what focus did not already show and is never undone
+        // by a restore. See `settle_pending_widget_reveals`.
+        self.settle_pending_widget_reveals(&mut *ops);
 
         // A widget that changed size may have re-wrapped its text, and a
         // wrapped label carries one accessibility text run per visual line

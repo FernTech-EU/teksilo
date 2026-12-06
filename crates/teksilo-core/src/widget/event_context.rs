@@ -254,7 +254,10 @@ pub struct EventContext<'ops> {
     /// Drained in `collect_from_ctx`, which resolves each id to its current
     /// absolute arena bounds and walks *that widget's* ancestors (the target
     /// widget itself excluded) dispatching
-    /// [`WidgetEvent::ScrollIntoView`](crate::event::WidgetEvent::ScrollIntoView).
+    /// [`WidgetEvent::ScrollIntoView`](crate::event::WidgetEvent::ScrollIntoView);
+    /// a target in a hidden branch is held on the tree and revealed at the
+    /// end of the next layout pass if that pass wakes it
+    /// (`request_widget_reveal`).
     /// The convenience form of the rect API for a target that is a real
     /// mounted, non-virtualized child (a radio tile, a tab header) whose bounds
     /// the framework already knows — the caller need not compute the rect.
@@ -2539,13 +2542,36 @@ impl<'ops> EventContext<'ops> {
     /// tab header — so you don't have to compute a rect. For a target that has
     /// no distinct node (a text caret) or that may not be realized (a
     /// virtualized list/table row), use [`ensure_visible`](Self::ensure_visible)
-    /// with an analytic rect instead. No-op if `id` is not currently mounted.
+    /// with an analytic rect instead.
+    ///
+    /// **A target on a hidden page is revealed when the page wakes, not
+    /// now.** If `id` sits in a parked `Switcher` page or a
+    /// `visible_when(false)` branch, its bounds are stale, so the request is
+    /// held until the end of the next layout pass, as
+    /// [`request_focus`](Self::request_focus) is, and that pass runs right
+    /// after the handler even if nothing else needs it: if the pass has made
+    /// `id` active, it is revealed then, against the bounds the pass gave it;
+    /// if `id` is still hidden, or gone, the request is dropped and never
+    /// comes back. This is what lets one handler select a page and reveal a
+    /// control on it. Several targets can wait at once; a later request for
+    /// the same `id` replaces the earlier one.
+    ///
+    /// An active target is revealed as soon as the handler returns, against
+    /// the bounds of the last layout pass, and so is a child that a
+    /// [`culls_children`](crate::widget::Widget::culls_children) parent parked
+    /// (a `SceneView` card far off screen): its parent keeps its position
+    /// current, and the reveal is what moves the camera that wakes it. Either
+    /// one waits instead when an earlier request is still held, so that the
+    /// reveals land in the order they were asked. No-op if `id` is not in the
+    /// tree (destroyed, or on a lazy `Switcher` page that was never selected
+    /// and so never built).
     pub fn ensure_widget_visible(&mut self, id: crate::widget_id::WidgetId) {
         self.scroll_widget_into_view_requests.push((id, 0.0));
     }
 
     /// Like [`ensure_widget_visible`](Self::ensure_widget_visible), but keeps
-    /// `margin` logical pixels of breathing room around the widget.
+    /// `margin` logical pixels of breathing room around the widget. A held
+    /// request keeps its margin.
     pub fn ensure_widget_visible_with_margin(
         &mut self,
         id: crate::widget_id::WidgetId,
