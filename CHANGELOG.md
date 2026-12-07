@@ -31,6 +31,18 @@ by crate for clarity, not because crates version independently.
   position its parent keeps current; either one waits behind a held request,
   so that reveals land in the order they were asked.
 
+#### Widgets
+
+- **`EditorHandle::to_plain_text` returns the text its offsets index, after a
+  table too.** Its documentation promised the addressable text, but it
+  returned the document's export, which leaves out a table's `U+FFFC` anchor.
+  A caller pairing the string with a caret, a selection or a search hit read
+  two characters early for each table before the position. It now returns
+  `TextDocument::to_addressable_text`. A document with no table reads as
+  before; one with a table gains the anchor and its line break, so a caller
+  that showed or exported this string should take the document's own
+  `to_plain_text` instead.
+
 ## [0.32.1] - 2026-12-05
 
 ### Added

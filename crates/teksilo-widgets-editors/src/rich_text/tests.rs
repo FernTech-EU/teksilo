@@ -8834,6 +8834,35 @@ fn text_dropped_into_its_own_editor_moves() {
     );
 }
 
+/// The handle's text is the one offsets index: a word after a table sits where
+/// `select_range` and a search hit say it does. The document's export leaves the
+/// table's anchor out and is two characters short from there on.
+#[test]
+fn the_handles_plain_text_addresses_the_document_after_a_table() {
+    let doc = TextDocument::new();
+    doc.set_djot("Before\n\n| a | b |\n|---|---|\n| c | d |\n\nAfter the storm")
+        .unwrap()
+        .wait()
+        .unwrap();
+    let hit = doc
+        .find_all("storm", &Default::default())
+        .unwrap()
+        .first()
+        .expect("the word is in the document")
+        .position;
+    let export = doc.to_plain_text().unwrap();
+    let editor = RichTextEditor::editor(doc);
+    let handle = editor.handle();
+
+    let at = |text: &str| text.chars().skip(hit).take(5).collect::<String>();
+    assert_eq!(at(&handle.to_plain_text()), "storm");
+    assert_ne!(
+        at(&export),
+        "storm",
+        "the fixture must hold a table, or this test proves nothing"
+    );
+}
+
 /// Dropped into a *different* editor it is a copy — carrying a phrase into a
 /// second document must not empty it out of the first.
 #[test]

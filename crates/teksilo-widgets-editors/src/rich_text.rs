@@ -2878,24 +2878,30 @@ impl EditorHandle {
         self.state.borrow().document.to_djot().unwrap_or_default()
     }
 
-    /// This editor's content as the *addressable* plain text — the view whose
+    /// This editor's content as the *addressable* plain text: the view whose
     /// character offsets are the document's own.
     ///
     /// The counterpart to [`to_djot`](Self::to_djot) for a caller that has an
-    /// offset (a caret, a selection, a click) and needs to know what is there.
-    /// An inline image appears as its `U+FFFC`, so offsets into this string are
-    /// offsets into the document, character for character — which the `.txt`
-    /// export's view deliberately is not. A line break inside a paragraph is
+    /// offset (a caret, a selection, a search hit) and needs to know what is
+    /// there. An inline image and a table each appear as their `U+FFFC`
+    /// anchor, so an offset into this string is an offset into the document,
+    /// character for character: what [`select_range`](Self::select_range)
+    /// takes and [`cursor_position`](Self::cursor_position) returns. A line
+    /// break inside a paragraph is
     /// [`LINE_SEPARATOR`](teksilo_text::text_document::LINE_SEPARATOR)
     /// (U+2028) here, for the same reason; text meant for another program
     /// wants it as a `\n`.
+    ///
+    /// This is `TextDocument::to_addressable_text`, not the document's
+    /// `to_plain_text`: that one is the export, which leaves out a table's
+    /// anchor and so runs two characters short after each table.
     ///
     /// Empty string on error, for the same reason `to_djot` returns one.
     pub fn to_plain_text(&self) -> String {
         self.state
             .borrow()
             .document
-            .to_plain_text()
+            .to_addressable_text()
             .unwrap_or_default()
     }
 
