@@ -309,6 +309,7 @@ impl<T: Clone + std::fmt::Display + 'static> Widget for LineChart<T> {
             let mut handlers = HandlerSet::new();
 
             if self.show_hover_tooltip {
+                handlers = handlers.on_hover(hit::retire_on_leave(&self.hover, &self.readout));
                 let marks = self.marks.clone();
                 let bounds = self.bounds.clone();
                 let geometry_cache = self.geometry_cache.clone();
@@ -1612,5 +1613,21 @@ mod tests {
             baseline_shapes,
             after.shapes.len()
         );
+    }
+
+    #[test]
+    fn a_mouse_leaving_the_chart_retires_the_readout() {
+        let f = fixture(LineChart::new(one_series()));
+        let (target, key) = point_at(&f.marks, 1);
+        let mut tree = f.tree;
+        tree.pointer_move(target);
+        assert_eq!(f.hover.get(), Some(key));
+        // To beside the chart, then out of the window from over it.
+        tree.pointer_move(Point::new(-50.0, -50.0));
+        assert_eq!(f.hover.get(), None, "it left the chart");
+        tree.pointer_move(target);
+        assert_eq!(f.hover.get(), Some(key));
+        tree.pointer_left_window(&mut teksilo_core::window::NoopWindowOps);
+        assert_eq!(f.hover.get(), None, "it left the window");
     }
 }

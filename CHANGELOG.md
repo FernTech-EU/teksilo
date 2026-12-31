@@ -45,6 +45,12 @@ by crate for clarity, not because crates version independently.
 - A card of a `SceneView` stays while a menu or a popover opened on it has the
   focus, even when the view is panned away from it.
 
+#### Charts
+
+- The tooltip and the highlighted mark of a `BarChart`, `LineChart` or
+  `PieChart` go away when the mouse leaves the chart. They stayed until it came
+  back.
+
 #### Automation
 
 - A screenshot of one node, and the inspector's outlines, follow the widget to

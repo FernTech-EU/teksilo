@@ -348,6 +348,7 @@ impl<T: Clone + std::fmt::Display + 'static> Widget for BarChart<T> {
             let mut handlers = HandlerSet::new();
 
             if self.show_hover_tooltip {
+                handlers = handlers.on_hover(hit::retire_on_leave(&self.hover, &self.readout));
                 let marks = self.marks.clone();
                 let bounds = self.bounds.clone();
                 let geometry_cache = self.geometry_cache.clone();
@@ -1334,6 +1335,46 @@ mod tests {
             None,
             "the finger has gone, so the card returns to the mark"
         );
+    }
+
+    #[test]
+    fn a_mouse_leaving_takes_neither_a_pin_nor_the_keyboards_mark() {
+        use teksilo_core::event::{Key, Modifiers};
+        let f = fixture(BarChart::new(sample_model()));
+        let (under_mouse, _) = bar_center(&f.marks, 0);
+        let (tapped, pinned) = bar_center(&f.marks, 1);
+        let outside = Point::new(-50.0, -50.0);
+        let mut tree = f.tree;
+        tree.pointer_move(under_mouse);
+        let c = tree.new_contact();
+        tree.touch_down(c, tapped);
+        tree.touch_up(c, tapped);
+        tree.pointer_move(outside);
+        assert_eq!(f.hover.get(), Some(pinned), "the finger's");
+
+        tree.focus(f.chart);
+        tree.pointer_move(under_mouse);
+        tree.press_key(Key::End, Modifiers::NONE);
+        let last = f.hover.get();
+        assert!(last.is_some() && last == f.focus.get());
+        tree.pointer_move(outside);
+        assert_eq!(f.hover.get(), last, "the keyboard's");
+    }
+
+    #[test]
+    fn a_mouse_leaving_the_chart_retires_the_readout() {
+        let f = fixture(BarChart::new(sample_model()));
+        let (target, key) = bar_center(&f.marks, 1);
+        let mut tree = f.tree;
+        tree.pointer_move(target);
+        assert_eq!(f.hover.get(), Some(key));
+        // To beside the chart, then out of the window from over it.
+        tree.pointer_move(Point::new(-50.0, -50.0));
+        assert_eq!(f.hover.get(), None, "it left the chart");
+        tree.pointer_move(target);
+        assert_eq!(f.hover.get(), Some(key));
+        tree.pointer_left_window(&mut teksilo_core::window::NoopWindowOps);
+        assert_eq!(f.hover.get(), None, "it left the window");
     }
 
     #[test]

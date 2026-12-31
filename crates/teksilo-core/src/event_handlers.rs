@@ -85,10 +85,9 @@ pub(crate) struct EventHandlers {
     /// reaching the target. This is what lets a `Splitter` divider or a tab
     /// bar claim a drag/wheel before a descendant `ScrollArea` does.
     ///
-    /// `PointerEnter` / `PointerLeave` are deliberately **excluded** from the
-    /// preview pass — they are per-node hover transitions, so they only reach
-    /// the hovered node itself (via its bubble pass) and can never be swallowed
-    /// by an ancestor's `on_pointer_event`.
+    /// `PointerEnter` / `PointerLeave` never reach this handler, on the hovered
+    /// node or on an ancestor: they are hover transitions, delivered to
+    /// [`on_hover`](Self::on_hover), which no `on_pointer_event` can swallow.
     pub on_pointer_event: Option<Box<dyn FnMut(&WidgetEvent, &mut EventContext) -> EventResponse>>,
     pub on_scroll: Option<Box<dyn FnMut(&WidgetEvent, &mut EventContext) -> EventResponse>>,
     pub on_access_action:

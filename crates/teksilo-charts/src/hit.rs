@@ -27,9 +27,9 @@
 //! The pointer rules are **kind-aware**, and the reason is that a finger
 //! has no way to leave. A precise pointer sets the readout as it moves
 //! and clears it by moving off or leaving the widget, which is what
-//! `PointerLeave` is for; a contact never receives a `PointerLeave`
-//! anywhere in the framework, so a readout a finger raised would stay up
-//! for the rest of the program. So a coarse pointer gets two modes and
+//! [`retire_on_leave`] is for; a contact never hovers anywhere in the
+//! framework, so a readout a finger raised would stay up for the rest of
+//! the program. So a coarse pointer gets two modes and
 //! both of them end:
 //!
 //! * **Scrub** — press, then travel. The readout follows the contact for
@@ -432,6 +432,9 @@ pub(crate) struct ReadoutState {
     /// Whether the live press has moved since it went down — a scrub,
     /// not a tap. Decides which of the two coarse modes the lift ends.
     pub scrubbed: Rc<Cell<bool>>,
+    /// A hovering pointer wrote the readout last, so its leaving retires it.
+    /// A finger's pin and the keyboard's mark outlive a mouse that goes away.
+    hovered: Rc<Cell<bool>>,
 }
 
 impl ReadoutState {
@@ -439,6 +442,7 @@ impl ReadoutState {
         Self {
             contact: Signal::new(None),
             scrubbed: Rc::new(Cell::new(false)),
+            hovered: Rc::new(Cell::new(false)),
         }
     }
 }
@@ -453,11 +457,26 @@ fn set_readout(
     state: &ReadoutState,
     contact: Option<Point>,
 ) {
+    state.hovered.set(false);
     if readout.get() != key {
         readout.set(key);
     }
     if state.contact.get() != contact {
         state.contact.set(contact);
+    }
+}
+
+/// The `on_hover` handler that retires the readout a pointer raised by
+/// hovering when it leaves the chart. Leaving is a hover transition, which no `on_pointer_event` hears.
+pub(crate) fn retire_on_leave(
+    readout: &Signal<Option<MarkKey>>,
+    state: &ReadoutState,
+) -> impl FnMut(bool, &mut EventContext) + 'static {
+    let (readout, state) = (readout.clone(), state.clone());
+    move |over, _| {
+        if !over && state.hovered.get() {
+            set_readout(&readout, None, &state, None);
+        }
     }
 }
 
@@ -492,6 +511,7 @@ pub(crate) fn drive_readout(
             }
             let contact = if coarse { Some(*position) } else { None };
             set_readout(readout, resolve(*position), state, contact);
+            state.hovered.set(!coarse);
         }
         // A press starts a fresh coarse gesture: the readout appears
         // under the contact straight away, so a hold shows it without
@@ -515,7 +535,6 @@ pub(crate) fn drive_readout(
         }
         // A revoked interaction is not an inspection.
         WidgetEvent::PointerCancel { .. } => set_readout(readout, None, state, None),
-        WidgetEvent::PointerLeave { .. } => set_readout(readout, None, state, None),
         _ => {}
     }
     EventResponse::Ignored

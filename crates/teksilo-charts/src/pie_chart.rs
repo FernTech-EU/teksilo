@@ -352,6 +352,7 @@ impl<T: Clone + std::fmt::Display + 'static> Widget for PieChart<T> {
             let mut handlers = HandlerSet::new();
 
             if self.show_hover_tooltip {
+                handlers = handlers.on_hover(hit::retire_on_leave(&self.hover, &self.readout));
                 let marks = self.marks.clone();
                 let bounds = self.bounds.clone();
                 let geometry_cache = self.geometry_cache.clone();
@@ -1923,5 +1924,22 @@ mod tests {
             baseline_paths,
             after.paths.len()
         );
+    }
+
+    #[test]
+    fn a_mouse_leaving_the_chart_retires_the_readout() {
+        let f = fixture(PieChart::new(three_slices_model()));
+        let (center, inner, outer, bisector, key) = slice_at(&f.marks, 1);
+        let target = polar(center, (inner + outer) * 0.5, bisector);
+        let mut tree = f.tree;
+        tree.pointer_move(target);
+        assert_eq!(f.hover.get(), Some(key));
+        // To beside the chart, then out of the window from over it.
+        tree.pointer_move(Point::new(-50.0, -50.0));
+        assert_eq!(f.hover.get(), None, "it left the chart");
+        tree.pointer_move(target);
+        assert_eq!(f.hover.get(), Some(key));
+        tree.pointer_left_window(&mut teksilo_core::window::NoopWindowOps);
+        assert_eq!(f.hover.get(), None, "it left the window");
     }
 }
