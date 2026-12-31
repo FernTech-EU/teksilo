@@ -47,6 +47,14 @@ by crate for clarity, not because crates version independently.
   desktop's own applications, and a selection still reaches the primary
   selection. The setting is followed while the application runs.
 
+### Changed
+
+#### Workspace
+
+- Teksilo depends on text-document 1.16.3 and text-typeset 3.5.1. A
+  justified paragraph now exports to DOCX as justified (`w:jc="both"`), and
+  both take dependency updates that clear security advisories.
+
 ### Fixed
 
 #### Core
