@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+[package]
+name = "gpu-view-versatile-probe"
+version = "0.0.0"
+edition = "2024"
+[workspace]
+[dependencies]
+teksilo-core = { path = "../../../../crates/teksilo-core" }
+teksilo-canvas = { path = "../../../../crates/teksilo-canvas" }
+teksilo-gpu = { path = "../../../../crates/teksilo-gpu" }
+teksilo-render = { path = "../../../../crates/teksilo-render" }
+teksilo-widgets = { path = "../../../../crates/teksilo-widgets" }
+teksilo-scene = { path = "../../../../crates/teksilo-scene" }
+teksilo-text = { path = "../../../../crates/teksilo-text" }
+teksilo-i18n = { path = "../../../../crates/teksilo-i18n" }
+teksilo-tokens = { path = "../../../../crates/teksilo-tokens" }
+accesskit = "0.25"
+pollster = "0.4"
+bytemuck = { version = "1", features = ["derive"] }
+teksilo = { path = "../../../../crates/teksilo", features = ["gpu-view"] }

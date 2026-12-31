@@ -3,8 +3,10 @@
 
 # A widget that gives the app wgpu: `GpuView`
 
-- **Status: design, with a proof of concept under way.** Written 2026-12-31 at v0.33.0, before any
-  implementation; section 13 says what the proof of concept confirmed and changed. Nothing is committed.
+- **Status: design, implemented on `dev` and not released yet.** Written 2026-12-31 at v0.33.0, before
+  any implementation; section 13 says what the proof of concept confirmed and changed. What is still
+  missing, and in which order it comes, is in [gpu-view-versatile.md](gpu-view-versatile.md), which
+  replaces section 11 for everything not done.
 - **Question.** `LiveImage` serves a producer that has pixels. Somebody who wants a 3D or CAD view
   has nothing. Can a similar widget give access to wgpu, stay idle-first, and take real widgets
   inside it (a context menu, a floating edit panel)?
@@ -380,8 +382,10 @@ render-walk time over 300 camera frames [M]:
 
 `GpuView` under a transparent `SceneView`, sharing pan and zoom: the drawing on the GPU, and
 Teksilo's items, selection, magnetism and cards above. `SceneView` paints no background unless given
-one, and accepts external camera signals [S], so this should work [I]. It is worth an example, because
-it answers a large part of the 2D demand without new code.
+one, and accepts external camera signals [S]. **It works** [M]: the two stay aligned to the pixel at every
+zoom tried, and 100 000 rectangles pan in 0.75 ms
+([versatile/plan2d](gpu-view-probes/versatile/src/bin/plan2d.rs)). It answers the 2D plan without new code.
+It does not answer the timeline, whose zoom is on one axis only.
 
 ## 7. The device
 
@@ -453,8 +457,10 @@ A GPU picture is silent for a screen reader. The proposal:
 4. **Keyboard camera commands** with an announced orientation ("front", "right"), as
    [model-viewer](https://modelviewer.dev/) does.
 
-Point 3 needs a change in `teksilo-core`: the list of synthetic node kinds is closed, so an outside
-crate cannot add one [S].
+Point 3 already works without a change in `teksilo-core` [M]: an application can emit such nodes from
+`access_customize` and hear their actions
+([versatile/objects](gpu-view-probes/versatile/src/bin/objects.rs)). It has to borrow a node kind made for
+scenes, so the plan gives it an interface of its own.
 
 ## 11. Suggested order, and decisions
 
