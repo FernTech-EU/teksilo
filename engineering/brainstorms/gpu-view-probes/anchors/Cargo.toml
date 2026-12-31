@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+[package]
+name = "gpu-view-probe"
+version = "0.0.0"
+edition = "2024"
+[workspace]
+[dependencies]
+teksilo-core = { path = "/home/cyril/kepler/worktrees/teksilo-brainstorm-wgpu-rendering-widget-fb6e9332/crates/teksilo-core" }
+teksilo-canvas = { path = "/home/cyril/kepler/worktrees/teksilo-brainstorm-wgpu-rendering-widget-fb6e9332/crates/teksilo-canvas" }
+teksilo-widgets = { path = "/home/cyril/kepler/worktrees/teksilo-brainstorm-wgpu-rendering-widget-fb6e9332/crates/teksilo-widgets" }
+teksilo-scene = { path = "/home/cyril/kepler/worktrees/teksilo-brainstorm-wgpu-rendering-widget-fb6e9332/crates/teksilo-scene" }
+teksilo-text = { path = "/home/cyril/kepler/worktrees/teksilo-brainstorm-wgpu-rendering-widget-fb6e9332/crates/teksilo-text" }
+teksilo-i18n = { path = "/home/cyril/kepler/worktrees/teksilo-brainstorm-wgpu-rendering-widget-fb6e9332/crates/teksilo-i18n" }
+teksilo-tokens = { path = "/home/cyril/kepler/worktrees/teksilo-brainstorm-wgpu-rendering-widget-fb6e9332/crates/teksilo-tokens" }

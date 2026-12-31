@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+[package]
+name = "gpu-view-spike"
+version = "0.0.0"
+edition = "2024"
+[workspace]
+[dependencies]
+wgpu = "30.0.0"
+pollster = "*"
+bytemuck = "1"
