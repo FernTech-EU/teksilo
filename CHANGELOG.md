@@ -69,6 +69,9 @@ by crate for clarity, not because crates version independently.
 - Under such a transform, the keyboard context menu, drops and clicks outside a
   menu also go by where the widget is drawn, and screen readers are given the
   right place for the rows of an open menu.
+- A tooltip no longer covers the list, popover or menu its own control has
+  open, and a click that gives a control focus no longer brings its rich
+  tooltip up.
 
 #### Widgets
 

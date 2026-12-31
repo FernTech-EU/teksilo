@@ -415,6 +415,8 @@ impl WidgetTree {
             }
         }
 
+        self.retire_tooltips_under_open_popups();
+
         // Re-evaluate session after dismiss bookkeeping: a still-visible
         // sibling tip, or the grace we just opened, both count. Uses the same
         // sticky-excluding predicate as the two `tooltip_session_active_*`
@@ -588,6 +590,37 @@ impl WidgetTree {
         }
         for content_id in to_promote {
             self.promote_tooltip_to_sticky(content_id);
+        }
+    }
+
+    /// Retire the tooltip of every control whose own popup is open: a combo
+    /// box's list, a popover, a menu. The tip would be drawn over what the user
+    /// opened the control for. A pending one is disarmed, so it does not open
+    /// as the popup closes either. A pinned tip stays, as on a press.
+    fn retire_tooltips_under_open_popups(&mut self) {
+        let covered: Vec<usize> = self
+            .tooltips
+            .iter()
+            .enumerate()
+            .filter(|(_, e)| !e.is_sticky && (e.overlay_id.is_some() || e.hover_start.is_some()))
+            .filter(|(_, e)| {
+                self.overlay_manager.stack.iter().any(|o| {
+                    (o.anchor == e.anchor_id || o.anchor == e.description_owner_id)
+                        && !o.inert
+                        && !o.is_dismissing()
+                        && !self.tooltips.iter().any(|t| t.content_id == o.content_id)
+                })
+            })
+            .map(|(index, _)| index)
+            .collect();
+        for index in covered {
+            let entry = &mut self.tooltips[index];
+            entry.hover_start = None;
+            entry.real_hover_start = None;
+            entry.hover_origin = None;
+            if let Some(overlay_id) = entry.overlay_id {
+                self.dismiss_overlay(overlay_id);
+            }
         }
     }
 
@@ -4023,9 +4056,9 @@ mod tests {
         ));
         assert_eq!(tree.active_overlays().len(), 1);
 
-        // Raise a tooltip on top of the menu.
-        tree.attach_tooltip(anchor, tip, std::time::Duration::from_millis(100));
-        tree.tooltip_pointer_enter(anchor);
+        // Raise a tooltip of the menu's own on top of it.
+        tree.attach_tooltip(menu, tip, std::time::Duration::from_millis(100));
+        tree.tooltip_pointer_enter(menu);
         tree.advance_time(std::time::Duration::from_millis(150));
         assert_eq!(
             tree.active_overlays().len(),

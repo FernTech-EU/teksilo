@@ -177,3 +177,65 @@ fn a_hold_pins_the_tip_it_showed() {
     assert!(tree.is_active(tip), "the hold showed the tip");
     assert!(tree.tooltip_is_sticky_within(first));
 }
+
+/// Open a popup of `anchor`.
+fn open_popup(tree: &mut WidgetTree, anchor: WidgetId) -> crate::overlay::OverlayId {
+    let content = tree.add(FillWidget::new());
+    let popup = tree.show_overlay(crate::overlay::OverlayRequest::new(
+        content,
+        anchor,
+        crate::overlay::OverlayPlacement::Below,
+        crate::overlay::DismissBehavior::EscapeOrClickOutside,
+    ));
+    lay_out(tree);
+    popup
+}
+
+/// The click that gives focus to a control answers its tooltip: neither the
+/// pointer still over it nor the focus it gave shows the tip.
+#[test]
+fn a_click_that_gives_focus_shows_no_tip() {
+    let (mut tree, first, _second, tip) = fields_with_a_rich_tip();
+    hover(&mut tree, first);
+    tree.click(first);
+    assert_eq!(tree.focused(), Some(first));
+    rest(&mut tree);
+    assert!(!tree.is_active(tip));
+}
+
+/// A tip never covers its own control's popup, armed before the popup opened,
+/// shown before it, or armed by a pointer that comes back meanwhile; and it
+/// does not open as the popup closes.
+#[test]
+fn a_tip_stays_away_while_its_control_has_a_popup_open() {
+    let (mut tree, first, second, tip) = fields_with_a_rich_tip_of(Duration::from_secs(60), None);
+    tree.focus(first);
+    let popup = open_popup(&mut tree, first);
+    rest(&mut tree);
+    assert!(!tree.is_active(tip), "armed by focus");
+    hover(&mut tree, second);
+    hover(&mut tree, first);
+    rest(&mut tree);
+    assert!(!tree.is_active(tip), "armed by hover");
+    tree.dismiss_overlay(popup);
+    rest(&mut tree);
+    assert!(!tree.is_active(tip), "the popup closed");
+
+    hover(&mut tree, second);
+    hover(&mut tree, first);
+    rest(&mut tree);
+    assert!(tree.is_active(tip), "a new hover shows it");
+    open_popup(&mut tree, first);
+    rest(&mut tree);
+    assert!(!tree.is_active(tip), "shown when the popup opened");
+}
+
+/// Another control's popup says nothing about this one's tip.
+#[test]
+fn a_popup_elsewhere_leaves_the_tip_alone() {
+    let (mut tree, first, second, tip) = fields_with_a_rich_tip();
+    open_popup(&mut tree, second);
+    hover(&mut tree, first);
+    rest(&mut tree);
+    assert!(tree.is_active(tip));
+}

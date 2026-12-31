@@ -476,11 +476,12 @@ for cases the framework cannot infer.
 
 ### Suppression and dismissal
 
-Beyond hover-leave, five things retire a tooltip:
+Beyond hover-leave, six things retire a tooltip:
 
 | Trigger | Pending dwell | Shown non-sticky | Sticky |
 |---|---|---|---|
 | `PointerDown` anywhere (`tooltip_pointer_press`) | cancelled | dismissed | kept |
+| The control's own popup is open (`retire_tooltips_under_open_popups`) | cancelled | dismissed | kept |
 | Drag session active (`tooltip_cancel_pending_dwell`) | cancelled |, | kept |
 | Window deactivated (`tooltip_window_deactivated`) | cancelled | dismissed | kept |
 | <kbd>Escape</kbd> (`try_dismiss_top_on_escape`) |, | dismissed | dismissed |
@@ -488,9 +489,12 @@ Beyond hover-leave, five things retire a tooltip:
 
 A press means the user already knows what the control does, so a tip must not
 pop *after* the click that answered it, nor sit over what was just clicked,
-Windows and GTK both behave this way. A drag owns the pointer, and
-`process_tooltips_real` runs from the layout pass the drag keeps driving, so
-dwells are cleared each pass rather than left to ripen into a stray overlay.
+Windows and GTK both behave this way. Focus the press gives does not start a
+dwell either. While a control has its list, popover or menu open, its tip stays
+away, whatever armed it: it would be drawn over what was opened. A drag owns
+the pointer, and `process_tooltips_real` runs from the layout pass the drag
+keeps driving, so dwells are cleared each pass rather than left to ripen into a
+stray overlay.
 
 <kbd>Escape</kbd> scans the overlay stack top-down for the first
 Escape-dismissible overlay instead of consulting only the top. That satisfies

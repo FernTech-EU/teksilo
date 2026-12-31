@@ -2069,3 +2069,28 @@ fn a_click_on_a_row_of_a_searchable_list_selects_it() {
         "the click closes the list"
     );
 }
+
+#[test]
+fn a_rich_tooltip_does_not_cover_the_list_a_click_opened() {
+    let mut tree = light_tree();
+    let selected = Signal::new(None::<String>);
+    let combo = ComboBox::new(fruits(), selected).composite_tooltip(TextWidget::new(lit!("Tip")));
+    let cb = tree.add(combo);
+    let size = SizeProposal::exact(300.0, 400.0);
+    tree.layout(size);
+    let second = std::time::Duration::from_secs(1);
+
+    tree.pointer_move(tree.bounds(cb).center());
+    tree.advance_time(second);
+    tree.layout(size);
+    assert_eq!(tree.active_overlays().len(), 1, "a rest shows the tooltip");
+
+    tree.click(cb);
+    for _ in 0..3 {
+        tree.advance_time(second);
+        tree.layout(size);
+    }
+    assert_eq!(tree.active_overlays().len(), 1, "the list, alone");
+    let row = tree.find_by_label("Banana").expect("the list is open");
+    assert!(tree.is_active(row));
+}

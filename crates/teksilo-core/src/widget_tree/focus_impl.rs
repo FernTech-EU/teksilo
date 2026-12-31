@@ -125,7 +125,11 @@ impl WidgetTree {
         // `tooltip_focus_enter` / `tooltip_focus_leave_outside` for
         // the full rationale.
         self.tooltip_focus_leave_outside(Some(id), &mut *ops);
-        self.tooltip_focus_enter(id);
+        // Not for a pointer's focus: the press answered what the tip would have
+        // said, and what it opened would be under the tip.
+        if !origin.is_pointer() {
+            self.tooltip_focus_enter(id);
+        }
         // A pointer press focuses a widget the user just clicked — it is already
         // visible, so auto-scrolling is wrong: it yanks a tall, own-scroll-
         // suppressed editor to its far end on the stale pre-click caret (the
