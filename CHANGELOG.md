@@ -42,6 +42,10 @@ by crate for clarity, not because crates version independently.
   beside their text. They were higher by as much as the view was scrolled.
 - Holding a finger on the text of a `TextInput` or the number of a `SpinBox`
   selects the word and shows its handles. It did nothing in either.
+- **A `PasswordField` with `RevealMode::Hold` always hides the password again**
+  when the press ends. It stayed readable when the mouse or the finger was
+  released outside the eye, when the system took the touch away, or when the
+  field was disabled meanwhile. A second finger on the eye no longer hides it.
 - A card of a `SceneView` stays while a menu or a popover opened on it has the
   focus, even when the view is panned away from it.
 

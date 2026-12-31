@@ -42,6 +42,7 @@
 #[cfg(test)]
 mod tests;
 
+use std::cell::Cell;
 use std::rc::Rc;
 use teksilo_i18n::lit;
 
@@ -537,6 +538,7 @@ impl Widget for PasswordField {
         }
 
         // Reveal affordance.
+        let effective_enabled = ctx.effective_enabled_signal(self_id);
         match self.reveal_mode {
             RevealMode::Toggle => {
                 let reveal = IconButton::visibility_toggle(revealed.clone())
@@ -547,7 +549,17 @@ impl Widget for PasswordField {
             }
             RevealMode::Hold => {
                 let icon = (BuiltInIcons::global().eye)();
-                let revealed_hold = revealed.clone();
+                let (revealed_hold, revealed_cancel) = (revealed.clone(), revealed.clone());
+                // The pointer that shows the password, the one whose end hides it.
+                let holder = Rc::new(Cell::new(None));
+                let holder_cancel = holder.clone();
+                // A disabled eye hears neither the release nor the cancel.
+                let revealed_disabled = revealed.clone();
+                ctx.effect(&effective_enabled, move |on| {
+                    if !*on {
+                        revealed_disabled.set(false);
+                    }
+                });
                 let reveal_hit = teksilo_core::styles::density::density_min_size(
                     teksilo_canvas::Size::new(24.0, 24.0),
                     teksilo_tokens::TargetAxes::BOTH,
@@ -556,17 +568,36 @@ impl Widget for PasswordField {
                 let hold = MinSize::new(reveal_hit.width, reveal_hit.height)
                     .child(Center::new().child(icon))
                     .on_pointer_event(move |event, ctx| match event {
-                        WidgetEvent::PointerDown { .. } => {
+                        WidgetEvent::PointerDown { pointer, .. } => {
+                            if holder.get().is_some() && revealed_hold.get() {
+                                return EventResponse::Handled;
+                            }
+                            holder.set(Some(pointer.id));
                             revealed_hold.set(true);
+                            // The release comes here wherever it lands, and a
+                            // press taken away reaches `on_pointer_cancel`:
+                            // the password never stays shown.
+                            ctx.capture_pointer();
                             ctx.request_frame();
                             EventResponse::Handled
                         }
-                        WidgetEvent::PointerUp { .. } | WidgetEvent::PointerLeave { .. } => {
+                        WidgetEvent::PointerUp { pointer, .. } => {
+                            if holder.get() != Some(pointer.id) {
+                                return EventResponse::Handled;
+                            }
+                            holder.set(None);
                             revealed_hold.set(false);
                             ctx.request_frame();
                             EventResponse::Handled
                         }
                         _ => EventResponse::Ignored,
+                    })
+                    .on_pointer_cancel(move |pointer, _, ctx| {
+                        if holder_cancel.get() == Some(pointer.id) {
+                            holder_cancel.set(None);
+                            revealed_cancel.set(false);
+                            ctx.request_frame();
+                        }
                     })
                     .cursor(CursorIcon::Pointer)
                     .access_role(Role::Button)
@@ -582,7 +613,6 @@ impl Widget for PasswordField {
         );
 
         // ── Frame chrome via the (reused) TextInputStyle ────────────
-        let effective_enabled = ctx.effective_enabled_signal(self_id);
         let is_disabled = effective_enabled.map(|on| !*on);
         let validation_level = inner_feedback.map(|fb| match fb {
             ValidationFeedback::Invalid { .. } => TextInputValidationLevel::Error,

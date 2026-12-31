@@ -5,8 +5,9 @@
 //! through the accessibility tree (the observable, plaintext-free
 //! contract), plus build/layout smoke coverage.
 
-use teksilo_canvas::SizeProposal;
+use teksilo_canvas::{Point, SizeProposal};
 use teksilo_core::accesskit::Role;
+use teksilo_core::event::PointerButton;
 use teksilo_core::signal::Signal;
 use teksilo_core::widget_tree::WidgetTree;
 use teksilo_i18n::lit;
@@ -180,6 +181,100 @@ fn hold_reveal_mode_builds() {
     t.layout(SizeProposal::exact(320.0, 60.0));
     tick(&mut t);
     assert!(t.bounds(id).width > 0.0);
+}
+
+/// A held field, the signal that shows its password, and the middle of its eye.
+fn held_field() -> (WidgetTree, Signal<bool>, Point) {
+    let revealed = Signal::new(false);
+    let mut t = tree();
+    t.add(
+        PasswordField::new(Signal::new("x".to_string()))
+            .reveal_mode(RevealMode::Hold)
+            .revealed(revealed.clone()),
+    );
+    t.layout(SizeProposal::exact(320.0, 60.0));
+    tick(&mut t);
+    let eye = eye_of(&mut t, &revealed);
+    (t, revealed, eye)
+}
+
+fn eye_of(t: &mut WidgetTree, revealed: &Signal<bool>) -> Point {
+    let eye = (200..320)
+        .map(|x| Point::new(x as f32, 18.0))
+        .filter(|at| {
+            t.pointer_down_button(*at, PointerButton::Primary);
+            let shown = revealed.get();
+            t.pointer_up_button(*at, PointerButton::Primary);
+            shown
+        })
+        .collect::<Vec<_>>();
+    assert!(!revealed.get(), "a release on the eye masks");
+    eye[eye.len() / 2]
+}
+
+#[test]
+fn a_hold_released_outside_the_eye_masks_the_password() {
+    let (mut t, revealed, eye) = held_field();
+    let outside = Point::new(20.0, 300.0);
+    t.pointer_down_button(eye, PointerButton::Primary);
+    assert!(revealed.get());
+    t.pointer_move(outside);
+    t.pointer_up_button(outside, PointerButton::Primary);
+    assert!(!revealed.get(), "a mouse let go beside it");
+
+    let finger = t.new_contact();
+    t.touch_down(finger, eye);
+    assert!(revealed.get());
+    t.touch_move(finger, outside);
+    t.touch_up(finger, outside);
+    assert!(!revealed.get(), "a finger lifted beside it");
+    t.assert_no_leaked_pointer_state();
+}
+
+#[test]
+fn a_hold_taken_away_masks_the_password() {
+    let (mut t, revealed, eye) = held_field();
+    let finger = t.new_contact();
+    t.touch_down(finger, eye);
+    assert!(revealed.get());
+    t.touch_cancel(finger, eye);
+    assert!(!revealed.get(), "the system took the touch");
+}
+
+#[test]
+fn a_field_disabled_under_a_hold_masks_the_password() {
+    let (revealed, enabled) = (Signal::new(false), Signal::new(true));
+    let mut t = tree();
+    t.add(
+        PasswordField::new(Signal::new("x".to_string()))
+            .reveal_mode(RevealMode::Hold)
+            .revealed(revealed.clone())
+            .enabled(enabled.clone()),
+    );
+    t.layout(SizeProposal::exact(320.0, 60.0));
+    tick(&mut t);
+    let eye = eye_of(&mut t, &revealed);
+    t.pointer_down_button(eye, PointerButton::Primary);
+    assert!(revealed.get());
+    enabled.set(false);
+    t.layout(SizeProposal::exact(320.0, 60.0));
+    t.pointer_up_button(eye, PointerButton::Primary);
+    assert!(!revealed.get());
+    enabled.set(true);
+    t.layout(SizeProposal::exact(320.0, 60.0));
+    assert!(!revealed.get(), "nor when it is enabled again");
+}
+
+#[test]
+fn a_second_finger_does_not_end_a_hold() {
+    let (mut t, revealed, eye) = held_field();
+    let (first, second) = (t.new_contact(), t.new_contact());
+    t.touch_down(first, eye);
+    t.touch_down(second, eye);
+    t.touch_up(second, eye);
+    assert!(revealed.get(), "the first one still holds");
+    t.touch_up(first, eye);
+    assert!(!revealed.get());
 }
 
 #[test]
