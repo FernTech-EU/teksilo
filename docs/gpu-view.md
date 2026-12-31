@@ -151,8 +151,8 @@ then `setup` and `render` run on the new device.
 - A view whose GPU is lost twice within a minute fails and waits for a request:
   a shader that never ends would lose each new device too. The windows wait a
   little longer before each new attempt.
-  `GpuViewHandle::status` gives the reason: show it in place of the picture, with
-  a button that requests a redraw.
+  `GpuViewHandle::status` gives the reason, and `cad-view` shows it in place of
+  the part, with a button that requests a redraw.
 - When no hardware GPU answers within eight seconds, the system's software one
   is taken, if there is one, until the application is started again.
 
@@ -168,3 +168,8 @@ each recovery.
   ask for more.
 - An error raised after the render, outside what the view watches, goes to
   wgpu's own handler, which panics.
+
+## Example
+
+`cargo run -p cad-view`: a part to orbit, pick and edit, with dimensions that
+are real fields standing on the part.

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 FernTech
+
+[package]
+name = "cad-view"
+edition.workspace = true
+version.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+teksilo = { workspace = true, features = ["automation", "gpu-view"] }
+bytemuck = { workspace = true }
+# The application's own choices: a math library and a polygon triangulator.
+earcut = "0.4"
+glam = { version = "0.34", features = ["bytemuck"] }

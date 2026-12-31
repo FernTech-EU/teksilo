@@ -34,6 +34,11 @@ by crate for clarity, not because crates version independently.
   go over it as over any widget, and an error in the renderer is the view's
   alone. See `docs/gpu-view.md`.
 
+#### Examples
+
+- `cargo run -p cad-view`: a part drawn with wgpu, to orbit, pick and edit
+  through fields that stand on it.
+
 ### Changed
 
 #### Workspace
