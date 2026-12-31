@@ -46,6 +46,8 @@ by crate for clarity, not because crates version independently.
   when the press ends. It stayed readable when the mouse or the finger was
   released outside the eye, when the system took the touch away, or when the
   field was disabled meanwhile. A second finger on the eye no longer hides it.
+- `TextWidget::on_link_hover` reports the end of the hover when the pointer goes
+  from a link straight out of the text, and the cursor is an arrow again.
 - A card of a `SceneView` stays while a menu or a popover opened on it has the
   focus, even when the view is panned away from it.
 

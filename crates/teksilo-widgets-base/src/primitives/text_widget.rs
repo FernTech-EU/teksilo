@@ -724,17 +724,22 @@ impl Widget for TextWidget {
                         }
                         EventResponse::Ignored
                     }
-                    WidgetEvent::PointerLeave { .. } => {
-                        ctx.set_cursor(CursorIcon::Default);
-                        if let Some(handler) = on_hover.as_ref() {
-                            let mut slot = hovered.borrow_mut();
-                            if let Some(old) = slot.take() {
-                                handler(&old, false, Rect::new(0.0, 0.0, 0.0, 0.0), ctx);
-                            }
-                        }
-                        EventResponse::Ignored
-                    }
                     _ => EventResponse::Ignored,
+                }
+            });
+
+            // Leaving the text from a link leaves the link. It is a hover
+            // transition, which `on_pointer_event` never hears.
+            let hovered = self.hovered_link.clone();
+            let on_hover = self.on_link_hover.clone();
+            handler_set = handler_set.on_hover(move |over, ctx| {
+                if over {
+                    return;
+                }
+                ctx.set_cursor(CursorIcon::Default);
+                let old = hovered.borrow_mut().take();
+                if let (Some(handler), Some(old)) = (on_hover.as_ref(), old) {
+                    handler(&old, false, Rect::new(0.0, 0.0, 0.0, 0.0), ctx);
                 }
             });
         }
@@ -1377,6 +1382,37 @@ mod tests {
         fn ensure_glyphs(&mut self, layout: &TextLayout) -> Vec<teksilo_canvas::GlyphQuad> {
             self.inner.ensure_glyphs(layout)
         }
+    }
+
+    #[test]
+    fn leaving_the_text_from_a_link_leaves_the_link() {
+        use teksilo_canvas::text_backend::{TextLayoutSpan, TextSpanKind};
+        let heard = Rc::new(RefCell::new(Vec::new()));
+        let log = heard.clone();
+        let label = TextWidget::new(lit!("[site](https://example.org)"))
+            .on_link_hover(move |url, over, _, _| log.borrow_mut().push((url.to_owned(), over)));
+        let shaped = label.last_layout.clone();
+        let mut tree = tree_with_mock_backend();
+        tree.add(label);
+        tree.layout(SizeProposal::exact(200.0, 40.0));
+        tree.render();
+        // The mock backend knows no markup: say where the link is.
+        shaped.borrow_mut().as_mut().expect("painted").spans = vec![TextLayoutSpan {
+            line_index: 0,
+            byte_range: 0..4,
+            rect: [0.0, 0.0, 30.0, 16.0],
+            kind: TextSpanKind::Link {
+                url: "https://example.org".to_owned(),
+            },
+        }];
+        let link = |over| ("https://example.org".to_owned(), over);
+
+        tree.pointer_move(Point::new(5.0, 5.0));
+        assert_eq!(*heard.borrow(), [link(true)]);
+        assert_eq!(tree.current_cursor(), CursorIcon::Pointer);
+        tree.pointer_move(Point::new(-50.0, -50.0));
+        assert_eq!(*heard.borrow(), [link(true), link(false)]);
+        assert_eq!(tree.current_cursor(), CursorIcon::Default);
     }
 
     /// Every layout a label asks for, in layout and in paint, wrapping or
