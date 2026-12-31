@@ -31,7 +31,8 @@ by crate for clarity, not because crates version independently.
   map, a point cloud. New crate `teksilo-gpu`, behind the `gpu-view` feature,
   which is off by default. The renderer gets the window's device and a target
   of the widget's size, with depth, stencil and 4 samples on request, and runs
-  only when something it shows has changed. Menus, panels and `AnchorLayer` widgets
+  only when something it shows has changed. At rest a view keeps its picture on
+  the GPU, without the depth and the samples. Menus, panels and `AnchorLayer` widgets
   go over it as over any widget, and an error in the renderer is the view's
   alone; a renderer can also refuse a GPU that lacks what it needs. See
   `docs/gpu-view.md`.

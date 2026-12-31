@@ -14,6 +14,7 @@ use std::rc::{Rc, Weak};
 
 use teksilo_canvas::{DrawCommand, GpuContent, RenderFrame, Transform2D};
 
+use crate::device_health::DeviceHealth;
 use crate::vertex::apply_affine;
 
 /// What a [`GpuContentSource`] is asked for.
@@ -24,6 +25,10 @@ pub struct GpuPictureRequest<'a> {
     /// Its queue. A source submits its own command buffers, before the
     /// window's.
     pub queue: &'a wgpu::Queue,
+    /// Its lost-device latch.
+    // Used by teksilo-gpu (what it shares and frees on the device).
+    #[doc(hidden)]
+    pub health: &'a DeviceHealth,
     /// Device pixels the picture covers, neither side 0.
     pub size: (u32, u32),
     /// Device pixels per logical point where the picture is drawn: the
@@ -93,6 +98,8 @@ struct Shown {
 pub(crate) struct GpuContentPass {
     sampler: Option<wgpu::Sampler>,
     shown: Vec<Shown>,
+    /// Whether a picture shown before was let go of.
+    released: bool,
 }
 
 impl GpuContentPass {
@@ -102,15 +109,17 @@ impl GpuContentPass {
         &mut self,
         device: &wgpu::Device,
         queue: &wgpu::Queue,
+        health: &DeviceHealth,
         layout: &wgpu::BindGroupLayout,
         frame: &RenderFrame,
         scale_factor: f32,
-        max_dimension: u32,
     ) {
         let mut before = std::mem::take(&mut self.shown);
         if frame.gpu_contents.is_empty() {
+            self.released |= !before.is_empty();
             return;
         }
+        let max_dimension = device.limits().max_texture_dimension_2d;
         for (content, (w, h), scale) in sizes(frame, scale_factor) {
             let size = (w.min(max_dimension), h.min(max_dimension));
             let Some(Payload(source)) = content.downcast_ref::<Payload>() else {
@@ -123,6 +132,7 @@ impl GpuContentPass {
             let Some(picture) = source.picture(&GpuPictureRequest {
                 device,
                 queue,
+                health,
                 size,
                 scale,
             }) else {
@@ -168,6 +178,13 @@ impl GpuContentPass {
             };
             self.shown.push(shown);
         }
+        self.released |= !before.is_empty();
+    }
+
+    /// Whether a picture was let go of since the last call: its texture may
+    /// wait for the GPU to be freed.
+    pub(crate) fn take_released(&mut self) -> bool {
+        std::mem::take(&mut self.released)
     }
 
     /// The bind group of `content`'s picture, and whether it is opaque.

@@ -91,7 +91,8 @@
 //! - **(r)** a window closing while its picture's producer commits at full
 //!   speed detaches the attachment, so the commits wake nobody, and the loop
 //!   polls the textures it held free without drawing a frame, waking within
-//!   the poll interval while they wait;
+//!   the poll interval while they wait; and it wakes to drop a texture kept
+//!   for a view's next picture two seconds after the last one;
 //! - **(s)** a producer committing through the end of the loop does not panic;
 //! - **(t)** with the `automation` feature, the bridge's `live_image_stats`
 //!   carries the window's textures and wakes, and its screenshot records the
@@ -288,9 +289,10 @@ use teksilo_core::build_context::BuildContext;
 use teksilo_core::widget::{LayoutContext, LayoutResponse, PaintContext, Widget, WidgetPlacement};
 use teksilo_core::{LiveImageAttachment, LiveImageSignals, WidgetId};
 
+use teksilo_render::gpu_reclaim::POLL_INTERVAL;
+
 use super::{
-    AppEvent, GPU_RECLAIM_POLL, SessionChanged, TeksiloAppBuilder, TeksiloAppHandler, WindowWake,
-    WmStateChanged,
+    AppEvent, SessionChanged, TeksiloAppBuilder, TeksiloAppHandler, WindowWake, WmStateChanged,
 };
 use crate::input_routing::tests::{Shared, click, cursor, logging_leaf, touch};
 use crate::redraw_gate::{TICK_INTERVAL, WITHHELD_AFTER};
@@ -2204,7 +2206,7 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
         // The tree goes with the window, so its attachment detaches and the
         // producer's commits wake nobody. Its renderer goes too and flags the
         // device; the loop polls it until the GPU has freed the textures, and
-        // draws nothing for it. Taking the poll out of `update_control_flow`
+        // draws nothing for it. Taking the GPU's turn out of `about_to_wait`
         // leaves the device flagged forever; taking the reclaim term out of
         // the control flow lets the loop sleep with it flagged.
         {
@@ -2249,26 +2251,26 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
             // The reclaim term, alone: with the poll reporting textures
             // still on the GPU, the loop wakes within the poll interval, and
             // without it, nothing else would wake it that soon.
-            app.gpu_reclaim = || false;
+            app.next_gpu_turn = |_| None;
             let before = Instant::now();
             app.update_control_flow(event_loop);
             if let ControlFlow::WaitUntil(t) = event_loop.control_flow() {
                 assert!(
-                    t > before + GPU_RECLAIM_POLL,
+                    t > before + POLL_INTERVAL,
                     "sanity: nothing else wakes the loop within the poll interval"
                 );
             }
-            app.gpu_reclaim = || true;
+            app.next_gpu_turn = |now| Some(now + POLL_INTERVAL);
             app.update_control_flow(event_loop);
             let after = Instant::now();
             match event_loop.control_flow() {
                 ControlFlow::WaitUntil(t) => assert!(
-                    t <= after + GPU_RECLAIM_POLL,
+                    t <= after + POLL_INTERVAL,
                     "textures waiting to be freed wake the loop to poll for them"
                 ),
                 other => panic!("expected a WaitUntil for the reclaim poll, got {other:?}"),
             }
-            app.gpu_reclaim = teksilo_render::poll_gpu_reclaim;
+            app.next_gpu_turn = teksilo_render::gpu_reclaim::next_gpu_turn;
 
             // The real poll, through the loop's own turn and no frame.
             let deadline = Instant::now() + Duration::from_secs(5);
@@ -2282,6 +2284,38 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
             }
             stop.store(true, Ordering::Release);
             producer.join().expect("the producer outlived its window");
+
+            // A texture kept for a view's next picture: the loop is back in
+            // time to drop it, and not before.
+            use teksilo_render::gpu_scratch::{KEPT_FOR, Scratch, ScratchKey, kept_scratches};
+            let managed = app.wm.iter().next().expect("a window is open");
+            let renderer = managed.platform_window.renderer().expect("it has a GPU");
+            let key = ScratchKey {
+                size: (8, 8),
+                format: wgpu::TextureFormat::Depth32Float,
+                samples: 4,
+            };
+            let scratch = Scratch::take(renderer.device_health(), renderer.device(), key);
+            let kept_at = Instant::now();
+            scratch.keep(None);
+            while kept_scratches() != 0 {
+                app.about_to_wait(event_loop);
+                if kept_scratches() == 0 {
+                    break;
+                }
+                match event_loop.control_flow() {
+                    ControlFlow::WaitUntil(t) => {
+                        assert!(
+                            t <= kept_at + KEPT_FOR + POLL_INTERVAL,
+                            "the loop sleeps past the moment the texture is due"
+                        );
+                        std::thread::sleep(t.saturating_duration_since(Instant::now()));
+                    }
+                    other => panic!("expected a WaitUntil for the kept texture, got {other:?}"),
+                }
+            }
+            let kept = kept_at.elapsed();
+            assert!(kept >= KEPT_FOR, "dropped after {kept:?}");
         }
 
         // -- (s) the loop ending while a producer commits: see after the loop

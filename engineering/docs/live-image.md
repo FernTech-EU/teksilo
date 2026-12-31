@@ -157,7 +157,10 @@ own documentation, and the mirror and the GPU renderer run that same code
   order they submitted, and a closing window's last frame can be older than
   the other window's pending one. teksilo-app's control
   flow keeps a deadline while any reclaim is pending, so a closed window's
-  memory returns without another frame (AC11).
+  memory returns without another frame (AC11). The poll runs once per turn of
+  the loop (`gpu_turn`, in `about_to_wait`), with no lock held: it runs the
+  callbacks an application left on the device. The same turn drops the textures
+  `gpu_scratch` keeps between two pictures of a `GpuView`.
 - `DeviceHealth` latches a lost device per device, not per renderer: wgpu's
   `Device` equality compares ids that collide across instances. A lost device
   stops the counters, so a producer sees its stream stall, until the window has

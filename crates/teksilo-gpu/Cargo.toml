@@ -32,3 +32,7 @@ path = "tests/it/main.rs"
 [[test]]
 name = "uncaptured_errors"
 path = "tests/uncaptured_errors/main.rs"
+
+[[test]]
+name = "memory_at_rest"
+path = "tests/memory_at_rest/main.rs"

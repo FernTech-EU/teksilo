@@ -107,6 +107,14 @@ takes 40 ms on the CPU holds the interface for 40 ms, and one that takes 40 ms o
 the GPU delays the window's frame by as much. Prepare meshes on another thread,
 upload them in pieces, and draw a lighter picture while the camera moves.
 
+## The memory it takes
+
+A view keeps its picture on the GPU: 8 MiB at 1920x1080. The depth and the 4
+samples take eight times that, and are needed only while a picture is drawn. So
+the views of one size share them, in every window, and they are dropped two
+seconds after the last picture. A view at rest costs its picture, and four of them that move together
+have one depth between them. What the renderer makes in `setup` is its own.
+
 ## Widgets over the view
 
 The widgets that belong to a view are its siblings in a `ZStack`, not its

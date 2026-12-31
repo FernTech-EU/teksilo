@@ -168,7 +168,9 @@ covers. `woken_by` counts the timer wakes by the timer that set them:
 `wake_at` (a caret blink, a held-back accessibility delivery, a toast's
 timer), `frame_tick`, `animation`, `animated_quad`, `gesture`, the tooltip
 and overlay timers, and the loop's own (`redraw_gate`, `occlusion_probe`,
-`app_tree`, `session`, `pen`, `gpu_reclaim`). `window_events` counts what
+`app_tree`, `session`, `pen`, `gpu_reclaim`). `gpu_reclaim` frees GPU memory
+without drawing: a few wakes after a texture is dropped, and one two seconds
+after the last picture of a `GpuView`. `window_events` counts what
 winit delivered, by kind, and `user_events` every event posted to the loop,
 the framework's own wakes included. A focused text field blinks its caret
 twice a second, so `woken_by={wake_at:2}` and `rendered_frames=2` is that

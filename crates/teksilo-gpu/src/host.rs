@@ -12,7 +12,9 @@ use std::time::{Duration, Instant};
 
 use teksilo_canvas::Size;
 use teksilo_core::Signal;
-use teksilo_render::{GpuContentSource, GpuPicture, GpuPictureRequest};
+use teksilo_render::gpu_reclaim::flag_device;
+use teksilo_render::gpu_scratch::{Scratch, ScratchKey};
+use teksilo_render::{DeviceHealth, GpuContentSource, GpuPicture, GpuPictureRequest};
 
 use crate::redraw::GpuRedraw;
 use crate::{GpuFrame, GpuRenderer, GpuSetup, GpuStatus, GpuTarget, Next};
@@ -68,7 +70,7 @@ pub(crate) struct Host {
     /// When [`Next::At`] asked to run again, and the window's timer.
     pub(crate) due: Cell<Option<Instant>>,
     pub(crate) wake_at: RefCell<Option<Rc<Cell<Option<Instant>>>>>,
-    /// The device the resources and the textures are on.
+    /// The device the resources and the picture are on.
     device: RefCell<Option<wgpu::Device>>,
     /// Whether the renderer is set up on it.
     set_up: Cell<bool>,
@@ -77,60 +79,65 @@ pub(crate) struct Host {
     /// The size and scale last drawn or tried: a renderer that fails is not
     /// run again until something changes.
     tried: Cell<Option<((u32, u32), f32)>>,
-    textures: RefCell<Option<Textures>>,
+    picture: RefCell<Option<Picture>>,
     /// When the last device was lost under the renderer.
     lost_at: Cell<Option<Instant>>,
 }
 
-struct Textures {
+/// The picture, and what it was drawn for. The other textures it needs are
+/// taken for the time of its drawing only.
+struct Picture {
     size: (u32, u32),
     target: GpuTarget,
     color: wgpu::TextureView,
-    multisampled: Option<wgpu::TextureView>,
-    depth: Option<wgpu::TextureView>,
 }
 
-impl Textures {
+impl Picture {
     fn new(device: &wgpu::Device, size: (u32, u32), target: GpuTarget) -> Self {
         use wgpu::TextureUsages as Usage;
-        let view = |label, format, samples, usage| {
-            device
-                .create_texture(&wgpu::TextureDescriptor {
-                    label: Some(label),
-                    size: wgpu::Extent3d {
-                        width: size.0,
-                        height: size.1,
-                        depth_or_array_layers: 1,
-                    },
-                    mip_level_count: 1,
-                    sample_count: samples,
-                    dimension: wgpu::TextureDimension::D2,
-                    format,
-                    usage,
-                    view_formats: &[],
-                    texture_binding_view_dimension: None,
-                })
-                .create_view(&Default::default())
-        };
-        // Never kept past the pass: a tiling GPU needs no memory for them.
-        let transient = Usage::RENDER_ATTACHMENT | Usage::TRANSIENT_ATTACHMENT;
+        let texture = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("gpu_view_color"),
+            size: wgpu::Extent3d {
+                width: size.0,
+                height: size.1,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: target.color,
+            usage: Usage::RENDER_ATTACHMENT
+                | Usage::TEXTURE_BINDING
+                | Usage::COPY_SRC
+                | Usage::COPY_DST,
+            view_formats: &[],
+            texture_binding_view_dimension: None,
+        });
         Self {
             size,
             target,
-            color: view(
-                "gpu_view_color",
-                target.color,
-                1,
-                Usage::RENDER_ATTACHMENT
-                    | Usage::TEXTURE_BINDING
-                    | Usage::COPY_SRC
-                    | Usage::COPY_DST,
-            ),
-            multisampled: (target.samples > 1)
-                .then(|| view("gpu_view_samples", target.color, target.samples, transient)),
-            depth: target
-                .depth
-                .map(|format| view("gpu_view_depth", format, target.samples, transient)),
+            color: texture.create_view(&Default::default()),
+        }
+    }
+
+    /// The multisampled and the depth textures it is drawn with.
+    fn scratches(&self) -> [Option<ScratchKey>; 2] {
+        let GpuTarget {
+            color,
+            depth,
+            samples,
+        } = self.target;
+        let key = |format| ScratchKey {
+            size: self.size,
+            format,
+            samples,
+        };
+        [(samples > 1).then(|| key(color)), depth.map(key)]
+    }
+
+    fn forget_scratches(&self, health: &DeviceHealth) {
+        for key in self.scratches().into_iter().flatten() {
+            Scratch::forget(health, key);
         }
     }
 }
@@ -159,7 +166,7 @@ impl Host {
             set_up: Cell::new(false),
             refused: Cell::new(false),
             tried: Cell::new(None),
-            textures: RefCell::new(None),
+            picture: RefCell::new(None),
             lost_at: Cell::new(None),
         }
     }
@@ -186,13 +193,13 @@ impl Host {
         let GpuPictureRequest {
             device,
             queue,
+            health,
             size,
             scale,
-            ..
         } = *request;
         let target = self.target.get();
         if self.device.borrow().as_ref() != Some(device) {
-            *self.textures.borrow_mut() = None;
+            *self.picture.borrow_mut() = None;
             *self.device.borrow_mut() = Some(device.clone());
             self.set_up.set(false);
         }
@@ -200,6 +207,7 @@ impl Host {
         self.due.set(None);
         self.refused.set(false);
 
+        let submission = Cell::new(None);
         let drawn = contained(device, || {
             let mut runner = self.runner.borrow_mut();
             if !self.set_up.get() {
@@ -214,13 +222,22 @@ impl Host {
             }
             // Kept aside until the picture is drawn: when it fails, the last
             // good one stays.
-            let fresh = match &*self.textures.borrow() {
-                Some(t) if t.size == size && t.target == target => None,
-                _ => Some(Textures::new(device, size, target)),
+            let held = self.picture.borrow();
+            let fresh = match &*held {
+                Some(p) if p.size == size && p.target == target => None,
+                last => {
+                    if let Some(last) = last {
+                        last.forget_scratches(health);
+                    }
+                    Some(Picture::new(device, size, target))
+                }
             };
-            let held = self.textures.borrow();
-            let textures = fresh.as_ref().or(held.as_ref());
-            let textures = textures.expect("made above when none is held");
+            let picture = fresh.as_ref().or(held.as_ref());
+            let picture = picture.expect("made above when none is held");
+            let scratches = picture
+                .scratches()
+                .map(|key| Some(Scratch::take(health, device, key?)));
+            let [multisampled, depth] = scratches.each_ref();
             let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
                 label: Some("gpu_view"),
             });
@@ -229,22 +246,26 @@ impl Host {
                 device,
                 queue,
                 encoder: &mut encoder,
-                color: &textures.color,
-                multisampled: textures.multisampled.as_ref(),
-                depth: textures.depth.as_ref(),
+                color: &picture.color,
+                multisampled: multisampled.as_ref().map(Scratch::view),
+                depth: depth.as_ref().map(Scratch::view),
                 size,
                 scale,
             });
             // Its own submission: an invalid one never reaches the window's.
-            queue.submit([encoder.finish()]);
+            submission.set(queue.submit([encoder.finish()]));
             drop(held);
-            Ok((fresh, next))
+            Ok((fresh, scratches, next))
         });
 
         match drawn {
-            Ok((fresh, next)) => {
+            Ok((fresh, scratches, next)) => {
+                let submission = submission.take();
+                for scratch in scratches.into_iter().flatten() {
+                    scratch.keep(submission.clone());
+                }
                 if let Some(fresh) = fresh {
-                    *self.textures.borrow_mut() = Some(fresh);
+                    *self.picture.borrow_mut() = Some(fresh);
                 }
                 self.set_status(GpuStatus::Ready);
                 match next {
@@ -260,6 +281,10 @@ impl Host {
                 // Whatever it built may be half there.
                 self.set_up.set(false);
                 self.runner.borrow_mut().release();
+                // The textures it drew in went with the failure.
+                if let Some(submission) = submission.take() {
+                    flag_device(health, device, submission);
+                }
                 eprintln!(
                     "teksilo-gpu: the renderer of GpuView {:?} failed: {message}",
                     self.name.borrow()
@@ -286,8 +311,8 @@ impl GpuContentSource for Host {
         if asked || moved || elsewhere {
             self.render(request);
         }
-        self.textures.borrow().as_ref().map(|t| GpuPicture {
-            view: t.color.clone(),
+        self.picture.borrow().as_ref().map(|p| GpuPicture {
+            view: p.color.clone(),
             opaque: self.opaque.get(),
         })
     }
@@ -297,7 +322,7 @@ impl GpuContentSource for Host {
             return;
         }
         *self.device.borrow_mut() = None;
-        *self.textures.borrow_mut() = None;
+        *self.picture.borrow_mut() = None;
         self.set_up.set(false);
         self.runner.borrow_mut().release();
         self.due.set(None);

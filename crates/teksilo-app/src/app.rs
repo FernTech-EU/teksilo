@@ -604,10 +604,6 @@ fn present_in_tree_modal_request(
 /// [`TeksiloAppHandler::refresh_occluded_band`].
 const OSK_POLL_INTERVAL: Duration = Duration::from_millis(250);
 
-/// How long the loop sleeps at most while textures a renderer dropped wait
-/// for the GPU to free them. See [`TeksiloAppHandler::update_control_flow`].
-pub(crate) const GPU_RECLAIM_POLL: Duration = Duration::from_millis(8);
-
 /// Convert a screen-space physical rectangle into the part of `window`'s client
 /// area it covers, in window-logical pixels.
 ///
@@ -839,7 +835,7 @@ pub(crate) struct IdleTrace {
     waker_totals: HashMap<WindowId, (u64, u64)>,
     control_flow_wait: u64,
     control_flow_wait_until: u64,
-    /// Control-flow decisions that kept a deadline for the GPU reclaim poll.
+    /// Control-flow decisions that kept a deadline for the GPU's turn.
     gpu_reclaim_waits: u64,
     timer_windows: usize,
     animation_timers: usize,
@@ -1370,9 +1366,10 @@ struct TeksiloAppHandler {
     warned_visual_app_tree: bool,
     idle_budget: Duration,
     idle_trace: Option<IdleTrace>,
-    /// The GPU reclaim poll, [`teksilo_render::poll_gpu_reclaim`]: a field
-    /// so the loop test can make it report pending.
-    gpu_reclaim: fn() -> bool,
+    /// When the GPU needs its next turn,
+    /// [`teksilo_render::gpu_reclaim::next_gpu_turn`]: a field so the loop
+    /// test can answer for it.
+    next_gpu_turn: fn(Instant) -> Option<Instant>,
     typesetter: SharedTypesetter,
     /// Kept alive for the lifetime of the event loop so that the
     /// `notify::RecommendedWatcher` background thread keeps running.
@@ -1496,7 +1493,7 @@ impl TeksiloAppHandler {
             warned_visual_app_tree: false,
             idle_budget: Duration::from_millis(4),
             idle_trace: IdleTrace::from_env(),
-            gpu_reclaim: teksilo_render::poll_gpu_reclaim,
+            next_gpu_turn: teksilo_render::gpu_reclaim::next_gpu_turn,
             typesetter,
             _i18n_watcher: i18n_watcher,
             _settings_watcher: settings_watcher,
@@ -2190,12 +2187,14 @@ impl TeksiloAppHandler {
         // closed) are freed once the GPU has finished the last submission
         // that used them, at a device maintenance only a submission or a poll
         // runs. A loop that draws nothing more submits nothing, so it polls
-        // for them instead, waking every `GPU_RECLAIM_POLL` until they are
-        // freed, normally within two frames. No frame is drawn for it.
-        let reclaim_pending = (self.gpu_reclaim)();
-        if reclaim_pending {
-            let reclaim = now + GPU_RECLAIM_POLL;
-            keep_earliest(reclaim, "gpu_reclaim");
+        // for them instead (`gpu_turn`, in `about_to_wait`), every few
+        // milliseconds until they are freed, normally within two frames. The
+        // textures the views of an application keep for their next picture
+        // are dropped the same way, once, two seconds after the last one. No
+        // frame is drawn for either.
+        let gpu_turn = (self.next_gpu_turn)(now);
+        if let Some(at) = gpu_turn {
+            keep_earliest(at, "gpu_reclaim");
         }
 
         // The ONLY consumer that forces true `ControlFlow::Poll`: an installed
@@ -2228,7 +2227,7 @@ impl TeksiloAppHandler {
                 timer_windows,
                 animation_timers,
                 tooltip_timers,
-                reclaim_pending,
+                gpu_turn.is_some(),
             );
             #[cfg(feature = "live-image-timings")]
             trace.report_live(self.wm.iter().map(|managed| {
@@ -5916,6 +5915,8 @@ impl ApplicationHandler<AppEvent> for TeksiloAppHandler {
         // is: with no window of it focused, it would take the focus from
         // whatever the user went to.
         self.wm.drop_owed_raises_if_inactive();
+        // Before the sweep below, which delivers what it may leave.
+        teksilo_render::gpu_reclaim::gpu_turn(Instant::now());
         // What the tick above, the pen input or a timed gesture left (an
         // intent for the other side, a request) is drained by a
         // `post_event`, which nothing else brings to an application with no

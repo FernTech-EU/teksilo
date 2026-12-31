@@ -644,10 +644,10 @@ impl Renderer {
             self.gpu_contents.prepare(
                 &self.device,
                 &self.queue,
+                health,
                 &self.quad_bind_group_layout,
                 frame,
                 scale_factor,
-                self.max_texture_dimension,
             );
         }
         #[cfg(any(debug_assertions, feature = "live-image-timings"))]
@@ -2259,7 +2259,8 @@ impl Renderer {
         // live texture left, it all goes.
         let idle = self.live.stats().textures == 0;
         self.live.backend_mut().after_submit(idle);
-        if self.live.backend_mut().take_released()
+        let released = self.live.backend_mut().take_released();
+        if (self.gpu_contents.take_released() || released)
             && let Some(submission) = &submission
         {
             crate::gpu_reclaim::flag_device(

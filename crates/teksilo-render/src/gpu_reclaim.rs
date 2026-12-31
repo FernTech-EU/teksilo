@@ -9,11 +9,14 @@
 //! live image it showed went away, the window closed) submits nothing more,
 //! so its freed textures would wait for some other window's frame. A
 //! renderer that drops textures records here its device and its last
-//! submission; [`poll_gpu_reclaim`], which the event loop calls when it is
-//! about to sleep, polls each recorded device without blocking until every
-//! submission recorded for it is complete.
+//! submission; [`poll_gpu_reclaim`] polls each recorded device without
+//! blocking until every submission recorded for it is complete.
+//!
+//! The event loop calls it through [`gpu_turn`], once per turn of its own, and
+//! sleeps no longer than [`next_gpu_turn`] says. No frame is drawn for it.
 
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
+use std::time::{Duration, Instant};
 
 use crate::device_health::DeviceHealth;
 
@@ -43,7 +46,18 @@ fn finished(device: &wgpu::Device, submission: &wgpu::SubmissionIndex) -> bool {
     !matches!(polled, Err(wgpu::PollError::Timeout))
 }
 
+/// Never held while a device is polled: that runs the callbacks its
+/// application left on it, and one may drop a renderer, which flags it.
 static PENDING: Mutex<Vec<Pending>> = Mutex::new(Vec::new());
+
+fn pending() -> MutexGuard<'static, Vec<Pending>> {
+    PENDING.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// How long the event loop sleeps at most while dropped textures wait for the
+/// GPU to be done with them.
+#[doc(hidden)]
+pub const POLL_INTERVAL: Duration = Duration::from_millis(8);
 
 /// The device `health` latches dropped textures that `submission`, its
 /// renderer's last, may still use. Joins a pending record for the same
@@ -59,41 +73,75 @@ pub fn flag_device(
     if health.is_lost() {
         return;
     }
-    let mut pending = PENDING.lock().unwrap_or_else(|e| e.into_inner());
-    match pending.iter_mut().find(|p| p.health.same_device(health)) {
-        Some(p) => {
-            let device = &p.device;
-            p.submissions.retain(|s| !finished(device, s));
-            p.submissions.push(submission);
-        }
-        None => pending.push(Pending {
-            health: health.clone(),
-            device: device.clone(),
-            submissions: vec![submission],
-        }),
+    let earlier = {
+        let mut pending = pending();
+        let known = pending.iter().position(|p| p.health.same_device(health));
+        known.map(|i| pending.swap_remove(i))
+    };
+    let mut submissions = earlier.map_or_else(Vec::new, |p| p.submissions);
+    submissions.retain(|s| !finished(device, s));
+    submissions.push(submission);
+    record(Pending {
+        health: health.clone(),
+        device: device.clone(),
+        submissions,
+    });
+}
+
+/// Add `new` to the list, or to the record of its device.
+fn record(new: Pending) {
+    let mut pending = pending();
+    match pending
+        .iter_mut()
+        .find(|p| p.health.same_device(&new.health))
+    {
+        Some(p) => p.submissions.extend(new.submissions),
+        None => pending.push(new),
     }
 }
 
 /// Poll every device with textures waiting to be freed, without blocking.
 /// Returns `true` while another poll is needed: some submission is still on
-/// the GPU. The event loop then wakes again shortly to poll once more; no
-/// frame is drawn for it.
+/// the GPU.
 pub fn poll_gpu_reclaim() -> bool {
-    let mut pending = PENDING.lock().unwrap_or_else(|e| e.into_inner());
-    pending.retain_mut(|p| {
+    let polled = std::mem::take(&mut *pending());
+    for mut p in polled {
         if p.health.is_lost() {
-            return false;
+            continue;
         }
-        let device = &p.device;
-        p.submissions.retain(|s| !finished(device, s));
-        // Done: nothing more to wait for.
-        !p.submissions.is_empty()
-    });
-    !pending.is_empty()
+        p.submissions.retain(|s| !finished(&p.device, s));
+        // None left: nothing more to wait for.
+        if !p.submissions.is_empty() {
+            record(p);
+        }
+    }
+    !pending().is_empty()
+}
+
+/// What the GPU needs of a turn of the event loop at `now`, without drawing:
+/// let go of the textures no picture has used for a while, and get the
+/// dropped ones freed. Costs two locks when there is nothing to do.
+// Used by teksilo-app (every turn) and teksilo-platform (a lost device).
+#[doc(hidden)]
+pub fn gpu_turn(now: Instant) {
+    crate::gpu_scratch::drop_unused(now);
+    poll_gpu_reclaim();
+}
+
+/// When the event loop has to call [`gpu_turn`] again, `None` when only a
+/// frame can change that.
+// Used by teksilo-app.
+#[doc(hidden)]
+pub fn next_gpu_turn(now: Instant) -> Option<Instant> {
+    if pending().is_empty() {
+        crate::gpu_scratch::next_drop()
+    } else {
+        Some(now + POLL_INTERVAL)
+    }
 }
 
 /// How many devices wait for a reclaim poll.
 #[doc(hidden)]
 pub fn pending_reclaims() -> usize {
-    PENDING.lock().unwrap_or_else(|e| e.into_inner()).len()
+    pending().len()
 }

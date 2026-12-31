@@ -6,6 +6,8 @@ pub mod device_health;
 pub(crate) mod fullscreen;
 pub mod gpu_content;
 pub mod gpu_reclaim;
+#[doc(hidden)]
+pub mod gpu_scratch;
 pub mod image_manager;
 pub mod instance;
 pub(crate) mod live_staging;

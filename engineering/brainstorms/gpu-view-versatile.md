@@ -3,7 +3,7 @@
 
 # Making `GpuView` versatile: the plan
 
-- **Status: plan approved by Cyril; step 1 (A1, A2, A3, A7) is done.** Written 2026-12-31 on `59de65dd2`
+- **Status: plan approved by Cyril; steps 1 and 2 (A1 to A4, A7, A8) are done.** Written 2026-12-31 on `59de65dd2`
   (v0.33.1 and the unreleased `GpuView`). It follows [gpu-view.md](gpu-view.md), and corrects it where
   section 10 says so.
 - **Question.** `cad-view` shows that a 3D part works. What is missing for a timeline, a 2D
