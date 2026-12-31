@@ -636,7 +636,11 @@ impl Renderer {
         self.live.prepare(&frame.live_images, mode);
         // Pictures other code draws: also before anything is recorded, each
         // in a submission of its own, so one that fails cannot fail this one.
-        if !self.live.backend().health().is_lost() {
+        let health = self.live.backend().health();
+        if !health.is_lost() {
+            if !frame.gpu_contents.is_empty() {
+                health.report_uncaptured_errors(&self.device);
+            }
             self.gpu_contents.prepare(
                 &self.device,
                 &self.queue,

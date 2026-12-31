@@ -29,7 +29,9 @@
 //! impl GpuRenderer for Backdrop {
 //!     type Resources = ();
 //!
-//!     fn setup(&mut self, _gpu: &GpuSetup<'_>) {}
+//!     fn setup(&mut self, _gpu: &GpuSetup<'_>) -> Result<(), Box<dyn std::error::Error>> {
+//!         Ok(())
+//!     }
 //!
 //!     fn render(&mut self, _: &mut (), frame: &mut GpuFrame<'_>) -> Next {
 //!         let blue = self.level.get();
@@ -50,8 +52,31 @@ mod host;
 mod redraw;
 mod view;
 
-pub use frame::{GpuFrame, GpuRenderer, GpuSetup, GpuTarget, Next};
+pub use frame::{GpuDepth, GpuFrame, GpuRenderer, GpuSetup, GpuTarget, Next};
 pub use redraw::GpuRedraw;
 pub use view::{GpuStatus, GpuView, GpuViewHandle};
 /// The wgpu Teksilo renders with, the one a [`GpuRenderer`] must use.
 pub use wgpu;
+
+/// What an application may not count on, so that a variant or a field can be
+/// added. The first program shows what it may: only the last lines differ.
+///
+/// ```
+/// use teksilo_gpu::{GpuStatus, Next};
+/// fn status(s: GpuStatus) { match s { GpuStatus::Preparing | GpuStatus::Ready | GpuStatus::Failed(_) => {} _ => {} } }
+/// fn next(n: Next) { match n { Next::Idle | Next::NextFrame | Next::At(_) => {} _ => {} } }
+/// ```
+/// ```compile_fail,E0004
+/// use teksilo_gpu::GpuStatus;
+/// fn status(s: GpuStatus) { match s { GpuStatus::Preparing | GpuStatus::Ready | GpuStatus::Failed(_) => {} } }
+/// ```
+/// ```compile_fail,E0004
+/// use teksilo_gpu::Next;
+/// fn next(n: Next) { match n { Next::Idle | Next::NextFrame | Next::At(_) => {} } }
+/// ```
+/// ```compile_fail,E0639
+/// use teksilo_gpu::{GpuTarget, wgpu};
+/// let _ = GpuTarget { color: wgpu::TextureFormat::Rgba8UnormSrgb, depth: None, samples: 1 };
+/// ```
+#[cfg(doctest)]
+struct OpenTypes;

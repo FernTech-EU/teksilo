@@ -25,7 +25,7 @@ const SUSPECT_WITHIN: Duration = Duration::from_secs(60);
 
 /// A renderer with what it made on the device, its type erased.
 trait Runner {
-    fn setup(&mut self, gpu: &GpuSetup<'_>);
+    fn setup(&mut self, gpu: &GpuSetup<'_>) -> Result<(), String>;
     fn render(&mut self, frame: &mut GpuFrame<'_>) -> Next;
     fn release(&mut self);
 }
@@ -36,10 +36,11 @@ struct Mounted<R: GpuRenderer> {
 }
 
 impl<R: GpuRenderer> Runner for Mounted<R> {
-    fn setup(&mut self, gpu: &GpuSetup<'_>) {
+    fn setup(&mut self, gpu: &GpuSetup<'_>) -> Result<(), String> {
         // First: the old ones are freed before the new ones are made.
         self.resources = None;
-        self.resources = Some(self.renderer.setup(gpu));
+        self.resources = Some(self.renderer.setup(gpu).map_err(|e| e.to_string())?);
+        Ok(())
     }
 
     fn render(&mut self, frame: &mut GpuFrame<'_>) -> Next {
@@ -71,6 +72,8 @@ pub(crate) struct Host {
     device: RefCell<Option<wgpu::Device>>,
     /// Whether the renderer is set up on it.
     set_up: Cell<bool>,
+    /// Whether it refused to be: another size would change nothing to that.
+    refused: Cell<bool>,
     /// The size and scale last drawn or tried: a renderer that fails is not
     /// run again until something changes.
     tried: Cell<Option<((u32, u32), f32)>>,
@@ -118,7 +121,10 @@ impl Textures {
                 "gpu_view_color",
                 target.color,
                 1,
-                Usage::RENDER_ATTACHMENT | Usage::TEXTURE_BINDING | Usage::COPY_SRC,
+                Usage::RENDER_ATTACHMENT
+                    | Usage::TEXTURE_BINDING
+                    | Usage::COPY_SRC
+                    | Usage::COPY_DST,
             ),
             multisampled: (target.samples > 1)
                 .then(|| view("gpu_view_samples", target.color, target.samples, transient)),
@@ -151,6 +157,7 @@ impl Host {
             wake_at: RefCell::new(None),
             device: RefCell::new(None),
             set_up: Cell::new(false),
+            refused: Cell::new(false),
             tried: Cell::new(None),
             textures: RefCell::new(None),
             lost_at: Cell::new(None),
@@ -191,29 +198,33 @@ impl Host {
         }
         self.tried.set(Some((size, scale)));
         self.due.set(None);
-        self.renders.set(self.renders.get() + 1);
+        self.refused.set(false);
 
         let drawn = contained(device, || {
+            let mut runner = self.runner.borrow_mut();
+            if !self.set_up.get() {
+                let set_up = runner.setup(&GpuSetup {
+                    device,
+                    queue,
+                    target,
+                });
+                self.refused.set(set_up.is_err());
+                set_up?;
+                self.set_up.set(true);
+            }
             // Kept aside until the picture is drawn: when it fails, the last
             // good one stays.
             let fresh = match &*self.textures.borrow() {
                 Some(t) if t.size == size && t.target == target => None,
                 _ => Some(Textures::new(device, size, target)),
             };
-            let mut runner = self.runner.borrow_mut();
-            if !self.set_up.get() {
-                runner.setup(&GpuSetup {
-                    device,
-                    queue,
-                    target,
-                });
-                self.set_up.set(true);
-            }
             let held = self.textures.borrow();
-            let textures = fresh.as_ref().or(held.as_ref())?;
+            let textures = fresh.as_ref().or(held.as_ref());
+            let textures = textures.expect("made above when none is held");
             let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
                 label: Some("gpu_view"),
             });
+            self.renders.set(self.renders.get() + 1);
             let next = runner.render(&mut GpuFrame {
                 device,
                 queue,
@@ -227,11 +238,11 @@ impl Host {
             // Its own submission: an invalid one never reaches the window's.
             queue.submit([encoder.finish()]);
             drop(held);
-            Some((fresh, next))
+            Ok((fresh, next))
         });
 
         match drawn {
-            Ok(Some((fresh, next))) => {
+            Ok((fresh, next)) => {
                 if let Some(fresh) = fresh {
                     *self.textures.borrow_mut() = Some(fresh);
                 }
@@ -245,7 +256,6 @@ impl Host {
                     }
                 }
             }
-            Ok(None) => {}
             Err(message) => {
                 // Whatever it built may be half there.
                 self.set_up.set(false);
@@ -271,7 +281,7 @@ impl Host {
 impl GpuContentSource for Host {
     fn picture(&self, request: &GpuPictureRequest<'_>) -> Option<GpuPicture> {
         let asked = self.redraw.take();
-        let moved = self.tried.get() != Some((request.size, request.scale));
+        let moved = !self.refused.get() && self.tried.get() != Some((request.size, request.scale));
         let elsewhere = matches!(&*self.device.borrow(), Some(d) if d != request.device);
         if asked || moved || elsewhere {
             self.render(request);
@@ -312,9 +322,10 @@ impl GpuContentSource for Host {
 }
 
 /// Run `f` so that what it does wrong stays here: a validation, memory or
-/// internal error on the device, or a panic, comes back as a message. A
-/// program built with `panic = "abort"` still ends on a panic.
-fn contained<R>(device: &wgpu::Device, f: impl FnOnce() -> R) -> Result<R, String> {
+/// internal error on the device, or a panic, comes back as a message, as the
+/// one it returns does. A program built with `panic = "abort"` still ends on a
+/// panic.
+fn contained<R>(device: &wgpu::Device, f: impl FnOnce() -> Result<R, String>) -> Result<R, String> {
     let scopes = [
         wgpu::ErrorFilter::Validation,
         wgpu::ErrorFilter::OutOfMemory,
@@ -335,7 +346,7 @@ fn contained<R>(device: &wgpu::Device, f: impl FnOnce() -> R) -> Result<R, Strin
             .map(|s| s.to_string())
             .or_else(|| panic.downcast_ref::<String>().cloned())
             .unwrap_or_else(|| "it panicked".into())),
-        (Ok(_), Some(error)) => Err(error),
-        (Ok(result), None) => Ok(result),
+        (Ok(Ok(_)), Some(error)) => Err(error),
+        (Ok(result), _) => result,
     }
 }

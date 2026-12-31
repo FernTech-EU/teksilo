@@ -29,10 +29,11 @@ by crate for clarity, not because crates version independently.
 - **`GpuView`, a widget an application draws with wgpu**: a 3D or CAD view, a
   map, a point cloud. New crate `teksilo-gpu`, behind the `gpu-view` feature,
   which is off by default. The renderer gets the window's device and a target
-  of the widget's size, with depth and 4 samples on request, and runs only
-  when something it shows has changed. Menus, panels and `AnchorLayer` widgets
+  of the widget's size, with depth, stencil and 4 samples on request, and runs
+  only when something it shows has changed. Menus, panels and `AnchorLayer` widgets
   go over it as over any widget, and an error in the renderer is the view's
-  alone. See `docs/gpu-view.md`.
+  alone; a renderer can also refuse a GPU that lacks what it needs. See
+  `docs/gpu-view.md`.
 
 #### Examples
 
@@ -40,6 +41,11 @@ by crate for clarity, not because crates version independently.
   through fields that stand on it.
 
 ### Changed
+
+#### Core
+
+- **Breaking.** `SyntheticKind` is `#[non_exhaustive]`: a `match` on it needs a
+  wildcard arm.
 
 #### Workspace
 

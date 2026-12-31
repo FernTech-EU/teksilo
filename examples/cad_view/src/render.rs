@@ -134,7 +134,7 @@ fn linear(c: Color) -> Vec4 {
 impl GpuRenderer for PartRenderer {
     type Resources = Resources;
 
-    fn setup(&mut self, gpu: &GpuSetup<'_>) -> Resources {
+    fn setup(&mut self, gpu: &GpuSetup<'_>) -> Result<Resources, Box<dyn std::error::Error>> {
         let device = gpu.device;
         let module = device.create_shader_module(wgpu::include_wgsl!("view.wgsl"));
         let globals = device.create_buffer(&wgpu::BufferDescriptor {
@@ -156,7 +156,7 @@ impl GpuRenderer for PartRenderer {
                 count: None,
             }],
         });
-        Resources {
+        Ok(Resources {
             faces: pipeline(
                 device,
                 &module,
@@ -191,7 +191,7 @@ impl GpuRenderer for PartRenderer {
             }),
             globals,
             geometry: None,
-        }
+        })
     }
 
     fn render(&mut self, resources: &mut Resources, frame: &mut GpuFrame<'_>) -> Next {

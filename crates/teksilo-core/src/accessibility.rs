@@ -203,6 +203,7 @@ pub fn role_supports_text_ranges(role: Role) -> bool {
 /// source element don't collide.
 #[derive(Debug, Clone, Copy)]
 #[repr(u8)]
+#[non_exhaustive]
 pub enum SyntheticKind {
     Paragraph = 1,
     TextRun = 2,

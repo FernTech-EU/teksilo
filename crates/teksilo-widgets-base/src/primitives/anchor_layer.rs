@@ -100,6 +100,7 @@ use teksilo_core::widget_id::WidgetId;
 /// Where an item's point is now: the answer of the function given to
 /// [`AnchorLayer::item`].
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub enum Anchor {
     /// At this point, in the layer's own coordinates. It may lie outside the
     /// layer; [`AnchorOutside`] says what happens then.

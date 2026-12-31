@@ -14,10 +14,11 @@ use teksilo_core::{
 
 use crate::host::Host;
 use crate::redraw::GpuRedraw;
-use crate::{GpuRenderer, GpuTarget};
+use crate::{GpuDepth, GpuRenderer, GpuTarget};
 
 /// Whether a [`GpuView`] has a picture to show.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum GpuStatus {
     /// Nothing was drawn yet. It stays so where there is no GPU.
     Preparing,
@@ -67,10 +68,10 @@ impl GpuView {
         self
     }
 
-    /// Give the renderer a depth target of this format. It is cleared to 0,
-    /// for a reversed depth compared with `Greater`.
-    pub fn depth(self, format: wgpu::TextureFormat) -> Self {
-        self.with_target(|t| t.depth = Some(format))
+    /// Give the renderer a depth target. It is cleared to 0, for a reversed
+    /// depth compared with `Greater`.
+    pub fn depth(self, depth: GpuDepth) -> Self {
+        self.with_target(|t| t.depth = Some(depth.format()))
     }
 
     /// Samples per pixel: 1 (default) or 4, the counts every device has.

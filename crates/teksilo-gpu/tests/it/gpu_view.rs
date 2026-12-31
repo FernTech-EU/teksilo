@@ -7,6 +7,7 @@
 //! `TEKSILO_TEST_REQUIRE_ADAPTER` insists on one.
 
 use std::cell::{Cell, RefCell};
+use std::error::Error;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -18,7 +19,8 @@ use teksilo_core::{
     WidgetId, WidgetPlacement, WidgetTree,
 };
 use teksilo_gpu::{
-    GpuFrame, GpuRenderer, GpuSetup, GpuStatus, GpuTarget, GpuView, GpuViewHandle, Next, wgpu,
+    GpuDepth, GpuFrame, GpuRenderer, GpuSetup, GpuStatus, GpuTarget, GpuView, GpuViewHandle, Next,
+    wgpu,
 };
 use teksilo_render::Renderer;
 use teksilo_render::test_support::{read_texture_rgba, require_test_renderer};
@@ -38,8 +40,22 @@ struct V { @builtin(position) p: vec4f, @location(0) c: vec3f }
 }
 @fragment fn f(i: V) -> @location(0) vec4f { return vec4f(i.c, 1.0); }";
 
+/// A full-screen triangle, red, blue or white by instance.
+const FILL: &str = "
+struct V { @builtin(position) p: vec4f, @location(0) c: vec3f }
+@vertex fn v(@builtin(vertex_index) i: u32, @builtin(instance_index) n: u32) -> V {
+    let q = vec2f(f32((i << 1u) & 2u), f32(i & 2u)) * 2.0 - 1.0;
+    return V(vec4f(q, 0.5, 1.0), vec3f(f32(n != 1u), f32(n == 2u), f32(n != 0u)));
+}
+@fragment fn f(i: V) -> @location(0) vec4f { return vec4f(i.c, 1.0); }";
+
+type Draw = Box<dyn Fn(&mut GpuFrame<'_>, GpuTarget)>;
+
 #[derive(Default)]
 struct Script {
+    /// Drawn after the crossed triangles.
+    then: RefCell<Option<Draw>>,
+    refuse: Cell<bool>,
     shader: Cell<&'static str>,
     next: RefCell<Vec<Next>>,
     setups: Cell<u32>,
@@ -67,14 +83,17 @@ impl Drop for Held {
 impl GpuRenderer for Crossed {
     type Resources = Held;
 
-    fn setup(&mut self, gpu: &GpuSetup<'_>) -> Held {
+    fn setup(&mut self, gpu: &GpuSetup<'_>) -> Result<Held, Box<dyn Error>> {
         let script = self.script.clone();
         script.setups.set(script.setups.get() + 1);
+        if script.refuse.get() {
+            return Err("this GPU draws no triangles".into());
+        }
         script.held.set(script.held.get() + 1);
-        Held {
+        Ok(Held {
             target: gpu.target,
             script,
-        }
+        })
     }
 
     fn render(&mut self, held: &mut Held, frame: &mut GpuFrame<'_>) -> Next {
@@ -83,45 +102,27 @@ impl GpuRenderer for Crossed {
         if self.script.panic.get() {
             panic!("the model is broken");
         }
-        let device = frame.device().clone();
-        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: None,
-            source: wgpu::ShaderSource::Wgsl(self.script.shader.get().into()),
+        let depth_stencil = target.depth.map(|format| wgpu::DepthStencilState {
+            format,
+            depth_write_enabled: Some(true),
+            depth_compare: Some(wgpu::CompareFunction::Greater),
+            stencil: Default::default(),
+            bias: Default::default(),
         });
-        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: None,
-            layout: None,
-            vertex: wgpu::VertexState {
-                module: &module,
-                entry_point: None,
-                compilation_options: Default::default(),
-                buffers: &[],
-            },
-            fragment: Some(wgpu::FragmentState {
-                module: &module,
-                entry_point: None,
-                compilation_options: Default::default(),
-                targets: &[Some(target.color.into())],
-            }),
-            primitive: Default::default(),
-            depth_stencil: target.depth.map(|format| wgpu::DepthStencilState {
-                format,
-                depth_write_enabled: Some(true),
-                depth_compare: Some(wgpu::CompareFunction::Greater),
-                stencil: Default::default(),
-                bias: Default::default(),
-            }),
-            multisample: wgpu::MultisampleState {
-                count: target.samples,
-                ..Default::default()
-            },
-            multiview_mask: None,
-            cache: None,
-        });
+        let pipeline = pipeline(
+            frame.device(),
+            self.script.shader.get(),
+            target.color.into(),
+            depth_stencil,
+            target.samples,
+        );
         let mut pass = frame.begin(wgpu::Color::BLACK);
         pass.set_pipeline(&pipeline);
         pass.draw(0..3, 0..2);
         drop(pass);
+        if let Some(then) = &*self.script.then.borrow() {
+            then(frame, target);
+        }
         let mut next = self.script.next.borrow_mut();
         if next.is_empty() {
             Next::Idle
@@ -129,6 +130,43 @@ impl GpuRenderer for Crossed {
             next.remove(0)
         }
     }
+}
+
+fn pipeline(
+    device: &wgpu::Device,
+    shader: &str,
+    color: wgpu::ColorTargetState,
+    depth_stencil: Option<wgpu::DepthStencilState>,
+    samples: u32,
+) -> wgpu::RenderPipeline {
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: None,
+        source: wgpu::ShaderSource::Wgsl(shader.into()),
+    });
+    device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+        label: None,
+        layout: None,
+        vertex: wgpu::VertexState {
+            module: &module,
+            entry_point: None,
+            compilation_options: Default::default(),
+            buffers: &[],
+        },
+        fragment: Some(wgpu::FragmentState {
+            module: &module,
+            entry_point: None,
+            compilation_options: Default::default(),
+            targets: &[Some(color)],
+        }),
+        primitive: Default::default(),
+        depth_stencil,
+        multisample: wgpu::MultisampleState {
+            count: samples,
+            ..Default::default()
+        },
+        multiview_mask: None,
+        cache: None,
+    })
 }
 
 /// A view under a caret-like square that repaints alone, both over the whole
@@ -225,7 +263,7 @@ impl Window {
                 script: script.clone(),
             })
             .label("Crossed triangles")
-            .depth(wgpu::TextureFormat::Depth32Float)
+            .depth(GpuDepth::Depth32Float)
             .samples(4),
         );
         let handle = view.handle();
@@ -523,4 +561,188 @@ fn a_request_from_another_thread_is_drawn() {
     std::thread::spawn(move || redraw.request()).join().unwrap();
     w.settle();
     assert_eq!(w.view.renders(), 2);
+}
+
+#[test]
+fn a_refused_setup_says_why_and_is_tried_again_only_when_asked() {
+    let Some(mut w) = Window::open(|v| v) else {
+        return;
+    };
+    w.script.refuse.set(true);
+    w.blink.set(true);
+    assert_eq!(pixel(&w.frame(), 39, 29), WHITE);
+    let refused = GpuStatus::Failed("this GPU draws no triangles".into());
+    assert_eq!(w.view.status().get(), refused);
+    for _ in 0..20 {
+        w.blink.set(!w.blink.get());
+        w.frame();
+    }
+    w.frame_at(120, 90);
+    assert_eq!(w.script.setups.get(), 1);
+    for tries in 2..=4 {
+        w.view.redraw().request();
+        w.settle();
+        assert_eq!(w.script.setups.get(), tries);
+    }
+    assert_eq!((w.view.renders(), w.script.held.get()), (0, 0));
+
+    w.script.refuse.set(false);
+    w.view.redraw().request();
+    assert_eq!(pixel(&w.frame(), 2, 30), RED);
+    assert_eq!(w.view.status().get(), GpuStatus::Ready);
+}
+
+#[test]
+fn a_refused_setup_is_tried_again_after_a_lost_gpu() {
+    let Some(mut w) = Window::open(|v| v) else {
+        return;
+    };
+    w.script.refuse.set(true);
+    w.settle();
+    w.script.refuse.set(false);
+    teksilo_render::gpu_content::device_lost(&w.device);
+    assert_eq!(pixel(&w.frame(), 2, 30), RED);
+}
+
+#[test]
+fn a_stencil_masks_within_the_pass_and_starts_at_zero() {
+    let Some(mut w) = Window::open(|v| v.depth(GpuDepth::Depth24PlusStencil8)) else {
+        return;
+    };
+    *w.script.then.borrow_mut() = Some(Box::new(|frame, target| {
+        let fill = |compare, pass_op, write_mask| {
+            let face = wgpu::StencilFaceState {
+                compare,
+                pass_op,
+                ..Default::default()
+            };
+            let mut color = wgpu::ColorTargetState::from(target.color);
+            color.write_mask = write_mask;
+            let depth_stencil = wgpu::DepthStencilState {
+                format: target.depth.unwrap(),
+                depth_write_enabled: Some(false),
+                depth_compare: Some(wgpu::CompareFunction::Always),
+                stencil: wgpu::StencilState {
+                    front: face,
+                    back: face,
+                    read_mask: 0xff,
+                    write_mask: 0xff,
+                },
+                bias: Default::default(),
+            };
+            pipeline(
+                frame.device(),
+                FILL,
+                color,
+                Some(depth_stencil),
+                target.samples,
+            )
+        };
+        use wgpu::{ColorWrites, CompareFunction, StencilOperation};
+        let mask = fill(
+            CompareFunction::Always,
+            StencilOperation::Replace,
+            ColorWrites::empty(),
+        );
+        let inside = fill(
+            CompareFunction::Equal,
+            StencilOperation::Keep,
+            ColorWrites::ALL,
+        );
+        let mut pass = frame.begin(wgpu::Color::BLACK);
+        pass.set_pipeline(&mask);
+        pass.set_stencil_reference(1);
+        pass.set_scissor_rect(0, 0, W / 2, H);
+        pass.draw(0..3, 0..1);
+        pass.set_scissor_rect(0, 0, W, H);
+        pass.set_pipeline(&inside);
+        pass.draw(0..3, 2..3);
+        pass.set_stencil_reference(0);
+        pass.draw(0..3, 1..2);
+    }));
+    for _ in 0..2 {
+        w.view.redraw().request();
+        let pixels = w.frame();
+        assert_eq!(w.view.status().get(), GpuStatus::Ready);
+        assert_eq!(pixel(&pixels, 2, 30), WHITE);
+        assert_eq!(pixel(&pixels, W - 3, 30), BLUE);
+    }
+}
+
+#[test]
+fn a_pass_of_the_renderers_own_goes_over_the_picture() {
+    let Some(mut w) = Window::open(|v| v) else {
+        return;
+    };
+    *w.script.then.borrow_mut() = Some(Box::new(|frame, target| {
+        let fill = pipeline(frame.device(), FILL, target.color.into(), None, 1);
+        let (view, [x, y, width, height]) = (frame.color_view(), frame.viewport());
+        assert_eq!([x, y, width, height], [0.0, 0.0, W as f32, H as f32]);
+        let mut pass = frame
+            .encoder()
+            .begin_render_pass(&wgpu::RenderPassDescriptor {
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Load,
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                ..Default::default()
+            });
+        pass.set_viewport(x, y, width, height, 0.0, 1.0);
+        pass.set_scissor_rect(0, 0, W, 10);
+        pass.set_pipeline(&fill);
+        pass.draw(0..3, 2..3);
+    }));
+    let pixels = w.frame();
+    assert_eq!(w.view.status().get(), GpuStatus::Ready);
+    assert_eq!(pixel(&pixels, 2, 5), WHITE);
+    assert_eq!(pixel(&pixels, 2, 30), RED);
+    assert_eq!(pixel(&pixels, W - 3, 30), BLUE);
+}
+
+#[test]
+fn a_renderer_copies_into_the_picture() {
+    let Some(mut w) = Window::open(|v| v) else {
+        return;
+    };
+    *w.script.then.borrow_mut() = Some(Box::new(|frame, target| {
+        let size = wgpu::Extent3d {
+            width: 4,
+            height: 4,
+            depth_or_array_layers: 1,
+        };
+        let stamp = frame.device().create_texture(&wgpu::TextureDescriptor {
+            label: None,
+            size,
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: target.color,
+            usage: wgpu::TextureUsages::COPY_SRC | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+            texture_binding_view_dimension: None,
+        });
+        let layout = wgpu::TexelCopyBufferLayout {
+            offset: 0,
+            bytes_per_row: Some(16),
+            rows_per_image: None,
+        };
+        frame
+            .queue()
+            .write_texture(stamp.as_image_copy(), &[255; 64], layout, size);
+        let picture = frame.color_view().texture();
+        let mut to = picture.as_image_copy();
+        to.origin = wgpu::Origin3d { x: 10, y: 20, z: 0 };
+        frame
+            .encoder()
+            .copy_texture_to_texture(stamp.as_image_copy(), to, size);
+    }));
+    let pixels = w.frame();
+    assert_eq!(w.view.status().get(), GpuStatus::Ready);
+    assert_eq!(pixel(&pixels, 12, 22), WHITE);
+    assert_eq!(pixel(&pixels, 15, 22), RED);
 }

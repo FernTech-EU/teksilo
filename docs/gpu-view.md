@@ -27,7 +27,7 @@ is enough.
 ## A renderer
 
 ```rust
-use teksilo::gpu::{GpuFrame, GpuRenderer, GpuSetup, GpuView, Next, wgpu};
+use teksilo::gpu::{GpuDepth, GpuFrame, GpuRenderer, GpuSetup, GpuView, Next, wgpu};
 
 struct Part {
     camera: Signal<Camera>,
@@ -37,9 +37,9 @@ impl GpuRenderer for Part {
     // Everything made on the device goes here: pipelines, buffers, textures.
     type Resources = wgpu::RenderPipeline;
 
-    fn setup(&mut self, gpu: &GpuSetup<'_>) -> wgpu::RenderPipeline {
+    fn setup(&mut self, gpu: &GpuSetup<'_>) -> Result<wgpu::RenderPipeline, Box<dyn Error>> {
         // Build for gpu.target: its color and depth formats, its samples.
-        build_pipeline(gpu.device, gpu.target)
+        Ok(build_pipeline(gpu.device, gpu.target))
     }
 
     fn render(&mut self, pipeline: &mut wgpu::RenderPipeline, frame: &mut GpuFrame<'_>) -> Next {
@@ -53,7 +53,7 @@ impl GpuRenderer for Part {
 
 let view = GpuView::new(Part { camera: camera.clone() })
     .label(tr!(part_view()))
-    .depth(wgpu::TextureFormat::Depth32Float)
+    .depth(GpuDepth::Depth32Float)
     .samples(4)
     .redraw_on(&camera);
 ```
@@ -65,8 +65,26 @@ let view = GpuView::new(Part { camera: camera.clone() })
 - `setup` runs before the first `render`, and again after the GPU was lost or
   the renderer failed. The view keeps the `Resources` it returns and drops them
   when they are of no more use.
+- `GpuDepth::Depth24PlusStencil8` adds a stencil, cleared to 0, to mask one
+  shape with another: a section's cap, an outline, a clip that is not a
+  rectangle.
+- `setup` can refuse, where the GPU lacks something the renderer needs: return an
+  error, and the view fails with its message. It is asked again at the next
+  request, or after a lost GPU, not at every frame nor at every size.
 - `.transparent()` blends the picture over what is behind the view. The color
   must then be premultiplied by its alpha.
+
+### Passes of its own
+
+`frame.begin` opens the pass most renderers need, once per picture. For
+anything else, `frame.encoder()` takes passes of the renderer's own, before or
+after it:
+
+- `frame.color_view()` is the picture itself, with one sample per pixel. Load it
+  to draw over what `begin` drew, without depth: a grid, labels, a selection.
+  Its `texture()` can be copied to and from.
+- `frame.viewport()` is what to give `set_viewport` in such a pass. `begin` has
+  already set it in its own.
 
 ## When it draws
 
@@ -166,8 +184,12 @@ each recovery.
   that is drawing nothing learns that the GPU is gone at its next frame.
 - The device has the features and limits Teksilo asks for. An application cannot
   ask for more.
-- An error raised after the render, outside what the view watches, goes to
-  wgpu's own handler, which panics.
+- An error raised outside `setup` and `render`, such as a pipeline made on
+  another thread or a buffer written from an event, is not the view's failure.
+  A debug build panics with it; a release build writes it to the error output and
+  goes on, where wgpu alone would end the program. This covers the whole device
+  once a `GpuView` was drawn on it. To do something else, give the device your
+  own handler from `setup`, with `on_uncaptured_error`.
 
 ## Example
 

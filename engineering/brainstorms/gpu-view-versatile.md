@@ -3,7 +3,7 @@
 
 # Making `GpuView` versatile: the plan
 
-- **Status: plan approved by Cyril, nothing implemented.** Written 2026-12-31 on `59de65dd2`
+- **Status: plan approved by Cyril; step 1 (A1, A2, A3, A7) is done.** Written 2026-12-31 on `59de65dd2`
   (v0.33.1 and the unreleased `GpuView`). It follows [gpu-view.md](gpu-view.md), and corrects it where
   section 10 says so.
 - **Question.** `cad-view` shows that a 3D part works. What is missing for a timeline, a 2D
@@ -263,8 +263,9 @@ view.on_drag(orbit).context_menu(menu).context_menu_on_release()
 
 - An error raised outside a view's scopes (a pipeline compiled on a thread, a buffer written after the
   render) reaches wgpu's default handler, which panics, that is, aborts a release build.
-- `teksilo-gpu` installs a handler on each device where it first runs a `setup`, so also on the one opened
-  after a loss. It writes the error and goes on.
+- `teksilo-render` installs a handler on each device before it first asks a `GpuView` for its picture, so also
+  on the one opened after a loss. It is there and not in `teksilo-gpu` because the device's latch, which every
+  window on the device shares, knows that it was done: a handler the application sets afterwards stays. It writes the error and goes on.
 - **The price, accepted:** all windows share one device, so from then on an error of Teksilo's own renderer is
   written too, instead of ending the program. In a debug build the handler panics after writing, so that
   neither kind goes unnoticed while developing. An application with no `GpuView` keeps wgpu's behaviour.

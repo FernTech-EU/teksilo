@@ -28,3 +28,7 @@ teksilo-tokens = { workspace = true }
 [[test]]
 name = "it"
 path = "tests/it/main.rs"
+
+[[test]]
+name = "uncaptured_errors"
+path = "tests/uncaptured_errors/main.rs"

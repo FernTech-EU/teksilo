@@ -35,6 +35,8 @@ use teksilo_canvas::wake::{RedrawWaker, WakeKind};
 #[derive(Clone)]
 pub struct DeviceHealth {
     lost: Arc<AtomicBool>,
+    /// Whether [`report_uncaptured_errors`](Self::report_uncaptured_errors) ran.
+    errors_reported: Arc<AtomicBool>,
     /// The windows that draw on the device.
     wakers: Arc<Mutex<Vec<Weak<dyn RedrawWaker>>>>,
     /// The live textures of the renderers on the device.
@@ -56,6 +58,7 @@ impl DeviceHealth {
     pub fn install(device: &wgpu::Device) -> Self {
         let health = Self {
             lost: Arc::new(AtomicBool::new(false)),
+            errors_reported: Arc::default(),
             wakers: Arc::default(),
             live_textures: DeviceTextures::new(),
         };
@@ -81,6 +84,25 @@ impl DeviceHealth {
         for waker in wakers.iter().filter_map(Weak::upgrade) {
             waker.wake(WakeKind::Draw);
         }
+    }
+
+    /// Have the errors that no error scope catches on `device`, this latch's,
+    /// written in a release build instead of ending the program. In a debug
+    /// build they still panic. For a device an application draws on: a pipeline
+    /// it compiles on a thread, or a buffer it writes between two renders, fails
+    /// outside every scope of ours. Once per device, so that a handler the
+    /// application sets afterwards stays.
+    pub(crate) fn report_uncaptured_errors(&self, device: &wgpu::Device) {
+        if self.errors_reported.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        device.on_uncaptured_error(Arc::new(|error: wgpu::Error| {
+            let message = format!("teksilo-render: a GPU error outside any render: {error}");
+            if cfg!(debug_assertions) {
+                panic!("{message}");
+            }
+            eprintln!("{message}");
+        }));
     }
 
     /// Wake `waker` when the device is lost, once: at once when it already is.

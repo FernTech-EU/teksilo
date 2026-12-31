@@ -34,7 +34,7 @@ use teksilo::core::accesskit::Live;
 use teksilo::core::event::{EventResponse, PointerButton, ScrollDelta, WidgetEvent};
 use teksilo::core::gesture::{DragPhase, PinchPhase};
 use teksilo::core::{LongPressRole, TouchAction};
-use teksilo::gpu::{GpuStatus, GpuView, GpuViewHandle, wgpu};
+use teksilo::gpu::{GpuDepth, GpuStatus, GpuView, GpuViewHandle};
 use teksilo::prelude::*;
 use teksilo::tokens::Alignment;
 use teksilo::widgets::{
@@ -437,7 +437,7 @@ impl Widget for CadWindow {
         let theme = ctx.theme_signal();
         let mut view = GpuView::new(PartRenderer::new(document.clone(), theme.clone()))
             .label(lit!("Flange, 3D view"))
-            .depth(wgpu::TextureFormat::Depth32Float)
+            .depth(GpuDepth::Depth32Float)
             .samples(4)
             .redraw_on(&theme)
             .redraw_on(&document.camera)
