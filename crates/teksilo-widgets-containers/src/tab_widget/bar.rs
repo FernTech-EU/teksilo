@@ -2968,6 +2968,21 @@ fn insertion_index_for(bounds: &[Rect], pointer_main: f32, axis: TabBarOrientati
 // sync routes the id-not-found case to the next-neighbor fallback
 // (browser convention).
 
+// ─── Helper: a 0×0 widget used as a throwaway return value when we
+// only need the side-effect of `ListSource::with_item_fn` (its
+// closure access to `&T`), not an actual widget. The probe is
+// constructed, returned to `with_item_fn`, and dropped immediately.
+// ────────────────────────────────────────────────────────────────────
+
+#[derive(Debug)]
+struct EnabledProbe;
+
+impl Widget for EnabledProbe {
+    fn layout_response(&self, _proposal: SizeProposal, _ctx: &LayoutContext) -> LayoutResponse {
+        Size::new(0.0, 0.0).into()
+    }
+}
+
 #[cfg(test)]
 mod drop_math_tests {
     use super::*;
@@ -3054,20 +3069,5 @@ mod drop_math_tests {
         // Tab 1's bottom half is y=75..100 → insertion at index 2.
         assert_eq!(insertion_index_for(&bounds, 88.0, axis), 2);
         assert_eq!(insertion_world_main_for(&bounds, 88.0, axis), 100.0);
-    }
-}
-
-// ─── Helper: a 0×0 widget used as a throwaway return value when we
-// only need the side-effect of `ListSource::with_item_fn` (its
-// closure access to `&T`), not an actual widget. The probe is
-// constructed, returned to `with_item_fn`, and dropped immediately.
-// ────────────────────────────────────────────────────────────────────
-
-#[derive(Debug)]
-struct EnabledProbe;
-
-impl Widget for EnabledProbe {
-    fn layout_response(&self, _proposal: SizeProposal, _ctx: &LayoutContext) -> LayoutResponse {
-        Size::new(0.0, 0.0).into()
     }
 }

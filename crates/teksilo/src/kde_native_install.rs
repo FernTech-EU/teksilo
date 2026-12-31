@@ -5,7 +5,7 @@
 //! Breeze's geometry on a KDE Plasma desktop.
 //!
 //! Mirrors the other install hooks in this crate (`toast_install`,
-//! `webview_install`): an extension trait on [`TeksiloAppBuilder`](teksilo_app::TeksiloAppBuilder) declared
+//! `webview_install`): an extension trait on [`TeksiloAppBuilder`] declared
 //! next to its impl, here over `TeksiloAppBuilder::native_theme`, the seam
 //! that asks the app for a theme whenever Native mode needs one.
 //!

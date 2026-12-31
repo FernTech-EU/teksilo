@@ -1153,6 +1153,119 @@ pub fn confirm(question: &str, hint: &'static str) -> Result<bool, SetupError> {
     ))
 }
 
+/// Stable CLI identifiers, independent of display labels and detection markers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
+pub enum Agent {
+    Claude,
+    Cursor,
+    Windsurf,
+    Cline,
+    Copilot,
+    Codex,
+    Vibe,
+    Opencode,
+}
+impl Agent {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Claude => "Claude Code",
+            Self::Cursor => "Cursor",
+            Self::Windsurf => "Windsurf",
+            Self::Cline => "Cline",
+            Self::Copilot => "GitHub Copilot",
+            Self::Codex => "Codex / AGENTS.md",
+            Self::Vibe => "Mistral Vibe",
+            Self::Opencode => "opencode",
+        }
+    }
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::Claude => "claude",
+            Self::Cursor => "cursor",
+            Self::Windsurf => "windsurf",
+            Self::Cline => "cline",
+            Self::Copilot => "copilot",
+            Self::Codex => "codex",
+            Self::Vibe => "vibe",
+            Self::Opencode => "opencode",
+        }
+    }
+}
+pub const AGENTS: &[Agent] = &[
+    Agent::Claude,
+    Agent::Cursor,
+    Agent::Windsurf,
+    Agent::Cline,
+    Agent::Copilot,
+    Agent::Codex,
+    Agent::Vibe,
+    Agent::Opencode,
+];
+
+pub fn selected_targets(
+    root: &Path,
+    selected: &[Agent],
+    user: bool,
+) -> Result<Vec<Target>, String> {
+    if selected.is_empty() {
+        return Ok(if user {
+            user_targets(root)
+        } else {
+            project_targets(root)
+        });
+    }
+    let candidates: Vec<Target> = if user {
+        user_candidates(root, &vibe_home(root), &opencode_config(root))
+            .into_iter()
+            .map(|c| c.target)
+            .collect()
+    } else {
+        project_candidates(root)
+            .into_iter()
+            .map(|c| c.target)
+            .collect()
+    };
+    let mut targets = Vec::new();
+    for agent in selected {
+        let label = if !user && matches!(agent, Agent::Vibe | Agent::Opencode) {
+            Agent::Codex.label()
+        } else {
+            agent.label()
+        };
+        let target = candidates
+            .iter()
+            .find(|t| t.agent == label)
+            .ok_or_else(|| {
+                format!(
+                    "{} does not support user installation\nhelp: install without --user",
+                    agent.id()
+                )
+            })?;
+        if !targets.iter().any(|t: &Target| t.path == target.path) {
+            targets.push(target.clone());
+        }
+    }
+    Ok(targets)
+}
+
+/// Shared instruction regions preserve surrounding text. Whole files and skills
+/// need explicit permission before replacing unknown or changed content.
+pub fn check_conflict(target: &Target, force: bool) -> Result<(), String> {
+    let state = inspect(target);
+    if let Presence::Blocked(reason) = state {
+        return Err(format!("{}: {reason}", target.path.display()));
+    }
+    let differs = state == Presence::Stale
+        || (target.form != Form::Region && target.path.exists() && state == Presence::Absent);
+    if !force && differs {
+        return Err(format!(
+            "{} contains different instructions\nhelp: use --force to replace them",
+            target.path.display()
+        ));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2036,117 +2149,4 @@ mod tests {
         assert!(text.starts_with("---\nname: teksilo\n"));
         assert!(text.len() > 5_000, "suspiciously small skill");
     }
-}
-
-/// Stable CLI identifiers, independent of display labels and detection markers.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
-pub enum Agent {
-    Claude,
-    Cursor,
-    Windsurf,
-    Cline,
-    Copilot,
-    Codex,
-    Vibe,
-    Opencode,
-}
-impl Agent {
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Claude => "Claude Code",
-            Self::Cursor => "Cursor",
-            Self::Windsurf => "Windsurf",
-            Self::Cline => "Cline",
-            Self::Copilot => "GitHub Copilot",
-            Self::Codex => "Codex / AGENTS.md",
-            Self::Vibe => "Mistral Vibe",
-            Self::Opencode => "opencode",
-        }
-    }
-    pub fn id(self) -> &'static str {
-        match self {
-            Self::Claude => "claude",
-            Self::Cursor => "cursor",
-            Self::Windsurf => "windsurf",
-            Self::Cline => "cline",
-            Self::Copilot => "copilot",
-            Self::Codex => "codex",
-            Self::Vibe => "vibe",
-            Self::Opencode => "opencode",
-        }
-    }
-}
-pub const AGENTS: &[Agent] = &[
-    Agent::Claude,
-    Agent::Cursor,
-    Agent::Windsurf,
-    Agent::Cline,
-    Agent::Copilot,
-    Agent::Codex,
-    Agent::Vibe,
-    Agent::Opencode,
-];
-
-pub fn selected_targets(
-    root: &Path,
-    selected: &[Agent],
-    user: bool,
-) -> Result<Vec<Target>, String> {
-    if selected.is_empty() {
-        return Ok(if user {
-            user_targets(root)
-        } else {
-            project_targets(root)
-        });
-    }
-    let candidates: Vec<Target> = if user {
-        user_candidates(root, &vibe_home(root), &opencode_config(root))
-            .into_iter()
-            .map(|c| c.target)
-            .collect()
-    } else {
-        project_candidates(root)
-            .into_iter()
-            .map(|c| c.target)
-            .collect()
-    };
-    let mut targets = Vec::new();
-    for agent in selected {
-        let label = if !user && matches!(agent, Agent::Vibe | Agent::Opencode) {
-            Agent::Codex.label()
-        } else {
-            agent.label()
-        };
-        let target = candidates
-            .iter()
-            .find(|t| t.agent == label)
-            .ok_or_else(|| {
-                format!(
-                    "{} does not support user installation\nhelp: install without --user",
-                    agent.id()
-                )
-            })?;
-        if !targets.iter().any(|t: &Target| t.path == target.path) {
-            targets.push(target.clone());
-        }
-    }
-    Ok(targets)
-}
-
-/// Shared instruction regions preserve surrounding text. Whole files and skills
-/// need explicit permission before replacing unknown or changed content.
-pub fn check_conflict(target: &Target, force: bool) -> Result<(), String> {
-    let state = inspect(target);
-    if let Presence::Blocked(reason) = state {
-        return Err(format!("{}: {reason}", target.path.display()));
-    }
-    let differs = state == Presence::Stale
-        || (target.form != Form::Region && target.path.exists() && state == Presence::Absent);
-    if !force && differs {
-        return Err(format!(
-            "{} contains different instructions\nhelp: use --force to replace them",
-            target.path.display()
-        ));
-    }
-    Ok(())
 }

@@ -13,6 +13,16 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+### Fixed
+
+#### Workspace
+
+- 0.33.0 was tagged but never published to crates.io: its checks failed on
+  two lints new in Rust 1.101. This release is 0.33.0 with those fixed, so
+  everything listed under 0.33.0 arrives with it.
+- The lockfile moves past the security advisories against zbus, serde_json,
+  curve25519-dalek and p521.
+
 ## [0.33.0] - 2026-12-31
 
 ### Added

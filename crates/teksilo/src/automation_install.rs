@@ -3,7 +3,7 @@
 
 //! Automation bridge install hook.
 //!
-//! Re-exports [`TeksiloAppBuilderAutomationExt`](teksilo_app::automation_bridge::TeksiloAppBuilderAutomationExt) from `teksilo-app` so that
+//! Re-exports [`TeksiloAppBuilderAutomationExt`] from `teksilo-app` so that
 //! `use teksilo::prelude::*` makes
 //! [`install_automation_bridge_in_debug()`](teksilo_app::automation_bridge::TeksiloAppBuilderAutomationExt::install_automation_bridge_in_debug)
 //! callable on a [`TeksiloAppBuilder`](teksilo_app::TeksiloAppBuilder).
