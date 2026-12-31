@@ -289,9 +289,10 @@ pub use primitives::live_image::{LiveImage, LiveImageHandle, LiveImageSizing};
 pub use primitives::text_input_field::{InputPurpose, ValidationFeedback, ValidationOutcome};
 #[doc(no_inline)]
 pub use primitives::{
-    AspectRatio, Center, ColumnFlow, DeadZone, Divider, Expand, FixedSize, FormLayout, Grid,
-    HStack, IconThemeService, IconWidget, ImageWidget, MasonryLayout, MaxSize, MinSize, Padding,
-    RectWidget, Shrinkable, Spacer, Switcher, TextWidget, TrackSize, VStack, Wrap, ZStack,
+    Anchor, AnchorLayer, AnchorOutside, AnchorPlacement, AspectRatio, Center, ColumnFlow, DeadZone,
+    Divider, Expand, FixedSize, FormLayout, Grid, HStack, IconThemeService, IconWidget,
+    ImageWidget, MasonryLayout, MaxSize, MinSize, Padding, RectWidget, Shrinkable, Spacer,
+    Switcher, TextWidget, TrackSize, VStack, Wrap, ZStack,
 };
 #[doc(no_inline)]
 pub use primitives::{TextFieldHandle, TextInputField};

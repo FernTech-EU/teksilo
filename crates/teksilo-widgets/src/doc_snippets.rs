@@ -44,8 +44,8 @@ use teksilo_preview::doc_snippet;
 use teksilo_tokens::{Color, CornerRadius, SurfaceRole, TextRole, TextStyleRole};
 
 use crate::primitives::{
-    AspectRatio, ColumnFlow, FormLayout, HStack, MasonryLayout, Padding, RectWidget, TextWidget,
-    TwistArrow, VStack, ValidationStrip, Wrap,
+    Anchor, AnchorLayer, AnchorPlacement, AspectRatio, ColumnFlow, FormLayout, HStack,
+    MasonryLayout, Padding, RectWidget, TextWidget, TwistArrow, VStack, ValidationStrip, Wrap,
 };
 use crate::{
     Banner, Button, Calendar, ColorSwatch, DateEdit, DateRangeEdit, DateTimeEdit, FilePickerField,
@@ -274,6 +274,47 @@ doc_snippet!(
                     )
                     .child(crate::primitives::Center::new().child(note("16 : 9"))),
             ),
+        )
+    }
+);
+
+doc_snippet!(
+    "crates/teksilo-widgets-base/src/primitives/anchor_layer.rs",
+    size = (420.0, 200.0),
+    {
+        // A stand-in for the picture: a sheet with the two points marked.
+        let mark = |x: f32, y: f32| move |_| Anchor::At(teksilo_canvas::Point::new(x, y));
+        let dot = || {
+            crate::primitives::FixedSize::new()
+                .width(8.0_f32)
+                .height(8.0_f32)
+                .child(
+                    RectWidget::new()
+                        .background(SurfaceRole::Accent)
+                        .corner_radius(CornerRadius::uniform(4.0)),
+                )
+        };
+        Box::new(
+            crate::primitives::ZStack::new()
+                .child(
+                    RectWidget::new()
+                        .background(SurfaceRole::Sunken)
+                        .corner_radius(CornerRadius::uniform(8.0)),
+                )
+                .child(
+                    AnchorLayer::new()
+                        .item(dot(), mark(110.0, 130.0))
+                        .item(crate::Badge::new(lit!("Harbour")), mark(110.0, 130.0))
+                        .placement(AnchorPlacement::Above { gap: 10.0 })
+                        .item(dot(), mark(230.0, 70.0))
+                        .item(
+                            crate::primitives::FixedSize::new()
+                                .width(130.0_f32)
+                                .child(SpinBox::new(Signal::new(12.5_f64), 0.0_f64, 500.0_f64)),
+                            mark(230.0, 70.0),
+                        )
+                        .placement(AnchorPlacement::Trailing { gap: 10.0 }),
+                ),
         )
     }
 );

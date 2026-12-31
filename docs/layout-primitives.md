@@ -101,6 +101,8 @@ ZStack::new()
 
 A common pattern: full-bleed background + foreground. Background widgets that report `0×0` for an unspecified proposal (e.g. `RectWidget::new()`) **do not** inflate the stack, only children with non-zero intrinsic size do. The `place_children` call then proposes the full ZStack bounds to every child, so an unsized background fills it.
 
+To hold widgets at points that move, over a map or a 3D view, put an `AnchorLayer` (§5.7) on top.
+
 ### 2.4 Per-child alignment override
 
 Container-level alignment applies uniformly. To diverge for one child, call `tree.set_alignment(child_id, Alignment::BOTTOM_TRAILING)`. The override always takes a full two-axis `Alignment`; an `HStack` reads only the vertical axis, a `VStack` reads only the horizontal axis, a `ZStack` reads both. The override lives on the arena node, so it survives reactive theme switches, language flips, and reordering.
@@ -366,7 +368,7 @@ All four arguments accept `impl Into<Prop<f32>>`, static or reactive. The child 
 
 ## 5. The grid and flow containers
 
-For tables of mixed-size content, multi-column flow, and form-style label/field pairs.
+For tables of mixed-size content, multi-column flow, form-style label/field pairs, one page out of several, and widgets held over a picture.
 
 ### 5.1 `Grid`: explicit row and column tracks
 
@@ -578,6 +580,57 @@ Switcher::new(page.clone())
 
 Use for tab content, wizard pages, or any "one of N visible" pattern. Publishes no node of its own (a bare `Role::GenericContainer`), so the visible child supplies the AT presentation; the pages not shown are dormant, which keeps them out of the tree. `Switcher::capture_child_ids_into(rc)` exposes child IDs to callers that need to wire AT relationships (TabWidget does this for the `Tab → TabPanel` `controls` link).
 
+### 5.7 `AnchorLayer`: widgets at points you compute
+
+[crates/teksilo-widgets-base/src/primitives/anchor_layer.rs](../crates/teksilo-widgets-base/src/primitives/anchor_layer.rs)
+
+Holds real widgets over another widget that draws a picture of its own: a `LiveImage`, a chart, a map, a 3D view. Make it the next child of the same `ZStack`. Each item comes with a function from the layer's size to its point, and `track` names the signals those functions read.
+
+<!-- compile-check -->
+```rust
+use teksilo::prelude::*;
+use teksilo::widgets::{
+    Anchor, AnchorLayer, AnchorOutside, AnchorPlacement, RectWidget, TextInput, TextWidget, ZStack,
+};
+
+/// A name and a field over a map scrolled sideways by `scroll`.
+fn map(picture: impl Widget + 'static, scroll: Signal<f32>, depth: Signal<String>) -> ZStack {
+    let harbour = scroll.clone();
+    let buoy = scroll.clone();
+    ZStack::new().child(picture).child(
+        AnchorLayer::new()
+            .track(&scroll)
+            .item(TextWidget::new(lit!("Harbour")), move |view: Size| {
+                Anchor::At(Point::new(1200.0 - harbour.get(), view.height * 0.5))
+            })
+            .placement(AnchorPlacement::Above { gap: 6.0 })
+            .outside(AnchorOutside::Hide)
+            .item(TextInput::new(depth), move |_| {
+                Anchor::At(Point::new(1500.0 - buoy.get(), 80.0))
+            })
+            .placement(AnchorPlacement::Trailing { gap: 6.0 }),
+    )
+}
+
+fn main() {
+    let _ = map(RectWidget::new(), Signal::new(0.0), Signal::new(String::new()));
+}
+```
+
+- **Points** are in the layer's own coordinates, from its top left corner, and `x` runs to the right in every language. Answer `Anchor::Hidden` when there is no point (behind the camera, filtered out).
+- **`.placement(..)`** applies to the item just added: `Center` (the default), `Above`, `Below`, `Leading`, `Trailing`, each of the last four with a `gap`. `Leading` and `Trailing` change side in a right-to-left layout.
+- **`.outside(..)`**, likewise: `Clamp` (the default) holds the item inside, at the edge nearest its point; `Hide` lets the edge cut it, and parks it once nothing of it shows.
+- **A change of a tracked signal places the items again and never rebuilds them.** A signal that a function reads and that no `track` names moves nothing.
+- **A parked item** is not painted, not clickable, out of the Tab order and unknown to screen readers. It keeps its state for when its point comes back.
+- **An item the user is working in is never parked.** While it holds the keyboard focus, a pressed pointer or a drag, it is held inside the layer, or at its last place if its point is hidden, so a value being typed is not lost.
+- **Presses and wheel turns** that are not on an item reach the picture.
+- **Size:** the layer fills what it is given and asks for nothing on an open axis, so in a `ZStack` the picture decides. Items take their natural size, at most the layer's width, and are clipped to the layer.
+- **Order:** items are stacked, read and reached with Tab in the order they were added.
+
+A label for a point *of the picture* needs the picture and the layer to have the same box. A `LiveImage` that keeps its shape leaves bands beside itself in a `ZStack` of another shape: put the `ZStack` in an `AspectRatio` of the picture's.
+
+**When to choose:** `AnchorLayer` when your own code knows where things are. A panel that stays in a corner is just another `ZStack` child with an alignment. Cards in a plane the user pans and zooms are `SceneView` items. Every visible item is laid out again at each change, which suits up to a few hundred of them; past that, draw the labels and keep real widgets for those that need focus, text or a menu.
+
 ---
 
 ## 6. Spacers and visual separators
@@ -640,6 +693,7 @@ Note: `Divider` is a *visual* separator, not a draggable splitter, for drag-to-r
 | Columns that follow the width and read in order | `ColumnFlow` |
 | Settings forms | `FormLayout` |
 | Tab pages / wizard steps | `Switcher` |
+| Labels and controls that follow a picture, a map or a 3D view | `AnchorLayer` in a `ZStack` |
 
 When two primitives could express the same thing, prefer the more specific one, the name is a hint to the next reader. `Spacer::new()` instead of `Expand::new()` when you mean "empty pushable region." `MinSize::new(w, h)` instead of `FixedSize::new().width(w).height(h)` when you mean "at least," not "exactly", and for a *target*, take `w` and `h` from `density_min_size` rather than writing a number (§4.2). (Note `Center` is *not* a synonym for `Expand::new().align_child(CENTER)`, it reports `flex = 0` and shrink-wraps an open axis, so it does not claim stack slack; see §3.3.)
 

@@ -11,6 +11,7 @@
 //! allocator, which is binary-wide, so they live in `tests/alloc_probes/`.
 
 mod accumulator_plurals;
+mod anchored_widgets;
 mod aria_ordinal_conventions;
 mod composite_touch;
 mod density_projection;

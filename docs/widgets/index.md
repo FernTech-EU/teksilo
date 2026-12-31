@@ -7,6 +7,7 @@ Every public widget in `teksilo-widgets`, grouped by category. Each page links t
 
 ## Layout primitives: `crates/teksilo-widgets-base/src/primitives/`
 
+- [AnchorLayer](anchor_layer.md) — `AnchorLayer`: real widgets held at points the application computes
 - [AspectRatio](aspect_ratio.md) — AspectRatio — a single-child wrapper that constrains layout to a fixed width-to-height ratio
 - [Center](center.md) — Center — a single-child wrapper that centers its child within the available space
 - [ColumnFlow](column_flow.md) — `ColumnFlow` — flows children into as many columns as the width affords, re-partitioning every child when a column is gained or lost

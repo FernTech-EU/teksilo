@@ -114,6 +114,7 @@
 - [Overview](widgets/index.md)
 - [Accordion](widgets/accordion.md)
 - [ActivateOn](widgets/data_views.md)
+- [AnchorLayer](widgets/anchor_layer.md)
 - [AspectRatio](widgets/aspect_ratio.md)
 - [AttachedSide](widgets/shadow.md)
 - [Avatar](widgets/avatar.md)

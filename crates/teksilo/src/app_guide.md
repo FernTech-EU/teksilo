@@ -255,7 +255,7 @@ overflow rather than truncate.
 **Layout primitives:** `HStack`, `VStack`, `ZStack`, `Grid`, `Wrap`, `Padding`, `Spacer`,
 `Center`, `Expand`, `Shrinkable`, `FixedSize`, `MinSize`, `MaxSize`, `AspectRatio`,
 `Switcher`, `Divider`, `IconWidget`, `ImageWidget`, `LiveImage`, `MasonryLayout`,
-`FormLayout`.
+`FormLayout`, `AnchorLayer`.
 
 ## Signals & reactivity
 

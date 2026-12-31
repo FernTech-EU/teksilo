@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 FernTech
 
+pub mod anchor_layer;
 pub mod aspect_ratio;
 pub mod center;
 pub mod column_flow;
@@ -41,6 +42,7 @@ pub mod vstack;
 pub mod wrap;
 pub mod zstack;
 
+pub use anchor_layer::{Anchor, AnchorLayer, AnchorOutside, AnchorPlacement};
 pub use aspect_ratio::AspectRatio;
 pub use center::Center;
 pub use column_flow::ColumnFlow;

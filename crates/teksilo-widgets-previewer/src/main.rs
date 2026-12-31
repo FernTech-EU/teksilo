@@ -242,7 +242,7 @@ mod tests {
         // the collections' four, the containers' two and the dialogs' eight,
         // whose crates own their catalog entries.
         let expected_snippets = BTreeMap::from([
-            ("teksilo-widgets-base", 16),
+            ("teksilo-widgets-base", 17),
             ("teksilo-widgets-collections", 4),
             ("teksilo-widgets-containers", 2),
             ("teksilo-widgets-controls", 5),

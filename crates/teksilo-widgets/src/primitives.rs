@@ -9,17 +9,18 @@
 pub use teksilo_widgets_base::primitives::ImageFit;
 #[doc(no_inline)]
 pub use teksilo_widgets_base::primitives::{
-    AspectRatio, Center, ColumnFlow, DeadZone, Divider, Expand, FixedSize, FormLayout, Grid,
-    HStack, IconThemeService, IconWidget, ImageMaskShape, ImageWidget, LiveImage, LiveImageHandle,
-    LiveImageSizing, MasonryLayout, MaxSize, MinSize, Padding, RectWidget, Shrinkable, Spacer,
-    Switcher, TextWidget, TouchTarget, TrackSize, TwistArrow, VStack, Wrap, ZStack,
+    Anchor, AnchorLayer, AnchorOutside, AnchorPlacement, AspectRatio, Center, ColumnFlow, DeadZone,
+    Divider, Expand, FixedSize, FormLayout, Grid, HStack, IconThemeService, IconWidget,
+    ImageMaskShape, ImageWidget, LiveImage, LiveImageHandle, LiveImageSizing, MasonryLayout,
+    MaxSize, MinSize, Padding, RectWidget, Shrinkable, Spacer, Switcher, TextWidget, TouchTarget,
+    TrackSize, TwistArrow, VStack, Wrap, ZStack,
 };
 #[doc(inline)]
 pub use teksilo_widgets_base::primitives::{
-    aspect_ratio, center, column_flow, dead_zone, divider, expand, fixed_size, form_layout, grid,
-    hstack, icon_widget, image_mask, image_widget, live_image, masonry, max_size, min_size,
-    padding, rect_widget, shrinkable, spacer, switcher, text_widget, touch_target, twist_arrow,
-    vstack, wrap, zstack,
+    anchor_layer, aspect_ratio, center, column_flow, dead_zone, divider, expand, fixed_size,
+    form_layout, grid, hstack, icon_widget, image_mask, image_widget, live_image, masonry,
+    max_size, min_size, padding, rect_widget, shrinkable, spacer, switcher, text_widget,
+    touch_target, twist_arrow, vstack, wrap, zstack,
 };
 
 // The primitives of `teksilo-widgets-text`, likewise.
