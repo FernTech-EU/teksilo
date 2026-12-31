@@ -590,7 +590,8 @@ Holds real widgets over another widget that draws a picture of its own: a `LiveI
 ```rust
 use teksilo::prelude::*;
 use teksilo::widgets::{
-    Anchor, AnchorLayer, AnchorOutside, AnchorPlacement, RectWidget, TextInput, TextWidget, ZStack,
+    Anchor, AnchorItem, AnchorLayer, AnchorOutside, AnchorPlacement, RectWidget, TextInput,
+    TextWidget, ZStack,
 };
 
 /// A name and a field over a map scrolled sideways by `scroll`.
@@ -600,15 +601,19 @@ fn map(picture: impl Widget + 'static, scroll: Signal<f32>, depth: Signal<String
     ZStack::new().child(picture).child(
         AnchorLayer::new()
             .track(&scroll)
-            .item(TextWidget::new(lit!("Harbour")), move |view: Size| {
-                Anchor::At(Point::new(1200.0 - harbour.get(), view.height * 0.5))
-            })
-            .placement(AnchorPlacement::Above { gap: 6.0 })
-            .outside(AnchorOutside::Hide)
-            .item(TextInput::new(depth), move |_| {
-                Anchor::At(Point::new(1500.0 - buoy.get(), 80.0))
-            })
-            .placement(AnchorPlacement::Trailing { gap: 6.0 }),
+            .item(
+                AnchorItem::new(TextWidget::new(lit!("Harbour")), move |view: Size| {
+                    Anchor::At(Point::new(1200.0 - harbour.get(), view.height * 0.5))
+                })
+                .placement(AnchorPlacement::Above { gap: 6.0 })
+                .outside(AnchorOutside::Hide),
+            )
+            .item(
+                AnchorItem::new(TextInput::new(depth), move |_| {
+                    Anchor::At(Point::new(1500.0 - buoy.get(), 80.0))
+                })
+                .placement(AnchorPlacement::Trailing { gap: 6.0 }),
+            ),
     )
 }
 
@@ -618,14 +623,15 @@ fn main() {
 ```
 
 - **Points** are in the layer's own coordinates, from its top left corner, and `x` runs to the right in every language. Answer `Anchor::Hidden` when there is no point (behind the camera, filtered out).
-- **`.placement(..)`** applies to the item just added: `Center` (the default), `Above`, `Below`, `Leading`, `Trailing`, each of the last four with a `gap`. `Leading` and `Trailing` change side in a right-to-left layout.
-- **`.outside(..)`**, likewise: `Clamp` (the default) holds the item inside, at the edge nearest its point; `Hide` lets the edge cut it, and parks it once nothing of it shows.
+- **`AnchorItem::placement(..)`** is the side of the point the item stands on: `Center` (the default), `Above`, `Below`, `Leading`, `Trailing`, each of the last four with a `gap`. `Leading` and `Trailing` change side in a right-to-left layout.
+- **`AnchorItem::outside(..)`** is what happens at the edge: `Clamp` (the default) holds the item inside, at the edge nearest its point; `Hide` lets the edge cut it, and parks it once nothing of it shows.
+- **`.items(&keys, |key| AnchorItem::new(..))`** holds one item per key of a `Signal<Vec<K>>`. A new key builds its widget, a key that stays keeps it with its state and the focus, a key that goes destroys it. A key's widget is built once: what changes in it comes from signals it reads, or from another key.
 - **A change of a tracked signal places the items again and never rebuilds them.** A signal that a function reads and that no `track` names moves nothing.
 - **A parked item** is not painted, not clickable, out of the Tab order and unknown to screen readers. It keeps its state for when its point comes back.
 - **An item the user is working in is never parked.** While it holds the keyboard focus, a pressed pointer or a drag, it is held inside the layer, or at its last place if its point is hidden, so a value being typed is not lost.
 - **Presses and wheel turns** that are not on an item reach the picture.
 - **Size:** the layer fills what it is given and asks for nothing on an open axis, so in a `ZStack` the picture decides. Items take their natural size, at most the layer's width, and are clipped to the layer.
-- **Order:** items are stacked, read and reached with Tab in the order they were added.
+- **Order:** items are stacked, read and reached with Tab in the order they were added, and those of `items` in the order of their keys: put a key last to bring it to the front.
 
 A label for a point *of the picture* needs the picture and the layer to have the same box. A `LiveImage` that keeps its shape leaves bands beside itself in a `ZStack` of another shape: put the `ZStack` in an `AspectRatio` of the picture's.
 

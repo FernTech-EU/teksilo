@@ -17,7 +17,9 @@
 //! # use teksilo_i18n::lit;
 //! # use teksilo_tokens::SurfaceRole;
 //! # use teksilo_widgets::primitives::{RectWidget, TextWidget, ZStack};
-//! use teksilo_widgets::primitives::anchor_layer::{Anchor, AnchorLayer, AnchorOutside, AnchorPlacement};
+//! use teksilo_widgets::primitives::anchor_layer::{
+//!     Anchor, AnchorItem, AnchorLayer, AnchorOutside, AnchorPlacement,
+//! };
 //!
 //! // The horizontal scroll of a map 4000 dp wide.
 //! let scroll = Signal::new(0.0_f32);
@@ -26,15 +28,43 @@
 //! let _map = ZStack::new()
 //!     .child(RectWidget::new().background(SurfaceRole::Sunken)) // the picture
 //!     .child(
-//!         AnchorLayer::new()
-//!             .track(&scroll)
-//!             .item(TextWidget::new(lit!("Harbour")), move |view: Size| {
+//!         AnchorLayer::new().track(&scroll).item(
+//!             AnchorItem::new(TextWidget::new(lit!("Harbour")), move |view: Size| {
 //!                 let x = 1200.0 - camera.get();
 //!                 if x < -4000.0 { Anchor::Hidden } else { Anchor::At(Point::new(x, view.height * 0.5)) }
 //!             })
 //!             .placement(AnchorPlacement::Above { gap: 6.0 })
 //!             .outside(AnchorOutside::Hide),
+//!         ),
 //!     );
+//! ```
+//!
+//! # A set that changes
+//!
+//! [`items`](AnchorLayer::items) holds one item per key of a signal: the ships
+//! in view, the nodes of a graph. Change the list and widgets come and go with
+//! their keys, while those that stay keep their state and the focus.
+//!
+//! ```rust
+//! # extern crate teksilo_widgets_base as teksilo_widgets;
+//! # use std::{cell::RefCell, collections::HashMap, rc::Rc};
+//! # use teksilo_canvas::Point;
+//! # use teksilo_core::signal::Signal;
+//! # use teksilo_i18n::lit;
+//! # use teksilo_widgets::primitives::TextWidget;
+//! use teksilo_widgets::primitives::anchor_layer::{Anchor, AnchorItem, AnchorLayer};
+//!
+//! # struct Ship { name: String, at: Point }
+//! // `moved` is bumped each time ships have moved.
+//! fn ships(shown: &Signal<Vec<u32>>, fleet: Rc<RefCell<HashMap<u32, Ship>>>, moved: &Signal<u64>) -> AnchorLayer {
+//!     AnchorLayer::new().track(moved).items(shown, move |&key| {
+//!         let name = fleet.borrow()[&key].name.clone();
+//!         let fleet = fleet.clone();
+//!         AnchorItem::new(TextWidget::new(lit!(name)), move |_| {
+//!             fleet.borrow().get(&key).map_or(Anchor::Hidden, |ship| Anchor::At(ship.at))
+//!         })
+//!     })
+//! }
 //! ```
 //!
 //! # When to use something else
@@ -79,8 +109,11 @@
 //! nothing on an axis left open, so in a `ZStack` the picture decides the size;
 //! give it one with [`FixedSize`](crate::primitives::FixedSize) where it stands
 //! alone. A press or a wheel turn that is not on an item goes to what is
-//! underneath. Items are stacked in the order they were added, which is also
-//! their Tab order.
+//! underneath. Items are stacked in the order they were added, the last one on
+//! top, which is also their Tab order and the order they are read in. In
+//! [`items`](AnchorLayer::items) the order of the keys counts: put a key last to
+//! bring its item to the front. Do it when the user picks an item or the camera
+//! has settled, not at each step, or the Tab order moves under them.
 //!
 //! # Accessibility
 //!
@@ -88,6 +121,8 @@
 //! order, where the layer is.
 
 use std::cell::Cell;
+use std::collections::{HashMap, HashSet};
+use std::hash::Hash;
 
 use teksilo_canvas::{Point, Rect, Size, SizeProposal};
 use teksilo_core::binding::{BindingLevel, BindingRegistry};
@@ -98,7 +133,7 @@ use teksilo_core::widget_builder::HandlerSet;
 use teksilo_core::widget_id::WidgetId;
 
 /// Where an item's point is now: the answer of the function given to
-/// [`AnchorLayer::item`].
+/// [`AnchorItem::new`].
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
 pub enum Anchor {
@@ -165,7 +200,9 @@ pub enum AnchorOutside {
 /// The binding of one tracked signal, its type erased.
 type Track = Box<dyn Fn(WidgetId, &BindingRegistry)>;
 
-struct Item {
+/// A widget and the function that says where its point is, for an
+/// [`AnchorLayer`].
+pub struct AnchorItem {
     id: Option<WidgetId>,
     pending: Option<PendingChild>,
     project: Box<dyn Fn(Size) -> Anchor>,
@@ -176,12 +213,76 @@ struct Item {
     last_point: Cell<Option<Point>>,
 }
 
+impl AnchorItem {
+    /// `widget`, held at the point `project` answers for the layer's current
+    /// size.
+    ///
+    /// The widget takes its natural size, and is never offered more than the
+    /// layer's width. `project` runs in every layout of the layer: keep it to
+    /// arithmetic, and write to no signal from it. Do not also hide the widget
+    /// with `visible_when`: the layer decides which items are shown, so answer
+    /// [`Anchor::Hidden`].
+    pub fn new(
+        widget: impl teksilo_core::IntoTeksiChild,
+        project: impl Fn(Size) -> Anchor + 'static,
+    ) -> Self {
+        Self {
+            id: None,
+            pending: Some(teksilo_core::IntoTeksiChild::into_pending(widget)),
+            project: Box::new(project),
+            placement: AnchorPlacement::default(),
+            outside: AnchorOutside::default(),
+            last_point: Cell::new(None),
+        }
+    }
+
+    /// Which side of its point the widget stands on. Default:
+    /// [`AnchorPlacement::Center`].
+    pub fn placement(mut self, placement: AnchorPlacement) -> Self {
+        self.placement = placement;
+        self
+    }
+
+    /// What happens to the widget outside the layer. Default:
+    /// [`AnchorOutside::Clamp`].
+    pub fn outside(mut self, outside: AnchorOutside) -> Self {
+        self.outside = outside;
+        self
+    }
+
+    fn mount(&mut self, ctx: &mut BuildContext) {
+        match self.pending.take() {
+            Some(PendingChild::Id(id)) => self.id = Some(id),
+            Some(PendingChild::Deferred(widget)) => self.id = Some(ctx.add_boxed(widget)),
+            None => {}
+        }
+    }
+}
+
+impl std::fmt::Debug for AnchorItem {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AnchorItem")
+            .field("id", &self.id)
+            .field("placement", &self.placement)
+            .field("outside", &self.outside)
+            .finish_non_exhaustive()
+    }
+}
+
+/// The items one call added, and what brings them up to date in a build.
+struct Group {
+    items: Vec<AnchorItem>,
+    update: Update,
+}
+
+type Update = Box<dyn FnMut(&mut Vec<AnchorItem>, &mut BuildContext)>;
+
 /// Holds widgets at points the application computes, over another widget.
 ///
 /// See the [module documentation](self) for an example and the rules.
 #[derive(Default)]
 pub struct AnchorLayer {
-    items: Vec<Item>,
+    groups: Vec<Group>,
     tracks: Vec<Track>,
 }
 
@@ -202,55 +303,58 @@ impl AnchorLayer {
         self
     }
 
-    /// Add `widget`, held at the point `project` answers for the layer's
-    /// current size. [`placement`](Self::placement) and
-    /// [`outside`](Self::outside), called next, say how it stands there.
-    ///
-    /// The item takes its natural size, and is never offered more than the
-    /// layer's width. `project` runs in every layout of the layer: keep it to
-    /// arithmetic, and write to no signal from it. Do not also hide the item
-    /// with `visible_when`: the layer decides which items are shown, so answer
-    /// [`Anchor::Hidden`].
-    pub fn item(
-        mut self,
-        widget: impl teksilo_core::IntoTeksiChild,
-        project: impl Fn(Size) -> Anchor + 'static,
-    ) -> Self {
-        self.items.push(Item {
-            id: None,
-            pending: Some(teksilo_core::IntoTeksiChild::into_pending(widget)),
-            project: Box::new(project),
-            placement: AnchorPlacement::default(),
-            outside: AnchorOutside::default(),
-            last_point: Cell::new(None),
+    /// Add one item, there for as long as the layer.
+    pub fn item(mut self, item: AnchorItem) -> Self {
+        self.groups.push(Group {
+            items: vec![item],
+            update: Box::new(|items, ctx| items.iter_mut().for_each(|item| item.mount(ctx))),
         });
         self
     }
 
-    /// Which side of its point the item just added stands on. Default:
-    /// [`AnchorPlacement::Center`].
-    pub fn placement(mut self, placement: AnchorPlacement) -> Self {
-        if let Some(item) = self.last_item("placement") {
-            item.placement = placement;
-        }
+    /// Add one item per key of `keys`, in that order, and follow its changes.
+    ///
+    /// `make` runs once for a new key. A key that stays keeps its widget, with
+    /// its state and the focus, wherever it moves in the list; a key that goes
+    /// takes its widget with it, even one that has the focus. While a pointer is
+    /// pressed on an item, the changes wait for its release. `make` is not run
+    /// again when the content behind a key changes: let the widget read it from
+    /// signals, or put a version in the key to have another widget.
+    ///
+    /// Each key is there once. A second one is reported in a debug build and
+    /// left out.
+    pub fn items<K: Clone + Eq + Hash + 'static>(
+        mut self,
+        keys: &Signal<Vec<K>>,
+        make: impl Fn(&K) -> AnchorItem + 'static,
+    ) -> Self {
+        let keys = keys.clone();
+        // The key of each item, in the same order.
+        let mut current: Vec<K> = Vec::new();
+        self.groups.push(Group {
+            items: Vec::new(),
+            update: Box::new(move |items, ctx| {
+                keys.bind_to(ctx.self_id(), ctx.binding_registry(), BindingLevel::Rebuild);
+                let mut kept: HashMap<K, AnchorItem> =
+                    current.drain(..).zip(items.drain(..)).collect();
+                let mut seen = HashSet::new();
+                for key in keys.get() {
+                    if !seen.insert(key.clone()) {
+                        debug_assert!(false, "AnchorLayer::items: a key is there twice");
+                        continue;
+                    }
+                    let mut item = kept.remove(&key).unwrap_or_else(|| make(&key));
+                    item.mount(ctx);
+                    items.push(item);
+                    current.push(key);
+                }
+            }),
+        });
         self
     }
 
-    /// What happens to the item just added outside the layer. Default:
-    /// [`AnchorOutside::Clamp`].
-    pub fn outside(mut self, outside: AnchorOutside) -> Self {
-        if let Some(item) = self.last_item("outside") {
-            item.outside = outside;
-        }
-        self
-    }
-
-    fn last_item(&mut self, setter: &str) -> Option<&mut Item> {
-        debug_assert!(
-            !self.items.is_empty(),
-            "AnchorLayer::{setter} applies to the item added just before it: call item(..) first"
-        );
-        self.items.last_mut()
+    fn all_items(&self) -> impl Iterator<Item = &AnchorItem> {
+        self.groups.iter().flat_map(|group| &group.items)
     }
 }
 
@@ -298,7 +402,7 @@ fn shows(origin: Point, size: Size, layer: Size) -> bool {
 impl std::fmt::Debug for AnchorLayer {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("AnchorLayer")
-            .field("items", &self.items.len())
+            .field("items", &self.all_items().count())
             .field("tracked", &self.tracks.len())
             .finish()
     }
@@ -309,12 +413,8 @@ impl Widget for AnchorLayer {
         for track in &self.tracks {
             track(ctx.self_id(), ctx.binding_registry());
         }
-        for item in &mut self.items {
-            match item.pending.take() {
-                Some(PendingChild::Id(id)) => item.id = Some(id),
-                Some(PendingChild::Deferred(widget)) => item.id = Some(ctx.add_boxed(widget)),
-                None => {}
-            }
+        for group in &mut self.groups {
+            (group.update)(&mut group.items, ctx);
         }
         ctx.apply_self_handlers(HandlerSet::new().event_pass_through(true));
         self.children()
@@ -341,8 +441,8 @@ impl Widget for AnchorLayer {
         let mut held = Vec::new();
         ctx.for_each_interaction_ancestor(|id| held.push(id));
 
-        // Both lists are in the order the items were added.
-        let mut items = self.items.iter();
+        // Both lists are in the order of `children`.
+        let mut items = self.all_items();
         for child in children.iter_mut() {
             let Some(item) = items.by_ref().find(|item| item.id == Some(child.id)) else {
                 break;
@@ -386,7 +486,7 @@ impl Widget for AnchorLayer {
     }
 
     fn children(&self) -> Vec<WidgetId> {
-        self.items.iter().filter_map(|item| item.id).collect()
+        self.all_items().filter_map(|item| item.id).collect()
     }
 
     fn clips_children(&self) -> bool {
@@ -397,8 +497,8 @@ impl Widget for AnchorLayer {
         true
     }
 
-    /// The items were handed over once and cannot be built again: a rebuild
-    /// keeps them, with their state.
+    /// An item is handed over once and cannot be built again: a rebuild, which
+    /// a change of keys asks for, keeps those that stay, with their state.
     fn preserves_children_on_rebuild(&self) -> bool {
         true
     }

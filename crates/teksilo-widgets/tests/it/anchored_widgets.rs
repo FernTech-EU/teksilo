@@ -18,7 +18,7 @@ use teksilo_i18n::lit;
 use teksilo_tokens::{PointerKind, SurfaceRole};
 use teksilo_widgets::primitives::{FixedSize, RectWidget, ZStack};
 use teksilo_widgets::{
-    Anchor, AnchorLayer, AnchorOutside, Button, ComboBox, MenuItem, MenuList, TextInput,
+    Anchor, AnchorItem, AnchorLayer, AnchorOutside, Button, ComboBox, MenuItem, MenuList, TextInput,
 };
 
 const WINDOW: SizeProposal = SizeProposal {
@@ -40,9 +40,8 @@ fn stage(control: impl Widget + 'static, at: Anchor, outside: AnchorOutside) -> 
     let read = point.clone();
     let mut tree = WidgetTree::new();
     let layer = tree.add(
-        AnchorLayer::new()
-            .track(&point)
-            .item(
+        AnchorLayer::new().track(&point).item(
+            AnchorItem::new(
                 FixedSize::new()
                     .width(160.0_f32)
                     .height(32.0_f32)
@@ -50,6 +49,7 @@ fn stage(control: impl Widget + 'static, at: Anchor, outside: AnchorOutside) -> 
                 move |_: Size| read.get(),
             )
             .outside(outside),
+        ),
     );
     tree.add(
         ZStack::new()
@@ -136,6 +136,36 @@ fn a_field_keeps_its_focus_and_its_text_when_its_point_goes_away() {
         stage.settle();
         assert!(text.get().contains("1234"), "{away:?}: {}", text.get());
     }
+}
+
+#[test]
+fn a_field_keeps_its_caret_while_the_items_around_it_come_and_go() {
+    let texts: Vec<_> = (0..4).map(|_| Signal::new(String::new())).collect();
+    let keys = Signal::new(vec![0, 1, 2]);
+    let (mut tree, fields) = (WidgetTree::new(), texts.clone());
+    let layer = tree.add(AnchorLayer::new().items(&keys, move |&key: &usize| {
+        AnchorItem::new(TextInput::new(fields[key].clone()), move |_| {
+            at(400.0, 100.0 + 100.0 * key as f32)
+        })
+    }));
+    tree.layout(WINDOW);
+    let field = tree.tab_stops_within(layer)[1];
+    tree.focus(field);
+    tree.type_text(field, "ac");
+    tree.press_key(Key::ArrowLeft, Modifiers::NONE);
+    for (now, place) in [
+        (vec![0, 1, 2, 3], 1),
+        (vec![3, 2, 1, 0], 2),
+        (vec![1, 3], 0),
+    ] {
+        keys.set(now);
+        tree.layout(WINDOW);
+        assert_eq!(tree.tab_stops_within(layer)[place], field);
+        assert_eq!(tree.focused(), Some(field));
+    }
+    tree.type_text(field, "b");
+    tree.layout(WINDOW);
+    assert_eq!(texts[1].get(), "abc");
 }
 
 fn combo(anchor: Anchor) -> Stage {

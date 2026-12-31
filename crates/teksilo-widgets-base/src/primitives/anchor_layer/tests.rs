@@ -16,7 +16,7 @@ use teksilo_core::widget_builder::{HandlerSet, WidgetBuilder};
 use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
 
-use super::{Anchor, AnchorLayer, AnchorOutside, AnchorPlacement};
+use super::{Anchor, AnchorItem, AnchorLayer, AnchorOutside, AnchorPlacement};
 use crate::primitives::{FixedSize, ZStack};
 
 const LAYER: SizeProposal = SizeProposal {
@@ -84,11 +84,11 @@ fn stage(at: Anchor, placement: AnchorPlacement, outside: AnchorOutside) -> Stag
     });
     let read = point.clone();
     let layer = tree.add(
-        AnchorLayer::new()
-            .track(&point)
-            .item(tag, move |_| read.get())
-            .placement(placement)
-            .outside(outside),
+        AnchorLayer::new().track(&point).item(
+            AnchorItem::new(tag, move |_| read.get())
+                .placement(placement)
+                .outside(outside),
+        ),
     );
     tree.layout(LAYER);
     Stage {
@@ -185,10 +185,10 @@ fn points_are_in_the_layers_own_coordinates() {
     let tag = tree.add(FixedSize::new().width(20.0_f32).height(20.0_f32));
     let seen = Rc::new(Cell::new(Size::ZERO));
     let saw = seen.clone();
-    let layer = tree.add(AnchorLayer::new().item(tag, move |view| {
+    let layer = tree.add(AnchorLayer::new().item(AnchorItem::new(tag, move |view| {
         saw.set(view);
         at(50.0, 40.0)
-    }));
+    })));
     let framed = tree.add(
         FixedSize::new()
             .width(200.0_f32)
@@ -229,7 +229,9 @@ fn every_tracked_signal_counts() {
         AnchorLayer::new()
             .track(&x)
             .track(&y)
-            .item(tag, move |_| at(read_x.get(), read_y.get())),
+            .item(AnchorItem::new(tag, move |_| {
+                at(read_x.get(), read_y.get())
+            })),
     );
     tree.layout(LAYER);
     x.set(150.0);
@@ -258,7 +260,7 @@ fn a_clamped_item_waits_at_the_nearest_edge() {
 fn an_item_larger_than_the_layer_shows_its_top_and_its_leading_edge() {
     let mut tree = WidgetTree::new();
     let wide = tree.add(FixedSize::new().width(500.0_f32).height(350.0_f32));
-    tree.add(AnchorLayer::new().item(wide, |view| at(view.width, view.height)));
+    tree.add(AnchorLayer::new().item(AnchorItem::new(wide, |view| at(view.width, view.height))));
     tree.layout(LAYER);
     assert_eq!(tree.bounds(wide).origin(), Point::new(0.0, 0.0));
     tree.set_layout_direction(LayoutDirection::RightToLeft);
@@ -391,13 +393,13 @@ fn a_press_and_a_wheel_turn_beside_the_items_reach_what_is_underneath() {
                         teksilo_core::event::EventResponse::Handled
                     }),
             )
-            .child(AnchorLayer::new().item(
+            .child(AnchorLayer::new().item(AnchorItem::new(
                 Tag {
                     name: "tag",
                     log: log.clone(),
                 },
                 |_| at(200.0, 100.0),
-            )),
+            ))),
     );
     tree.layout(LAYER);
     let mut press = |x: f32, y: f32| {
@@ -433,7 +435,7 @@ fn the_layer_fills_what_it_is_given_and_leaves_an_open_size_to_the_picture() {
         // Wider and taller than the picture asks for: a label does not decide
         // the size either.
         let label = tree.add(FixedSize::new().width(350.0_f32).height(250.0_f32));
-        let layer = tree.add(AnchorLayer::new().item(label, |_| at(0.0, 0.0)));
+        let layer = tree.add(AnchorLayer::new().item(AnchorItem::new(label, |_| at(0.0, 0.0))));
         tree.add(ZStack::new().child(picture).child(layer));
         (picture, layer)
     };
@@ -463,13 +465,17 @@ fn an_item_wider_than_the_layer_wraps_to_it() {
     let read = shown.clone();
     let mut tree = WidgetTree::new();
     let text = tree.add(Paragraph);
-    tree.add(AnchorLayer::new().track(&shown).item(text, move |_| {
-        if read.get() {
-            at(200.0, 150.0)
-        } else {
-            Anchor::Hidden
-        }
-    }));
+    tree.add(
+        AnchorLayer::new()
+            .track(&shown)
+            .item(AnchorItem::new(text, move |_| {
+                if read.get() {
+                    at(200.0, 150.0)
+                } else {
+                    Anchor::Hidden
+                }
+            })),
+    );
     tree.layout(LAYER);
     // Woken in this pass, so measured while it is still parked.
     shown.set(true);
@@ -502,9 +508,9 @@ fn items_are_stacked_read_and_reached_in_the_order_they_were_added() {
     let (first, second, third) = (tag("first"), tag("second"), tag("third"));
     let layer = tree.add(
         AnchorLayer::new()
-            .item(first, |_| at(220.0, 100.0))
-            .item(second, |_| at(200.0, 100.0))
-            .item(third, |_| at(180.0, 100.0)),
+            .item(AnchorItem::new(first, |_| at(220.0, 100.0)))
+            .item(AnchorItem::new(second, |_| at(200.0, 100.0)))
+            .item(AnchorItem::new(third, |_| at(180.0, 100.0))),
     );
     tree.layout(LAYER);
     assert_eq!(tree.hit_test(Point::new(200.0, 100.0)), Some(third));
@@ -533,13 +539,6 @@ fn the_layer_adds_no_accessibility_node() {
     assert!(update.nodes.iter().any(|(id, _)| *id == tag));
 }
 
-#[test]
-#[cfg(debug_assertions)]
-#[should_panic(expected = "call item(..) first")]
-fn a_placement_before_any_item_is_reported() {
-    let _ = AnchorLayer::new().placement(AnchorPlacement::Center);
-}
-
 /// A rebuild of the layer itself: a density switch rebuilds the roots.
 #[test]
 fn a_rebuilt_layer_keeps_its_items() {
@@ -556,4 +555,123 @@ fn a_rebuilt_layer_keeps_its_items() {
     assert_eq!(stage.tree.focused(), Some(stage.tag));
     stage.move_to(at(220.0, 100.0));
     assert_eq!(stage.origin(), (180.0, 90.0));
+}
+
+/// A layer whose tags, named by their keys, all stand on one point, between
+/// two that do not change.
+struct Keyed {
+    tree: WidgetTree,
+    layer: WidgetId,
+    keys: Signal<Vec<&'static str>>,
+    log: Rc<Log>,
+}
+
+fn keyed(names: &[&'static str]) -> Keyed {
+    let (keys, log) = (Signal::new(names.to_vec()), Rc::new(Log::default()));
+    let tag = |name, log: &Rc<Log>| {
+        let log = log.clone();
+        AnchorItem::new(Tag { name, log }, |_| at(200.0, 100.0))
+    };
+    let (mut tree, made) = (WidgetTree::new(), log.clone());
+    let layer = tree.add(
+        AnchorLayer::new()
+            .item(tag("under", &log))
+            .items(&keys, move |name| tag(name, &made))
+            .item(tag("over", &log)),
+    );
+    tree.layout(LAYER);
+    Keyed {
+        tree,
+        layer,
+        keys,
+        log,
+    }
+}
+
+impl Keyed {
+    fn set(&mut self, names: &[&'static str]) {
+        self.keys.set(names.to_vec());
+        self.tree.layout(LAYER);
+    }
+
+    /// The tags in Tab order, which must be the order they are heard in.
+    fn order(&mut self) -> Vec<String> {
+        let stops = self.tree.tab_stops_within(self.layer);
+        let update = self.tree.sync_accessibility();
+        let node = |id: &WidgetId| teksilo_core::accessibility::widget_id_to_node_id(*id);
+        let name = |id: &WidgetId| {
+            let found = update.nodes.iter().find(|(n, _)| *n == node(id));
+            found.and_then(|(_, n)| n.label()).unwrap().to_string()
+        };
+        stops.iter().map(name).collect()
+    }
+}
+
+#[test]
+fn items_come_and_go_with_their_keys_and_the_others_stay() {
+    let mut keyed = keyed(&["a", "b", "c"]);
+    assert_eq!(keyed.order(), ["under", "a", "b", "c", "over"]);
+    let b = keyed.tree.tab_stops_within(keyed.layer)[2];
+    keyed.tree.focus(b);
+    keyed.set(&["d", "c", "b"]);
+    assert_eq!(keyed.order(), ["under", "d", "c", "b", "over"]);
+    assert_eq!(keyed.tree.tab_stops_within(keyed.layer)[3], b);
+    assert_eq!(keyed.tree.focused(), Some(b));
+    assert_eq!(keyed.log.builds.get(), 6, "six tags, each built once");
+    assert_eq!(keyed.tree.tab_stops_within(keyed.layer).len(), 5);
+}
+
+#[test]
+fn the_last_key_is_on_top() {
+    let point = Point::new(200.0, 100.0);
+    let (mut tree, keys) = (WidgetTree::new(), Signal::new(vec!["a", "b"]));
+    let log = Rc::new(Log::default());
+    let layer = tree.add(AnchorLayer::new().items(&keys, move |name| {
+        let log = log.clone();
+        AnchorItem::new(Tag { name, log }, |_| at(200.0, 100.0))
+    }));
+    tree.layout(LAYER);
+    let [a, b] = tree.tab_stops_within(layer)[..] else {
+        panic!("two tags");
+    };
+    assert_eq!(tree.hit_test(point), Some(b));
+    keys.set(vec!["b", "a"]);
+    tree.layout(LAYER);
+    assert_eq!(tree.hit_test(point), Some(a));
+}
+
+#[test]
+fn an_item_whose_key_goes_while_it_is_used_goes_with_it() {
+    let mut keyed = keyed(&["a", "b"]);
+    let b = keyed.tree.tab_stops_within(keyed.layer)[2];
+    let press = Point::new(200.0, 100.0);
+    keyed.tree.focus(b);
+    keyed
+        .tree
+        .pointer_down_button(press, PointerButton::Primary);
+    keyed.set(&["a"]);
+    assert_eq!(keyed.order(), ["under", "a", "b", "over"], "still pressed");
+    keyed.tree.pointer_up_button(press, PointerButton::Primary);
+    keyed.tree.layout(LAYER);
+    assert_ne!(keyed.tree.focused(), Some(b));
+    assert_eq!(keyed.order(), ["under", "a", "over"]);
+    keyed.tree.assert_no_leaked_pointer_state();
+}
+
+#[test]
+fn fifty_changes_of_keys_leave_nothing_behind() {
+    let mut keyed = keyed(&["a", "b", "c"]);
+    let before = keyed.tree.widget_count();
+    for _ in 0..25 {
+        keyed.set(&["c", "d", "e", "f"]);
+        keyed.set(&["a", "b", "c"]);
+    }
+    assert_eq!(keyed.tree.widget_count(), before);
+}
+
+#[test]
+#[cfg_attr(debug_assertions, should_panic(expected = "a key is there twice"))]
+fn a_key_that_is_there_twice_is_reported_and_counts_once() {
+    let mut keyed = keyed(&["a", "b", "a"]);
+    assert_eq!(keyed.order(), ["under", "a", "b", "over"]);
 }

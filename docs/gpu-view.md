@@ -120,7 +120,7 @@ Expand::new().child(
         .child(
             AnchorLayer::new()
                 .track(&camera)
-                .item(height_field, move |size| project(&camera_for_items, size)),
+                .item(AnchorItem::new(height_field, move |size| project(&camera_for_items, size))),
         )
         .child(floating_panel),
 )
@@ -134,7 +134,8 @@ that covers the view, even one that draws nothing there, takes its pointer:
 hide it with `ctx.visible_when` when it has nothing to show.
 
 An [`AnchorLayer`](layout-primitives.md) holds real widgets on points of the
-model: they follow the camera and keep their focus and their text. A context
+model: they follow the camera and keep their focus and their text. Where the set
+of points changes, `.items(&keys, ..)` keeps one widget per key. A context
 menu, a tooltip or a popover works as on any widget. For picking, divide the
 position a handler receives by `handle.size()` and cast a ray.
 

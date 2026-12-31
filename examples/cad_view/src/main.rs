@@ -38,9 +38,9 @@ use teksilo::gpu::{GpuDepth, GpuStatus, GpuView, GpuViewHandle};
 use teksilo::prelude::*;
 use teksilo::tokens::Alignment;
 use teksilo::widgets::{
-    Anchor, AnchorLayer, AnchorOutside, Button, Center, Checkbox, Divider, Expand, FixedSize,
-    MenuItem, MenuList, Padding, Panel, RadioButton, RadioGroup, SpinBox, TextWidget, VStack, Wrap,
-    ZStack,
+    Anchor, AnchorItem, AnchorLayer, AnchorOutside, Button, Center, Checkbox, Divider, Expand,
+    FixedSize, MenuItem, MenuList, Padding, Panel, RadioButton, RadioGroup, SpinBox, TextWidget,
+    VStack, Wrap, ZStack,
 };
 
 use camera::Camera;
@@ -345,8 +345,8 @@ fn dimension_fields(document: &Document) -> AnchorLayer {
             .width(86.0)
             .label(lit!(dimension.name()));
         let doc = document.clone();
-        layer = layer
-            .item(field, move |size| {
+        layer = layer.item(
+            AnchorItem::new(field, move |size| {
                 if doc.selected() != dimension.feature() {
                     return Anchor::Hidden;
                 }
@@ -360,7 +360,8 @@ fn dimension_fields(document: &Document) -> AnchorLayer {
                     None => Anchor::Hidden,
                 }
             })
-            .outside(AnchorOutside::Hide);
+            .outside(AnchorOutside::Hide),
+        );
     }
     layer
 }

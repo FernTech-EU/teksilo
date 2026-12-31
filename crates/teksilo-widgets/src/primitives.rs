@@ -9,11 +9,11 @@
 pub use teksilo_widgets_base::primitives::ImageFit;
 #[doc(no_inline)]
 pub use teksilo_widgets_base::primitives::{
-    Anchor, AnchorLayer, AnchorOutside, AnchorPlacement, AspectRatio, Center, ColumnFlow, DeadZone,
-    Divider, Expand, FixedSize, FormLayout, Grid, HStack, IconThemeService, IconWidget,
-    ImageMaskShape, ImageWidget, LiveImage, LiveImageHandle, LiveImageSizing, MasonryLayout,
-    MaxSize, MinSize, Padding, RectWidget, Shrinkable, Spacer, Switcher, TextWidget, TouchTarget,
-    TrackSize, TwistArrow, VStack, Wrap, ZStack,
+    Anchor, AnchorItem, AnchorLayer, AnchorOutside, AnchorPlacement, AspectRatio, Center,
+    ColumnFlow, DeadZone, Divider, Expand, FixedSize, FormLayout, Grid, HStack, IconThemeService,
+    IconWidget, ImageMaskShape, ImageWidget, LiveImage, LiveImageHandle, LiveImageSizing,
+    MasonryLayout, MaxSize, MinSize, Padding, RectWidget, Shrinkable, Spacer, Switcher, TextWidget,
+    TouchTarget, TrackSize, TwistArrow, VStack, Wrap, ZStack,
 };
 #[doc(inline)]
 pub use teksilo_widgets_base::primitives::{

@@ -18,13 +18,14 @@ by crate for clarity, not because crates version independently.
 #### Widgets
 
 - **`AnchorLayer` holds real widgets at points you compute**, over a
-  `LiveImage`, a chart, a map or a 3D view. Give each widget a function from
-  the layer's size to its point (`Anchor::At` or `Anchor::Hidden`), and name
-  the signals it reads with `track`: the widgets follow without being rebuilt,
-  so a field keeps its focus and its text. `AnchorPlacement` puts a widget on
+  `LiveImage`, a chart, a map or a 3D view. An `AnchorItem` is a widget and a
+  function from the layer's size to its point (`Anchor::At` or
+  `Anchor::Hidden`). Name the signals it reads with `track`: the widgets follow
+  without being rebuilt, so a field keeps its focus and its text. `items`
+  follows a list of keys, one widget per key. `AnchorPlacement` puts a widget on
   its point, above, below or beside it; `AnchorOutside` holds it at the edge
-  or lets it go when its point leaves. A widget the user is working in is
-  never taken away, and presses beside the widgets reach what is underneath.
+  or lets it go when its point leaves, unless the user is working in it.
+  Presses beside the widgets reach what is underneath.
   See `docs/layout-primitives.md`, section 5.7.
 - **`GpuView`, a widget an application draws with wgpu**: a 3D or CAD view, a
   map, a point cloud. New crate `teksilo-gpu`, behind the `gpu-view` feature,

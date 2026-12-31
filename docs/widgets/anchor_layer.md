@@ -11,9 +11,10 @@
 
 | Kind | Name |
 | ---: | :--- |
-| `enum` | [`Anchor`](#anchor) — Where an item's point is now: the answer of the function given to `AnchorLayer::item` |
+| `enum` | [`Anchor`](#anchor) — Where an item's point is now: the answer of the function given to `AnchorItem::new` |
 | `enum` | [`AnchorPlacement`](#anchorplacement) — Which side of its point an item stands on |
 | `enum` | [`AnchorOutside`](#anchoroutside) — What happens to an item whose place is outside the layer |
+| `struct` | [`AnchorItem`](#anchoritem) — A widget and the function that says where its point is, for an `AnchorLayer` |
 | `struct` | [`AnchorLayer`](#anchorlayer) — Holds widgets at points the application computes, over another widget |
 
 ## Public functions
@@ -26,9 +27,18 @@
 | `Self` | [`new()`](#anchorlayer-new) |
 | | **Builder methods** |
 | `Self` | [`track<T: Clone + 'static>(signal: &Signal<T>)`](#anchorlayer-track) |
-| `Self` | [`item(widget: impl teksilo_core::IntoTeksiChild, project: impl Fn(Size) -> Anchor + 'static)`](#anchorlayer-item) |
-| `Self` | [`placement(placement: AnchorPlacement)`](#anchorlayer-placement) |
-| `Self` | [`outside(outside: AnchorOutside)`](#anchorlayer-outside) |
+| `Self` | [`item(item: AnchorItem)`](#anchorlayer-item) |
+| `Self` | [`items<K: Clone + Eq + Hash + 'static>(keys: &Signal<Vec<K>>, make: impl Fn(&K) -> AnchorItem + 'static)`](#anchorlayer-items) |
+
+### `AnchorItem`
+
+| Returns | Function |
+| ---: | :--- |
+| | **Constructors** |
+| `Self` | [`new(widget: impl teksilo_core::IntoTeksiChild, project: impl Fn(Size) -> Anchor + 'static)`](#anchoritem-new) |
+| | **Builder methods** |
+| `Self` | [`placement(placement: AnchorPlacement)`](#anchoritem-placement) |
+| `Self` | [`outside(outside: AnchorOutside)`](#anchoritem-outside) |
 
 ## Detailed description
 
@@ -46,7 +56,9 @@ readers like any other widget, and they follow the picture.
 # use teksilo_i18n::lit;
 # use teksilo_tokens::SurfaceRole;
 # use teksilo_widgets::primitives::{RectWidget, TextWidget, ZStack};
-use teksilo_widgets::primitives::anchor_layer::{Anchor, AnchorLayer, AnchorOutside, AnchorPlacement};
+use teksilo_widgets::primitives::anchor_layer::{
+    Anchor, AnchorItem, AnchorLayer, AnchorOutside, AnchorPlacement,
+};
 
 // The horizontal scroll of a map 4000 dp wide.
 let scroll = Signal::new(0.0_f32);
@@ -55,15 +67,43 @@ let camera = scroll.clone();
 let _map = ZStack::new()
     .child(RectWidget::new().background(SurfaceRole::Sunken)) // the picture
     .child(
-        AnchorLayer::new()
-            .track(&scroll)
-            .item(TextWidget::new(lit!("Harbour")), move |view: Size| {
+        AnchorLayer::new().track(&scroll).item(
+            AnchorItem::new(TextWidget::new(lit!("Harbour")), move |view: Size| {
                 let x = 1200.0 - camera.get();
                 if x < -4000.0 { Anchor::Hidden } else { Anchor::At(Point::new(x, view.height * 0.5)) }
             })
             .placement(AnchorPlacement::Above { gap: 6.0 })
             .outside(AnchorOutside::Hide),
+        ),
     );
+```
+
+### A set that changes
+
+`items` holds one item per key of a signal: the ships
+in view, the nodes of a graph. Change the list and widgets come and go with
+their keys, while those that stay keep their state and the focus.
+
+```rust
+# extern crate teksilo_widgets_base as teksilo_widgets;
+# use std::{cell::RefCell, collections::HashMap, rc::Rc};
+# use teksilo_canvas::Point;
+# use teksilo_core::signal::Signal;
+# use teksilo_i18n::lit;
+# use teksilo_widgets::primitives::TextWidget;
+use teksilo_widgets::primitives::anchor_layer::{Anchor, AnchorItem, AnchorLayer};
+
+# struct Ship { name: String, at: Point }
+// `moved` is bumped each time ships have moved.
+fn ships(shown: &Signal<Vec<u32>>, fleet: Rc<RefCell<HashMap<u32, Ship>>>, moved: &Signal<u64>) -> AnchorLayer {
+    AnchorLayer::new().track(moved).items(shown, move |&key| {
+        let name = fleet.borrow()[&key].name.clone();
+        let fleet = fleet.clone();
+        AnchorItem::new(TextWidget::new(lit!(name)), move |_| {
+            fleet.borrow().get(&key).map_or(Anchor::Hidden, |ship| Anchor::At(ship.at))
+        })
+    })
+}
 ```
 
 ### When to use something else
@@ -108,8 +148,11 @@ The layer fills what it is given and clips its items to it. It asks for
 nothing on an axis left open, so in a `ZStack` the picture decides the size;
 give it one with `FixedSize` where it stands
 alone. A press or a wheel turn that is not on an item goes to what is
-underneath. Items are stacked in the order they were added, which is also
-their Tab order.
+underneath. Items are stacked in the order they were added, the last one on
+top, which is also their Tab order and the order they are read in. In
+`items` the order of the keys counts: put a key last to
+bring its item to the front. Do it when the user picks an item or the camera
+has settled, not at each step, or the Tab order moves under them.
 
 ### Accessibility
 
@@ -135,7 +178,7 @@ The picture above is the widget at `TargetDensity::Compact`, the mouse-and-keybo
 **Import:** `use teksilo::widgets::Anchor;`
 
 Where an item's point is now: the answer of the function given to
-`AnchorLayer::item`.
+`AnchorItem::new`.
 
 ```rust
 pub enum Anchor { /* variants */ }
@@ -184,6 +227,48 @@ pub enum AnchorOutside { /* variants */ }
 - **`Clamp`** — Moved back inside, so it waits at the edge nearest its point. An item larger than the layer shows its top and its leading edge.
 - **`Hide`** — Left where it is: the edge of the layer cuts it, and it is parked once nothing of it shows.
 
+<a id="anchoritem"></a>
+
+## `pub struct AnchorItem`
+
+**Import:** `use teksilo::widgets::AnchorItem;`
+
+A widget and the function that says where its point is, for an
+`AnchorLayer`.
+
+```rust
+pub struct AnchorItem { /* fields */ }
+```
+
+### Methods
+
+<a id="anchoritem-new"></a>
+
+#### `pub fn new( widget: impl teksilo_core::IntoTeksiChild, project: impl Fn(Size) -> Anchor + 'static, ) -> Self`
+
+`widget`, held at the point `project` answers for the layer's current
+size.
+
+The widget takes its natural size, and is never offered more than the
+layer's width. `project` runs in every layout of the layer: keep it to
+arithmetic, and write to no signal from it. Do not also hide the widget
+with `visible_when`: the layer decides which items are shown, so answer
+`Anchor::Hidden`.
+
+<a id="anchoritem-placement"></a>
+
+#### `pub fn placement(mut self, placement: AnchorPlacement) -> Self`
+
+Which side of its point the widget stands on. Default:
+`AnchorPlacement::Center`.
+
+<a id="anchoritem-outside"></a>
+
+#### `pub fn outside(mut self, outside: AnchorOutside) -> Self`
+
+What happens to the widget outside the layer. Default:
+`AnchorOutside::Clamp`.
+
 <a id="anchorlayer"></a>
 
 ## `pub struct AnchorLayer`
@@ -216,28 +301,22 @@ functions read.
 
 <a id="anchorlayer-item"></a>
 
-#### `pub fn item( mut self, widget: impl teksilo_core::IntoTeksiChild, project: impl Fn(Size) -> Anchor + 'static, ) -> Self`
+#### `pub fn item(mut self, item: AnchorItem) -> Self`
 
-Add `widget`, held at the point `project` answers for the layer's
-current size. `placement` and
-`outside`, called next, say how it stands there.
+Add one item, there for as long as the layer.
 
-The item takes its natural size, and is never offered more than the
-layer's width. `project` runs in every layout of the layer: keep it to
-arithmetic, and write to no signal from it. Do not also hide the item
-with `visible_when`: the layer decides which items are shown, so answer
-`Anchor::Hidden`.
+<a id="anchorlayer-items"></a>
 
-<a id="anchorlayer-placement"></a>
+#### `pub fn items<K: Clone + Eq + Hash + 'static>( mut self, keys: &Signal<Vec<K>>, make: impl Fn(&K) -> AnchorItem + 'static, ) -> Self`
 
-#### `pub fn placement(mut self, placement: AnchorPlacement) -> Self`
+Add one item per key of `keys`, in that order, and follow its changes.
 
-Which side of its point the item just added stands on. Default:
-`AnchorPlacement::Center`.
+`make` runs once for a new key. A key that stays keeps its widget, with
+its state and the focus, wherever it moves in the list; a key that goes
+takes its widget with it, even one that has the focus. While a pointer is
+pressed on an item, the changes wait for its release. `make` is not run
+again when the content behind a key changes: let the widget read it from
+signals, or put a version in the key to have another widget.
 
-<a id="anchorlayer-outside"></a>
-
-#### `pub fn outside(mut self, outside: AnchorOutside) -> Self`
-
-What happens to the item just added outside the layer. Default:
-`AnchorOutside::Clamp`.
+Each key is there once. A second one is reported in a debug build and
+left out.

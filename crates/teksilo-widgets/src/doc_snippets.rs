@@ -44,7 +44,7 @@ use teksilo_preview::doc_snippet;
 use teksilo_tokens::{Color, CornerRadius, SurfaceRole, TextRole, TextStyleRole};
 
 use crate::primitives::{
-    Anchor, AnchorLayer, AnchorPlacement, AspectRatio, ColumnFlow, FormLayout, HStack,
+    Anchor, AnchorItem, AnchorLayer, AnchorPlacement, AspectRatio, ColumnFlow, FormLayout, HStack,
     MasonryLayout, Padding, RectWidget, TextWidget, TwistArrow, VStack, ValidationStrip, Wrap,
 };
 use crate::{
@@ -303,17 +303,21 @@ doc_snippet!(
                 )
                 .child(
                     AnchorLayer::new()
-                        .item(dot(), mark(110.0, 130.0))
-                        .item(crate::Badge::new(lit!("Harbour")), mark(110.0, 130.0))
-                        .placement(AnchorPlacement::Above { gap: 10.0 })
-                        .item(dot(), mark(230.0, 70.0))
+                        .item(AnchorItem::new(dot(), mark(110.0, 130.0)))
                         .item(
-                            crate::primitives::FixedSize::new()
-                                .width(130.0_f32)
-                                .child(SpinBox::new(Signal::new(12.5_f64), 0.0_f64, 500.0_f64)),
-                            mark(230.0, 70.0),
+                            AnchorItem::new(crate::Badge::new(lit!("Harbour")), mark(110.0, 130.0))
+                                .placement(AnchorPlacement::Above { gap: 10.0 }),
                         )
-                        .placement(AnchorPlacement::Trailing { gap: 10.0 }),
+                        .item(AnchorItem::new(dot(), mark(230.0, 70.0)))
+                        .item(
+                            AnchorItem::new(
+                                crate::primitives::FixedSize::new()
+                                    .width(130.0_f32)
+                                    .child(SpinBox::new(Signal::new(12.5_f64), 0.0_f64, 500.0_f64)),
+                                mark(230.0, 70.0),
+                            )
+                            .placement(AnchorPlacement::Trailing { gap: 10.0 }),
+                        ),
                 ),
         )
     }

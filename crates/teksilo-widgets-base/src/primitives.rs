@@ -42,7 +42,7 @@ pub mod vstack;
 pub mod wrap;
 pub mod zstack;
 
-pub use anchor_layer::{Anchor, AnchorLayer, AnchorOutside, AnchorPlacement};
+pub use anchor_layer::{Anchor, AnchorItem, AnchorLayer, AnchorOutside, AnchorPlacement};
 pub use aspect_ratio::AspectRatio;
 pub use center::Center;
 pub use column_flow::ColumnFlow;
