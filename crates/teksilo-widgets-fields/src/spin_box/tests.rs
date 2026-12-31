@@ -2400,3 +2400,25 @@ fn a_spin_box_built_disabled_works_once_enabled() {
     tree.pointer_up_button(up.center(), PointerButton::Primary);
     assert_eq!(value.get(), 6, "the up button steps the value");
 }
+
+/// A finger held on the number selects it, so typing replaces it. See the
+/// test of the same name in `text_input`.
+#[test]
+fn a_finger_hold_selects_the_number_under_it() {
+    let (mut tree, value, id) = setup_int(42, 0, 100_000);
+    focus_field(&mut tree, id);
+    tree.press_key(Key::End, Modifiers::NONE);
+    tick(&mut tree);
+    let bounds = tree.bounds(spin_button(&tree, id));
+    let on_the_number = teksilo_canvas::Point::new(bounds.x + 6.0, bounds.y + bounds.height / 2.0);
+
+    tree.long_press_at(teksilo_tokens::PointerKind::Touch, on_the_number);
+    tick(&mut tree);
+    tree.type_text(id, "7");
+    tick(&mut tree);
+    tree.press_key(Key::Enter, Modifiers::NONE);
+    tick(&mut tree);
+
+    assert_eq!(value.get(), 7, "typing replaces the held number");
+    tree.assert_no_leaked_pointer_state();
+}

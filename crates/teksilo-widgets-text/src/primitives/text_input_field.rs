@@ -948,6 +948,9 @@ impl TextInputField {
     /// the field's the same handle, rather than two that agree by accident.
     pub fn share_handle(mut self, handle: &TextFieldHandle) -> Self {
         self.state_slot = handle.slot.clone();
+        // The touch gestures reach the field's state through a slot of their
+        // own, so they have to move to the shared one with it.
+        self.touch = touch::FieldTouch::new(handle.slot.clone());
         self.focus_signal = handle.focus_signal.clone();
         self
     }

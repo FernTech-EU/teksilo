@@ -32,6 +32,8 @@ by crate for clarity, not because crates version independently.
   `Terminal` where it is drawn, touch selection acts on the text under the
   finger, the value a `Slider` shows sits over its thumb, and the page of a
   `WebView` follows the view and hides under a menu that covers it.
+- Holding a finger on the text of a `TextInput` or the number of a `SpinBox`
+  selects the word and shows its handles. It did nothing in either.
 - A card of a `SceneView` stays while a menu or a popover opened on it has the
   focus, even when the view is panned away from it.
 

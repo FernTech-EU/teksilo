@@ -1354,3 +1354,29 @@ fn a_placeholder_repeating_the_name_is_not_read_again() {
         Some("e.g. 2027-02-03")
     );
 }
+
+/// A finger held on the text selects the word under it, as it does in the
+/// bare field. The wrapper gives the field a handle of its own, and the touch
+/// gestures used to keep the slot from before, which nothing ever fills: the
+/// hold selected nothing.
+#[test]
+fn a_finger_hold_selects_the_word_under_it() {
+    let (mut tree, text, id) = setup("hello world");
+    focus_field(&mut tree, id);
+    tick(&mut tree);
+    let field = tree
+        .first_focusable_descendant(id)
+        .expect("a focusable inner field");
+    let bounds = tree.bounds(field);
+    let on_the_first_word =
+        teksilo_canvas::Point::new(bounds.x + 12.0, bounds.y + bounds.height / 2.0);
+
+    tree.long_press_at(teksilo_tokens::PointerKind::Touch, on_the_first_word);
+    tick(&mut tree);
+    tree.type_text(id, "bye");
+    tick(&mut tree);
+    tick(&mut tree);
+
+    assert_eq!(text.get(), "bye world", "typing replaces the held word");
+    tree.assert_no_leaked_pointer_state();
+}
