@@ -833,6 +833,19 @@ impl Canvas {
         self.frame.draw_order.push(DrawCommand::LiveImage(idx));
     }
 
+    /// Fill `rect` with a picture drawn on the GPU by code outside the
+    /// renderer: one [`DrawCommand::GpuContent`]. The renderer asks `content`
+    /// for its texture before the window's pass, at the size `rect` covers in
+    /// device pixels.
+    pub fn draw_gpu_content(&mut self, rect: Rect, content: &crate::GpuContent) {
+        let idx = self.frame.gpu_contents.len();
+        self.frame.gpu_contents.push(crate::GpuContentQuad {
+            screen: rect.to_array(),
+            content: content.clone(),
+        });
+        self.frame.draw_order.push(DrawCommand::GpuContent(idx));
+    }
+
     /// Check if an image is already queued for registration this frame.
     pub fn has_pending_image(&self, name: &str) -> bool {
         self.frame.pending_images.iter().any(|p| p.name == name)
@@ -1082,6 +1095,10 @@ impl Canvas {
         }
         for l in &mut shifted.live_images {
             l.offset(offset.x, offset.y);
+        }
+        for g in &mut shifted.gpu_contents {
+            g.screen[0] += offset.x;
+            g.screen[1] += offset.y;
         }
         self.frame.merge(&shifted);
     }

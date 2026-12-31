@@ -27,6 +27,7 @@ pub mod canvas;
 pub mod ellipsis;
 pub mod exif;
 pub mod geometry;
+pub mod gpu_content;
 pub mod image_geometry;
 pub mod live_image;
 pub mod paint;
@@ -44,6 +45,7 @@ mod xml;
 pub use animated::AnimatedIcon;
 pub use canvas::Canvas;
 pub use geometry::{EdgeInsets, Point, Rect, Size, SizeProposal, Transform2D, Vec2};
+pub use gpu_content::{GpuContent, GpuContentQuad};
 pub use image_geometry::{ImageFit, ImageGeometry, ImageOrientation, PixelRect};
 pub use paint::{
     FillRule, GradientStop, ImageHandle, LineCap, LineJoin, Paint, StrokeSpace, StrokeStyle,

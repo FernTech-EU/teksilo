@@ -1048,7 +1048,10 @@ impl PlatformWindow {
     pub fn release_lost_gpu(&mut self) -> bool {
         let gpu = self.gpu.take_if(|gpu| gpu.is_lost());
         let had_one = gpu.is_some();
-        drop(gpu);
+        if let Some(gpu) = gpu {
+            // What drew pictures on it, in any window.
+            teksilo_render::gpu_content::device_lost(gpu.renderer.device());
+        }
         let shared = process_gpu().take_lost();
         if had_one || shared.is_some() {
             drop(shared);

@@ -95,6 +95,8 @@ pub struct Renderer {
     /// Live pictures: one texture per source the last frame drew, kept by
     /// the live pass, which runs on every render before anything draws.
     live: LivePass<WgpuBackend>,
+    /// Pictures other code draws on the device, as the last frame drew them.
+    gpu_contents: crate::gpu_content::GpuContentPass,
     /// The live pass's timing histograms.
     #[cfg(any(debug_assertions, feature = "live-image-timings"))]
     live_timings: crate::live_timings::LiveTimingRings,
@@ -297,6 +299,7 @@ impl Renderer {
             #[cfg(any(debug_assertions, feature = "live-image-timings"))]
             live_timings: crate::live_timings::LiveTimingRings::new(),
             last_submission: None,
+            gpu_contents: crate::gpu_content::GpuContentPass::default(),
         }
     }
 
@@ -631,6 +634,18 @@ impl Renderer {
         #[cfg(any(debug_assertions, feature = "live-image-timings"))]
         let live_started = std::time::Instant::now();
         self.live.prepare(&frame.live_images, mode);
+        // Pictures other code draws: also before anything is recorded, each
+        // in a submission of its own, so one that fails cannot fail this one.
+        if !self.live.backend().health().is_lost() {
+            self.gpu_contents.prepare(
+                &self.device,
+                &self.queue,
+                &self.quad_bind_group_layout,
+                frame,
+                scale_factor,
+                self.max_texture_dimension,
+            );
+        }
         #[cfg(any(debug_assertions, feature = "live-image-timings"))]
         let live_prepared = live_started.elapsed();
 
@@ -1721,6 +1736,40 @@ impl Renderer {
                                     index_binding,
                                 );
                             }
+                            teksilo_canvas::DrawCommand::GpuContent(idx) => {
+                                // Its own bind group too.
+                                flush_all!(
+                                    pass,
+                                    &self.queue,
+                                    self.streams,
+                                    &self.rect_pipeline,
+                                    &self.sdf_pipeline,
+                                    &self.quad_pipeline,
+                                    &self.path_gradient_pipeline,
+                                    &self.shadow_pipeline,
+                                    rect_batch,
+                                    sdf_batch,
+                                    quad_batch,
+                                    path_gradient_batch,
+                                    shadow_batch,
+                                    self.atlas_texture,
+                                    self.path_atlas_texture,
+                                    quad_source,
+                                    index_binding
+                                );
+                                quad_source = None;
+                                self.draw_gpu_content(
+                                    pass,
+                                    frame,
+                                    *idx,
+                                    scale_factor,
+                                    viewport_width,
+                                    viewport_height,
+                                    current_opacity,
+                                    &current_transform,
+                                    index_binding,
+                                );
+                            }
                             teksilo_canvas::DrawCommand::AnimatedQuad(idx) => {
                                 let Some(draw) = frame.animated_quads.get(*idx) else {
                                     continue;
@@ -2271,6 +2320,57 @@ impl Renderer {
         let ndc: [QuadVertex; 4] = std::array::from_fn(|i| QuadVertex {
             position: pixel_to_ndc(verts[i].position, viewport_width, viewport_height),
             ..verts[i]
+        });
+        let bytes: &[u8] = bytemuck::cast_slice(&ndc);
+        let Some((vb, v_off, v_len)) = self.streams.quad.write(&self.queue, bytes) else {
+            return;
+        };
+        let Some((ib, _, _)) = index_binding else {
+            return;
+        };
+        pass.set_pipeline(&self.quad_pipeline);
+        pass.set_bind_group(0, bind_group, &[]);
+        pass.set_vertex_buffer(0, vb.slice(v_off..v_off + v_len));
+        pass.set_index_buffer(ib.slice(0..24), wgpu::IndexFormat::Uint32);
+        pass.draw_indexed(0..6, 0, 0..1);
+    }
+
+    /// Draw the picture quad `idx` of `frame` got before the pass. Under a
+    /// transform with no rotation it covers whole device pixels, one texel to
+    /// each.
+    #[allow(clippy::too_many_arguments)]
+    fn draw_gpu_content(
+        &self,
+        pass: &mut wgpu::RenderPass,
+        frame: &RenderFrame,
+        idx: usize,
+        scale_factor: f32,
+        viewport_width: u32,
+        viewport_height: u32,
+        opacity: f32,
+        transform: &Transform2D,
+        index_binding: Option<(&wgpu::Buffer, u64, u64)>,
+    ) {
+        let Some(quad) = frame.gpu_contents.get(idx) else {
+            return;
+        };
+        let Some((bind_group, opaque)) = self.gpu_contents.picture(&quad.content) else {
+            return;
+        };
+        let (corners, _) = crate::gpu_content::device_quad(quad.screen, scale_factor, transform);
+        let flags = crate::vertex::QUAD_FLAG_COLOR_GLYPH
+            | if opaque {
+                crate::vertex::QUAD_FLAG_OPAQUE
+            } else {
+                crate::vertex::QUAD_FLAG_PREMULTIPLIED
+            };
+        const UV: [[f32; 2]; 4] = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+        let ndc: [QuadVertex; 4] = std::array::from_fn(|i| QuadVertex {
+            position: pixel_to_ndc(corners[i], viewport_width, viewport_height),
+            tex_coord: UV[i],
+            color: [1.0, 1.0, 1.0, opacity],
+            flags,
+            text_params: 0,
         });
         let bytes: &[u8] = bytemuck::cast_slice(&ndc);
         let Some((vb, v_off, v_len)) = self.streams.quad.write(&self.queue, bytes) else {
@@ -3406,6 +3506,7 @@ pub(crate) fn stream_quad_counts(frame: &RenderFrame) -> StreamQuadCounts {
             + solid_paths
             + frame.images.len()
             + frame.live_images.len()
+            + frame.gpu_contents.len()
             + composite_quads,
         shadow: frame.shadows.len(),
         anim_proc: frame.animated_quads.len(),

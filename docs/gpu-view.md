@@ -1,0 +1,170 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- SPDX-FileCopyrightText: 2026 FernTech -->
+
+# GpuView
+
+`GpuView` is a widget your application draws with wgpu: a 3D model, a CAD part,
+a point cloud, a map. It hands your renderer the window's own device and a
+target of the widget's size, and draws the result in the window's pass, so
+other widgets go over it, under it, and into the same clips, opacities and
+transforms as over any widget.
+
+It is in the `teksilo-gpu` crate, behind the umbrella's `gpu-view` feature,
+which is off by default:
+
+```toml
+teksilo = { version = "*", features = ["gpu-view"] }
+```
+
+Use the wgpu that comes with it, `teksilo::gpu::wgpu`, and no other: the device
+is Teksilo's, and its types belong to that version. A Teksilo release that moves
+to a new wgpu moves your renderer with it.
+
+To show pixels something else produces (a video, a VM screen), use
+[`LiveImage`](live-image.md). To draw shapes and text, a widget's own `paint`
+is enough.
+
+## A renderer
+
+```rust
+use teksilo::gpu::{GpuFrame, GpuRenderer, GpuSetup, GpuView, Next, wgpu};
+
+struct Part {
+    camera: Signal<Camera>,
+}
+
+impl GpuRenderer for Part {
+    // Everything made on the device goes here: pipelines, buffers, textures.
+    type Resources = wgpu::RenderPipeline;
+
+    fn setup(&mut self, gpu: &GpuSetup<'_>) -> wgpu::RenderPipeline {
+        // Build for gpu.target: its color and depth formats, its samples.
+        build_pipeline(gpu.device, gpu.target)
+    }
+
+    fn render(&mut self, pipeline: &mut wgpu::RenderPipeline, frame: &mut GpuFrame<'_>) -> Next {
+        // Read signals directly: this runs on the UI thread.
+        let camera = self.camera.get();
+        let mut pass = frame.begin(wgpu::Color::BLACK);
+        // ... draw ...
+        Next::Idle
+    }
+}
+
+let view = GpuView::new(Part { camera: camera.clone() })
+    .label(tr!(part_view()))
+    .depth(wgpu::TextureFormat::Depth32Float)
+    .samples(4)
+    .redraw_on(&camera);
+```
+
+- The color target is sRGB: a shader writes linear color.
+- Depth is cleared to 0, for a reversed depth: compare with `Greater`, and use a
+  projection that puts the near plane at 1. It keeps its precision at the
+  distances a CAD view needs.
+- `setup` runs before the first `render`, and again after the GPU was lost or
+  the renderer failed. The view keeps the `Resources` it returns and drops them
+  when they are of no more use.
+- `.transparent()` blends the picture over what is behind the view. The color
+  must then be premultiplied by its alpha.
+
+## When it draws
+
+A `GpuView` is idle until asked. The renderer runs when the picture is first
+shown, when its size or scale changes, and when something asks:
+
+| What asks | How |
+| --- | --- |
+| A signal it reads: a camera, a selection | `.redraw_on(&signal)`, once per signal |
+| Another thread | keep `view.handle().redraw()`, which any thread may hold, and call `request()` on it |
+| An animation of its own | return `Next::NextFrame` until it ends |
+| A moment in the future | return `Next::At(instant)` |
+
+Several requests before a frame are one render. The interface repainting around
+the view (a caret, a hover) draws the picture it already has. A hidden view
+neither renders nor wakes the window, and catches up when it is shown.
+
+The renderer shares the UI thread and the window's one GPU queue. A render that
+takes 40 ms on the CPU holds the interface for 40 ms, and one that takes 40 ms on
+the GPU delays the window's frame by as much. Prepare meshes on another thread,
+upload them in pieces, and draw a lighter picture while the camera moves.
+
+## Widgets over the view
+
+The widgets that belong to a view are its siblings in a `ZStack`, not its
+children. Put the stack in an `Expand`, since a `ZStack` is as large as its
+content:
+
+```rust
+Expand::new().child(
+    ZStack::new()
+        .child(view.on_drag(orbit).on_scroll(zoom).focusable(true))
+        .child(
+            AnchorLayer::new()
+                .track(&camera)
+                .item(height_field, move |size| project(&camera_for_items, size)),
+        )
+        .child(floating_panel),
+)
+```
+
+Each handler of the view receives positions in the view's own space, but two
+things come another way: a mouse wheel says no position, so zoom at
+`ctx.tree_pointer_position()` passed through `ctx.to_local`, and the pointer
+leaving is `.on_hover(|over, ctx| ..)`, not an `on_pointer_event`. A sibling
+that covers the view, even one that draws nothing there, takes its pointer:
+hide it with `ctx.visible_when` when it has nothing to show.
+
+An [`AnchorLayer`](layout-primitives.md) holds real widgets on points of the
+model: they follow the camera and keep their focus and their text. A context
+menu, a tooltip or a popover works as on any widget. For picking, divide the
+position a handler receives by `handle.size()` and cast a ray.
+
+## Accessibility
+
+A view is one `Role::Image` node named by `.label(..)`, which is required. What
+is in the picture is unknown to a screen reader, and dragging is not available
+to everyone, so give what matters a widget too: a list of the parts, buttons for
+the views, fields for the dimensions. Make the view focusable and give it keys
+to orbit and zoom.
+
+## When something fails
+
+`handle.status()` is a signal: `Preparing`, `Ready` or `Failed(reason)`. A
+shader that does not compile, a wgpu validation error or a panic in the
+renderer is a failure of the view alone. It keeps the last good picture, and
+runs again at the next request, not at every frame.
+
+## When the GPU is lost
+
+A driver that is updated or reset, or a GPU that is unplugged, takes the device
+and all that was made on it. Teksilo opens the GPU again, or another one, and
+every window draws again. The view drops its `Resources`, its status goes back to `Preparing`,
+then `setup` and `render` run on the new device.
+
+- **Make everything again in `setup`.** Keep what it needs, such as the mesh, in
+  the renderer itself, and results computed on the GPU that must survive on the
+  CPU.
+- **Keep no wgpu object outside `Resources`**, in any thread: not a buffer, not
+  the device, not the queue. On Windows a single one left behind prevents the
+  GPU from being opened again, and every window of the application stays still.
+- A view whose GPU is lost twice within a minute fails and waits for a request:
+  a shader that never ends would lose each new device too. The windows wait a
+  little longer before each new attempt.
+  `GpuViewHandle::status` gives the reason: show it in place of the picture, with
+  a button that requests a redraw.
+- When no hardware GPU answers within eight seconds, the system's software one
+  is taken, if there is one, until the application is started again.
+
+To see your application recover, run a debug build with `TEKSILO_LOSE_GPU=10`:
+the GPU is lost ten seconds after it was opened, and again ten seconds after
+each recovery.
+
+## Limits
+
+- Except with Direct3D 12, what Windows draws with by default, an application
+  that is drawing nothing learns that the GPU is gone at its next frame.
+- The device has the features and limits Teksilo asks for. An application cannot
+  ask for more.
+- An error raised after the render, outside what the view watches, goes to
+  wgpu's own handler, which panics.

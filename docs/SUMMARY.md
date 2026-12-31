@@ -89,6 +89,7 @@
 - [Code & plain-text editors](code-editor.md)
 - [Log view (streaming)](log-view.md)
 - [Live pictures (LiveImage)](live-image.md)
+- [Drawing with wgpu (GpuView)](gpu-view.md)
 - [Terminal (console)](terminal.md)
 - [Tab widget](tab-widget.md)
 - [Segmented control](segmented-control.md)

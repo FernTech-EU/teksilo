@@ -11672,6 +11672,7 @@ dependencies = [
  "teksilo-canvas",
  "teksilo-core",
  "teksilo-data",
+ "teksilo-gpu",
  "teksilo-i18n",
  "teksilo-inspector",
  "teksilo-macros",
@@ -11899,6 +11900,18 @@ dependencies = [
  "serde",
  "serde_json",
  "teksilo-fmt",
+]
+
+[[package]]
+name = "teksilo-gpu"
+version = "0.33.1"
+dependencies = [
+ "pollster 1.0.1",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-render",
+ "teksilo-tokens",
+ "wgpu",
 ]
 
 [[package]]

@@ -111,6 +111,11 @@ pub mod toast_install;
 #[cfg(any(feature = "web-view-headless", feature = "web-view"))]
 pub use teksilo_webview as web_view;
 
+/// [`GpuView`](teksilo_gpu::GpuView), a widget an application draws with
+/// wgpu, and the wgpu it draws with. Behind the `gpu-view` feature.
+#[cfg(feature = "gpu-view")]
+pub use teksilo_gpu as gpu;
+
 /// Embeddable terminal-emulator [`Terminal`](teksilo_terminal::Terminal)
 /// widget. Re-exported as `teksilo::terminal`. The view is self-contained (it
 /// renders into the wgpu surface and needs no app wiring); the PTY + VT model

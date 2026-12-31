@@ -24,6 +24,10 @@
 //   channels (BGRA, BGRX). Exact: filtering and sRGB decoding act on each
 //   channel alone.
 //
+// And one for a picture drawn on the GPU outside the renderer:
+//
+// * Bit 3 (premultiplied): RGB is already multiplied by alpha; divided here.
+//
 // A monochrome glyph also carries `text_params` (0 for everything else): the
 // coverage is remapped by `text_coverage` before the blend, so its edge
 // looks blended in a perceptual space rather than in the linear light the
@@ -112,6 +116,9 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     }
     if ((in.flags & 2u) != 0u) {
         tex_color.a = 1.0;
+    }
+    if ((in.flags & 8u) != 0u) {
+        tex_color = vec4<f32>(tex_color.rgb / max(tex_color.a, 1e-5), tex_color.a);
     }
     if ((in.flags & 1u) != 0u) {
         // Color glyph / image: atlas holds the glyph's RGB. Keep the

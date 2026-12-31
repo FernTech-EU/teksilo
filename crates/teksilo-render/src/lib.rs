@@ -4,6 +4,7 @@
 pub(crate) mod blur;
 pub mod device_health;
 pub(crate) mod fullscreen;
+pub mod gpu_content;
 pub mod gpu_reclaim;
 pub mod image_manager;
 pub mod instance;
@@ -21,6 +22,7 @@ pub mod text_contrast;
 pub mod vertex;
 
 pub use device_health::DeviceHealth;
+pub use gpu_content::{GpuContentSource, GpuPicture, GpuPictureRequest};
 pub use gpu_reclaim::poll_gpu_reclaim;
 pub use image_manager::ImageManager;
 pub use instance::instance_flags;

@@ -48,6 +48,9 @@ pub struct RenderFrame {
     /// reference to its source, never bytes, so merging or replaying a
     /// frame copies nothing. See [`crate::live_image`].
     pub live_images: Vec<crate::live_image::LiveImageQuad>,
+    /// Pictures drawn on the GPU by code outside the renderer, each asked
+    /// for its texture before the window's pass. See [`crate::gpu_content`].
+    pub gpu_contents: Vec<crate::gpu_content::GpuContentQuad>,
     /// Images that need GPU registration before rendering this frame.
     pub pending_images: Vec<PendingImage>,
     /// Opaque [`TextLayout::layout_key`](crate::text_backend::TextLayout::layout_key)
@@ -81,6 +84,7 @@ impl RenderFrame {
         let path_offset = self.paths.len();
         let animated_offset = self.animated_quads.len();
         let live_offset = self.live_images.len();
+        let gpu_offset = self.gpu_contents.len();
 
         self.glyphs.extend_from_slice(&other.glyphs);
         self.images.extend_from_slice(&other.images);
@@ -92,6 +96,7 @@ impl RenderFrame {
         self.paths.extend_from_slice(&other.paths);
         self.animated_quads.extend_from_slice(&other.animated_quads);
         self.live_images.extend_from_slice(&other.live_images);
+        self.gpu_contents.extend_from_slice(&other.gpu_contents);
         // `anim_params` is NOT merged index-wise — the widget tree
         // writes one authoritative slice per frame (indexed by
         // registry slot, which is global across the tree). Cached
@@ -118,6 +123,7 @@ impl RenderFrame {
                 DrawCommand::Path(i) => DrawCommand::Path(i + path_offset),
                 DrawCommand::AnimatedQuad(i) => DrawCommand::AnimatedQuad(i + animated_offset),
                 DrawCommand::LiveImage(i) => DrawCommand::LiveImage(i + live_offset),
+                DrawCommand::GpuContent(i) => DrawCommand::GpuContent(i + gpu_offset),
                 other => other.clone(),
             };
             self.draw_order.push(shifted);
@@ -478,6 +484,9 @@ pub enum DrawCommand {
     /// A live picture — index into [`RenderFrame::live_images`]. The
     /// renderer draws the texture its live pass keeps for the quad's source.
     LiveImage(usize),
+    /// A picture drawn on the GPU outside the renderer, index into
+    /// [`RenderFrame::gpu_contents`].
+    GpuContent(usize),
     SetClip(Rect),
     ClearClip,
     SetOpacity(f32),

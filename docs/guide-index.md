@@ -16,7 +16,7 @@ The sidebar contains the full guide and generated API catalog.
 | Translate the application | [Internationalization](i18n.md) |
 | Manage application state | [Settings](settings.md), [windows](multi-window.md), [async](async.md) |
 | Add menus, confirm closing and quitting | [Windows and quitting](multi-window.md), [menus](native-menu.md), [commands](shortcut-intent-action.md) |
-| Build specialized views | [Charts](charts.md), [scenes](teksilo-scene.md), [docking](docking.md), [editors](code-editor.md), [live pictures](live-image.md) |
+| Build specialized views | [Charts](charts.md), [scenes](teksilo-scene.md), [docking](docking.md), [editors](code-editor.md), [live pictures](live-image.md), [drawing with wgpu](gpu-view.md) |
 | Support touch and pen | [Pointer input](touch-and-pen.md), [text editing](text-touch-editing.md), [ink](ink.md) |
 | Diagnose behavior | [Inspector](inspector.md), [automation](automation-mcp.md), [agent tooling](agent-tooling.md) |
 | Extend the framework | [Architecture](architecture.md), [custom pointer controls](porting-widgets-to-the-pointer-model.md) |

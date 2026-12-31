@@ -211,6 +211,7 @@ teksilo-fmt-lsp = { path = "crates/teksilo-fmt-lsp", version = "0.33.1" }
 teksilo-parse = { path = "crates/teksilo-parse", version = "0.33.1" }
 teksilo-macros = { path = "crates/teksilo-macros", version = "0.33.1" }
 teksilo-text = { path = "crates/teksilo-text", version = "0.33.1" }
+teksilo-gpu = { path = "crates/teksilo-gpu", version = "0.33.1" }
 teksilo-render = { path = "crates/teksilo-render", version = "0.33.1" }
 teksilo-platform = { path = "crates/teksilo-platform", version = "0.33.1" }
 teksilo-app = { path = "crates/teksilo-app", version = "0.33.1" }

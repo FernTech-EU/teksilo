@@ -48,6 +48,12 @@ pub const QUAD_FLAG_OPAQUE: u32 = 2;
 /// which filtering and sRGB decoding commute with, channel by channel.
 pub const QUAD_FLAG_SWAP_RB: u32 = 4;
 
+/// Per-vertex flag: the texture's color is premultiplied by its alpha, and
+/// is divided by it after sampling, so the pipeline's straight blending puts
+/// back what was premultiplied. Filtering a premultiplied texture is what
+/// keeps the edge of a transparent picture free of dark or bright fringes.
+pub const QUAD_FLAG_PREMULTIPLIED: u32 = 8;
+
 /// Vertex for the textured quad pipeline (glyphs, images).
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Pod, Zeroable)]
@@ -81,7 +87,7 @@ const GLYPH_SNAP_SIZE_EPS: f32 = 1.0 / 16.0;
 /// Same convention as the renderer: `m = [a, b, c, d, tx, ty]` maps
 /// `(x, y) → (a·x + c·y + tx, b·x + d·y + ty)`.
 #[inline]
-fn apply_affine(p: [f32; 2], t: &Transform2D) -> [f32; 2] {
+pub(crate) fn apply_affine(p: [f32; 2], t: &Transform2D) -> [f32; 2] {
     let [a, b, c, d, tx, ty] = t.m;
     [a * p[0] + c * p[1] + tx, b * p[0] + d * p[1] + ty]
 }
