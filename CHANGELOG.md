@@ -13,6 +13,33 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+### Fixed
+
+#### Core
+
+- **Menus, lists, popovers and tooltips open beside their widget in a panned
+  or zoomed `SceneView`**, and under any other transform (`Scale`, `Rotate`).
+  They opened where the widget would have been without it. One that is open
+  now follows its widget when the view is panned or zoomed.
+- Under such a transform, the keyboard context menu, drops and clicks outside a
+  menu also go by where the widget is drawn, and screen readers are given the
+  right place for the rows of an open menu.
+
+#### Widgets
+
+- In a panned or zoomed `SceneView`, the input method and the system's text
+  services find the caret of `TextInput`, `RichTextEditor`, `CodeEditor` and
+  `Terminal` where it is drawn, touch selection acts on the text under the
+  finger, the value a `Slider` shows sits over its thumb, and the page of a
+  `WebView` follows the view and hides under a menu that covers it.
+- A card of a `SceneView` stays while a menu or a popover opened on it has the
+  focus, even when the view is panned away from it.
+
+#### Automation
+
+- A screenshot of one node, and the inspector's outlines, follow the widget to
+  where it is drawn.
+
 ## [0.33.1] - 2026-12-31
 
 ### Fixed

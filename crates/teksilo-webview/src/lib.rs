@@ -316,9 +316,11 @@ struct SurfaceView {
     last_pointer: Cell<Option<Point>>,
     /// The cursor the page asked for, applied while the pointer is over it.
     cursor: Cell<Option<teksilo_core::widget::CursorIcon>>,
-    /// The widget's window-space box at its last layout, to place the input
-    /// method's candidate window beside the page's caret.
-    window_bounds: Cell<Rect>,
+    /// The widget's box at its last layout, to place the input method's
+    /// candidate window beside the page's caret.
+    bounds: Cell<Rect>,
+    /// From the space that box is stated in to the window's.
+    window_space: RefCell<teksilo_core::window_space::WindowSpace>,
 }
 
 impl SurfaceView {
@@ -336,7 +338,8 @@ impl SurfaceView {
             contacts: RefCell::new(Vec::new()),
             last_pointer: Cell::new(None),
             cursor: Cell::new(None),
-            window_bounds: Cell::new(Rect::new(0.0, 0.0, 0.0, 0.0)),
+            bounds: Cell::new(Rect::new(0.0, 0.0, 0.0, 0.0)),
+            window_space: RefCell::new(teksilo_core::window_space::WindowSpace::default()),
         }
     }
 
@@ -367,13 +370,13 @@ impl SurfaceView {
         }
         let sx = placed.content.width / w as f32;
         let sy = placed.content.height / h as f32;
-        let origin = self.window_bounds.get();
-        Some(Rect::new(
+        let origin = self.bounds.get();
+        Some(self.window_space.borrow().rect_to_window(Rect::new(
             origin.x + placed.content.x + rect.x * sx,
             origin.y + placed.content.y + rect.y * sy,
             rect.width * sx,
             rect.height * sy,
-        ))
+        )))
     }
 
     /// The page pixel under `local`, a widget-local point: the frame as
@@ -780,8 +783,14 @@ impl WebView {
         self.with_handle(|h| h.close_devtools());
     }
 
-    /// The part of `bounds` that survives every `clips_children` ancestor, or
-    /// `None` when nothing does.
+    /// The part of the box that survives every `clips_children` ancestor, in
+    /// window coordinates, or `None` when nothing does. `bounds` is the answer
+    /// for a widget with no arena to ask.
+    ///
+    /// Window coordinates, because the engine's subview is a child of the
+    /// window: inside a panned `SceneView` neither the page's bounds nor its
+    /// ancestors' are stated in them. The page follows the pan and takes the
+    /// zoomed box, and lays itself out in it: an engine cannot be scaled.
     ///
     /// Walks the arena rather than reading `PaintContext::clip_bounds` because
     /// the paint walker skips a subtree it has clipped away entirely — which is
@@ -790,11 +799,11 @@ impl WebView {
         let (Some(arena), Some(id)) = (ctx.arena(), self.self_id.get()) else {
             return Some(bounds);
         };
-        let mut rect = bounds;
+        let mut rect = arena.window_bounds(id);
         let mut cursor = arena.parent(id);
         while let Some(ancestor) = cursor {
             if arena.get(ancestor).is_some_and(|node| node.clips_children) {
-                rect = intersect(rect, arena.bounds(ancestor))?;
+                rect = intersect(rect, arena.window_bounds(ancestor))?;
             }
             cursor = arena.parent(ancestor);
         }
@@ -822,7 +831,7 @@ impl WebView {
             }
         }
         surface.geometry.set(placed);
-        surface.window_bounds.set(bounds);
+        surface.bounds.set(bounds);
     }
 
     fn with_handle(&self, f: impl FnOnce(&dyn WebViewHandle)) {
@@ -1030,6 +1039,7 @@ impl Widget for WebView {
                 .clone();
             let attachment = ctx.attach_live_image(&surface.source, &surface.signals);
             *surface.attachment.borrow_mut() = Some(attachment);
+            *surface.window_space.borrow_mut() = ctx.window_space();
             let registry = ctx.binding_registry();
             // A new frame size places the picture anew; a status change only
             // repaints. A commit of pixels alone touches neither.
@@ -1503,7 +1513,7 @@ impl Widget for WebView {
         let Some(id) = self.self_id.get() else {
             return;
         };
-        let bounds = view.bounds(id);
+        let bounds = view.window_bounds(id);
         let covered = view
             .overlay_rects()
             .iter()

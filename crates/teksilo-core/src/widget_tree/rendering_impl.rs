@@ -307,7 +307,7 @@ impl WidgetTree {
         rects
     }
 
-    /// The bounds of `id`'s outermost active descendants that are not
+    /// The window bounds of `id`'s outermost active descendants that are not
     /// pass-through, into `out`.
     fn collect_press_takers(&self, id: WidgetId, out: &mut Vec<Rect>) {
         for &child in self.arena.children(id) {
@@ -321,7 +321,7 @@ impl WidgetTree {
             {
                 self.collect_press_takers(child, out);
             } else {
-                out.push(self.arena.bounds(child));
+                out.push(self.arena.window_bounds(child));
             }
         }
     }

@@ -23,11 +23,15 @@ use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use teksilo_canvas::{Point, Rect, SizeProposal};
+use teksilo_canvas::{Point, Rect, Size, SizeProposal, Transform2D};
 use teksilo_core::NoopWindowOps;
+use teksilo_core::binding::BindingLevel;
+use teksilo_core::build_context::BuildContext;
 use teksilo_core::event_source::TreeAppContext;
 use teksilo_core::pointer::touch_action::TouchAction;
 use teksilo_core::presets::intui;
+use teksilo_core::signal::Signal;
+use teksilo_core::widget::{LayoutContext, LayoutResponse, Widget, WidgetPlacement};
 use teksilo_core::widget_builder::WidgetBuilder;
 use teksilo_core::widget_id::WidgetId;
 use teksilo_core::widget_tree::WidgetTree;
@@ -333,6 +337,110 @@ fn a_page_scrolled_out_of_its_viewport_is_hidden_and_a_partly_clipped_one_is_mir
         vec![false, true],
         "scrolling back must show it again"
     );
+}
+
+/// A viewport the size of the window whose content is seen through a transform, as a
+/// `SceneView`'s is.
+#[derive(Debug)]
+struct Viewport {
+    child: WidgetId,
+    view: Signal<Transform2D>,
+}
+
+impl Widget for Viewport {
+    fn build(&mut self, ctx: &mut BuildContext) -> Vec<WidgetId> {
+        let id = ctx.self_id();
+        ctx.set_content_transform(id, self.view.clone());
+        self.view
+            .bind_to(id, ctx.binding_registry(), BindingLevel::Relayout);
+        vec![self.child]
+    }
+
+    fn layout_response(&self, _proposal: SizeProposal, _ctx: &LayoutContext) -> LayoutResponse {
+        // The whole window, so that the view starts at its corner.
+        Size::new(800.0, 600.0).into()
+    }
+
+    fn place_children(
+        &self,
+        _bounds: Rect,
+        _proposal: SizeProposal,
+        children: &mut [WidgetPlacement],
+        _ctx: &LayoutContext,
+    ) {
+        children[0].origin = Point::new(50.0, 50.0);
+        children[0].size = Size::new(200.0, 100.0);
+    }
+
+    fn children(&self) -> Vec<WidgetId> {
+        vec![self.child]
+    }
+
+    fn clips_children(&self) -> bool {
+        true
+    }
+}
+
+/// The engine's subview is a child of the window, so inside a panned and zoomed
+/// view it goes where the page is drawn, cut by the view, and stands down for a
+/// menu over that place and not over the one it was laid out at.
+#[test]
+fn a_page_in_a_panned_view_is_mirrored_where_it_is_drawn() {
+    use teksilo_core::overlay::{DismissBehavior, OverlayPlacement, OverlayRequest};
+
+    let (registry, records) = memory_registry();
+    let mut tree = tree_with_registry(registry);
+    let webview = WebView::new().url("about:blank");
+    let wv_id = webview.id();
+    let page = tree.add(webview);
+    let view = Signal::new(Transform2D::IDENTITY);
+    let viewport = tree.add(Viewport {
+        child: page,
+        view: view.clone(),
+    });
+    let panel = tree.add(FixedSize::new().width(20.0).height(20.0));
+    tree.set_dormant(panel);
+    layout(&mut tree);
+    assert_eq!(tree.bounds(viewport), Rect::new(0.0, 0.0, 800.0, 600.0));
+    let shown = |tree: &mut WidgetTree| {
+        layout(tree);
+        let _ = tree.render();
+        last_bounds(&records, wv_id).expect("mirrored")
+    };
+    assert_eq!(shown(&mut tree), Rect::new(50.0, 50.0, 200.0, 100.0));
+
+    view.set(Transform2D::translate(120.0, 40.0));
+    assert_eq!(shown(&mut tree), Rect::new(170.0, 90.0, 200.0, 100.0));
+
+    // Zoomed, and past the trailing edge of the view.
+    view.set(Transform2D::scale(1.5, 1.5).then(&Transform2D::translate(600.0, 0.0)));
+    assert_eq!(shown(&mut tree), Rect::new(675.0, 75.0, 125.0, 150.0));
+
+    // Over the place the page was laid out at, which is empty now.
+    view.set(Transform2D::translate(180.0, 0.0));
+    let _ = shown(&mut tree);
+    for (at, covers) in [
+        (Point::new(60.0, 60.0), false),
+        (Point::new(300.0, 60.0), true),
+    ] {
+        tree.activate(panel);
+        let overlay = tree.show_overlay(OverlayRequest::new(
+            panel,
+            viewport,
+            OverlayPlacement::AtPointer(at),
+            DismissBehavior::Manual,
+        ));
+        let before = records.visibility_log(wv_id).len();
+        let _ = shown(&mut tree);
+        let log = records.visibility_log(wv_id);
+        assert_eq!(
+            log[before..] == [false],
+            covers,
+            "a menu at {at:?}: {log:?}"
+        );
+        tree.dismiss_overlay(overlay);
+        let _ = shown(&mut tree);
+    }
 }
 
 fn last_bounds(records: &MemoryWebViewRecords, id: WebViewId) -> Option<Rect> {

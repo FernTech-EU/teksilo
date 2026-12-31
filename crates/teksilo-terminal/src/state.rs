@@ -47,7 +47,10 @@ pub(crate) struct TerminalState {
     pub(crate) cols: usize,
     pub(crate) rows: usize,
     pub(crate) origin: Point,
-    /// The widget's own bounds, in window coordinates. Wider than the grid by
+    /// From the space `origin` and `bounds` are stated in to the window's: the
+    /// same unless something above the terminal carries a transform.
+    pub(crate) window_space: teksilo_core::window_space::WindowSpace,
+    /// The widget's own bounds, as laid out. Wider than the grid by
     /// the chrome inset, which is why the touch affordances clamp into it
     /// rather than into the grid: a handle hanging under the last row needs
     /// that inset to sit in.
@@ -134,6 +137,7 @@ impl TerminalState {
             rows: 24,
             origin: Point::ZERO,
             bounds: Rect::ZERO,
+            window_space: teksilo_core::window_space::WindowSpace::default(),
             geom: PtyGeom::new(80, 24, 0, 0),
             scheme,
             focused: false,

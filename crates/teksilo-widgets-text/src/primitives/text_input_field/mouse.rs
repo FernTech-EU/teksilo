@@ -237,10 +237,10 @@ pub(crate) fn handle_long_press(
     // tap's own position is field-local and the field does not move mid-press.
     let window = {
         let st = state.borrow();
-        Point::new(
+        st.window_space.point_to_window(Point::new(
             event.position.x + st.viewport_origin.x,
             event.position.y + st.viewport_origin.y,
-        )
+        ))
     };
     // A hold selects, so it settles the typing and a composition in progress
     // first, as a tap does. A finger's press did not (it may have been a pan);
@@ -355,20 +355,17 @@ pub(crate) fn hit_test_in(st: &TextInputState, local: Point) -> Option<usize> {
 /// right-click *outside* the selection moves the caret to the click
 /// position so menu actions there target the new caret location.
 ///
-/// `position` is **window-local**: the context-menu factory is invoked
+/// `position` is a **window** point: the context-menu factory is invoked
 /// straight from the right-click `PointerDown` (not the localized
-/// gesture/pointer dispatch), so convert to field-local here via the
-/// field's `viewport_origin` before hit-testing.
+/// gesture/pointer dispatch), so it is converted to field-local here before
+/// hit-testing.
 pub(crate) fn reposition_caret_for_context_menu(state: &SharedState, position: Point) {
     // What was typed in this frame goes in where it was typed, not at the
     // right-click.
     super::keyboard::insert_typing_before_pointer(&mut state.borrow_mut());
     let local = {
         let st = state.borrow();
-        Point::new(
-            position.x - st.viewport_origin.x,
-            position.y - st.viewport_origin.y,
-        )
+        super::touch::window_to_local(&st, position)
     };
     let Some(hit_pos) = hit_test(state, &local) else {
         return;

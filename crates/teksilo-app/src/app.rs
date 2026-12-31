@@ -2960,7 +2960,7 @@ impl TeksiloAppHandler {
             let nid = teksilo_core::accesskit::NodeId(n);
             let wid = teksilo_core::accessibility::node_id_to_widget_id_maybe(nid)
                 .or_else(|| current.tree.widget_for_synthetic(nid))?;
-            let b = current.tree.bounds(wid);
+            let b = current.tree.window_bounds(wid);
             Some(teksilo_canvas::Rect {
                 x: b.x * scale,
                 y: b.y * scale,

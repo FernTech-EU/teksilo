@@ -269,7 +269,10 @@ impl OverlayManager {
     /// Called after layout to position overlays correctly.
     /// `viewport` is (width, height) used for clamping overlays to the visible area.
     ///
-    /// `anchor_bounds_fn` returns `None` when the anchor widget is no
+    /// `anchor_bounds_fn` answers in window coordinates, like every rectangle
+    /// here: where the anchor is drawn, transforms above it included.
+    ///
+    /// It returns `None` when the anchor widget is no
     /// longer in the arena (destroyed by a host's rebuild while the
     /// overlay is still up). An anchor-relative placement then keeps its
     /// bounds untouched — at its last valid position rather than
@@ -287,6 +290,7 @@ impl OverlayManager {
         let rtl = matches!(layout_direction, LayoutDirection::RightToLeft);
         for overlay in &mut self.stack {
             let anchor_bounds = anchor_bounds_fn(overlay.anchor);
+            overlay.placed_anchor = anchor_bounds;
             // Before anything reads the placement, so a tracked overlay is
             // placed from where its anchor is *now*. An anchor that is gone
             // leaves the last placement it produced.
@@ -301,22 +305,10 @@ impl OverlayManager {
                     // item that has since closed (the menu item is the anchor,
                     // but `Centered` doesn't use it). Anchor-relative placements
                     // keep their previous bounds.
-                    if matches!(
-                        overlay.placement,
-                        OverlayPlacement::Centered
-                            | OverlayPlacement::FullViewport
-                            | OverlayPlacement::BottomCenter
-                            | OverlayPlacement::TopCenter { .. }
-                            | OverlayPlacement::ViewportCorner { .. }
-                            | OverlayPlacement::AtPointer(_)
-                            | OverlayPlacement::AtPointerAvoiding { .. }
-                            | OverlayPlacement::AboveSelection { .. }
-                            | OverlayPlacement::BelowSelection { .. }
-                    ) {
-                        Rect::ZERO
-                    } else {
+                    if overlay.placement.reads_anchor() {
                         continue;
                     }
+                    Rect::ZERO
                 }
             };
             let content_size = overlay.bounds.size(); // Will be set from content layout

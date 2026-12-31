@@ -151,7 +151,7 @@ impl WidgetTree {
         id: WidgetId,
         ops: &mut dyn crate::window::WindowOps,
     ) {
-        let center = self.arena.bounds(id).center();
+        let center = self.arena.window_bounds(id).center();
         self.dispatch_event_with_ops(
             WidgetEvent::pointer_down(center, PointerButton::Primary, Modifiers::NONE),
             &mut *ops,

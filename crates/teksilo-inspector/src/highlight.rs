@@ -445,7 +445,10 @@ impl Widget for BoundsTracker {
             .state
             .selected_id
             .get()
-            .and_then(|id| ctx.widget_bounds(id))
+            .and_then(|id| {
+                let arena = ctx.arena()?;
+                arena.is_active(id).then(|| arena.window_bounds(id))
+            })
             .filter(|r| r.width > 0.0 && r.height > 0.0);
         if self.state.selected_bounds.get() != new_bounds {
             self.state.selected_bounds.set(new_bounds);
@@ -479,7 +482,7 @@ impl Widget for BoundsTracker {
                     .filter(|id| is_in_any_user_root(arena, *id, &user_roots))
                     .and_then(|id| {
                         let node = arena.get(id)?;
-                        let bounds = arena.bounds(id);
+                        let bounds = arena.window_bounds(id);
                         if bounds.width <= 0.0 || bounds.height <= 0.0 {
                             return None;
                         }
@@ -556,7 +559,7 @@ fn collect_overflow(arena: &WidgetArena, id: WidgetId, out: &mut Vec<Rect>) {
     let children: Vec<WidgetId> = arena.children(id).to_vec();
 
     if is_distributor && !node.clips_children && !children.is_empty() {
-        let parent = arena.bounds(id);
+        let parent = arena.window_bounds(id);
         // Union of active children's bounds.
         let (mut ux0, mut uy0) = (f32::INFINITY, f32::INFINITY);
         let (mut ux1, mut uy1) = (f32::NEG_INFINITY, f32::NEG_INFINITY);
@@ -565,7 +568,7 @@ fn collect_overflow(arena: &WidgetArena, id: WidgetId, out: &mut Vec<Rect>) {
             if !arena.is_active(c) {
                 continue;
             }
-            let b = arena.bounds(c);
+            let b = arena.window_bounds(c);
             if b.width <= 0.0 || b.height <= 0.0 {
                 continue;
             }
@@ -644,7 +647,7 @@ fn collect_bounds_and_bands(
         return;
     }
     let Some(node) = arena.get(id) else { return };
-    let bounds = arena.bounds(id);
+    let bounds = arena.window_bounds(id);
     let is_layout = is_layout_primitive(node.widget.type_name());
     out.push(BoundsEntry { bounds, is_layout });
 
@@ -657,14 +660,14 @@ fn collect_bounds_and_bands(
     if label == "Padding" && children.len() == 1 {
         let child = children[0];
         if arena.is_active(child) {
-            let inner = arena.bounds(child);
+            let inner = arena.window_bounds(child);
             push_padding_bands(bounds, inner, bands);
         }
     } else if (label == "HStack" || label == "VStack") && children.len() >= 2 {
         let active_children: Vec<Rect> = children
             .iter()
             .filter(|c| arena.is_active(**c))
-            .map(|c| arena.bounds(*c))
+            .map(|c| arena.window_bounds(*c))
             .filter(|r| r.width > 0.0 && r.height > 0.0)
             .collect();
         if active_children.len() >= 2 {

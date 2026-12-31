@@ -85,7 +85,7 @@
 //! [`WidgetArena::takes_a_press`]: crate::arena::WidgetArena::takes_a_press
 //! [`WidgetTree::hit_test_for`]: crate::widget_tree::WidgetTree::hit_test_for
 
-use teksilo_canvas::{Point, Rect, Size, Transform2D};
+use teksilo_canvas::{Point, Rect, Size};
 use teksilo_tokens::{InputTokens, PointerKind, TargetDensity, TargetRole};
 
 use crate::pointer::hit_slop::HitContext;
@@ -1087,18 +1087,7 @@ impl<'a> Walker<'a> {
 
     /// Map a rectangle in `id`'s bounds space to screen space.
     fn to_screen(&self, id: WidgetId, rect: Rect) -> (Rect, bool) {
-        let arena = &self.tree.arena;
-        // A content transform (SceneView) maps its *children*, not itself, so
-        // the node's own rectangle lives in its parent's effective space.
-        let content = arena.get(id).map(|n| n.content_transform).unwrap_or(false);
-        let t = if content {
-            arena
-                .parent(id)
-                .map(|p| arena.effective_transform(p))
-                .unwrap_or(Transform2D::IDENTITY)
-        } else {
-            arena.effective_transform(id)
-        };
+        let t = self.tree.arena.bounds_to_window(id);
         if t.is_identity() {
             (rect, false)
         } else {

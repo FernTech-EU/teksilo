@@ -92,6 +92,8 @@ mod window_chrome_tests;
 #[cfg(test)]
 mod window_name_tests;
 #[cfg(test)]
+mod window_space_tests;
+#[cfg(test)]
 mod windowless_contract_tests;
 
 struct AnimatedRegistration {
@@ -1840,7 +1842,7 @@ impl WidgetTree {
         };
 
         if self.arena.is_active(overlay.anchor)
-            && self.arena.bounds(overlay.anchor).contains(position)
+            && self.arena.window_bounds(overlay.anchor).contains(position)
         {
             return true;
         }
@@ -5794,7 +5796,7 @@ impl WidgetTree {
     // -----------------------------------------------------------------
 
     /// The interactive sub-regions the widget at `id` paints inside its own
-    /// single node, in absolute arena coordinates.
+    /// single node, in the space [`bounds`](Self::bounds) are stated in.
     ///
     /// The read side of [`Widget::target_regions`]:
     /// a scroll bar's thumb, a slider's knob, a header cell's filter
@@ -6024,6 +6026,7 @@ impl WidgetTree {
             // content-transform marker so the flag can never go stale if a
             // node switches from `set_content_transform` to `set_transform`.
             node.content_transform = false;
+            self.arena.transforms_seen = true;
         }
     }
 
@@ -6047,6 +6050,7 @@ impl WidgetTree {
         if let Some(node) = self.arena.get_mut(id) {
             node.transform_prop = Some(prop);
             node.content_transform = true;
+            self.arena.transforms_seen = true;
         }
     }
 

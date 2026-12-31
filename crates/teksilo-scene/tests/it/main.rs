@@ -26,6 +26,7 @@ mod ink_layer;
 mod minimap_a11y;
 mod minimap_clip;
 mod observer_reentrancy_probe;
+mod overlays_in_a_scene;
 mod prop_selection_modes;
 mod reversible_mutation;
 mod salvage_heavyweight;

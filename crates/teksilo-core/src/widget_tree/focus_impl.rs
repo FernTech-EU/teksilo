@@ -260,7 +260,17 @@ impl WidgetTree {
         // `Arc<Mutex>` (not `Rc<Cell>`) keeps `WidgetEvent: Send`; always
         // uncontended (single-threaded dispatch).
         let applied = std::sync::Arc::new(std::sync::Mutex::new(Point::ZERO));
-        let mut rect = rect;
+        // An open overlay's content is in window space, whatever it hangs
+        // under: leaving it, the rect goes into the space of the arena parent
+        // the walk continues from. Changes nothing with no transform above.
+        let leave_overlay = |arena: &WidgetArena, id: WidgetId, rect: Rect| match arena.parent(id) {
+            Some(parent) if arena.is_overlay_root(id) => Some(arena.effective_transform(parent))
+                .filter(|t| !t.is_identity())
+                .and_then(|t| t.inverse())
+                .map_or(rect, |from_window| from_window.apply_rect(rect)),
+            _ => rect,
+        };
+        let mut rect = leave_overlay(&self.arena, from, rect);
         let mut current = self.arena.parent(from);
         // Consumed by the first scrolling ancestor reached; every one after it
         // reveals minimally.
@@ -375,6 +385,7 @@ impl WidgetTree {
             if let Some(t) = to_parent {
                 rect = t.apply_rect(rect);
             }
+            rect = leave_overlay(&self.arena, ancestor_id, rect);
             current = self.arena.parent(ancestor_id);
         }
     }

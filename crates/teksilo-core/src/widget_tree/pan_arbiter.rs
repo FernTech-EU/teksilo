@@ -606,7 +606,7 @@ impl WidgetTree {
             let position = self
                 .arena
                 .is_active(target)
-                .then(|| self.bounds(target).center());
+                .then(|| self.arena.window_bounds(target).center());
             self.dispatch_chained_scroll(
                 chain,
                 delta,

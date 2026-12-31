@@ -126,16 +126,17 @@ pub(crate) fn line_middle_y(st: &TextInputState) -> f32 {
 /// lives here, once, so the two cannot drift.
 pub(crate) fn caret_rect_in_window(st: &TextInputState, offset: usize) -> Rect {
     let caret = st.engine.caret_rect(offset, CursorAffinity::Downstream);
-    Rect::new(
+    st.window_space.rect_to_window(Rect::new(
         st.viewport_origin.x + caret[0] - st.scroll_x,
         st.viewport_origin.y + st.text_offset_y + caret[1],
         caret[2].max(1.0),
         caret[3],
-    )
+    ))
 }
 
 /// A window point in the field's own space.
 pub(crate) fn window_to_local(st: &TextInputState, point: Point) -> Point {
+    let point = st.window_space.point_from_window(point);
     Point::new(
         point.x - st.viewport_origin.x,
         point.y - st.viewport_origin.y,
@@ -219,12 +220,12 @@ impl TextHitSource for FieldHitSource<'_> {
         // suffix ("%", "€") scrolls its text behind that strip and the caret
         // can never enter it, so a handle clamped into the full width could sit
         // over a character that does not exist.
-        Rect::new(
+        self.st.window_space.rect_to_window(Rect::new(
             self.st.viewport_origin.x,
             self.st.viewport_origin.y,
             (self.st.viewport_width - self.st.suffix_width).max(0.0),
             self.st.viewport_height,
-        )
+        ))
     }
 
     fn document_len(&self) -> usize {
@@ -793,6 +794,7 @@ impl super::TextInputField {
                 st.viewport_origin.x - st.scroll_x,
                 st.viewport_origin.y + st.text_offset_y,
             );
+            let space = st.window_space.clone();
             let target: &mut TextInputState = &mut st;
             let TextInputState {
                 ref mut engine,
@@ -800,26 +802,28 @@ impl super::TextInputField {
                 ref mut image_cache,
                 ..
             } = *target;
-            engine.with_render_frame(|frame| {
-                paint_frame(
-                    canvas,
-                    PaintParams {
-                        frame,
-                        origin,
-                        document,
-                        image_cache,
-                        image_resolver: None,
-                        selection: None,
-                        selection_color: [0.0; 4],
-                        selected_image_out: None,
-                        resize_preview: None,
-                        // A lens that blinked would be a second caret with a
-                        // phase of its own; the selection band the frame already
-                        // carries is what a handle drag is aiming at.
-                        draw_caret: false,
-                        extra_glyphs: &[],
-                    },
-                );
+            space.draw_in_window(canvas, |canvas| {
+                engine.with_render_frame(|frame| {
+                    paint_frame(
+                        canvas,
+                        PaintParams {
+                            frame,
+                            origin,
+                            document,
+                            image_cache,
+                            image_resolver: None,
+                            selection: None,
+                            selection_color: [0.0; 4],
+                            selected_image_out: None,
+                            resize_preview: None,
+                            // A lens that blinked would be a second caret with a
+                            // phase of its own; the selection band the frame already
+                            // carries is what a handle drag is aiming at.
+                            draw_caret: false,
+                            extra_glyphs: &[],
+                        },
+                    );
+                });
             });
         })
     }

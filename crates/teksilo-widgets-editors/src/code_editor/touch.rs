@@ -59,6 +59,7 @@ impl CodeHitSource {
 /// `node_origin`, which is the wrapper's and is what a widget-local pointer
 /// position is measured from.
 pub(crate) fn window_to_engine_local(st: &CodeEditorState, window: Point) -> Point {
+    let window = st.window_space.point_from_window(window);
     Point::new(
         window.x - st.viewport_origin.x,
         window.y - st.viewport_origin.y,
@@ -165,12 +166,12 @@ impl TextHitSource for CodeHitSource {
 
     fn viewport(&self) -> Rect {
         let st = self.state.borrow();
-        Rect::new(
+        st.window_space.rect_to_window(Rect::new(
             st.viewport_origin.x,
             st.viewport_origin.y,
             st.viewport_width,
             st.viewport_height,
-        )
+        ))
     }
 
     fn document_len(&self) -> usize {
@@ -273,6 +274,7 @@ fn magnifier_painter(state: SharedState) -> LensPainter {
         // adds the body's window top-left and nothing else — the body's own
         // origin, verbatim.
         let origin = Point::new(st.viewport_origin.x, st.viewport_origin.y);
+        let space = st.window_space.clone();
         let target: &mut CodeEditorState = &mut st;
         let CodeEditorState {
             ref mut engine,
@@ -280,28 +282,30 @@ fn magnifier_painter(state: SharedState) -> LensPainter {
             ref mut image_cache,
             ..
         } = *target;
-        engine.with_render_frame(|frame| {
-            paint_frame(
-                canvas,
-                PaintParams {
-                    frame,
-                    origin,
-                    document,
-                    image_cache,
-                    // A source document and a log have no inline pictures, so
-                    // there is nothing for a resolver to resolve.
-                    image_resolver: None,
-                    selection: None,
-                    selection_color: [0.0; 4],
-                    selected_image_out: None,
-                    resize_preview: None,
-                    // A lens that blinked would be a second caret with a phase
-                    // of its own; the selection band the frame already carries
-                    // is what a handle drag is aiming at.
-                    draw_caret: false,
-                    extra_glyphs: &[],
-                },
-            );
+        space.draw_in_window(canvas, |canvas| {
+            engine.with_render_frame(|frame| {
+                paint_frame(
+                    canvas,
+                    PaintParams {
+                        frame,
+                        origin,
+                        document,
+                        image_cache,
+                        // A source document and a log have no inline pictures, so
+                        // there is nothing for a resolver to resolve.
+                        image_resolver: None,
+                        selection: None,
+                        selection_color: [0.0; 4],
+                        selected_image_out: None,
+                        resize_preview: None,
+                        // A lens that blinked would be a second caret with a phase
+                        // of its own; the selection band the frame already carries
+                        // is what a handle drag is aiming at.
+                        draw_caret: false,
+                        extra_glyphs: &[],
+                    },
+                );
+            });
         });
     })
 }

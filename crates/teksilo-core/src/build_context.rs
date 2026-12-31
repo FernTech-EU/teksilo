@@ -850,6 +850,17 @@ impl<'a> BuildContext<'a> {
         self.tree.effective_enabled_signal(id)
     }
 
+    // Used by teksilo-widgets-text, teksilo-widgets-editors and
+    // teksilo-terminal (caret, selection and input-method geometry).
+    /// Where the widget being built is in the window, transforms above it
+    /// included, kept current by the tree. See
+    /// [`WindowSpace`](crate::window_space::WindowSpace).
+    #[doc(hidden)]
+    pub fn window_space(&mut self) -> crate::window_space::WindowSpace {
+        let id = self.self_id();
+        self.tree.window_space(id)
+    }
+
     /// Whether an intent named `name`, sent from the window's logical focus,
     /// would be handled, as a signal the tree keeps current while the widget
     /// being built is active: what a menu row binds to grey itself out, and

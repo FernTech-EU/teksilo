@@ -14,6 +14,22 @@ impl WidgetTree {
         self.arena.bounds(id)
     }
 
+    // Used by teksilo-app, teksilo-automation and teksilo-automation-mcp
+    // (aiming at a widget, cropping a screenshot to it).
+    /// Where `id` is drawn in the window: [`bounds`](Self::bounds) through the
+    /// transforms above it. Inside a `SceneView`, `bounds` is in scene
+    /// coordinates; this is what a pointer position is compared with.
+    #[doc(hidden)]
+    pub fn window_bounds(&self, id: WidgetId) -> Rect {
+        self.arena.window_bounds(id)
+    }
+
+    /// The [`WindowSpace`](crate::window_space::WindowSpace) of `id`: the one
+    /// already installed, or a new one.
+    pub(crate) fn window_space(&mut self, id: WidgetId) -> crate::window_space::WindowSpace {
+        self.arena.window_spaces.entry(id).or_default().clone()
+    }
+
     /// The point `id`'s handlers receive for a window-logical point: the
     /// conversion the dispatcher applies to every pointer position before a
     /// handler of `id` sees it, transform scopes above and on `id` undone.

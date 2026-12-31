@@ -103,14 +103,15 @@ fn clamp(range: Range<usize>, len: usize) -> Range<usize> {
 }
 
 /// An engine caret rectangle (`[x, y, width, height]`, body space) in window
-/// space, as the editor paints it: shifted by the body's origin and scroll.
+/// space: shifted by the body's origin and scroll, as the editor paints it,
+/// then taken through the transforms above the editor.
 fn to_window(st: &CodeEditorState, c: [f32; 4]) -> Rect {
-    Rect::new(
+    st.window_space.rect_to_window(Rect::new(
         st.viewport_origin.x + c[0] - st.scroll_x.get(),
         st.viewport_origin.y + c[1] - st.scroll_y.get(),
         c[2].max(1.0),
         c[3],
-    )
+    ))
 }
 
 /// The rectangle of `range`'s first visual line, in window space. As the
@@ -165,12 +166,12 @@ fn first_line_rect(st: &CodeEditorState, range: Range<usize>) -> Option<FirstLin
 /// The body's rectangle in the window: where the text is shown.
 fn visible_text_rect(st: &CodeEditorState) -> Option<Rect> {
     (st.viewport_width > 0.0 && st.viewport_height > 0.0).then(|| {
-        Rect::new(
+        st.window_space.rect_to_window(Rect::new(
             st.viewport_origin.x,
             st.viewport_origin.y,
             st.viewport_width,
             st.viewport_height,
-        )
+        ))
     })
 }
 

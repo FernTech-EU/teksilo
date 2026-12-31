@@ -185,10 +185,14 @@ pub(crate) struct EditorState {
     // [`EditorState::sync_viewport`], which the body calls from BOTH
     // `place_children` (authoritative — layout runs first) and `paint`
     // (idempotent fallback). `viewport_origin` is the **body's** top-left in
-    // window coordinates — the engine lays text out from there.
+    // the space the editor is laid out in (the window's, unless something
+    // above it carries a transform); the engine lays text out from there.
     pub viewport_width: f32,
     pub viewport_height: f32,
     pub viewport_origin: teksilo_canvas::Point,
+    /// From the space the editor is laid out in to the window's: what goes to
+    /// the platform or to an overlay passes through it.
+    pub window_space: teksilo_core::window_space::WindowSpace,
 
     /// How tall the view the editor's clipping ancestors leave (a page's
     /// viewport, as much of it as any outer clip shows) was at the editor's
@@ -1103,6 +1107,7 @@ impl EditorState {
             viewport_width: 0.0,
             viewport_height: 0.0,
             viewport_origin: teksilo_canvas::Point::ZERO,
+            window_space: teksilo_core::window_space::WindowSpace::default(),
             node_origin: teksilo_canvas::Point::ZERO,
             input_tokens: teksilo_tokens::InputTokens::default(),
             pending_caret_reveal: false,

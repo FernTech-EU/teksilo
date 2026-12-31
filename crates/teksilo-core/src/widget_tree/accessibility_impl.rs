@@ -746,12 +746,15 @@ pub(crate) fn emit_root_transform(root: &mut accesskit::Node, device_scale_facto
 /// content transform, gives each item node a transform of its own, which
 /// `snap_text_run_top` declines to touch in any case.)
 pub(super) fn reports_in_window_space(arena: &WidgetArena, owner: WidgetId) -> bool {
-    let mut current = arena.parent(owner);
-    while let Some(id) = current {
+    // An overlay's content is in window space whatever it hangs under.
+    let mut below = owner;
+    while !arena.is_overlay_root(below)
+        && let Some(id) = arena.parent(below)
+    {
         if arena.get(id).is_some_and(|n| n.content_transform) {
             return false;
         }
-        current = arena.parent(id);
+        below = id;
     }
     true
 }

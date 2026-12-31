@@ -2172,19 +2172,18 @@ fn center(r: Rect) -> Point {
 }
 
 /// The pointer point to use when driving a gesture at `node`. Prefers the
-/// node's own AT bounds — correct for *synthetic* children (scene items,
-/// rich-text runs) whose owning widget may span far more area than the child
-/// — and falls back to the owning widget's arena bounds. `None` only when the
-/// node is absent from the live tree.
+/// node's own AT bounds, correct for *synthetic* children (scene items,
+/// rich-text runs) whose owning widget may span far more area than the child,
+/// and falls back to the owning widget's box in the window. `None` only when
+/// the node is absent from the live tree.
 ///
 /// **Resolved, not raw.** A node's `bounds` are stated in the space of the
 /// nearest ancestor declaring a transform, which for anything inside a
 /// `SceneView` is the scene's, not the window's. Aiming a synthetic press at
 /// the raw rectangle put it where the *model* says the card is rather than
-/// where it is painted — correct only at pan zero. The fallback has the same
-/// problem for the same reason (arena bounds under a content transform are
-/// scene coordinates), so it goes through the resolved map too where the node
-/// is in it.
+/// where it is painted, correct only at pan zero. The fallback asks for the
+/// widget's box in the window for the same reason (arena bounds under a content
+/// transform are scene coordinates).
 fn node_point(
     tree: &WidgetTree,
     update: &accesskit::TreeUpdate,
@@ -2195,7 +2194,7 @@ fn node_point(
         return Some(center(*rect));
     }
     let widget = resolve_widget(tree, update, node)?;
-    Some(center(tree.bounds(widget)))
+    Some(center(tree.window_bounds(widget)))
 }
 
 /// What a probe needs about a whole update that only the consumer can
@@ -2318,7 +2317,7 @@ fn semantic_node(
 /// Build a [`LayoutNode`](crate::dto::LayoutNode) for one arena widget.
 fn layout_node(tree: &WidgetTree, id: WidgetId, include_debug: bool) -> crate::dto::LayoutNode {
     let to_ref = |w: WidgetId| teksilo_core::accessibility::widget_id_to_node_id(w).0;
-    let b = tree.bounds(id);
+    let b = tree.window_bounds(id);
     crate::dto::LayoutNode {
         id: to_ref(id),
         type_name: tree

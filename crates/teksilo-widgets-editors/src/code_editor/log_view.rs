@@ -290,6 +290,7 @@ impl Widget for LogView {
             st.frame_request = Some(ctx.frame_request_handle());
             st.frame_wake_at = Some(ctx.wake_at_handle());
             st.self_id = Some(ctx.self_id());
+            st.window_space = ctx.window_space();
         }
         // Same dormancy discipline as `CodeEditor` / `RichTextEditor`: a log
         // view parked in a non-selected Switcher branch must not keep the

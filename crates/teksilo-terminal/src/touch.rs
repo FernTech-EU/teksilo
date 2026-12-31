@@ -139,6 +139,7 @@ impl TextHitSource for TerminalHitSource<'_> {
     fn offset_at(&self, point: Point) -> usize {
         let cw = self.st.metrics.width.max(1.0);
         let ch = self.st.metrics.height.max(1.0);
+        let point = self.st.window_space.point_from_window(point);
         let x = ((point.x - self.st.origin.x) / cw).round();
         let y = ((point.y - self.st.origin.y) / ch).floor();
         let col = (x.max(0.0) as usize).min(self.cols());
@@ -155,12 +156,12 @@ impl TextHitSource for TerminalHitSource<'_> {
         let cw = self.st.metrics.width.max(1.0);
         let ch = self.st.metrics.height.max(1.0);
         let (line, col) = self.cell_of(offset);
-        Rect::new(
+        self.st.window_space.rect_to_window(Rect::new(
             self.st.origin.x + col as f32 * cw - 0.5,
             self.st.origin.y + line as f32 * ch,
             1.0,
             ch,
-        )
+        ))
     }
 
     /// The run of non-blank cells around `offset`, or the run of blank ones when
@@ -255,19 +256,19 @@ impl TextHitSource for TerminalHitSource<'_> {
         } else {
             (0.0, self.cols() as f32)
         };
-        Some(Rect::new(
+        Some(self.st.window_space.rect_to_window(Rect::new(
             self.st.origin.x + x0 * cw,
             self.st.origin.y + sl as f32 * ch,
             (x1 - x0) * cw,
             (el.saturating_sub(sl) + 1) as f32 * ch,
-        ))
+        )))
     }
 
     /// The widget's **own** bounds, not the grid's. The grid ends exactly at the
     /// last row's baseline box, and a handle for a selection ending there hangs
     /// below it; the chrome inset is the room it hangs in.
     fn viewport(&self) -> Rect {
-        self.st.bounds
+        self.st.window_space.rect_to_window(self.st.bounds)
     }
 
     fn document_len(&self) -> usize {

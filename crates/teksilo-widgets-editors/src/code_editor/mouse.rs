@@ -398,10 +398,10 @@ pub(super) fn handle_long_press(
 ) -> EventResponse {
     let window = {
         let st = state.borrow();
-        Point::new(
+        st.window_space.point_to_window(Point::new(
             event.position.x + st.node_origin.x,
             event.position.y + st.node_origin.y,
-        )
+        ))
     };
     // A hold selects, so it ends a composition in progress first, as a tap
     // does. A finger's press did not (it may have been a pan).

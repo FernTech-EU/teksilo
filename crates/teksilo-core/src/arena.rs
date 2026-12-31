@@ -755,6 +755,18 @@ pub struct WidgetArena {
     /// culling parent was measured before it was woken, possibly at the size
     /// before the request, so the walk's end marks it for layout again.
     pub(crate) relayout_rewake: Vec<WidgetId>,
+    /// The content roots of the overlays on the stack, synced by the layout
+    /// pass. Such a node may hang below its anchor in the arena, but it is
+    /// laid out, painted and hit-tested in window space, so the transforms
+    /// above it are not its own. Empty while no overlay is open.
+    pub(crate) overlay_roots: Vec<WidgetId>,
+    /// Whether any node was ever given a transform. Never reset: while it is
+    /// false every node's bounds are in window space, and nothing kept to map
+    /// them ([`window_spaces`](Self::window_spaces)) needs refreshing.
+    pub(crate) transforms_seen: bool,
+    /// The [`WindowSpace`](crate::window_space::WindowSpace) handles widgets
+    /// installed, refreshed by the layout pass and dropped with their node.
+    pub(crate) window_spaces: std::collections::HashMap<WidgetId, crate::window_space::WindowSpace>,
     /// Every node that installed an `effective_enabled_signal`, so the
     /// per-pass refresh visits only opted-in nodes instead of the whole arena.
     /// Unlike `pending_activation_changes` this is NOT a change queue: an
@@ -813,6 +825,9 @@ impl WidgetArena {
             a11y_resized: false,
             pending_activation_changes: Vec::new(),
             relayout_rewake: Vec::new(),
+            overlay_roots: Vec::new(),
+            transforms_seen: false,
+            window_spaces: std::collections::HashMap::new(),
             effective_enabled_watchers: Vec::new(),
         }
     }
@@ -1048,6 +1063,11 @@ impl WidgetArena {
     /// `transform_prop` is folded in via `t.then(effective)` (NOT
     /// `effective.then(t)`).
     ///
+    /// **An overlay is not under its anchor's transforms.** The walk stops at
+    /// the content root of an open overlay: that node may be an arena child of
+    /// the anchor (a `ComboBox` owns its list), but the overlay is placed and
+    /// painted in window space.
+    ///
     /// Returns `Transform2D::IDENTITY` if no ancestor sets a non-identity
     /// transform, which is the common case (90%+ of widgets).
     pub fn effective_transform(&self, id: WidgetId) -> teksilo_canvas::Transform2D {
@@ -1059,6 +1079,9 @@ impl WidgetArena {
         let mut current = Some(id);
         while let Some(c) = current {
             chain.push(c);
+            if self.is_overlay_root(c) {
+                break;
+            }
             current = self.parent(c);
         }
         let mut effective = teksilo_canvas::Transform2D::IDENTITY;
@@ -1073,6 +1096,102 @@ impl WidgetArena {
             }
         }
         effective
+    }
+
+    /// Whether `id` is the content root of an open overlay, so in window space
+    /// whatever is above it in the arena.
+    pub(crate) fn is_overlay_root(&self, id: WidgetId) -> bool {
+        self.overlay_roots.contains(&id)
+    }
+
+    /// The transform from the space `id`'s [`bounds`](Self::bounds) are stated
+    /// in to window space. The one place that knows how the two relate.
+    ///
+    /// A **content** transform (a `SceneView`) moves the node's children and
+    /// not the node, so its own bounds are in its parent's space; every other
+    /// node's bounds go through its own transform too.
+    pub(crate) fn bounds_to_window(&self, id: WidgetId) -> teksilo_canvas::Transform2D {
+        if self.get(id).is_some_and(|n| n.content_transform) {
+            match self.parent(id) {
+                Some(parent) if !self.is_overlay_root(id) => self.effective_transform(parent),
+                _ => teksilo_canvas::Transform2D::IDENTITY,
+            }
+        } else {
+            self.effective_transform(id)
+        }
+    }
+
+    /// Bring every installed [`WindowSpace`](crate::window_space::WindowSpace)
+    /// up to date. Costs one test in a tree with no transform.
+    pub(crate) fn refresh_window_spaces(&self) {
+        if !self.transforms_seen {
+            return;
+        }
+        for (&id, space) in &self.window_spaces {
+            if self.is_active(id) {
+                space.update(self.bounds_to_window(id));
+            }
+        }
+    }
+
+    /// The content transforms between `id`'s parent space and window space,
+    /// composed: what the accessibility tree says of `id`'s position, which
+    /// leaves `Scale` and `Rotate` scopes out.
+    pub(crate) fn content_space_above(&self, id: WidgetId) -> teksilo_canvas::Transform2D {
+        let mut to_window = teksilo_canvas::Transform2D::IDENTITY;
+        let mut current = self.parent(id);
+        while let Some(node_id) = current {
+            if let Some(node) = self.nodes.get(node_id)
+                && node.content_transform
+                && let Some(t) = node.transform_prop.as_ref()
+            {
+                to_window = to_window.then(&t.get());
+            }
+            if self.is_overlay_root(node_id) {
+                break;
+            }
+            current = self.parent(node_id);
+        }
+        to_window
+    }
+
+    // Used by teksilo-inspector (outlining widgets).
+    /// Where `id` is drawn in the window: its [`bounds`](Self::bounds) through
+    /// every transform above it, as an axis-aligned box.
+    ///
+    /// `bounds` is the layout's rectangle, in the space of the nearest
+    /// transform above the node (scene coordinates inside a `SceneView`), so
+    /// anything compared with a pointer position, or used to place something
+    /// in the window, takes this one. With no transform above `id` it is
+    /// `bounds` itself, to the bit.
+    #[doc(hidden)]
+    pub fn window_bounds(&self, id: WidgetId) -> teksilo_canvas::Rect {
+        let bounds = self.bounds(id);
+        let to_window = self.bounds_to_window(id);
+        if to_window.is_identity() {
+            bounds
+        } else {
+            to_window.apply_rect(bounds)
+        }
+    }
+
+    /// A window point relative to the top-left of `id`'s bounds, transforms
+    /// undone: what a drop handler receives.
+    ///
+    /// The same as [`local_pointer_position`](Self::local_pointer_position)
+    /// for all but a content-transform node, whose pointer handlers receive
+    /// its parent's space with no origin taken off.
+    pub(crate) fn drop_position(
+        &self,
+        id: WidgetId,
+        window_point: teksilo_canvas::Point,
+    ) -> teksilo_canvas::Point {
+        let bounds = self.bounds(id);
+        let p = self
+            .bounds_to_window(id)
+            .inverse()
+            .map_or(window_point, |inverse| inverse.apply_point(window_point));
+        teksilo_canvas::Point::new(p.x - bounds.x, p.y - bounds.y)
     }
 
     /// Convert a **window-space** pointer position into the **widget-local**
@@ -1112,20 +1231,13 @@ impl WidgetArena {
     /// a batch's) pays it once.
     pub(crate) fn local_frame(&self, id: WidgetId) -> LocalFrame {
         let content_transform = self.get(id).map(|n| n.content_transform).unwrap_or(false);
-        let (to_window, origin) = if content_transform {
-            // Parent-effective space, no origin subtraction (the node's
-            // own transform consumes these coordinates).
-            let to_parent = self
-                .parent(id)
-                .map(|p| self.effective_transform(p))
-                .unwrap_or(teksilo_canvas::Transform2D::IDENTITY);
-            (to_parent, teksilo_canvas::Point::ZERO)
+        let to_window = self.bounds_to_window(id);
+        let origin = if content_transform {
+            // No origin subtraction: the node's own transform consumes
+            // coordinates in its parent's space.
+            teksilo_canvas::Point::ZERO
         } else {
-            let bounds = self.bounds(id);
-            (
-                self.effective_transform(id),
-                teksilo_canvas::Point::new(bounds.x, bounds.y),
-            )
+            self.bounds(id).origin()
         };
         LocalFrame {
             from_window: to_window.inverse(),
@@ -2091,6 +2203,7 @@ impl WidgetArena {
     /// destroy the re-homed survivor.
     pub fn remove_node(&mut self, id: WidgetId) {
         self.roots_dirty = true;
+        self.window_spaces.remove(&id);
         if let Some(parent_id) = self.parent(id)
             && let Some(parent) = self.nodes.get_mut(parent_id)
         {

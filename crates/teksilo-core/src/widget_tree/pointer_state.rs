@@ -778,7 +778,10 @@ impl WidgetTree {
             let position = sequence.last_position();
             let boundary = crate::gesture::TapBoundary::for_pointer(&sequence.pointer(), &profile);
             let left = |id: WidgetId| {
-                let bounds = tree.arena.is_active(id).then(|| tree.arena.bounds(id));
+                let bounds = tree
+                    .arena
+                    .is_active(id)
+                    .then(|| tree.arena.window_bounds(id));
                 boundary.left(origin, position, bounds, &profile)
             };
             let rejects: Vec<WidgetId> = sequence

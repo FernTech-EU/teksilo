@@ -305,11 +305,11 @@ fn offset_at_point(st: &EditorState, window_point: Point) -> Option<usize> {
 /// The body's rectangle in the window: where the text is shown.
 fn visible_text_rect(st: &EditorState) -> Option<Rect> {
     (st.viewport_width > 0.0 && st.viewport_height > 0.0).then(|| {
-        Rect::new(
+        st.window_space.rect_to_window(Rect::new(
             st.viewport_origin.x,
             st.viewport_origin.y,
             st.viewport_width,
             st.viewport_height,
-        )
+        ))
     })
 }

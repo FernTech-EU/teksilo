@@ -584,6 +584,7 @@ impl Widget for TextInputField {
             st.frame_request = Some(ctx.frame_request_handle());
             st.frame_wake_at = Some(ctx.wake_at_handle());
             st.field_widget_id = Some(ctx.self_id());
+            st.window_space = ctx.window_space();
         }
 
         self.mount_touch_selection(ctx);

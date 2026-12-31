@@ -58,6 +58,10 @@ pub mod widget_id;
 pub mod widget_tree;
 pub mod window;
 pub mod window_chrome;
+// Used by teksilo-widgets-text, teksilo-widgets-editors and teksilo-terminal
+// (caret, selection and input-method geometry under a transform).
+#[doc(hidden)]
+pub mod window_space;
 
 #[cfg(test)]
 pub(crate) mod test_widgets;

@@ -517,6 +517,19 @@ impl WidgetTree {
             return;
         }
 
+        // An open overlay's content may be an arena child of its anchor, and
+        // so sit in the accessibility tree under a content transform, but its
+        // bounds are in window space. Its node undoes what is above it, once,
+        // for the whole subtree.
+        let content_to_parent = if self.arena.is_overlay_root(id) {
+            self.arena
+                .content_space_above(id)
+                .inverse()
+                .unwrap_or(teksilo_canvas::Transform2D::IDENTITY)
+        } else {
+            content_to_parent
+        };
+
         let node = self
             .arena
             .get(id)

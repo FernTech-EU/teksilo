@@ -59,9 +59,10 @@ pub(super) struct ReadoutInputs {
     pub(super) max: f32,
     pub(super) orientation: Orientation,
     pub(super) thumb_diameter: f32,
-    /// The slider's bounds, as its `place_children` last saw them. Only the
-    /// placement the overlay is first shown with reads them; every layout pass
-    /// after that hands the overlay the bounds it has just given the slider.
+    /// The slider's bounds, as its `place_children` last saw them: the space
+    /// the thumb's diameter and [`drag_at`](Self::drag_at) are stated in. Every
+    /// layout pass hands the overlay the same rectangle as the window shows it,
+    /// a different size under a zoom.
     pub(super) bounds: Rc<Cell<Rect>>,
     pub(super) hovered: Signal<bool>,
     pub(super) dragging: Signal<bool>,
@@ -251,7 +252,12 @@ impl Readout {
         } = self.inputs;
         let value = value.clone();
         let drag_at = drag_at.clone();
-        move |bounds, direction| {
+        let laid_out = self.inputs.bounds.clone();
+        move |shown, direction| {
+            // Worked out in the slider's own space, then carried to the window
+            // with the slider: inside a zoomed `SceneView` the thumb is drawn
+            // larger than its diameter.
+            let bounds = laid_out.get();
             let thumb = super::thumb_rect(
                 bounds,
                 super::fraction(value.get(), min, max),
@@ -283,6 +289,7 @@ impl Readout {
                 Orientation::Horizontal => Rect::new(at.x, bounds.y, at.width, bounds.height),
                 Orientation::Vertical => Rect::new(bounds.x, at.y, bounds.width, at.height),
             };
+            let (at, strip) = (carried(at, bounds, shown), carried(strip, bounds, shown));
             match (placement, orientation) {
                 (SliderValueTooltipPlacement::Above, _) => {
                     OverlayPlacement::AboveSelection { selection: strip }
@@ -300,4 +307,18 @@ impl Readout {
             }
         }
     }
+}
+
+/// `rect`, stated beside `from`, where it lies once `from` is drawn as `to`.
+fn carried(rect: Rect, from: Rect, to: Rect) -> Rect {
+    if from == to || from.width <= 0.0 || from.height <= 0.0 {
+        return rect;
+    }
+    let (sx, sy) = (to.width / from.width, to.height / from.height);
+    Rect::new(
+        to.x + (rect.x - from.x) * sx,
+        to.y + (rect.y - from.y) * sy,
+        rect.width * sx,
+        rect.height * sy,
+    )
 }

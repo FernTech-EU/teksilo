@@ -11,7 +11,6 @@ use teksilo_core::event::{EventResponse, Key, WidgetEvent};
 use teksilo_core::shortcut::StandardEdit;
 use teksilo_core::widget::EventContext;
 use teksilo_platform::clipboard::ClipboardHandle;
-use teksilo_text::CursorAffinity;
 use teksilo_text::text_document::{MoveMode, MoveOperation, SelectionType};
 
 use crate::common::composition::position_after_commit;
@@ -30,15 +29,7 @@ pub(crate) fn report_ime_cursor_area(state: &SharedState, ctx: &mut EventContext
         if !st.has_focus || !st.engine.has_full_layout() {
             return;
         }
-        let caret = st
-            .engine
-            .caret_rect(st.cursor.position(), CursorAffinity::Downstream);
-        teksilo_canvas::Rect::new(
-            st.viewport_origin.x + caret[0] - st.scroll_x,
-            st.viewport_origin.y + st.text_offset_y + caret[1],
-            caret[2].max(1.0),
-            caret[3],
-        )
+        super::touch::caret_rect_in_window(&st, st.cursor.position())
     };
     // Dedup against the last reported area. The platform-side
     // `WindowOps::set_ime_cursor_area` does not dedup; re-forwarding an

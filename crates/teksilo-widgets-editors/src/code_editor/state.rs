@@ -143,9 +143,13 @@ pub(crate) struct CodeEditorState {
     /// Written only by [`sync_viewport`](Self::sync_viewport).
     pub viewport_width: f32,
     pub viewport_height: f32,
-    /// The body's top-left in window coordinates — the engine lays out from
-    /// here.
+    /// The body's top-left, in the space the editor is laid out in (the
+    /// window's, unless something above it carries a transform). The engine
+    /// lays out from here.
     pub viewport_origin: teksilo_canvas::Point,
+    /// From that space to the window's: what goes to the platform or to an
+    /// overlay passes through it.
+    pub window_space: teksilo_core::window_space::WindowSpace,
     /// The wrapper node's top-left in window coordinates. Pointer positions
     /// arrive wrapper-local, so reaching engine space is
     /// `position + node_origin - viewport_origin`; the body is inset within
@@ -415,6 +419,7 @@ impl CodeEditorState {
             viewport_width: 0.0,
             viewport_height: 0.0,
             viewport_origin: teksilo_canvas::Point::ZERO,
+            window_space: teksilo_core::window_space::WindowSpace::default(),
             node_origin: teksilo_canvas::Point::ZERO,
             input_tokens: teksilo_tokens::InputTokens::default(),
             pending_caret_reveal: false,

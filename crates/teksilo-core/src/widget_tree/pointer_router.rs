@@ -1683,7 +1683,7 @@ impl WidgetTree {
                                 // a data view's row, or the cell or delegate
                                 // inside it that carries the app's menu.
                                 let target = self.resolve_context_menu_target(id);
-                                let position = self.arena.bounds(target).center();
+                                let position = self.arena.window_bounds(target).center();
                                 self.show_context_menu_for(
                                     target,
                                     position,
@@ -1837,11 +1837,7 @@ impl WidgetTree {
         // The menu belongs where the thing it is about is. A keyboard user has
         // no pointer position, and the stale one is worse than useless: it
         // would put the menu over an unrelated part of the window.
-        let bounds = self.bounds(target);
-        let anchor = Point {
-            x: bounds.x + bounds.width / 2.0,
-            y: bounds.y + bounds.height / 2.0,
-        };
+        let anchor = self.arena.window_bounds(target).center();
         self.show_context_menu_for(
             target,
             anchor,
@@ -1929,6 +1925,9 @@ impl WidgetTree {
             // EventContext. The factory is `Fn`, so it is called through an
             // immutable borrow on the node; `ctx` is a local whose
             // `&mut WindowOps` is disjoint from `self.arena`.
+            // The frame is this node's, so a factory converts the window
+            // position with `ctx.to_local`, as any other handler does.
+            ctx.local_frame = Some(self.arena.local_frame(id));
             if let Some(factory) = node.context_menu_factory.as_ref()
                 && let Some(menu) = factory(position, &mut ctx)
             {
@@ -1945,6 +1944,7 @@ impl WidgetTree {
             }
             walker = node.parent;
         }
+        ctx.local_frame = None;
 
         // The sections the owner and the nodes above it add, innermost first,
         // up to the first focusable node above the owner (a data view: a view
@@ -2168,7 +2168,7 @@ impl WidgetTree {
         pointer: &crate::pointer::PointerInfo,
     ) -> bool {
         let anchor = toggle.anchor;
-        if !self.arena.is_active(anchor) || !self.arena.bounds(anchor).contains(position) {
+        if !self.arena.is_active(anchor) || !self.arena.window_bounds(anchor).contains(position) {
             return false;
         }
         if toggle.modal {
@@ -2397,7 +2397,7 @@ impl WidgetTree {
                 let bounds = self
                     .arena
                     .is_active(owner)
-                    .then(|| self.arena.bounds(owner));
+                    .then(|| self.arena.window_bounds(owner));
                 !crate::gesture::TapBoundary::for_pointer(&self.current_input.pointer, &profile)
                     .left(origin, position, bounds, &profile)
             }
@@ -2549,7 +2549,7 @@ impl WidgetTree {
             .left(
                 sequence.press_origin(),
                 position,
-                Some(self.arena.bounds(owner)),
+                Some(self.arena.window_bounds(owner)),
                 &profile,
             );
         !left && !self.in_scroll_chrome(owner) && !self.belongs_to_focused(owner)

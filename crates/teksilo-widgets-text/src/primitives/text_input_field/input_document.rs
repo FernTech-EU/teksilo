@@ -217,12 +217,12 @@ fn clamp(range: Range<usize>, len: usize) -> Range<usize> {
 /// `keyboard::report_ime_cursor_area` uses, at least 1 wide.
 fn caret_in_window(st: &TextInputState, offset: usize) -> Rect {
     let caret = st.engine.caret_rect(offset, CursorAffinity::Downstream);
-    Rect::new(
+    st.window_space.rect_to_window(Rect::new(
         st.viewport_origin.x + caret[0] - st.scroll_x,
         st.viewport_origin.y + st.text_offset_y + caret[1],
         caret[2].max(1.0),
         caret[3].max(1.0),
-    )
+    ))
 }
 
 /// The rectangle of `range` on the field's one line, in window space.
@@ -265,22 +265,18 @@ fn offset_at_point(st: &TextInputState, window_point: Point) -> Option<usize> {
     if !area.contains(window_point) {
         return None;
     }
-    let local = Point::new(
-        window_point.x - st.viewport_origin.x,
-        window_point.y - st.viewport_origin.y,
-    );
-    super::mouse::hit_test_in(st, local)
+    super::mouse::hit_test_in(st, super::touch::window_to_local(st, window_point))
 }
 
 /// The field's box less its suffix strip, in the window.
 fn visible_text_rect(st: &TextInputState) -> Option<Rect> {
     let width = (st.viewport_width - st.suffix_width).max(0.0);
     (width > 0.0 && st.viewport_height > 0.0).then(|| {
-        Rect::new(
+        st.window_space.rect_to_window(Rect::new(
             st.viewport_origin.x,
             st.viewport_origin.y,
             width,
             st.viewport_height,
-        )
+        ))
     })
 }

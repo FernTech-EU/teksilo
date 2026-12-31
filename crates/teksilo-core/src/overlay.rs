@@ -114,6 +114,28 @@ impl OverlayPlacement {
     pub fn is_modal(&self) -> bool {
         matches!(self, Self::Centered | Self::TopCenter { .. })
     }
+
+    /// Whether the anchor's rectangle decides anything here. The others name
+    /// their own point or rectangle, or a place in the window, and stay put
+    /// when the anchor moves or is gone.
+    pub(crate) fn reads_anchor(&self) -> bool {
+        match self {
+            Self::Below
+            | Self::Above
+            | Self::BelowPreferred
+            | Self::TrailingEdge
+            | Self::NearAnchor { .. } => true,
+            Self::Centered
+            | Self::FullViewport
+            | Self::BottomCenter
+            | Self::TopCenter { .. }
+            | Self::ViewportCorner { .. }
+            | Self::AtPointer(_)
+            | Self::AtPointerAvoiding { .. }
+            | Self::AboveSelection { .. }
+            | Self::BelowSelection { .. } => false,
+        }
+    }
 }
 
 /// Unique identifier for an active overlay.
@@ -657,6 +679,11 @@ pub(crate) struct ActiveOverlay {
     /// every [`position_overlays`](OverlayManager::position_overlays). See
     /// [`EventContext::track_overlay_placement_by_content`](crate::widget::EventContext::track_overlay_placement_by_content).
     pub placement_source: Option<OverlayPlacementSource>,
+    /// Where the anchor was, in window coordinates, when the overlay was last
+    /// placed. `None` before the first placement, and while the anchor is
+    /// gone. The tree compares it with where the anchor is now to notice an
+    /// anchor an ancestor's transform moved, which lays nothing out.
+    pub placed_anchor: Option<Rect>,
     /// [`OverlayRequest::destroy_content_on_dismiss`].
     pub destroy_content: bool,
 }
@@ -1002,6 +1029,7 @@ impl OverlayManager {
             fade: None,
             inert: request.inert,
             placement_source: None,
+            placed_anchor: None,
             destroy_content: request.destroy_content_on_dismiss,
         };
         // Sorted insert, not a push: an overlay goes above everything in a
@@ -1320,6 +1348,24 @@ impl OverlayManager {
         if let Some(overlay) = self.stack.iter_mut().find(|o| o.id == id) {
             overlay.placement_source = Some(source);
         }
+    }
+
+    /// Whether an open overlay placed from its anchor would be placed
+    /// elsewhere now, because the anchor is no longer where it was when the
+    /// overlay was last positioned. `anchor_bounds_fn` is the one
+    /// [`position_overlays`](Self::position_overlays) takes; an anchor that is
+    /// gone moves nothing, as there.
+    pub(crate) fn any_anchor_moved(
+        &self,
+        anchor_bounds_fn: impl Fn(WidgetId) -> Option<Rect>,
+    ) -> bool {
+        self.stack.iter().any(|overlay| {
+            (overlay.placement_source.is_some() || overlay.placement.reads_anchor())
+                && overlay
+                    .placed_anchor
+                    .zip(anchor_bounds_fn(overlay.anchor))
+                    .is_some_and(|(then, now)| then != now)
+        })
     }
 
     /// Update the parent-overlay link of an existing overlay. Used by the

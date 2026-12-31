@@ -163,6 +163,15 @@ impl<'a> WidgetTreeView<'a> {
         self.arena.bounds(id)
     }
 
+    // Used by teksilo-webview (what covers the page).
+    /// Where `id` is drawn in the window, the space of
+    /// [`overlay_rects`](Self::overlay_rects): [`bounds`](Self::bounds) through
+    /// the transforms above it.
+    #[doc(hidden)]
+    pub fn window_bounds(&self, id: WidgetId) -> Rect {
+        self.arena.window_bounds(id)
+    }
+
     /// Direct arena children of `id`, in order.
     pub fn children(&self, id: WidgetId) -> &[WidgetId] {
         self.arena.children(id)

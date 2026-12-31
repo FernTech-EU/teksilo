@@ -73,6 +73,7 @@ impl RichTextHitSource {
 /// inverse of [`caret_rect_in_window`]'s `x` term — and deliberately *not*
 /// `to_engine_local`, whose input is wrapper-local rather than window.
 pub(crate) fn window_to_engine_local(st: &super::state::EditorState, window: Point) -> Point {
+    let window = st.window_space.point_from_window(window);
     Point::new(
         window.x - st.viewport_origin.x,
         window.y - st.viewport_origin.y,
@@ -85,7 +86,8 @@ pub(crate) fn window_to_engine_local(st: &super::state::EditorState, window: Poi
 /// one composition, shared with the OS IME candidate area and the caret chase,
 /// so the three cannot drift.
 fn caret_rect_in_window(st: &super::state::EditorState, offset: usize) -> Rect {
-    super::keyboard::range_window_rect(st, offset, offset).unwrap_or(Rect::ZERO)
+    super::keyboard::range_window_rect(st, offset, offset)
+        .map_or(Rect::ZERO, |rect| st.window_space.rect_to_window(rect))
 }
 
 impl TextHitSource for RichTextHitSource {
@@ -183,16 +185,17 @@ impl TextHitSource for RichTextHitSource {
         // has it when the layout is the recorded document's.
         let (anchor, position) = st.shown_selection();
         super::keyboard::range_window_rect(&st, anchor.min(position), anchor.max(position))
+            .map(|rect| st.window_space.rect_to_window(rect))
     }
 
     fn viewport(&self) -> Rect {
         let st = self.state.borrow();
-        Rect::new(
+        st.window_space.rect_to_window(Rect::new(
             st.viewport_origin.x,
             st.viewport_origin.y,
             st.viewport_width,
             st.viewport_height,
-        )
+        ))
     }
 
     fn document_len(&self) -> usize {
@@ -314,6 +317,7 @@ fn magnifier_painter(state: SharedState) -> LensPainter {
         // horizontal scroll of its own — would slide the lens's content sideways
         // by the scroll amount.
         let origin = Point::new(st.viewport_origin.x, st.viewport_origin.y);
+        let space = st.window_space.clone();
         let target: &mut super::state::EditorState = &mut st;
         let super::state::EditorState {
             ref mut engine,
@@ -321,35 +325,37 @@ fn magnifier_painter(state: SharedState) -> LensPainter {
             ref mut image_cache,
             ..
         } = *target;
-        engine.with_render_frame(|frame| {
-            paint_frame(
-                canvas,
-                PaintParams {
-                    frame,
-                    origin,
-                    document,
-                    image_cache,
-                    // Deliberately no resolver. The lens magnifies a region of
-                    // the viewport, so every picture it can show was already
-                    // painted — and resolved — by the host's own paint earlier
-                    // in this same frame, which means a resolver call from here
-                    // could only ever fire for content the lens cannot reach.
-                    image_resolver: None,
-                    selection: None,
-                    selection_color: [0.0; 4],
-                    // `None`: the paint pass is what tells the pointer handler
-                    // where an image's resize grips are, and a second pass
-                    // through the *lens*'s transform would overwrite that with
-                    // magnified coordinates.
-                    selected_image_out: None,
-                    resize_preview: None,
-                    // A lens that blinked would be a second caret with a phase
-                    // of its own; the selection band the frame already carries
-                    // is what a handle drag is aiming at.
-                    draw_caret: false,
-                    extra_glyphs: &[],
-                },
-            );
+        space.draw_in_window(canvas, |canvas| {
+            engine.with_render_frame(|frame| {
+                paint_frame(
+                    canvas,
+                    PaintParams {
+                        frame,
+                        origin,
+                        document,
+                        image_cache,
+                        // Deliberately no resolver. The lens magnifies a region of
+                        // the viewport, so every picture it can show was already
+                        // painted, and resolved, by the host's own paint earlier
+                        // in this same frame, which means a resolver call from here
+                        // could only ever fire for content the lens cannot reach.
+                        image_resolver: None,
+                        selection: None,
+                        selection_color: [0.0; 4],
+                        // `None`: the paint pass is what tells the pointer handler
+                        // where an image's resize grips are, and a second pass
+                        // through the *lens*'s transform would overwrite that with
+                        // magnified coordinates.
+                        selected_image_out: None,
+                        resize_preview: None,
+                        // A lens that blinked would be a second caret with a phase
+                        // of its own; the selection band the frame already carries
+                        // is what a handle drag is aiming at.
+                        draw_caret: false,
+                        extra_glyphs: &[],
+                    },
+                );
+            });
         });
     })
 }

@@ -520,6 +520,7 @@ impl Widget for CodeEditor {
             st.frame_request = Some(ctx.frame_request_handle());
             st.frame_wake_at = Some(ctx.wake_at_handle());
             st.self_id = Some(ctx.self_id());
+            st.window_space = ctx.window_space();
             // The density ladder the pointer geometry reads. A snapshot, not a
             // per-event read: `EventContext` exposes no theme, and
             // `set_input_density` marks at `BindingLevel::Rebuild`, so this

@@ -547,24 +547,26 @@ impl Terminal {
                 Some(font) => font.clone(),
                 None => ctx.theme.typography.mono.clone(),
             };
-            render::paint_grid(
-                canvas,
-                &RenderParams {
-                    snapshot: &st.snapshot,
-                    scheme: &st.scheme,
-                    metrics: st.metrics,
-                    origin: st.origin,
-                    base_font: &base,
-                    focused: st.focused && ctx.window_active,
-                    // The lens is a still: a caret caught mid-blink would blink
-                    // inside it on a rhythm of its own.
-                    cursor_on: true,
-                    cursor_shape: effective_cursor_shape(
-                        st.cursor_style_pref,
-                        st.snapshot.cursor.shape,
-                    ),
-                },
-            );
+            st.window_space.draw_in_window(canvas, |canvas| {
+                render::paint_grid(
+                    canvas,
+                    &RenderParams {
+                        snapshot: &st.snapshot,
+                        scheme: &st.scheme,
+                        metrics: st.metrics,
+                        origin: st.origin,
+                        base_font: &base,
+                        focused: st.focused && ctx.window_active,
+                        // The lens is a still: a caret caught mid-blink would blink
+                        // inside it on a rhythm of its own.
+                        cursor_on: true,
+                        cursor_shape: effective_cursor_shape(
+                            st.cursor_style_pref,
+                            st.snapshot.cursor.shape,
+                        ),
+                    },
+                );
+            });
         })
     }
 }
@@ -773,6 +775,7 @@ impl Widget for Terminal {
             st.frame_request = Some(ctx.frame_request_handle());
             st.wake_at = Some(ctx.wake_at_handle());
             st.window_active = ctx.window_active();
+            st.window_space = ctx.window_space();
         }
 
         // The child's output arrives through the trigger, and the pull hook
@@ -2059,6 +2062,7 @@ fn cell_at_position(
 ///
 /// [`WidgetTree::localize_event`]: teksilo_core::widget_tree::WidgetTree
 fn window_to_local(st: &TerminalState, position: Point) -> Point {
+    let position = st.window_space.point_from_window(position);
     Point::new(position.x - st.bounds.x, position.y - st.bounds.y)
 }
 

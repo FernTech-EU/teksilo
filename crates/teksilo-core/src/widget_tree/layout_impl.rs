@@ -279,8 +279,8 @@ impl WidgetTree {
     }
 
     /// Every widget holding live interaction state a park would destroy:
-    /// the focused node, each live pointer's captor, and the source of an
-    /// in-flight drag.
+    /// the focused node, each live pointer's captor, the source of an in-flight
+    /// drag, and the widget an overlay holding the focus was opened on.
     ///
     /// Handed to the layout pass as `LayoutExtras::interaction_anchors` so a
     /// container deciding what to keep can protect what the user is in the
@@ -303,6 +303,24 @@ impl WidgetTree {
         }
         if let Some(id) = self.active_drag.as_ref().and_then(|d| d.source_widget) {
             push(id, &mut out);
+        }
+        // Focus inside an overlay: a context menu or a popover took it from the
+        // widget it was opened on, and parking that widget would leave it
+        // hanging in the air. Innermost first, up through nested ones.
+        let mut inside = self.focused;
+        while let Some(owner) = inside.and_then(|id| {
+            self.overlay_manager
+                .stack
+                .iter()
+                .rev()
+                .find(|o| self.is_descendant_of(id, o.content_id))
+                .map(|o| o.anchor)
+        }) {
+            if out.contains(&owner) {
+                break;
+            }
+            out.push(owner);
+            inside = Some(owner);
         }
         out
     }
@@ -732,6 +750,7 @@ impl WidgetTree {
     ) {
         self.layout_passes += 1;
         self.run_layout_pass(proposal, ops);
+        self.arena.refresh_window_spaces();
         // At the end: a rebuild marked during the pass itself is left to the
         // frames that follow, as it always was, and must not make every later
         // sweep lay the window out again.
@@ -842,7 +861,21 @@ impl WidgetTree {
         let proposal_changed = self.last_proposal != proposal;
         self.last_proposal = proposal;
 
-        if !proposal_changed && !self.arena.any_needs_layout() {
+        self.arena.overlay_roots.clear();
+        self.arena
+            .overlay_roots
+            .extend(self.overlay_manager.stack.iter().map(|o| o.content_id));
+
+        if !proposal_changed
+            && !self.arena.any_needs_layout()
+            // A transform above an anchor (a `SceneView` panned under an open
+            // drop-down) repaints and lays nothing out, so it is noticed here:
+            // the overlay follows its anchor, as it does when a layout moves
+            // it. Asks nothing while no overlay is open.
+            && !self
+                .overlay_manager
+                .any_anchor_moved(overlay_anchor_bounds(&self.arena))
+        {
             // Nothing to lay out, so nothing left to wake: a focus request
             // waiting on a dormant node is decided now, as at the tail below.
             self.settle_pending_focus_request(&mut *ops);
@@ -912,9 +945,7 @@ impl WidgetTree {
             );
         }
 
-        let anchor_bounds = |id: WidgetId| -> Option<Rect> {
-            self.arena.is_active(id).then(|| self.arena.bounds(id))
-        };
+        let anchor_bounds = overlay_anchor_bounds(&self.arena);
         // The window, less the platform safe area, less whatever is covering
         // it. Both are `ZERO`/`None` unless something supplied them, so a
         // desktop frame produces exactly the bare `(width, height)` this used
@@ -942,9 +973,7 @@ impl WidgetTree {
             if let Some(overlay_id) = overlay_id {
                 self.overlay_manager
                     .set_content_bounds(overlay_id, intrinsic);
-                let anchor_bounds = |id: WidgetId| -> Option<Rect> {
-                    self.arena.is_active(id).then(|| self.arena.bounds(id))
-                };
+                let anchor_bounds = overlay_anchor_bounds(&self.arena);
                 self.overlay_manager.position_overlays(
                     anchor_bounds,
                     viewport,
@@ -993,9 +1022,7 @@ impl WidgetTree {
                             overlay_id,
                             teksilo_canvas::Size::new(intrinsic.width, fitted.height),
                         );
-                        let anchor_bounds = |id: WidgetId| -> Option<Rect> {
-                            self.arena.is_active(id).then(|| self.arena.bounds(id))
-                        };
+                        let anchor_bounds = overlay_anchor_bounds(&self.arena);
                         self.overlay_manager.position_overlays(
                             anchor_bounds,
                             viewport,
@@ -1289,6 +1316,13 @@ impl CullTransitions {
     fn is_empty(&self) -> bool {
         self.park.is_empty() && self.woke.is_empty()
     }
+}
+
+/// Where an overlay's anchor is drawn in the window, for
+/// [`OverlayManager::position_overlays`](crate::overlay::OverlayManager::position_overlays):
+/// `None` when it is gone or dormant.
+fn overlay_anchor_bounds(arena: &WidgetArena) -> impl Fn(WidgetId) -> Option<Rect> {
+    |id| arena.is_active(id).then(|| arena.window_bounds(id))
 }
 
 /// Recursive layout pass operating on the arena directly (avoids borrow conflicts).

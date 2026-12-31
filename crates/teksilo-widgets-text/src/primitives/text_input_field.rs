@@ -1160,14 +1160,7 @@ impl FieldProbe {
 
     /// The caret before character `offset`, in window coordinates.
     pub fn caret_rect(&self, offset: usize) -> Rect {
-        let st = self.0.borrow();
-        let caret = st.engine.caret_rect(offset, CursorAffinity::Downstream);
-        Rect::new(
-            st.viewport_origin.x + caret[0] - st.scroll_x,
-            st.viewport_origin.y + st.text_offset_y + caret[1],
-            caret[2],
-            caret[3],
-        )
+        touch::caret_rect_in_window(&self.0.borrow(), offset)
     }
 }
 

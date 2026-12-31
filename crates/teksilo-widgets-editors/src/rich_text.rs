@@ -4374,6 +4374,7 @@ impl Widget for RichTextEditor {
             // Remember this build's wrapper id — the `.focusable(true)` node — so a
             // held handle can request focus back onto the editor.
             st.self_id = Some(ctx.self_id());
+            st.window_space = ctx.window_space();
             // The density ladder the pointer geometry reads. A snapshot, not a
             // per-event read: `EventContext` exposes no theme, and
             // `set_input_density` marks at `BindingLevel::Rebuild`, so this

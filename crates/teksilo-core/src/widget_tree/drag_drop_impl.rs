@@ -463,8 +463,7 @@ impl WidgetTree {
         if !self.arena.is_active(target_id) {
             return;
         }
-        let bounds = self.arena.bounds(target_id);
-        let local = teksilo_canvas::Point::new(position.x - bounds.x, position.y - bounds.y);
+        let local = self.arena.drop_position(target_id, position);
         let (mut ext_handler, mut own_handler) = match self.arena.get_mut(target_id) {
             Some(node) => (
                 node.external_handlers.on_drag_tick.take(),
@@ -1090,9 +1089,7 @@ impl WidgetTree {
         ops: &mut dyn crate::window::WindowOps,
     ) -> crate::drag_state::DropFeedback {
         use crate::drag_state::DropFeedback;
-        let target_bounds = self.arena.bounds(target_id);
-        let local =
-            teksilo_canvas::Point::new(position.x - target_bounds.x, position.y - target_bounds.y);
+        let local = self.arena.drop_position(target_id, position);
         let (mut ext_handler, mut own_handler, has_on_drop) = match self.arena.get_mut(target_id) {
             Some(node) => {
                 let has_on_drop = node.any_handler(|h| h.on_drop.is_some());
@@ -1220,11 +1217,7 @@ impl WidgetTree {
         // listener. If the own bucket doesn't have it, fall back to
         // external. Fires exactly once, not both.
         if let Some(target_id) = drop_target {
-            let target_bounds = self.arena.bounds(target_id);
-            let local = teksilo_canvas::Point::new(
-                position.x - target_bounds.x,
-                position.y - target_bounds.y,
-            );
+            let local = self.arena.drop_position(target_id, position);
             let (taken_own, taken_ext) = match self.arena.get_mut(target_id) {
                 Some(node) => {
                     let own = node.handlers.on_drop.take();

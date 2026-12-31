@@ -1127,6 +1127,11 @@ fn caret_moved_epilogue_with(
 /// and the typewriter pin.
 ///
 /// See [`vertical_scroll_slip`] for the one thing `y` still needs.
+///
+/// Stated in the space the editor is laid out in, which the reveal walk climbs
+/// from. That is the window's unless something above the editor carries a
+/// transform: what goes to the platform passes through
+/// [`EditorState::window_space`] too.
 pub(super) fn caret_window_rect(st: &EditorState) -> Option<teksilo_canvas::Rect> {
     if !st.has_focus || !st.engine.has_full_layout() {
         return None;
@@ -1141,17 +1146,18 @@ pub(super) fn caret_window_rect(st: &EditorState) -> Option<teksilo_canvas::Rect
 }
 
 /// An engine caret rectangle (`[x, y, width, height]`, as
-/// `RichTextEngine::caret_rect` answers it) in window space, by the
+/// `RichTextEngine::caret_rect` answers it) in window space: placed by the
 /// composition [`caret_window_rect`] and [`range_window_rect`] use: the body's
 /// window origin added to both axes, the horizontal scroll taken off `x`, the
-/// vertical scroll slip added to `y`. At least 1 wide and tall.
+/// vertical scroll slip added to `y`, at least 1 wide and tall, then taken
+/// through the transforms above the editor.
 pub(super) fn engine_caret_to_window(st: &EditorState, caret: [f32; 4]) -> teksilo_canvas::Rect {
-    teksilo_canvas::Rect::new(
+    st.window_space.rect_to_window(teksilo_canvas::Rect::new(
         st.viewport_origin.x + caret[0] - st.scroll_x.get(),
         st.viewport_origin.y + caret[1] + vertical_scroll_slip(st),
         caret[2].max(1.0),
         caret[3].max(1.0),
-    )
+    ))
 }
 
 /// How far the engine's idea of the scroll offset lags the widget's.
@@ -1270,7 +1276,7 @@ pub(super) fn report_ime_cursor_area(state: &SharedState, ctx: &mut EventContext
     let area = {
         let st = state.borrow();
         match caret_window_rect(&st) {
-            Some(a) => a,
+            Some(a) => st.window_space.rect_to_window(a),
             None => return,
         }
     };

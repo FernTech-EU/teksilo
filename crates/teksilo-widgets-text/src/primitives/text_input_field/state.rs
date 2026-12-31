@@ -124,7 +124,13 @@ pub(crate) struct TextInputState {
     ///
     /// [`sync_viewport`]: Self::sync_viewport
     pub viewport_height: f32,
+    /// The box's top-left, in the space the field is laid out in: the
+    /// window's, unless something above the field carries a transform. What
+    /// goes to the platform or to an overlay passes through
+    /// [`window_space`](Self::window_space).
     pub viewport_origin: Point,
+    /// From that space to the window's.
+    pub window_space: teksilo_core::window_space::WindowSpace,
 
     // ── Pending chars (batched per frame) ────────────────────────────
     pub pending_chars: String,
@@ -497,6 +503,7 @@ impl TextInputState {
             viewport_width: 0.0,
             viewport_height: 0.0,
             viewport_origin: Point::ZERO,
+            window_space: teksilo_core::window_space::WindowSpace::default(),
             pending_chars: String::new(),
             pending_arrivals: PendingArrivals::default(),
             pending_text_changed: false,

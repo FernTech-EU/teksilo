@@ -1041,10 +1041,10 @@ pub(super) fn handle_long_press(
 ) -> EventResponse {
     let window = {
         let st = state.borrow();
-        Point::new(
+        st.window_space.point_to_window(Point::new(
             event.position.x + st.node_origin.x,
             event.position.y + st.node_origin.y,
-        )
+        ))
     };
     // A hold selects, so it settles the typing and a composition in progress
     // first, as a tap does. A finger's press did not (it may have been a pan);
@@ -1099,17 +1099,10 @@ fn tap_select(state: &SharedState, pos: Point, kind: SelectionType) {
 }
 
 /// Convert a **window**-space point (the coordinate a context-menu factory is
-/// handed by `show_context_menu_for`) into engine/body-local space. The body's
-/// top-left in the window is `viewport_origin`, so `window - viewport_origin`
-/// lands in the space `hit_test` expects — no `node_origin` term, because the
-/// input is already a window point (unlike [`to_engine_local`], whose input is
-/// wrapper-local).
+/// handed by `show_context_menu_for`) into engine/body-local space, which
+/// `hit_test` expects.
 fn engine_local_of_window(state: &SharedState, window_position: Point) -> Point {
-    let st = state.borrow();
-    Point::new(
-        window_position.x - st.viewport_origin.x,
-        window_position.y - st.viewport_origin.y,
-    )
+    super::touch::window_to_engine_local(&state.borrow(), window_position)
 }
 
 /// Reposition the caret to a right-click point **in window coordinates** when

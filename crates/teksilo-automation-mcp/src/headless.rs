@@ -347,7 +347,7 @@ fn screenshot(
         let nid = accesskit::NodeId(n);
         let wid = teksilo::core::accessibility::node_id_to_widget_id_maybe(nid)
             .or_else(|| app.tree.widget_for_synthetic(nid))?;
-        Some(app.tree.bounds(wid))
+        Some(app.tree.window_bounds(wid))
     });
 
     let warnings = webview_warnings(&mut app.tree);
