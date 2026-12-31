@@ -23,6 +23,9 @@ pub mod interaction;
 // Used by teksilo-widgets.
 #[doc(hidden)]
 pub mod item_focus;
+// Used by teksilo-widgets (the text field, the editors, the log view).
+#[doc(hidden)]
+pub mod primary_selection;
 // Used by teksilo-widgets and teksilo-scene (`option_blocks_key`).
 #[doc(hidden)]
 pub mod range_nav;

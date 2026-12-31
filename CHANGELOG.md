@@ -13,6 +13,29 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+### Added
+
+#### Platform
+
+- **The primary selection, on X11 and Wayland.** `ClipboardHandle` and
+  `ClipboardBackend` gain `supports_primary_selection`, `get_primary_text`
+  and `set_primary_text`. The system clipboard answers them on X11 and, on
+  Wayland, with a compositor that has the primary selection protocol; they
+  report no support on macOS and Windows. `MemoryClipboard::new()` has no
+  primary selection and `MemoryClipboard::with_primary_selection()` has one.
+
+#### Widgets
+
+- **Selecting text copies it to the primary selection, and a middle click
+  pastes it** (X11 and Wayland). `TextInput` and every field built on it,
+  `RichTextEditor`, `CodeEditor`, `PlainTextEditor`, `LogView` and `Terminal`
+  give the text selected with the mouse or the keyboard to the primary
+  selection once the selection is finished, and leave the clipboard alone. A
+  middle click in an editable one puts the caret under the pointer and pastes
+  the primary selection there as plain text; in a `Terminal` it sends it to
+  the child. A masked `PasswordField` never gives its text away, and a
+  read-only widget pastes nothing.
+
 ### Fixed
 
 #### Core

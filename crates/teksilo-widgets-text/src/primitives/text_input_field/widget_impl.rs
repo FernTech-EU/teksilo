@@ -968,6 +968,7 @@ impl Widget for TextInputField {
             })
             .on_key(move |event, ctx| {
                 let response = keyboard::handle_key(&state_for_key, event, ctx);
+                keyboard::publish_primary_selection(&state_for_key, ctx);
                 crate::common::notices::deliver(&state_for_key);
                 // A keystroke moves the caret and edits the text, neither of
                 // which the controller made — so the handles it published are

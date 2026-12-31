@@ -177,6 +177,10 @@ pub(crate) struct TextInputState {
     /// re-apply; see `field_selection_color`.
     pub selection_tint: [f32; 4],
     pub drag_state: DragState,
+    /// The selection (anchor, caret) last given to the primary selection, so
+    /// a key that leaves it as it is does not copy it again. `None` once the
+    /// selection is empty.
+    pub primary_published: Option<(usize, usize)>,
     pub needs_full_layout: bool,
     pub content_dirty: bool,
     /// The logical `font_scale` last handed to the engines: the global text
@@ -507,6 +511,7 @@ impl TextInputState {
             window_active: true,
             selection_tint: [0.0; 4],
             drag_state: DragState::Idle,
+            primary_published: None,
             needs_full_layout: true,
             content_dirty: true,
             applied_font_scale: 1.0,

@@ -72,6 +72,28 @@ pub trait ClipboardBackend {
     fn has_html(&mut self) -> bool {
         false
     }
+
+    /// Whether this backend has a primary selection: the X11 and Wayland
+    /// selection that holds what the user last selected and that the middle
+    /// button pastes, apart from the clipboard. Default body: `false`, which
+    /// is the answer on macOS and Windows.
+    ///
+    /// Widgets ask this before either call below, so a platform without one
+    /// neither copies on selection nor pastes on a middle click.
+    fn supports_primary_selection(&mut self) -> bool {
+        false
+    }
+
+    /// Read the primary selection as text. `Err` when the backend has none,
+    /// or when it is empty or holds no text.
+    fn get_primary_text(&mut self) -> Result<String, String> {
+        Err("unsupported".into())
+    }
+
+    /// Make `text` the primary selection. The clipboard is left as it is.
+    fn set_primary_text(&mut self, _text: &str) -> Result<(), String> {
+        Err("unsupported".into())
+    }
 }
 
 /// Shared handle passed to widgets. Interior mutability so multiple widgets
@@ -127,6 +149,23 @@ impl ClipboardHandle {
     pub fn has_html(&self) -> bool {
         self.inner.borrow_mut().has_html()
     }
+
+    /// Whether the platform has a primary selection (X11 and Wayland). See
+    /// [`ClipboardBackend::supports_primary_selection`].
+    pub fn supports_primary_selection(&self) -> bool {
+        self.inner.borrow_mut().supports_primary_selection()
+    }
+
+    /// Read the primary selection as text: what a middle click pastes.
+    pub fn get_primary_text(&self) -> Result<String, String> {
+        self.inner.borrow_mut().get_primary_text()
+    }
+
+    /// Make `text` the primary selection: what a widget does with the text
+    /// the user has just selected. The clipboard is left as it is.
+    pub fn set_primary_text(&self, text: &str) -> Result<(), String> {
+        self.inner.borrow_mut().set_primary_text(text)
+    }
 }
 
 /// A boxed backend, so a backend chosen at run time fits [`ClipboardHandle`].
@@ -153,6 +192,15 @@ impl ClipboardBackend for BoxedBackend {
     fn has_html(&mut self) -> bool {
         self.0.has_html()
     }
+    fn supports_primary_selection(&mut self) -> bool {
+        self.0.supports_primary_selection()
+    }
+    fn get_primary_text(&mut self) -> Result<String, String> {
+        self.0.get_primary_text()
+    }
+    fn set_primary_text(&mut self, text: &str) -> Result<(), String> {
+        self.0.set_primary_text(text)
+    }
 }
 
 impl std::fmt::Debug for ClipboardHandle {
@@ -163,15 +211,29 @@ impl std::fmt::Debug for ClipboardHandle {
 
 /// In-memory clipboard used by headless tests and by apps that opt out of the
 /// real system clipboard. Not shared across processes.
+///
+/// It has no primary selection unless made by
+/// [`with_primary_selection`](Self::with_primary_selection): it also stands in
+/// for the system clipboard on platforms that have none.
 #[derive(Debug, Default)]
 pub struct MemoryClipboard {
     text: Option<String>,
     html: Option<String>,
+    /// `None`: no primary selection. `Some`: its text, empty at first.
+    primary: Option<String>,
 }
 
 impl MemoryClipboard {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// A clipboard with a primary selection too, as on X11 and Wayland.
+    pub fn with_primary_selection() -> Self {
+        Self {
+            primary: Some(String::new()),
+            ..Self::default()
+        }
     }
 }
 
@@ -208,6 +270,24 @@ impl ClipboardBackend for MemoryClipboard {
 
     fn has_html(&mut self) -> bool {
         self.html.as_deref().map(|s| !s.is_empty()).unwrap_or(false)
+    }
+
+    fn supports_primary_selection(&mut self) -> bool {
+        self.primary.is_some()
+    }
+
+    fn get_primary_text(&mut self) -> Result<String, String> {
+        self.primary.clone().ok_or_else(|| "unsupported".into())
+    }
+
+    fn set_primary_text(&mut self, text: &str) -> Result<(), String> {
+        match &mut self.primary {
+            Some(primary) => {
+                *primary = text.to_string();
+                Ok(())
+            }
+            None => Err("unsupported".into()),
+        }
     }
 }
 
@@ -381,6 +461,34 @@ mod arboard_backend {
                 Err(_) => false,
             }
         }
+
+        // The X11 `PRIMARY` selection. (On a Wayland display this backend is
+        // the fallback only, and `arboard` answers through data-control where
+        // the compositor has it.)
+        #[cfg(all(unix, not(target_os = "macos")))]
+        fn supports_primary_selection(&mut self) -> bool {
+            true
+        }
+
+        #[cfg(all(unix, not(target_os = "macos")))]
+        fn get_primary_text(&mut self) -> Result<String, String> {
+            use arboard::{GetExtLinux, LinuxClipboardKind};
+            self.inner
+                .get()
+                .clipboard(LinuxClipboardKind::Primary)
+                .text()
+                .map_err(|e| e.to_string())
+        }
+
+        #[cfg(all(unix, not(target_os = "macos")))]
+        fn set_primary_text(&mut self, text: &str) -> Result<(), String> {
+            use arboard::{LinuxClipboardKind, SetExtLinux};
+            self.inner
+                .set()
+                .clipboard(LinuxClipboardKind::Primary)
+                .text(text.to_string())
+                .map_err(|e| e.to_string())
+        }
     }
 }
 
@@ -447,6 +555,24 @@ mod tests {
         a.set_html("<p>shared</p>", "shared").unwrap();
         assert_eq!(b.get_html().unwrap(), "<p>shared</p>");
         assert_eq!(b.get_text().unwrap(), "shared");
+    }
+
+    #[test]
+    fn a_memory_clipboard_has_no_primary_selection_unless_asked_for() {
+        let handle = ClipboardHandle::new(MemoryClipboard::new());
+        assert!(!handle.supports_primary_selection());
+        assert!(handle.set_primary_text("x").is_err());
+        assert!(handle.get_primary_text().is_err());
+    }
+
+    #[test]
+    fn the_primary_selection_and_the_clipboard_are_apart() {
+        let handle = ClipboardHandle::new(MemoryClipboard::with_primary_selection());
+        assert!(handle.supports_primary_selection());
+        handle.set_text("copied").unwrap();
+        handle.set_primary_text("selected").unwrap();
+        assert_eq!(handle.get_text().unwrap(), "copied");
+        assert_eq!(handle.get_primary_text().unwrap(), "selected");
     }
 
     #[cfg(feature = "clipboard")]

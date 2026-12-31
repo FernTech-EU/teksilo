@@ -102,6 +102,44 @@ pub(super) fn paste(st: &mut CodeEditorState, ctx: &EventContext) {
     let Ok(text) = cb.get_text() else {
         return;
     };
+    insert_pasted_text(st, &text);
+}
+
+/// Give the user's selection to the primary selection (X11 and Wayland), so
+/// a middle click pastes it. Called where the user has finished selecting:
+/// the release of a drag, a double or triple click, the release of a key, a
+/// standard edit command. The selection is copied once, not on every step of
+/// making it: copying it costs its length. Only the primary caret's selection
+/// goes, as with Copy; and never the caret's line, which Copy takes when
+/// nothing is selected.
+pub(super) fn publish_primary_selection(st: &mut CodeEditorState, ctx: &EventContext) {
+    if !st.cursor.has_selection() {
+        st.primary_published = None;
+        return;
+    }
+    let range = (st.cursor.anchor(), st.cursor.position());
+    if st.primary_published == Some(range)
+        || !super::keyboard::accepts_standard_edit(st, teksilo_core::shortcut::StandardEdit::Copy)
+    {
+        return;
+    }
+    st.primary_published = Some(range);
+    crate::common::primary_selection::publish(ctx, || st.cursor.selected_text().ok());
+}
+
+/// Paste the primary selection at the primary caret, as a middle click does.
+/// Returns whether there was one to paste.
+pub(super) fn paste_primary_selection(st: &mut CodeEditorState, ctx: &EventContext) -> bool {
+    let Some(text) = crate::common::primary_selection::text(ctx) else {
+        return false;
+    };
+    super::frame_loop::flush_pending_chars(st);
+    insert_pasted_text(st, &text);
+    true
+}
+
+/// Insert `text` at the primary caret as a paste.
+fn insert_pasted_text(st: &mut CodeEditorState, text: &str) {
     if text.is_empty() {
         return;
     }

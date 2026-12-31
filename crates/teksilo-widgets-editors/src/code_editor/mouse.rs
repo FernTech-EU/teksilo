@@ -58,6 +58,42 @@ fn to_engine_local(state: &SharedState, position: &Point) -> Point {
     )
 }
 
+/// A middle click pastes the primary selection where it lands, on the
+/// platforms that have one (X11 and Wayland). Elsewhere, and in an editor
+/// that takes no paste (a read-only one, a log), the press is the
+/// application's.
+fn paste_at_middle_click(
+    state: &SharedState,
+    touch: &Rc<EditorTouch>,
+    position: &Point,
+    ctx: &mut EventContext,
+) -> EventResponse {
+    let takes_paste = super::keyboard::accepts_standard_edit(
+        &state.borrow(),
+        teksilo_core::shortcut::StandardEdit::PastePlain,
+    );
+    if !takes_paste || !crate::common::primary_selection::is_supported(ctx) {
+        return EventResponse::Ignored;
+    }
+    // As a click does: a composition in progress ends where it was made.
+    super::input_document::finish_written_composition(state, ctx);
+    touch.dismiss();
+    super::keyboard::settle_before_press(state, ctx);
+    let local = to_engine_local(state, position);
+    let Some(hit) = state.borrow().hit_test(local) else {
+        return EventResponse::Ignored;
+    };
+    {
+        let mut st = state.borrow_mut();
+        st.clear_extra_carets();
+        st.cursor.set_position(hit.position, MoveMode::MoveAnchor);
+        st.cursor_affinity = hit.affinity;
+        super::clipboard::paste_primary_selection(&mut st, ctx);
+    }
+    super::keyboard::finish_edit_from_pointer(state, ctx);
+    EventResponse::Handled
+}
+
 pub(super) fn handle_pointer_event(
     state: &SharedState,
     touch: &Rc<EditorTouch>,
@@ -83,8 +119,14 @@ pub(super) fn handle_pointer_event(
             modifiers,
             ..
         } => {
+            if *button == PointerButton::Middle
+                && !v_scrollbar_bounds.get().contains(*position)
+                && !h_scrollbar_bounds.get().contains(*position)
+            {
+                return paste_at_middle_click(state, touch, position, ctx);
+            }
             if *button != PointerButton::Primary {
-                // Secondary / middle belong to the context menu; let them bubble.
+                // Secondary belongs to the context menu; let it bubble.
                 return EventResponse::Ignored;
             }
             // The composition the input system writes ends first, its text
@@ -214,7 +256,12 @@ pub(super) fn handle_pointer_event(
         }
 
         WidgetEvent::PointerUp { .. } => {
-            state.borrow_mut().drag_state = DragState::Idle;
+            let mut st = state.borrow_mut();
+            let was_selecting = matches!(st.drag_state, DragState::Selecting { .. });
+            st.drag_state = DragState::Idle;
+            if was_selecting {
+                super::clipboard::publish_primary_selection(&mut st, ctx);
+            }
             EventResponse::Ignored
         }
 
@@ -413,6 +460,7 @@ pub(super) fn handle_double_tap(state: &SharedState, pos: Point, ctx: &mut Event
     // The press before it ended a composition already; a finger's did not.
     super::keyboard::settle_before_press(state, ctx);
     tap_select(state, pos, SelectionType::WordUnderCursor);
+    super::clipboard::publish_primary_selection(&mut state.borrow_mut(), ctx);
     ctx.request_frame();
 }
 
@@ -424,6 +472,7 @@ pub(super) fn handle_double_tap(state: &SharedState, pos: Point, ctx: &mut Event
 pub(super) fn handle_triple_tap(state: &SharedState, pos: Point, ctx: &mut EventContext) {
     super::keyboard::settle_before_press(state, ctx);
     tap_select(state, pos, SelectionType::LineUnderCursor);
+    super::clipboard::publish_primary_selection(&mut state.borrow_mut(), ctx);
     ctx.request_frame();
 }
 

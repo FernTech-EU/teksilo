@@ -406,6 +406,9 @@ impl Widget for LogView {
                 let touch = self.touch.clone();
                 move |event, ctx| {
                     let response = log_stream::handle_log_key(&state, event, ctx);
+                    if matches!(event, teksilo_core::event::WidgetEvent::KeyUp { .. }) {
+                        super::clipboard::publish_primary_selection(&mut state.borrow_mut(), ctx);
+                    }
                     // Select All and the scroll keys both move what the handles
                     // were marking.
                     touch.refresh(ctx, ToolbarIntent::Keep);
@@ -488,7 +491,11 @@ impl Widget for LogView {
             let available = state.clone();
             crate::common::standard_edit::register_standard_edit_actions(
                 ctx,
-                move |command, ctx| log_stream::run_log_standard_edit(&state, command, ctx),
+                move |command, ctx| {
+                    let ran = log_stream::run_log_standard_edit(&state, command, ctx);
+                    super::clipboard::publish_primary_selection(&mut state.borrow_mut(), ctx);
+                    ran
+                },
                 move |command| log_stream::log_standard_edit_available(&available, command),
                 log_stream::log_standard_edit_passes_on,
             );

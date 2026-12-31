@@ -53,6 +53,7 @@
 
 pub(crate) mod dnd;
 pub(crate) mod io;
+pub(crate) mod primary;
 pub(crate) mod serials;
 
 use std::any::Any;
@@ -212,6 +213,8 @@ pub(crate) struct HubState {
     checks: Vec<SelectionCheck>,
     /// External drag-and-drop.
     pub(crate) dnd: dnd::DndState,
+    /// The primary selection.
+    primary: primary::PrimaryState,
 }
 
 impl HubState {
@@ -352,18 +355,30 @@ impl HubState {
             .ok_or_else(|| "the clipboard is empty".to_string())?;
         let (read, write) = io::pipe().map_err(|err| format!("cannot create a pipe: {err}"))?;
         offer.receive(mime.to_string(), write.as_fd());
-        match self.conn.flush() {
-            Ok(()) => {}
-            // A full socket buffer: libwayland keeps the request, with its own
-            // copy of the descriptor, and the next flush sends it. The bounded
-            // read covers the wait.
-            Err(WaylandError::Io(io)) if io.kind() == std::io::ErrorKind::WouldBlock => {}
-            Err(err) => return Err(format!("cannot reach the compositor: {err}")),
-        }
+        self.flush_receive()?;
         // Our copy of the write end is closed here, so the reader sees the end
         // once the owner closes theirs.
         drop(write);
         Ok(read)
+    }
+
+    /// Send a `receive` request to the compositor.
+    #[cfg_attr(
+        not(feature = "clipboard"),
+        allow(
+            dead_code,
+            reason = "the clipboard half of the hub, used when the `clipboard` feature is on"
+        )
+    )]
+    fn flush_receive(&self) -> Result<(), String> {
+        match self.conn.flush() {
+            Ok(()) => Ok(()),
+            // A full socket buffer: libwayland keeps the request, with its own
+            // copy of the descriptor, and the next flush sends it. The bounded
+            // read covers the wait.
+            Err(WaylandError::Io(io)) if io.kind() == std::io::ErrorKind::WouldBlock => Ok(()),
+            Err(err) => Err(format!("cannot reach the compositor: {err}")),
+        }
     }
 
     /// Serve `mime` of the selection we own over `fd`.
@@ -506,6 +521,7 @@ impl WaylandDataHub {
             }
         };
         let device = manager.get_data_device(&seat, &qh, ());
+        let primary = primary::PrimaryState::bind(&globals, &seat, &qh);
         let mut state = HubState {
             conn: conn.clone(),
             qh,
@@ -521,6 +537,7 @@ impl WaylandDataHub {
             owned: Vec::new(),
             checks: Vec::new(),
             dnd: dnd::DndState::default(),
+            primary,
         };
         // The seat's capabilities, and with them the keyboard whose focus the
         // first copy needs, before anyone asks.

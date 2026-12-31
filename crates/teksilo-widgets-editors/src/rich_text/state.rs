@@ -726,6 +726,11 @@ pub(crate) struct EditorState {
     /// approaches the viewport edges.
     pub drag_state: DragState,
 
+    /// The selection (anchor, caret) last given to the primary selection, so
+    /// it is not copied again while it stays as it is. `None` once the
+    /// selection is empty.
+    pub primary_published: Option<(usize, usize)>,
+
     /// In-process rich clipboard fragment captured by the last Ctrl+C /
     /// Ctrl+X. On paste the HTML payload is inspected for
     /// `rich_clipboard_marker`; on a match the fragment is reinserted
@@ -1181,6 +1186,7 @@ impl EditorState {
             typing_format: None,
             pending_undo_redo: None,
             drag_state: DragState::Idle,
+            primary_published: None,
             rich_clipboard_fragment: None,
             rich_clipboard_plain: None,
             rich_clipboard_marker: None,

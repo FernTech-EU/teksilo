@@ -328,13 +328,54 @@ pub(crate) fn paste_unformatted(state: &mut EditorState, ctx: &EventContext) {
             return;
         }
     }
+    insert_pasted_text(state, &text);
+}
+
+/// Insert `text` at the caret as a paste of plain text.
+fn insert_pasted_text(state: &mut EditorState, text: &str) {
     // As in `paste`: append after the selection rather than over it when the
     // filter forbids taking text away.
     super::keyboard::collapse_selection_before_insert(state);
-    let arrived = insert_plain_text(state, &text);
+    let arrived = insert_plain_text(state, text);
     state.report_inserted_chars(crate::edit_source::EditSource::Clipboard, arrived);
     state.cursor.clear_selection();
     state.pending_text_changed = true;
+}
+
+/// Give the user's selection to the primary selection (X11 and Wayland), so
+/// a middle click pastes it. Called where the user has finished selecting:
+/// the release of a drag, a double or triple click, the release of a key, a
+/// standard edit command. The selection is copied once, not on every step of
+/// making it: copying it costs its length.
+pub(crate) fn publish_primary_selection(state: &mut EditorState, ctx: &EventContext) {
+    if !state.cursor.has_selection() {
+        state.primary_published = None;
+        return;
+    }
+    let range = (state.cursor.anchor(), state.cursor.position());
+    if state.primary_published == Some(range)
+        || !super::keyboard::accepts_standard_edit(
+            state,
+            teksilo_core::shortcut::StandardEdit::Copy,
+        )
+    {
+        return;
+    }
+    state.primary_published = Some(range);
+    crate::common::primary_selection::publish(ctx, || {
+        Some(plain_text_for_other_programs(&state.cursor.selection()))
+    });
+}
+
+/// Paste the primary selection at the caret, as a middle click does: its
+/// text, with no formatting. Returns whether there was one to paste.
+pub(crate) fn paste_primary_selection(state: &mut EditorState, ctx: &EventContext) -> bool {
+    let Some(text) = crate::common::primary_selection::text(ctx) else {
+        return false;
+    };
+    super::frame_loop::flush_pending_chars(state);
+    insert_pasted_text(state, &text);
+    true
 }
 
 /// Whether a [`paste`] would insert anything — `true` iff the system

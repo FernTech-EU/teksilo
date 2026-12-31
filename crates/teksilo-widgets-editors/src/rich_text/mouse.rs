@@ -413,6 +413,42 @@ pub(super) fn apply_text_drop(
     true
 }
 
+/// A middle click pastes the primary selection where it lands, as plain
+/// text, on the platforms that have one (X11 and Wayland). Elsewhere, and in
+/// an editor that takes no paste, the press is the application's.
+fn paste_at_middle_click(
+    state: &SharedState,
+    touch: &Rc<EditorTouch>,
+    position: &Point,
+    ctx: &mut EventContext,
+) -> EventResponse {
+    let takes_paste = super::keyboard::accepts_standard_edit(
+        &state.borrow(),
+        teksilo_core::shortcut::StandardEdit::PastePlain,
+    );
+    if !takes_paste || !crate::common::primary_selection::is_supported(ctx) {
+        return EventResponse::Ignored;
+    }
+    touch.dismiss();
+    // As a click does: the typing of this frame and a composition in progress
+    // stay where they were made.
+    super::keyboard::settle_before_press(state, ctx);
+    let local = to_engine_local(state, position);
+    let Some(hit) = state.borrow().hit_test(local) else {
+        return EventResponse::Ignored;
+    };
+    {
+        let mut st = state.borrow_mut();
+        st.cursor.set_position(hit.position, MoveMode::MoveAnchor);
+        st.cursor_affinity = hit.affinity;
+        st.select_all_level = 0;
+        st.mouse_anchored = true;
+        super::clipboard::paste_primary_selection(&mut st, ctx);
+    }
+    super::keyboard::finish_edit_from_pointer(state, ctx);
+    EventResponse::Handled
+}
+
 pub(super) fn handle_pointer_event(
     state: &SharedState,
     touch: &Rc<EditorTouch>,
@@ -445,9 +481,14 @@ pub(super) fn handle_pointer_event(
             modifiers,
             ..
         } => {
+            if *button == PointerButton::Middle
+                && !v_scrollbar_bounds.get().contains(*position)
+                && !h_scrollbar_bounds.get().contains(*position)
+            {
+                return paste_at_middle_click(state, touch, position, ctx);
+            }
             if *button != PointerButton::Primary {
-                // Secondary / middle are for the application's own
-                // context menu; let them bubble.
+                // Secondary is for the context menu; let it bubble.
                 return EventResponse::Ignored;
             }
             // A cursor has taken over. Touch chrome — handles, the selection
@@ -806,8 +847,12 @@ pub(super) fn handle_pointer_event(
             };
             {
                 let mut st = state.borrow_mut();
+                let was_selecting = matches!(st.drag_state, DragState::Selecting { .. });
                 st.drag_state = DragState::Idle;
                 st.resize_preview.set(None);
+                if was_selecting {
+                    super::clipboard::publish_primary_selection(&mut st, ctx);
+                }
             }
             if let Some((callback, name, offset, rect)) = finished {
                 if let Some(cb) = callback {
@@ -1019,6 +1064,7 @@ pub(super) fn handle_double_tap(state: &SharedState, pos: Point, ctx: &mut Event
     // left unless a batch arrived between them.
     super::keyboard::settle_before_press(state, ctx);
     tap_select(state, pos, SelectionType::WordUnderCursor);
+    super::clipboard::publish_primary_selection(&mut state.borrow_mut(), ctx);
     super::keyboard::chase_caret_into_view(state, ctx);
     ctx.request_frame();
 }
@@ -1028,6 +1074,7 @@ pub(super) fn handle_double_tap(state: &SharedState, pos: Point, ctx: &mut Event
 pub(super) fn handle_triple_tap(state: &SharedState, pos: Point, ctx: &mut EventContext) {
     super::keyboard::settle_before_press(state, ctx);
     tap_select(state, pos, SelectionType::BlockUnderCursor);
+    super::clipboard::publish_primary_selection(&mut state.borrow_mut(), ctx);
     super::keyboard::chase_caret_into_view(state, ctx);
     ctx.request_frame();
 }

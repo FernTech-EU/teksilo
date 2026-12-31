@@ -700,6 +700,11 @@ impl Widget for CodeEditor {
                 let touch = self.touch.clone();
                 move |event, ctx| {
                     let response = super::keyboard::handle_key(&state, event, ctx);
+                    // On the release, so a held Shift+Down copies the
+                    // selection once and not at every repeat.
+                    if matches!(event, teksilo_core::event::WidgetEvent::KeyUp { .. }) {
+                        super::clipboard::publish_primary_selection(&mut state.borrow_mut(), ctx);
+                    }
                     crate::common::notices::deliver(&state);
                     // Text the input system committed (an accent chosen from
                     // the press-and-hold popup, an emoji, dictation) is

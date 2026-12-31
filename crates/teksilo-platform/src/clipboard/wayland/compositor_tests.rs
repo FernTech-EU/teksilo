@@ -802,6 +802,102 @@ fn copying_without_focus_is_refused_not_lost() {
 
 #[test]
 #[ignore = "needs mutter, dbus-daemon and wl-clipboard; run with --ignored"]
+fn what_another_client_selected_pastes_into_teksilo_as_the_primary_selection() {
+    let Some(compositor) = Compositor::start() else {
+        return;
+    };
+    let mut teksilo = Teksilo::open(&compositor);
+    assert!(teksilo.clipboard.supports_primary_selection());
+    compositor.copy(&[], "copié");
+    compositor.copy(&["--primary"], "sélectionné ailleurs, ☃");
+    wait_for(
+        "the selected text to reach teksilo",
+        Duration::from_secs(10),
+        || teksilo.window.pump(),
+        || teksilo.clipboard.get_primary_text().ok().as_deref() == Some("sélectionné ailleurs, ☃"),
+    );
+    assert_eq!(teksilo.clipboard.get_text().as_deref(), Ok("copié"));
+}
+
+#[test]
+#[ignore = "needs mutter, dbus-daemon and wl-clipboard; run with --ignored"]
+fn what_teksilo_selected_pastes_elsewhere_and_leaves_the_clipboard() {
+    let Some(compositor) = Compositor::start() else {
+        return;
+    };
+    let mut teksilo = Teksilo::open(&compositor);
+    teksilo
+        .clipboard
+        .set_text("copié")
+        .expect("a focused window can copy");
+    teksilo
+        .clipboard
+        .set_primary_text("sélectionné, é ✓")
+        .expect("a focused window can select");
+    teksilo.window.pump();
+    assert_eq!(
+        compositor.paste(&["--primary", "--no-newline"]),
+        "sélectionné, é ✓"
+    );
+    assert_eq!(compositor.paste(&["--no-newline"]), "copié");
+    teksilo.wait_for_focus();
+    assert_eq!(
+        teksilo.clipboard.get_primary_text().as_deref(),
+        Ok("sélectionné, é ✓")
+    );
+    assert_eq!(teksilo.clipboard.get_text().as_deref(), Ok("copié"));
+}
+
+#[test]
+#[ignore = "needs mutter, dbus-daemon and wl-clipboard; run with --ignored"]
+fn a_selection_the_compositor_ignores_still_pastes_the_newest_text() {
+    let Some(compositor) = Compositor::start() else {
+        return;
+    };
+    let mut teksilo = Teksilo::open(&compositor);
+    // Two selections with no input between them carry the same serial, and
+    // Mutter ignores the second request. The source it kept is ours, and what
+    // is selected now is what it must serve.
+    teksilo
+        .clipboard
+        .set_primary_text("first")
+        .expect("a focused window can select");
+    teksilo
+        .clipboard
+        .set_primary_text("second")
+        .expect("the request goes out");
+    teksilo.window.pump();
+    assert_eq!(compositor.paste(&["--primary", "--no-newline"]), "second");
+    teksilo.wait_for_focus();
+    assert_eq!(
+        teksilo.clipboard.get_primary_text().as_deref(),
+        Ok("second")
+    );
+}
+
+#[test]
+#[ignore = "needs mutter, dbus-daemon and wl-clipboard; run with --ignored"]
+fn another_clients_selection_replaces_ours() {
+    let Some(compositor) = Compositor::start() else {
+        return;
+    };
+    let mut teksilo = Teksilo::open(&compositor);
+    teksilo
+        .clipboard
+        .set_primary_text("ours")
+        .expect("a focused window can select");
+    teksilo.window.pump();
+    compositor.copy(&["--primary"], "theirs");
+    wait_for(
+        "the other client's selection to replace ours",
+        Duration::from_secs(10),
+        || teksilo.window.pump(),
+        || teksilo.clipboard.get_primary_text().ok().as_deref() == Some("theirs"),
+    );
+}
+
+#[test]
+#[ignore = "needs mutter, dbus-daemon and wl-clipboard; run with --ignored"]
 fn a_peer_that_never_writes_cannot_freeze_a_paste() {
     let Some(compositor) = Compositor::start() else {
         return;

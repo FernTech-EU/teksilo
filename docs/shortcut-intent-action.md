@@ -1030,6 +1030,14 @@ let can_copy = ctx.command_available("doc.copy");
 ctx.add(IconButton::new(icon).enabled(can_copy));
 ```
 
+**The primary selection is not a command.** On X11 and Wayland the text
+widgets also give a finished selection to the desktop's primary selection and
+paste it on a middle click. Neither goes through a shortcut or an intent, and
+neither touches the clipboard: a widget of your own that selects text does the
+same with `ClipboardHandle::set_primary_text` when the user finishes a
+selection and `get_primary_text` on a middle press, after asking
+`supports_primary_selection`, which is false on macOS and Windows.
+
 ### Navigation shortcuts: F6 and Shift+F6
 
 Every widget tree also registers two navigation shortcuts, global and with no

@@ -540,10 +540,18 @@ pub(super) fn run_standard_edit(
         }
     }
     finish_key_action(state, ctx, KeyAction::ClearPreferredX);
+    clipboard::publish_primary_selection(&mut state.borrow_mut(), ctx);
     // Every one of these changed the document or the selection, so an open
     // completion popup re-evaluates (and dismisses) as after any edit.
     completion::react(state, ctx, Trigger::Edited);
     true
+}
+
+/// What follows an edit a pointer made at the caret (a middle-click paste):
+/// the same as after a paste from the keyboard.
+pub(super) fn finish_edit_from_pointer(state: &SharedState, ctx: &mut EventContext) {
+    finish_key_action(state, ctx, KeyAction::ClearPreferredX);
+    completion::react(state, ctx, Trigger::Edited);
 }
 
 /// Which way [`history_step`] goes.

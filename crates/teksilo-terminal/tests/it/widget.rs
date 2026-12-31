@@ -160,3 +160,90 @@ fn a_read_only_terminal_declines_keys_it_cannot_use() {
         "a read-only terminal must not encode Tab either"
     );
 }
+
+// ---------------------------------------------------------------------------
+// The primary selection (X11 and Wayland)
+// ---------------------------------------------------------------------------
+
+/// A mounted, focused terminal on a clipboard, with what its "child" is sent.
+fn terminal_on(
+    clipboard: teksilo_platform::clipboard::MemoryClipboard,
+    make: impl FnOnce(Terminal) -> Terminal,
+) -> (
+    WidgetTree,
+    std::rc::Rc<std::cell::RefCell<teksilo_terminal::MemoryShared>>,
+    teksilo_platform::clipboard::ClipboardHandle,
+) {
+    use teksilo_platform::clipboard::ClipboardHandle;
+    let mut tree = WidgetTree::new().with_theme(theme());
+    let clipboard = ClipboardHandle::new(clipboard);
+    let mut registry: std::collections::HashMap<std::any::TypeId, Box<dyn std::any::Any>> =
+        std::collections::HashMap::new();
+    registry.insert(
+        std::any::TypeId::of::<ClipboardHandle>(),
+        Box::new(clipboard.clone()),
+    );
+    tree.set_app_context(std::rc::Rc::new(
+        teksilo_core::event_source::TreeAppContext::empty().with_app_state(registry),
+    ));
+    let factory = MemoryEngineFactory::new();
+    let shared = factory.shared();
+    let id = tree.add(make(Terminal::with_engine_factory(factory)));
+    tree.layout(SizeProposal::exact(400.0, 300.0));
+    tree.run_mount_actions(&mut NoopWindowOps);
+    tree.focus(id);
+    tree.layout(SizeProposal::exact(400.0, 300.0));
+    let _ = tree.render();
+    (tree, shared, clipboard)
+}
+
+fn click(tree: &mut WidgetTree, button: teksilo_core::event::PointerButton) {
+    let at = teksilo_canvas::Point::new(40.0, 40.0);
+    tree.pointer_down_button(at, button);
+    tree.pointer_up_button(at, button);
+}
+
+#[test]
+fn a_double_click_gives_the_word_to_the_primary_selection() {
+    use teksilo_core::event::PointerButton;
+    use teksilo_platform::clipboard::MemoryClipboard;
+    let (mut tree, _shared, clipboard) =
+        terminal_on(MemoryClipboard::with_primary_selection(), |t| t);
+    clipboard.set_text("copied").unwrap();
+    click(&mut tree, PointerButton::Primary);
+    click(&mut tree, PointerButton::Primary);
+    // The memory engine reports "selected" for a word selection.
+    assert_eq!(clipboard.get_primary_text().unwrap(), "selected");
+    assert_eq!(clipboard.get_text().unwrap(), "copied");
+}
+
+#[test]
+fn a_middle_click_sends_the_primary_selection_to_the_child() {
+    use teksilo_core::event::PointerButton;
+    use teksilo_platform::clipboard::MemoryClipboard;
+    let (mut tree, shared, clipboard) =
+        terminal_on(MemoryClipboard::with_primary_selection(), |t| t);
+    clipboard.set_text("copied").unwrap();
+    clipboard.set_primary_text("ls -l").unwrap();
+    click(&mut tree, PointerButton::Middle);
+    assert_eq!(shared.borrow().writes, b"ls -l");
+}
+
+#[test]
+fn a_middle_click_sends_nothing_without_a_primary_selection_or_when_read_only() {
+    use teksilo_core::event::PointerButton;
+    use teksilo_platform::clipboard::MemoryClipboard;
+    // macOS, Windows, or a compositor without the protocol.
+    let (mut tree, shared, clipboard) = terminal_on(MemoryClipboard::new(), |t| t);
+    clipboard.set_text("copied").unwrap();
+    click(&mut tree, PointerButton::Middle);
+    assert!(shared.borrow().writes.is_empty());
+
+    let (mut tree, shared, clipboard) =
+        terminal_on(MemoryClipboard::with_primary_selection(), |t| {
+            t.read_only(true)
+        });
+    clipboard.set_primary_text("ls -l").unwrap();
+    click(&mut tree, PointerButton::Middle);
+    assert!(shared.borrow().writes.is_empty());
+}

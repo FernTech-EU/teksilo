@@ -1906,6 +1906,11 @@ mod reader_tests;
 #[cfg(test)]
 mod pointer_tests;
 
+/// Copy on selection and middle-click paste, on a clipboard with a primary
+/// selection and on one without.
+#[cfg(test)]
+mod primary_selection_tests;
+
 /// **A key the platform decorates with control text must still bubble.**
 ///
 /// These dispatch `KeyDown` with the `text` a real keyboard carries. Every

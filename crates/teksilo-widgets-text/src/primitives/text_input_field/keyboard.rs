@@ -485,6 +485,7 @@ pub(crate) fn run_standard_edit(
         }
     }
     sync_cursor_signals(state);
+    publish_primary_selection(state, ctx);
     report_ime_cursor_area(state, ctx);
     ctx.request_frame();
     true
@@ -1017,6 +1018,50 @@ pub(crate) fn clipboard_paste(state: &mut TextInputState, ctx: &EventContext) {
     let Ok(system) = cb.get_text() else {
         return;
     };
+    paste_text(state, &system);
+}
+
+/// Give the user's selection to the primary selection (X11 and Wayland), so
+/// a middle click pastes it. Called where the user may have finished
+/// selecting: the release of a drag, a double or triple click, a key, a
+/// standard edit command. A masked password stays where it is.
+pub(crate) fn publish_primary_selection(state: &SharedState, ctx: &EventContext) {
+    let mut st = state.borrow_mut();
+    if !st.cursor.has_selection() {
+        st.primary_published = None;
+        return;
+    }
+    let range = (st.cursor.anchor(), st.cursor.position());
+    if st.primary_published == Some(range) || !st.copy_allowed() {
+        return;
+    }
+    st.primary_published = Some(range);
+    crate::common::primary_selection::publish(ctx, || st.cursor.selected_text().ok());
+}
+
+/// Paste the primary selection at `position`, as a middle click does.
+/// Returns whether there was one to paste.
+pub(crate) fn paste_primary_selection(
+    state: &SharedState,
+    position: usize,
+    ctx: &mut EventContext,
+) -> bool {
+    let Some(text) = crate::common::primary_selection::text(ctx) else {
+        return false;
+    };
+    {
+        let mut st = state.borrow_mut();
+        st.cursor.set_position(position, MoveMode::MoveAnchor);
+        paste_text(&mut st, &text);
+    }
+    sync_cursor_signals(state);
+    report_ime_cursor_area(state, ctx);
+    ctx.request_frame();
+    true
+}
+
+/// Insert pasted text at the caret, in place of the selection.
+fn paste_text(state: &mut TextInputState, system: &str) {
     if system.is_empty() {
         return;
     }

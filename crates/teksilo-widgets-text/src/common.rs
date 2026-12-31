@@ -10,7 +10,9 @@
 
 // The base's shared internals this crate's modules use, under their old
 // names (migration scaffolding, as in teksilo-widgets' `common`).
-pub(crate) use teksilo_widgets_base::common::{interaction, standard_edit, text_nav};
+pub(crate) use teksilo_widgets_base::common::{
+    interaction, primary_selection, standard_edit, text_nav,
+};
 
 pub(crate) mod composition;
 pub(crate) mod document_offsets;

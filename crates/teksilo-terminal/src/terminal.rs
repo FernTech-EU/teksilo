@@ -1610,6 +1610,11 @@ fn pointer_handler(
                 // selection drag alive past the widget's own edge).
                 return EventResponse::Ignored;
             }
+            // A middle click pastes the primary selection (X11 and Wayland),
+            // as in every terminal there.
+            if *button == PointerButton::Middle && paste_primary_selection(state, ctx) {
+                return EventResponse::Handled;
+            }
             EventResponse::Ignored
         }
         WidgetEvent::PointerMove { position, .. } => {
@@ -1709,6 +1714,7 @@ fn pointer_handler(
                         .is_some();
                     drop(st);
                     signals.has_selection.set(has_sel);
+                    publish_primary_selection(state, ctx);
                     ctx.request_frame();
                     // Declined so the arena sees the release: a double- or
                     // triple-tap streak is counted on the *ups*.
@@ -1925,6 +1931,7 @@ fn select_at(
         .is_some();
     drop(st);
     signals.has_selection.set(has_sel);
+    publish_primary_selection(state, ctx);
     if tap.pointer.kind.is_direct() && has_sel {
         touch.raise(state, ctx);
     }
@@ -1956,6 +1963,7 @@ fn run_command(
                 .and_then(|e| e.selection_text())
                 .is_some();
             signals.has_selection.set(has_sel);
+            publish_primary_selection(state, ctx);
         }
         TerminalMenuCommand::Clear => {
             {
@@ -2104,13 +2112,61 @@ fn paste_clipboard(state: &Rc<RefCell<TerminalState>>, ctx: &mut EventContext) {
     let Ok(text) = clipboard.get_text() else {
         return;
     };
+    paste_text(state, &text, ctx);
+}
+
+/// The clipboard, when the platform has a primary selection (X11 and
+/// Wayland): the selection that holds what the user last selected.
+fn primary_selection(ctx: &EventContext) -> Option<ClipboardHandle> {
+    ctx.app_state::<ClipboardHandle>()
+        .filter(|clipboard| clipboard.supports_primary_selection())
+        .cloned()
+}
+
+/// Give the selection the user has just made to the primary selection, so a
+/// middle click pastes it. An empty selection leaves it as it is.
+fn publish_primary_selection(state: &Rc<RefCell<TerminalState>>, ctx: &EventContext) {
+    let Some(clipboard) = primary_selection(ctx) else {
+        return;
+    };
+    let text = state
+        .borrow()
+        .engine
+        .as_ref()
+        .and_then(|e| e.selection_text());
+    if let Some(text) = text.filter(|text| !text.is_empty()) {
+        // Refused without keyboard focus on Wayland; nothing to tell the user.
+        let _ = clipboard.set_primary_text(&text);
+    }
+}
+
+/// Paste the primary selection, as a middle click does. Returns whether the
+/// terminal takes one: `false` where the platform has none or the terminal is
+/// read-only, and the press is then the application's.
+fn paste_primary_selection(state: &Rc<RefCell<TerminalState>>, ctx: &mut EventContext) -> bool {
+    if state.borrow().read_only {
+        return false;
+    }
+    let Some(clipboard) = primary_selection(ctx) else {
+        return false;
+    };
+    if let Ok(text) = clipboard.get_primary_text()
+        && !text.is_empty()
+    {
+        paste_text(state, &text, ctx);
+    }
+    true
+}
+
+/// Send `text` to the child as a paste.
+fn paste_text(state: &Rc<RefCell<TerminalState>>, text: &str, ctx: &mut EventContext) {
     let mode = state
         .borrow()
         .engine
         .as_ref()
         .map(|e| e.mode())
         .unwrap_or_default();
-    let bytes = input::encode_paste(&text, mode);
+    let bytes = input::encode_paste(text, mode);
     let mut st = state.borrow_mut();
     if let Some(engine) = st.engine.as_mut() {
         engine.scroll(Scroll::Bottom);

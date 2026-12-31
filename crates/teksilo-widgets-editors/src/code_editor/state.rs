@@ -277,6 +277,10 @@ pub(crate) struct CodeEditorState {
     pub current_line_highlight: bool,
 
     pub drag_state: DragState,
+    /// The selection (anchor, caret) last given to the primary selection, so
+    /// it is not copied again while it stays as it is. `None` once the
+    /// selection is empty.
+    pub primary_published: Option<(usize, usize)>,
 
     // --- Resources ---------------------------------------------------------
     /// Required by the shared `rich_text::paint::paint_frame` walker. A code
@@ -456,6 +460,7 @@ impl CodeEditorState {
             last_selection_color: None,
             current_line_highlight: false,
             drag_state: DragState::Idle,
+            primary_published: None,
             image_cache: ImageCache::new(),
             accessibility_flow_snapshot: RefCell::new(None),
             synthetic_to_element: RefCell::new(std::collections::HashMap::new()),

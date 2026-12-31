@@ -911,7 +911,14 @@ pub(super) fn run_standard_edit(
         }
     };
     finish_key_action(state, ctx, action);
+    clipboard::publish_primary_selection(&mut state.borrow_mut(), ctx);
     true
+}
+
+/// What follows an edit a pointer made at the caret (a middle-click paste):
+/// the same as after a key that edited.
+pub(super) fn finish_edit_from_pointer(state: &SharedState, ctx: &mut EventContext) {
+    finish_key_action(state, ctx, KeyAction::ClearPreferredX);
 }
 
 /// Which way [`history_step`] goes.

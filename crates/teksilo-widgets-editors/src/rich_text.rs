@@ -175,6 +175,8 @@ mod nesting_tests;
 #[cfg(all(test, not(target_os = "macos")))]
 mod paragraph_step_tests;
 #[cfg(test)]
+mod primary_selection_tests;
+#[cfg(test)]
 mod reader_text_tests;
 #[cfg(test)]
 pub(crate) mod route_click_tests;
@@ -4781,6 +4783,11 @@ impl Widget for RichTextEditor {
                 let touch = self.touch.clone();
                 move |event, ctx| {
                     let response = self::keyboard::handle_key(&state, event, ctx);
+                    // On the release, so a held Shift+Down copies the
+                    // selection once and not at every repeat.
+                    if matches!(event, teksilo_core::event::WidgetEvent::KeyUp { .. }) {
+                        self::clipboard::publish_primary_selection(&mut state.borrow_mut(), ctx);
+                    }
                     notices::deliver(&state);
                     // A keystroke moves the caret and edits the text, neither of
                     // which the controller made — so the handles it published

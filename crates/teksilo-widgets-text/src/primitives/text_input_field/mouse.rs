@@ -47,6 +47,9 @@ pub(crate) fn handle_pointer_event(
             modifiers,
             ..
         } => {
+            if *button == PointerButton::Middle {
+                return paste_at_middle_click(state, touch, position, ctx);
+            }
             if *button != PointerButton::Primary {
                 return EventResponse::Ignored;
             }
@@ -100,11 +103,38 @@ pub(crate) fn handle_pointer_event(
             EventResponse::Handled
         }
         WidgetEvent::PointerUp { .. } => {
-            state.borrow_mut().drag_state = DragState::Idle;
+            let was_selecting = matches!(
+                std::mem::replace(&mut state.borrow_mut().drag_state, DragState::Idle),
+                DragState::Selecting
+            );
+            if was_selecting {
+                super::keyboard::publish_primary_selection(state, ctx);
+            }
             EventResponse::Ignored
         }
         _ => EventResponse::Ignored,
     }
+}
+
+/// A middle click pastes the primary selection where it lands, on the
+/// platforms that have one (X11 and Wayland). Elsewhere, and in a field that
+/// takes no text, the press is not the field's.
+fn paste_at_middle_click(
+    state: &SharedState,
+    touch: &std::rc::Rc<FieldTouch>,
+    position: &Point,
+    ctx: &mut EventContext,
+) -> EventResponse {
+    if state.borrow().read_only || !crate::common::primary_selection::is_supported(ctx) {
+        return EventResponse::Ignored;
+    }
+    touch.dismiss();
+    super::keyboard::settle_before_press(state, ctx);
+    let Some(hit_pos) = hit_test(state, position) else {
+        return EventResponse::Ignored;
+    };
+    super::keyboard::paste_primary_selection(state, hit_pos, ctx);
+    EventResponse::Handled
 }
 
 /// A finger or a pen: nothing on the press, everything on a release that still
@@ -230,6 +260,7 @@ pub(crate) fn handle_double_tap(state: &SharedState, pos: Point, ctx: &mut Event
     // left unless a batch arrived between them.
     super::keyboard::settle_before_press(state, ctx);
     tap_select(state, &pos, SelectionType::WordUnderCursor);
+    super::keyboard::publish_primary_selection(state, ctx);
     ctx.request_frame();
 }
 
@@ -237,6 +268,7 @@ pub(crate) fn handle_double_tap(state: &SharedState, pos: Point, ctx: &mut Event
 pub(crate) fn handle_triple_tap(state: &SharedState, pos: Point, ctx: &mut EventContext) {
     super::keyboard::settle_before_press(state, ctx);
     tap_select(state, &pos, SelectionType::Document);
+    super::keyboard::publish_primary_selection(state, ctx);
     ctx.request_frame();
 }
 

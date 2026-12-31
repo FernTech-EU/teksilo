@@ -104,6 +104,11 @@ re-themes live when you swap the scheme.
 - **Selection**, drag to select (word on double-click, line on triple-click,
   rectangular with Alt). A drag that leaves the widget keeps extending: the
   gesture arena takes the pointer for the whole press.
+- **Primary selection** (X11 and Wayland), finishing a selection with the
+  mouse also gives its text to the desktop's primary selection, and a middle
+  click sends the primary selection to the child, as a paste. The clipboard is
+  not touched. A program that asked for mouse reports gets the middle click
+  itself (hold `Shift` to paste), and a read-only terminal pastes nothing.
 - **Scrollback**, the wheel, `Shift+PageUp` / `Shift+PageDown`, and a finger
   (below); a keystroke snaps back to the prompt. A wheel notch the terminal
   cannot use is still absorbed, the way every terminal absorbs it, the finger's

@@ -53,11 +53,29 @@ struct OwnContent {
 /// answer would freeze the window once per attempt.
 const STALLED_FOR: Duration = Duration::from_secs(10);
 
+/// Which of the two selections a call is about.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Which {
+    Clipboard,
+    /// What the user last selected, pasted with the middle button.
+    Primary,
+}
+
+impl Which {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Clipboard => "the clipboard",
+            Self::Primary => "the primary selection",
+        }
+    }
+}
+
 /// The system clipboard on a Wayland display. See the module docs.
 pub(crate) struct WaylandClipboard {
     hub: Arc<WaylandDataHub>,
-    /// The selection whose owner last timed out on a paste, and when.
-    stalled: Option<(ObjectId, Instant)>,
+    /// The selection whose owner last timed out on a paste, and when: the
+    /// clipboard's, then the primary selection's.
+    stalled: [Option<(ObjectId, Instant)>; 2],
 }
 
 impl WaylandClipboard {
@@ -65,40 +83,68 @@ impl WaylandClipboard {
     pub(crate) fn new(display: &winit::event_loop::OwnedDisplayHandle) -> Result<Self, String> {
         Ok(Self {
             hub: WaylandDataHub::for_display(display)?,
-            stalled: None,
+            stalled: [None, None],
         })
     }
 
     /// The clipboard on a hub the caller made (the compositor tests).
     #[cfg(test)]
     pub(crate) fn on_hub(hub: Arc<WaylandDataHub>) -> Self {
-        Self { hub, stalled: None }
+        Self {
+            hub,
+            stalled: [None, None],
+        }
     }
 
-    fn view(&self) -> Result<SelectionView, String> {
-        self.hub.with_state(|state| state.selection())
+    fn view(&self, which: Which) -> Result<SelectionView, String> {
+        self.hub.with_state(|state| match which {
+            Which::Clipboard => state.selection(),
+            Which::Primary => state.primary(),
+        })
     }
 
     /// Read `mime` from another application's selection.
-    fn read(&mut self, mime: &str) -> Result<Vec<u8>, String> {
-        let offer = self.hub.with_state(|state| state.selection_offer_id())?;
-        if let (Some(offer), Some((stalled, when))) = (&offer, &self.stalled)
+    fn read(&mut self, which: Which, mime: &str) -> Result<Vec<u8>, String> {
+        let name = which.name();
+        let offer = self.hub.with_state(|state| match which {
+            Which::Clipboard => state.selection_offer_id(),
+            Which::Primary => state.primary_offer_id(),
+        })?;
+        if let (Some(offer), Some((stalled, when))) = (&offer, &self.stalled[which as usize])
             && offer == stalled
             && when.elapsed() < STALLED_FOR
         {
-            return Err("the application holding the clipboard did not answer a moment ago".into());
+            return Err(format!(
+                "the application holding {name} did not answer a moment ago"
+            ));
         }
         // The hub is released before the read: its thread keeps serving the
         // compositor meanwhile.
-        let fd = self
-            .hub
-            .with_state(|state| state.receive_selection(mime))??;
+        let fd = self.hub.with_state(|state| match which {
+            Which::Clipboard => state.receive_selection(mime),
+            Which::Primary => state.receive_primary(mime),
+        })??;
         read_bounded(fd, Limits::PASTE).map_err(|err| {
             if matches!(err, TransferError::Idle(_) | TransferError::Total(_)) {
-                self.stalled = offer.map(|offer| (offer, Instant::now()));
+                self.stalled[which as usize] = offer.map(|offer| (offer, Instant::now()));
             }
-            format!("reading the clipboard as {mime} failed: {err}")
+            format!("reading {name} as {mime} failed: {err}")
         })
+    }
+
+    fn text(&mut self, which: Which) -> Result<String, String> {
+        let name = which.name();
+        match self.view(which)? {
+            SelectionView::Own(data) => own(&data)
+                .map(|content| content.text.clone())
+                .ok_or_else(|| format!("{name} holds no text")),
+            SelectionView::Foreign(mimes) => {
+                let best = best_text_mime(&mimes).ok_or_else(|| format!("{name} holds no text"))?;
+                let bytes = self.read(which, best.mime)?;
+                Ok(best.decode(&bytes))
+            }
+            SelectionView::Empty => Err(format!("{name} is empty")),
+        }
     }
 
     fn set(&self, text: &str, html: Option<&str>) -> Result<(), String> {
@@ -118,18 +164,7 @@ fn own(data: &Arc<dyn std::any::Any + Send + Sync>) -> Option<&OwnContent> {
 
 impl ClipboardBackend for WaylandClipboard {
     fn get_text(&mut self) -> Result<String, String> {
-        match self.view()? {
-            SelectionView::Own(data) => own(&data)
-                .map(|content| content.text.clone())
-                .ok_or_else(|| "the clipboard holds no text".to_string()),
-            SelectionView::Foreign(mimes) => {
-                let best = best_text_mime(&mimes)
-                    .ok_or_else(|| "the clipboard holds no text".to_string())?;
-                let bytes = self.read(best.mime)?;
-                Ok(best.decode(&bytes))
-            }
-            SelectionView::Empty => Err("the clipboard is empty".into()),
-        }
+        self.text(Which::Clipboard)
     }
 
     fn set_text(&mut self, text: &str) -> Result<(), String> {
@@ -137,7 +172,7 @@ impl ClipboardBackend for WaylandClipboard {
     }
 
     fn has_text(&mut self) -> bool {
-        match self.view() {
+        match self.view(Which::Clipboard) {
             Ok(SelectionView::Own(data)) => own(&data).is_some_and(|c| !c.text.is_empty()),
             Ok(SelectionView::Foreign(mimes)) => best_text_mime(&mimes).is_some(),
             Ok(SelectionView::Empty) | Err(_) => false,
@@ -145,14 +180,14 @@ impl ClipboardBackend for WaylandClipboard {
     }
 
     fn get_html(&mut self) -> Result<String, String> {
-        match self.view()? {
+        match self.view(Which::Clipboard)? {
             SelectionView::Own(data) => own(&data)
                 .and_then(|content| content.html.clone())
                 .filter(|html| !html.is_empty())
                 .ok_or_else(|| "no html payload".to_string()),
             SelectionView::Foreign(mimes) => {
                 let mime = html_mime(&mimes).ok_or_else(|| "no html payload".to_string())?;
-                let bytes = self.read(mime)?;
+                let bytes = self.read(Which::Clipboard, mime)?;
                 Ok(decode_html(mime, &bytes))
             }
             SelectionView::Empty => Err("the clipboard is empty".into()),
@@ -164,13 +199,32 @@ impl ClipboardBackend for WaylandClipboard {
     }
 
     fn has_html(&mut self) -> bool {
-        match self.view() {
+        match self.view(Which::Clipboard) {
             Ok(SelectionView::Own(data)) => own(&data)
                 .and_then(|c| c.html.as_deref())
                 .is_some_and(|html| !html.is_empty()),
             Ok(SelectionView::Foreign(mimes)) => html_mime(&mimes).is_some(),
             Ok(SelectionView::Empty) | Err(_) => false,
         }
+    }
+
+    fn supports_primary_selection(&mut self) -> bool {
+        self.hub
+            .with_state(|state| state.primary_supported())
+            .unwrap_or(false)
+    }
+
+    fn get_primary_text(&mut self) -> Result<String, String> {
+        self.text(Which::Primary)
+    }
+
+    fn set_primary_text(&mut self, text: &str) -> Result<(), String> {
+        let owner = Arc::new(OwnContent {
+            text: text.to_string(),
+            html: None,
+        });
+        self.hub
+            .with_state(|state| state.set_primary(payload(text, None), owner))?
     }
 }
 
