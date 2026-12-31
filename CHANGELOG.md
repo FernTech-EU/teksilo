@@ -110,6 +110,11 @@ by crate for clarity, not because crates version independently.
 - A screenshot of one node, and the inspector's outlines, follow the widget to
   where it is drawn.
 
+#### Examples
+
+- The shortcuts of `multi-window` and `shortcuts-demo`, and Ctrl+Q in
+  `widget-catalog`, work before anything has the focus.
+
 ## [0.33.1] - 2026-12-31
 
 ### Fixed

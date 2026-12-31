@@ -681,7 +681,9 @@ impl Widget for WidgetCatalog {
         // The File ▸ Quit menu item shows the same "Ctrl+Q" label, but a
         // label alone is display-only; the chord needs an Action keyed by
         // the shortcut's intent name to fire.
-        ctx.register_action(Action::new("app.quit").on_invoke(|_i, ctx| ctx.close_window()));
+        // Global, because this widget is not the window's root: a shortcut
+        // pressed with nothing focused starts at the root, above it.
+        ctx.register_action_global(Action::new("app.quit").on_invoke(|_i, ctx| ctx.close_window()));
 
         // ── TabWidget ────────────────────────────────────────────────
         let mut tw = TabWidget::new(self.selected_tab.clone())

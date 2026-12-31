@@ -188,41 +188,44 @@ impl Widget for Root {
         //    variant. If the variant shape changes, the `if let`
         //    pattern breaks at compile time — single source of truth
         //    for the payload layout.
-        ctx.register_action(
+        //
+        // Global, because this widget is not the window's root: a shortcut
+        // pressed with nothing focused starts at the root, above it.
+        ctx.register_action_global(
             Action::new("app.save").on_invoke(|_intent, _ctx| println!("[action] Save")),
         );
-        ctx.register_action(
+        ctx.register_action_global(
             Action::new("app.quit").on_invoke(|_intent, _ctx| println!("[action] Quit")),
         );
-        ctx.register_action(
+        ctx.register_action_global(
             Action::new("edit.format.bold")
                 .on_invoke(|_intent, _ctx| println!("[action] ToggleBold")),
         );
-        ctx.register_action(
+        ctx.register_action_global(
             Action::new("edit.format.italic")
                 .on_invoke(|_intent, _ctx| println!("[action] ToggleItalic")),
         );
-        ctx.register_action(
+        ctx.register_action_global(
             Action::new("edit.find").on_invoke(|_intent, _ctx| println!("[action] Find")),
         );
-        ctx.register_action(
+        ctx.register_action_global(
             Action::new("help.show").on_invoke(|_intent, _ctx| println!("[action] Help")),
         );
         // Typed tuple payload extracted and used:
-        ctx.register_action(Action::new("app.open").on_invoke(|intent, _| {
+        ctx.register_action_global(Action::new("app.open").on_invoke(|intent, _| {
             if let Some(AppIntent::Open(path)) = AppIntent::from_intent(intent) {
                 println!("[action] Open {path:?}");
             }
         }));
         // Typed tuple with i32 payload:
-        ctx.register_action(Action::new("app.scroll_by").on_invoke(|intent, _| {
+        ctx.register_action_global(Action::new("app.scroll_by").on_invoke(|intent, _| {
             if let Some(AppIntent::ScrollBy(delta)) = AppIntent::from_intent(intent) {
                 let direction = if *delta < 0 { "up" } else { "down" };
                 println!("[action] ScrollBy {delta} ({direction})");
             }
         }));
         // Struct variant: named fields round-trip untouched:
-        ctx.register_action(Action::new("app.goto_line").on_invoke(|intent, _| {
+        ctx.register_action_global(Action::new("app.goto_line").on_invoke(|intent, _| {
             if let Some(AppIntent::GoToLine { line }) = AppIntent::from_intent(intent) {
                 println!("[action] GoToLine {{ line: {line} }}");
             }
@@ -409,6 +412,12 @@ impl Widget for Root {
     }
 }
 
+fn main_window() -> impl Widget {
+    VStack::new()
+        .child(dark_mode_toolbar())
+        .child(Expand::new().child(Root::new()))
+}
+
 fn main() {
     TeksiloAppBuilder::new()
         .install_automation_bridge_in_debug()
@@ -418,13 +427,7 @@ fn main() {
             WindowConfig::new()
                 .title("Teksilo — Shortcuts Demo")
                 .size(1100, 720)
-                .root(|tree, _state| {
-                    tree.add(
-                        VStack::new()
-                            .child(dark_mode_toolbar())
-                            .child(Expand::new().child(Root::new())),
-                    )
-                }),
+                .root(|tree, _state| tree.add(main_window())),
         )
         .run();
 }
@@ -605,6 +608,27 @@ mod dispatch_tests {
         match AppIntent::from_intent(&goto) {
             Some(AppIntent::GoToLine { line }) => assert_eq!(*line, 999),
             other => panic!("got {:?}", other),
+        }
+    }
+
+    #[test]
+    fn every_shortcut_works_with_nothing_focused() {
+        let mut tree = WidgetTree::new();
+        let root = tree.add(main_window());
+        tree.set_content_root(root);
+        assert_eq!(tree.focused(), None);
+        for name in [
+            "app.save",
+            "app.open",
+            "app.quit",
+            "edit.format.bold",
+            "edit.format.italic",
+            "edit.find",
+            "app.scroll_by",
+            "app.goto_line",
+            "help.show",
+        ] {
+            assert!(tree.can_handle(name), "{name}");
         }
     }
 }

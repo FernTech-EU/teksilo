@@ -48,6 +48,12 @@ fn dark_mode_toolbar() -> impl Widget {
     )
 }
 
+fn main_window() -> impl Widget {
+    VStack::new()
+        .child(dark_mode_toolbar())
+        .child(Expand::new().child(MainRoot::default()))
+}
+
 fn main() {
     TeksiloAppBuilder::new()
         .install_automation_bridge_in_debug()
@@ -60,13 +66,7 @@ fn main() {
                 .size(520, 320)
                 .min_size(320, 200)
                 .initial_placement(WindowPlacement::Floating)
-                .root(|tree, _state| {
-                    tree.add(
-                        VStack::new()
-                            .child(dark_mode_toolbar())
-                            .child(Expand::new().child(MainRoot::default())),
-                    )
-                }),
+                .root(|tree, _state| tree.add(main_window())),
         )
         .run();
 }
@@ -91,7 +91,9 @@ impl Widget for MainRoot {
                 .build(),
         );
 
-        ctx.register_action(Action::new("app.help").on_invoke(|_i, ctx| {
+        // Global, because this widget is not the window's root: a shortcut
+        // pressed with nothing focused starts at the root, above it.
+        ctx.register_action_global(Action::new("app.help").on_invoke(|_i, ctx| {
             if let Some(id) = ctx.find_window("help") {
                 ctx.focus_window(id);
                 return;
@@ -121,7 +123,7 @@ impl Widget for MainRoot {
             );
         }));
 
-        ctx.register_action(Action::new("app.toggle_fullscreen").on_invoke(|_i, ctx| {
+        ctx.register_action_global(Action::new("app.toggle_fullscreen").on_invoke(|_i, ctx| {
             let Some(w) = ctx.window() else { return };
             let next = if w.placement().get().is_fullscreen() {
                 WindowPlacement::Floating
@@ -180,5 +182,21 @@ impl Widget for MainRoot {
 
     fn children(&self) -> Vec<WidgetId> {
         self.child.into_iter().collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use teksilo::core::WidgetTree;
+
+    #[test]
+    fn the_shortcuts_work_with_nothing_focused() {
+        let mut tree = WidgetTree::new();
+        let root = tree.add(main_window());
+        tree.set_content_root(root);
+        assert_eq!(tree.focused(), None);
+        assert!(tree.can_handle("app.help"));
+        assert!(tree.can_handle("app.toggle_fullscreen"));
     }
 }
