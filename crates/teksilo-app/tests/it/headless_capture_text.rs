@@ -37,6 +37,7 @@ fn covered_pixels(
         format: wgpu::TextureFormat::Rgba8UnormSrgb,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
         view_formats: &[],
+        texture_binding_view_dimension: None,
     });
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
     renderer.render_capture(frame, &view, 1.0, W, H, [0.0, 0.0, 0.0, 0.0]);

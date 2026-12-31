@@ -470,6 +470,7 @@ impl LiveTextureBackend for WgpuBackend {
             format: wgpu::TextureFormat::Rgba8UnormSrgb,
             usage,
             view_formats: &[],
+            texture_binding_view_dimension: None,
         });
         // A native backend's pop returns a ready future.
         let out_of_memory = pollster::block_on(memory.pop());

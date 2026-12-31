@@ -743,7 +743,7 @@ impl PlatformWindow {
         let surface_format = surface_caps
             .formats
             .iter()
-            .find(|f| f.is_srgb())
+            .find(|f| f.has_srgb_suffix())
             .copied()
             .or_else(|| surface_caps.formats.first().copied())
             .unwrap_or(wgpu::TextureFormat::Rgba8UnormSrgb);
@@ -1137,6 +1137,7 @@ impl PlatformWindow {
                 format,
                 usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
                 view_formats: &[],
+                texture_binding_view_dimension: None,
             });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
         self.renderer

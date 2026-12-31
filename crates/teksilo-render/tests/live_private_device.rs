@@ -80,6 +80,7 @@ fn reclaim_then_a_lost_device_then_a_destroyed_one() {
         format: wgpu::TextureFormat::Rgba8UnormSrgb,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
         view_formats: &[],
+        texture_binding_view_dimension: None,
     });
     let view = target.create_view(&Default::default());
     renderer.render(&frame(), &view, 1.0, 4, 4, [0.0; 4]);
@@ -116,7 +117,7 @@ fn reclaim_then_a_lost_device_then_a_destroyed_one() {
     // Two windows on the device: one flags a submission still on the GPU,
     // then the other, closing, flags its own last one, older and complete.
     // The record waits for the newer.
-    let older = queue.submit([]);
+    let older = queue.submit([]).expect("submitted");
     device
         .poll(wgpu::PollType::Wait {
             submission_index: Some(older.clone()),
@@ -137,7 +138,7 @@ fn reclaim_then_a_lost_device_then_a_destroyed_one() {
         busy.copy_buffer_to_buffer(&a, 0, &b, 0, 8 << 20);
         busy.copy_buffer_to_buffer(&b, 0, &a, 0, 8 << 20);
     }
-    let newer = queue.submit([busy.finish()]);
+    let newer = queue.submit([busy.finish()]).expect("submitted");
     teksilo_render::gpu_reclaim::flag_device(&health, &device, newer.clone());
     teksilo_render::gpu_reclaim::flag_device(&health, &device, older);
     let pending = teksilo_render::poll_gpu_reclaim();

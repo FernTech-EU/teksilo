@@ -27,6 +27,13 @@ by crate for clarity, not because crates version independently.
   never taken away, and presses beside the widgets reach what is underneath.
   See `docs/layout-primitives.md`, section 5.7.
 
+### Changed
+
+#### Workspace
+
+- **Teksilo renders with wgpu 31.0.1.** An application that uses the device or
+  the types of Teksilo's renderer has to move to it too.
+
 ### Fixed
 
 #### Core

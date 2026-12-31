@@ -40,6 +40,7 @@ fn draw(
         format: wgpu::TextureFormat::Rgba8UnormSrgb,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
         view_formats: &[],
+        texture_binding_view_dimension: None,
     });
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
     renderer.render(frame, &view, 1.0, SIDE, SIDE, [0.0, 0.0, 0.0, 0.0]);
@@ -214,6 +215,7 @@ fn render_alone(
         format: wgpu::TextureFormat::Rgba8UnormSrgb,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
         view_formats: &[],
+        texture_binding_view_dimension: None,
     });
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
     renderer.render(&frame, &view, 1.0, side, side, [0.0, 0.0, 0.0, 0.0]);

@@ -41,7 +41,7 @@ repository = "https://github.com/FernTech-EU/teksilo.git"
 accesskit = "0.25.2"
 accesskit_consumer = "0.39.2"
 tiny-skia = "0.12.0"
-wgpu = "30.0.0"
+wgpu = "31.0.1"
 # Minimal blocking executor, used only to drive `wgpu`'s adapter/device
 # futures to completion on threads that have no async runtime (window
 # creation, offscreen screenshot + PNG export paths). Pinned here rather
