@@ -14,7 +14,8 @@
 //!   `org.freedesktop.appearance` namespace (colour scheme, accent colour,
 //!   contrast, reduced motion) or of an `org.kde.kdeglobals.<Group>`
 //!   namespace (KDE's palette, font and widget style), GNOME's
-//!   `org.gnome.desktop.interface` `font-hinting` and GNOME's
+//!   `org.gnome.desktop.interface` `font-hinting` and
+//!   `gtk-enable-primary-paste`, and GNOME's
 //!   `org.gnome.desktop.peripherals.mouse` `double-click`; any
 //!   other setting is not heard;
 //! - KDE's `org.kde.KGlobalSettings.notifyChange` on `/KGlobalSettings`;
@@ -220,11 +221,13 @@ fn signal_matters(
 /// animation speed, the font hinting or the double-click time: every key of
 /// `org.freedesktop.appearance` and of the `org.kde.kdeglobals.<Group>`
 /// namespaces KDE's portal serves `kdeglobals` under, GNOME's
-/// `font-hinting` (see [`crate::font_hinting`]) and GNOME's mouse
-/// `double-click` (see [`crate::double_click`]).
+/// `font-hinting` (see [`crate::font_hinting`]), GNOME's mouse
+/// `double-click` (see [`crate::double_click`]) and GNOME's
+/// `gtk-enable-primary-paste` (see [`crate::middle_click_paste`]).
 fn portal_setting_matters(namespace: &str, key: &str) -> bool {
     namespace == "org.freedesktop.appearance"
-        || (namespace == "org.gnome.desktop.interface" && key == "font-hinting")
+        || (namespace == "org.gnome.desktop.interface"
+            && matches!(key, "font-hinting" | "gtk-enable-primary-paste"))
         || (namespace == "org.gnome.desktop.peripherals.mouse" && key == "double-click")
         || namespace
             .strip_prefix("org.kde.kdeglobals.")

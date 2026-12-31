@@ -85,6 +85,12 @@ pub(crate) fn read_portal_string(namespace: &str, key: &str) -> Option<String> {
     SESSION.read_portal_string(namespace, key)
 }
 
+/// A boolean setting of the portal (`gtk-enable-primary-paste` in
+/// `org.gnome.desktop.interface`).
+pub(crate) fn read_portal_bool(namespace: &str, key: &str) -> Option<bool> {
+    SESSION.read_portal_bool(namespace, key)
+}
+
 /// A boolean property read with `org.freedesktop.DBus.Properties.Get`.
 pub(crate) fn read_bool_property(
     service: &str,
@@ -247,6 +253,10 @@ impl Bus {
 
     pub(crate) fn read_portal_string(&self, namespace: &str, key: &str) -> Option<String> {
         self.read_setting(namespace, key, decode_string)
+    }
+
+    pub(crate) fn read_portal_bool(&self, namespace: &str, key: &str) -> Option<bool> {
+        self.read_setting(namespace, key, decode_bool)
     }
 
     pub(crate) fn read_bool_property(

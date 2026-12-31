@@ -1035,8 +1035,11 @@ widgets also give a finished selection to the desktop's primary selection and
 paste it on a middle click. Neither goes through a shortcut or an intent, and
 neither touches the clipboard: a widget of your own that selects text does the
 same with `ClipboardHandle::set_primary_text` when the user finishes a
-selection and `get_primary_text` on a middle press, after asking
-`supports_primary_selection`, which is false on macOS and Windows.
+selection and `get_primary_text` on a middle press. It asks
+`supports_primary_selection` before the first, which is false on macOS and
+Windows, and `pastes_on_middle_click` before the second, which is also false
+where the desktop switched the paste off (GNOME's `gtk-enable-primary-paste`,
+off by default since GNOME 50).
 
 ### Navigation shortcuts: F6 and Shift+F6
 

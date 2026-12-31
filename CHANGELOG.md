@@ -23,6 +23,13 @@ by crate for clarity, not because crates version independently.
   Wayland, with a compositor that has the primary selection protocol; they
   report no support on macOS and Windows. `MemoryClipboard::new()` has no
   primary selection and `MemoryClipboard::with_primary_selection()` has one.
+- **The desktop's middle-click paste setting.**
+  `middle_click_paste::query_desktop_middle_click_paste` reads GNOME's
+  `gtk-enable-primary-paste` (through the settings portal, else `gsettings`),
+  and answers `None` on a desktop with no such setting.
+  `ClipboardHandle::pastes_on_middle_click` says whether a middle click
+  pastes (a primary selection exists and the desktop allows the paste), and
+  `ClipboardHandle::set_middle_click_paste` records the desktop's answer.
 
 #### Widgets
 
@@ -34,7 +41,11 @@ by crate for clarity, not because crates version independently.
   middle click in an editable one puts the caret under the pointer and pastes
   the primary selection there as plain text; in a `Terminal` it sends it to
   the child. A masked `PasswordField` never gives its text away, and a
-  read-only widget pastes nothing.
+  read-only widget pastes nothing. Where the desktop switched the
+  middle-click paste off (GNOME 50 ships it off; Settings, or
+  `gtk-enable-primary-paste`), a middle click pastes nothing, as in the
+  desktop's own applications, and a selection still reaches the primary
+  selection. The setting is followed while the application runs.
 
 ### Fixed
 

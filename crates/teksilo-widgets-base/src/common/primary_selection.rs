@@ -7,7 +7,8 @@
 //! selection* as it is selected, apart from the clipboard, and a middle click
 //! pastes it. A text widget calls [`publish`] when the user has finished a
 //! selection (the release of a drag, a double or triple click, a selecting
-//! key, Select All) and [`text`] on a middle click.
+//! key, Select All) and, on a middle click, [`text`] when
+//! [`pastes_on_middle_click`] says the desktop lets it paste.
 //!
 //! Both do nothing where the platform has no primary selection (macOS,
 //! Windows, a compositor without the protocol) or the application has no
@@ -22,9 +23,12 @@ fn handle(ctx: &EventContext) -> Option<ClipboardHandle> {
         .cloned()
 }
 
-/// Whether a middle click pastes here.
-pub fn is_supported(ctx: &EventContext) -> bool {
-    handle(ctx).is_some()
+/// Whether a middle click pastes here: there is a primary selection, and the
+/// desktop has not switched the paste off (GNOME's setting). A widget asks
+/// before taking the click.
+pub fn pastes_on_middle_click(ctx: &EventContext) -> bool {
+    ctx.app_state::<ClipboardHandle>()
+        .is_some_and(ClipboardHandle::pastes_on_middle_click)
 }
 
 /// Make the selected text the primary selection. `selected` is asked for the

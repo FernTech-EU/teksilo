@@ -72,7 +72,7 @@ fn paste_at_middle_click(
         &state.borrow(),
         teksilo_core::shortcut::StandardEdit::PastePlain,
     );
-    if !takes_paste || !crate::common::primary_selection::is_supported(ctx) {
+    if !takes_paste || !crate::common::primary_selection::pastes_on_middle_click(ctx) {
         return EventResponse::Ignored;
     }
     // As a click does: a composition in progress ends where it was made.

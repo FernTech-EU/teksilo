@@ -1917,6 +1917,7 @@ impl WindowManager {
         let preferences = self.refresh_accessibility_preferences_from(queries.accessibility);
         // Gesture timing only: nothing to redraw for it.
         self.refresh_desktop_double_click_from(queries.double_click);
+        self.refresh_desktop_middle_click_paste_from(queries.middle_click_paste);
         // Read the font hinting again, if anything follows it.
         if self.seen_glyph_preference == GlyphRenderingPreference::FollowDesktop {
             self.desktop_font_hinting = Some((queries.font_hinting)());
@@ -4828,6 +4829,32 @@ impl WindowManager {
         self.refresh_desktop_double_click_from(OsQueries::PLATFORM.double_click)
     }
 
+    /// Read again whether the desktop lets a middle click paste the primary
+    /// selection
+    /// ([`query_desktop_middle_click_paste`](teksilo_platform::middle_click_paste::query_desktop_middle_click_paste))
+    /// and tell the application's clipboard, which the text widgets ask
+    /// before pasting. A desktop with no such setting lets it paste. Called
+    /// by the event loop once the clipboard exists and whenever a window
+    /// takes focus, and on a desktop change the theme watch hears. Nothing to
+    /// redraw for it.
+    pub(crate) fn refresh_desktop_middle_click_paste(&mut self) {
+        self.refresh_desktop_middle_click_paste_from(OsQueries::PLATFORM.middle_click_paste);
+    }
+
+    /// [`refresh_desktop_middle_click_paste`](Self::refresh_desktop_middle_click_paste),
+    /// reading the setting through `query`. An application with no clipboard
+    /// asks nothing.
+    fn refresh_desktop_middle_click_paste_from(&mut self, query: fn() -> Option<bool>) {
+        let Some(clipboard) = self
+            .app_context_template
+            .as_ref()
+            .and_then(|t| t.app_state::<teksilo_platform::clipboard::ClipboardHandle>())
+        else {
+            return;
+        };
+        clipboard.set_middle_click_paste(query().unwrap_or(true));
+    }
+
     /// [`refresh_desktop_double_click`](Self::refresh_desktop_double_click),
     /// reading the time through `query`.
     fn refresh_desktop_double_click_from(
@@ -7264,6 +7291,7 @@ mod os_theme_tests {
             accessibility: AccessibilityPreferences::default,
             font_hinting: || None,
             double_click: || None,
+            middle_click_paste: || None,
         }
     }
 
@@ -7755,6 +7783,33 @@ mod os_theme_tests {
         assert!(wm.refresh_desktop_double_click_from(|| None));
         assert!(!wm.refresh_desktop_double_click_from(|| None), "no change");
         assert_eq!(read(&wm), None);
+    }
+
+    #[test]
+    fn a_desktop_change_tells_the_clipboard_whether_a_middle_click_pastes() {
+        use teksilo_platform::clipboard::{ClipboardHandle, MemoryClipboard};
+        let mut wm = WindowManager::new(teksilo_core::presets::intui::light());
+        // No clipboard: nothing to tell, and nothing asked.
+        wm.refresh_desktop_middle_click_paste_from(|| panic!("no clipboard to tell"));
+
+        let clipboard = ClipboardHandle::new(MemoryClipboard::with_primary_selection());
+        let mut registry: std::collections::HashMap<std::any::TypeId, Box<dyn std::any::Any>> =
+            std::collections::HashMap::new();
+        registry.insert(
+            std::any::TypeId::of::<ClipboardHandle>(),
+            Box::new(clipboard.clone()),
+        );
+        wm.set_app_context_template(Rc::new(TreeAppContext::empty().with_app_state(registry)));
+        assert!(clipboard.pastes_on_middle_click(), "allowed until read");
+        let q = OsQueries {
+            middle_click_paste: || Some(false),
+            ..queries(light_desktop, says_nothing)
+        };
+        wm.route_os_theme_payload_from(changed(), q).expect("taken");
+        assert!(!clipboard.pastes_on_middle_click(), "GNOME switched it off");
+        // A desktop with no such setting lets it paste.
+        wm.refresh_desktop_middle_click_paste_from(|| None);
+        assert!(clipboard.pastes_on_middle_click());
     }
 
     /// The defaults with reduced motion asked for, as KDE's animation speed

@@ -164,6 +164,18 @@ fn copying_with_nothing_selected_takes_the_line_and_the_primary_selection_does_n
 }
 
 #[test]
+fn a_desktop_that_switched_the_middle_click_paste_off_gets_no_paste() {
+    let (mut e, doc) = Surface::editor("let x = 1;\nlet y = 2;");
+    e.clipboard.set_middle_click_paste(false);
+    e.clipboard.set_primary_text("mut ").unwrap();
+    e.middle_click(15);
+    assert_eq!(doc.to_plain_text().unwrap(), "let x = 1;\nlet y = 2;");
+    e.clipboard.set_middle_click_paste(true);
+    e.middle_click(15);
+    assert_eq!(doc.to_plain_text().unwrap(), "let x = 1;\nlet mut y = 2;");
+}
+
+#[test]
 fn a_middle_click_pastes_the_primary_selection_where_it_lands() {
     let (mut e, doc) = Surface::editor("let x = 1;\nlet y = 2;");
     e.clipboard.set_text("copied").unwrap();

@@ -159,6 +159,18 @@ fn select_all_gives_the_whole_text() {
 }
 
 #[test]
+fn a_desktop_that_switched_the_middle_click_paste_off_gets_no_paste() {
+    let mut e = Editor::editable("Hello world");
+    e.clipboard.set_middle_click_paste(false);
+    e.clipboard.set_primary_text("big ").unwrap();
+    e.middle_click(6);
+    assert_eq!(e.text(), "Hello world");
+    e.clipboard.set_middle_click_paste(true);
+    e.middle_click(6);
+    assert_eq!(e.text(), "Hello big world");
+}
+
+#[test]
 fn a_middle_click_pastes_the_primary_selection_as_text_where_it_lands() {
     let mut e = Editor::editable("Hello world");
     e.clipboard.set_html("<b>copied</b>", "copied").unwrap();

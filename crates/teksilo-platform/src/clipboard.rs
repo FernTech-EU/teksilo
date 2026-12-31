@@ -29,7 +29,7 @@
 //! discoverability and for keeping the ergonomic "write HTML + plain in
 //! one call" contract visible in the signature.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 #[cfg(all(feature = "clipboard", unix, not(target_os = "macos")))]
@@ -102,12 +102,15 @@ pub trait ClipboardBackend {
 #[derive(Clone)]
 pub struct ClipboardHandle {
     inner: Rc<RefCell<dyn ClipboardBackend>>,
+    /// Whether the desktop lets a middle click paste; shared by every clone.
+    middle_click_paste: Rc<Cell<bool>>,
 }
 
 impl ClipboardHandle {
     pub fn new<B: ClipboardBackend + 'static>(backend: B) -> Self {
         Self {
             inner: Rc::new(RefCell::new(backend)),
+            middle_click_paste: Rc::new(Cell::new(true)),
         }
     }
 
@@ -115,6 +118,7 @@ impl ClipboardHandle {
     fn from_box(backend: Box<dyn ClipboardBackend>) -> Self {
         Self {
             inner: Rc::new(RefCell::new(BoxedBackend(backend))),
+            middle_click_paste: Rc::new(Cell::new(true)),
         }
     }
 
@@ -154,6 +158,24 @@ impl ClipboardHandle {
     /// [`ClipboardBackend::supports_primary_selection`].
     pub fn supports_primary_selection(&self) -> bool {
         self.inner.borrow_mut().supports_primary_selection()
+    }
+
+    /// Whether a middle click pastes the primary selection: the platform has
+    /// one, and the desktop has not switched the paste off (GNOME's
+    /// `gtk-enable-primary-paste`, which GNOME 50 ships off). Selecting text
+    /// still sets the primary selection either way, as it does in the
+    /// desktop's own applications.
+    pub fn pastes_on_middle_click(&self) -> bool {
+        self.middle_click_paste.get() && self.supports_primary_selection()
+    }
+
+    /// Say whether the desktop lets a middle click paste; `true` until told
+    /// otherwise. Every clone of the handle shares the answer. `teksilo-app`
+    /// calls it with
+    /// [`query_desktop_middle_click_paste`](crate::middle_click_paste::query_desktop_middle_click_paste)
+    /// at startup and when the desktop's settings change.
+    pub fn set_middle_click_paste(&self, enabled: bool) {
+        self.middle_click_paste.set(enabled);
     }
 
     /// Read the primary selection as text: what a middle click pastes.
@@ -563,6 +585,22 @@ mod tests {
         assert!(!handle.supports_primary_selection());
         assert!(handle.set_primary_text("x").is_err());
         assert!(handle.get_primary_text().is_err());
+    }
+
+    #[test]
+    fn a_middle_click_pastes_where_there_is_a_primary_selection_the_desktop_allows() {
+        let none = ClipboardHandle::new(MemoryClipboard::new());
+        assert!(!none.pastes_on_middle_click(), "no primary selection");
+        let clipboard = ClipboardHandle::new(MemoryClipboard::with_primary_selection());
+        assert!(clipboard.pastes_on_middle_click(), "allowed until told");
+        // The desktop's setting reaches every clone, and stops the paste only.
+        clipboard.clone().set_middle_click_paste(false);
+        assert!(!clipboard.pastes_on_middle_click());
+        assert!(clipboard.supports_primary_selection());
+        clipboard.set_primary_text("selected").unwrap();
+        assert_eq!(clipboard.get_primary_text().unwrap(), "selected");
+        clipboard.set_middle_click_paste(true);
+        assert!(clipboard.pastes_on_middle_click());
     }
 
     #[test]

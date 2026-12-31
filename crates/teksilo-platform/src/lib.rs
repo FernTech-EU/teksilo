@@ -19,6 +19,7 @@ pub mod key_report;
 pub(crate) mod linux_helpers;
 #[cfg(target_os = "linux")]
 pub(crate) mod linux_portal;
+pub mod middle_click_paste;
 #[cfg(feature = "native-menu")]
 pub mod native_menu;
 pub mod open_uri;

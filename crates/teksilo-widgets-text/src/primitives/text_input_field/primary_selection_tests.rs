@@ -153,6 +153,23 @@ fn a_middle_click_pastes_the_primary_selection_where_it_lands() {
 }
 
 #[test]
+fn a_desktop_that_switched_the_middle_click_paste_off_still_gets_the_selection() {
+    // GNOME's `gtk-enable-primary-paste`, off: no paste, and the click is
+    // not taken; what is selected is the primary selection all the same.
+    let mut f = Field::new("hello world", |f| f);
+    f.clipboard.set_middle_click_paste(false);
+    f.clipboard.set_primary_text("big ").unwrap();
+    f.middle_click(6);
+    assert_eq!(f.text.get(), "hello world");
+    f.drag(0, 5);
+    assert_eq!(f.primary(), "hello");
+    // The user switches it back on.
+    f.clipboard.set_middle_click_paste(true);
+    f.middle_click(11);
+    assert_eq!(f.text.get(), "hello worldhello");
+}
+
+#[test]
 fn a_middle_click_pastes_only_what_a_single_line_keeps() {
     let mut f = Field::new("", |f| f);
     f.clipboard.set_primary_text("one\ntwo\t!").unwrap();

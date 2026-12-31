@@ -239,6 +239,14 @@ fn a_middle_click_sends_nothing_without_a_primary_selection_or_when_read_only() 
     click(&mut tree, PointerButton::Middle);
     assert!(shared.borrow().writes.is_empty());
 
+    // A desktop that switched the middle-click paste off (GNOME).
+    let (mut tree, shared, clipboard) =
+        terminal_on(MemoryClipboard::with_primary_selection(), |t| t);
+    clipboard.set_middle_click_paste(false);
+    clipboard.set_primary_text("ls -l").unwrap();
+    click(&mut tree, PointerButton::Middle);
+    assert!(shared.borrow().writes.is_empty());
+
     let (mut tree, shared, clipboard) =
         terminal_on(MemoryClipboard::with_primary_selection(), |t| {
             t.read_only(true)

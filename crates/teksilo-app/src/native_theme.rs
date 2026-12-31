@@ -94,6 +94,9 @@ pub(crate) struct OsQueries {
     /// The desktop's double-click time, read again with the rest, for the
     /// mouse's multi-tap interval.
     pub(crate) double_click: fn() -> Option<std::time::Duration>,
+    /// Whether the desktop lets a middle click paste the primary selection,
+    /// read again with the rest, for the application's clipboard.
+    pub(crate) middle_click_paste: fn() -> Option<bool>,
 }
 
 impl OsQueries {
@@ -108,6 +111,7 @@ impl OsQueries {
         accessibility: teksilo_platform::AccessibilityPreferences::query,
         font_hinting: teksilo_platform::font_hinting::query_desktop_font_hinting,
         double_click: teksilo_platform::double_click::query_desktop_double_click_interval,
+        middle_click_paste: teksilo_platform::middle_click_paste::query_desktop_middle_click_paste,
     };
 
     /// Whether [`ThemeMode::FollowSystem`](crate::ThemeMode::FollowSystem)

@@ -1474,6 +1474,9 @@ impl TeksiloAppHandler {
                 wm.set_initial_text_scale(scale);
             }
             wm.set_app_context_template(template);
+            // Whether the desktop lets a middle click paste, now that the
+            // application's clipboard is reachable.
+            wm.refresh_desktop_middle_click_paste();
         }
 
         wm.set_typesetter(typesetter.clone());
@@ -5177,6 +5180,8 @@ impl TeksiloAppHandler {
                     // The double-click time may have been changed in the
                     // desktop's settings too; no redraw needed for it.
                     self.wm.refresh_desktop_double_click();
+                    // And so may its middle-click paste setting.
+                    self.wm.refresh_desktop_middle_click_paste();
                 }
                 // The global native menu (macOS) follows window focus: make the
                 // focused window's installed menu the visible one.

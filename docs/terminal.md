@@ -109,6 +109,8 @@ re-themes live when you swap the scheme.
   click sends the primary selection to the child, as a paste. The clipboard is
   not touched. A program that asked for mouse reports gets the middle click
   itself (hold `Shift` to paste), and a read-only terminal pastes nothing.
+  Neither does a desktop that switched the middle-click paste off (GNOME's
+  `gtk-enable-primary-paste`, off by default since GNOME 50).
 - **Scrollback**, the wheel, `Shift+PageUp` / `Shift+PageDown`, and a finger
   (below); a keystroke snaps back to the prompt. A wheel notch the terminal
   cannot use is still absorbed, the way every terminal absorbs it, the finger's

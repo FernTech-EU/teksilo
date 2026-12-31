@@ -2147,7 +2147,9 @@ fn paste_primary_selection(state: &Rc<RefCell<TerminalState>>, ctx: &mut EventCo
     if state.borrow().read_only {
         return false;
     }
-    let Some(clipboard) = primary_selection(ctx) else {
+    // Not where the desktop switched the middle-click paste off (GNOME).
+    let Some(clipboard) = primary_selection(ctx).filter(ClipboardHandle::pastes_on_middle_click)
+    else {
         return false;
     };
     if let Ok(text) = clipboard.get_primary_text()

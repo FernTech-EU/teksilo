@@ -125,7 +125,7 @@ fn paste_at_middle_click(
     position: &Point,
     ctx: &mut EventContext,
 ) -> EventResponse {
-    if state.borrow().read_only || !crate::common::primary_selection::is_supported(ctx) {
+    if state.borrow().read_only || !crate::common::primary_selection::pastes_on_middle_click(ctx) {
         return EventResponse::Ignored;
     }
     touch.dismiss();
