@@ -55,6 +55,10 @@ pub fn flag_device(
     device: &wgpu::Device,
     submission: wgpu::SubmissionIndex,
 ) {
+    // Kept here, it would keep a dead device alive.
+    if health.is_lost() {
+        return;
+    }
     let mut pending = PENDING.lock().unwrap_or_else(|e| e.into_inner());
     match pending.iter_mut().find(|p| p.health.same_device(health)) {
         Some(p) => {

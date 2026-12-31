@@ -8,6 +8,7 @@
 //! D3D12 WARP devices rasterizing together fault on Windows).
 
 use teksilo_canvas::live_image::{LiveImageDraw, LiveImageSource, LivePixelFormat, PixelRect};
+use teksilo_canvas::wake::{CountingWaker, RedrawWaker};
 use teksilo_canvas::{Canvas, Rect};
 use teksilo_render::{DeviceHealth, Renderer};
 
@@ -195,14 +196,40 @@ fn reclaim_then_a_lost_device_then_a_destroyed_one() {
     // device may compare equal to the first, and still has a latch of its
     // own.
     let (device, queue) = private_device().expect("opened once already");
-    let renderer = Renderer::new(device.clone(), queue, wgpu::TextureFormat::Rgba8UnormSrgb);
+    let renderer = Renderer::new(
+        device.clone(),
+        queue.clone(),
+        wgpu::TextureFormat::Rgba8UnormSrgb,
+    );
     let health = renderer.device_health().clone();
     assert!(
         !health.is_lost(),
         "a device of its own, not the first one's latch"
     );
+    let waker = std::sync::Arc::new(CountingWaker::new());
+    health.wake_on_loss(&(waker.clone() as std::sync::Arc<dyn RedrawWaker>));
+    let submitted = queue.submit([]).expect("a live device takes it");
     device.destroy();
     let _ = device.poll(wgpu::PollType::Poll);
     assert!(!health.is_lost(), "Destroyed is not a loss");
+    assert_eq!(waker.count(), 0);
+
+    // A loss wakes the windows on the device once, from any thread, and a
+    // window that comes too late at once.
+    let reporter = health.clone();
+    std::thread::spawn(move || {
+        reporter.report_lost("the test says so");
+        reporter.report_lost("and again");
+    })
+    .join()
+    .unwrap();
+    assert!(health.is_lost());
+    assert_eq!(waker.count(), 1);
+    health.wake_on_loss(&(waker.clone() as std::sync::Arc<dyn RedrawWaker>));
+    assert_eq!(waker.count(), 2);
+
+    // Nothing waits for the submissions of a lost device.
+    teksilo_render::gpu_reclaim::flag_device(&health, &device, submitted);
     drop(renderer);
+    assert_eq!(teksilo_render::gpu_reclaim::pending_reclaims(), 0);
 }

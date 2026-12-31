@@ -160,7 +160,11 @@ own documentation, and the mirror and the GPU renderer run that same code
   memory returns without another frame (AC11).
 - `DeviceHealth` latches a lost device per device, not per renderer: wgpu's
   `Device` equality compares ids that collide across instances. A lost device
-  stops the counters, so a producer sees its stream stall.
+  stops the counters, so a producer sees its stream stall, until the window has
+  another renderer: its pass uploads the whole latest commit. The latch wakes
+  the windows on the device, which drop everything they made on it before one of
+  them opens another (`PlatformWindow::release_lost_gpu`, `reopen_gpu`;
+  `teksilo-platform/src/gpu_loss.rs`).
 
 ## 5. Windows nobody can see, and the wake layer
 

@@ -11,6 +11,10 @@
 //! (`Renderer::with_device_health`). A device the process destroys on purpose
 //! is not lost.
 //!
+//! A lost device never comes back: the windows on it open another. The latch
+//! wakes each of them ([`DeviceHealth::wake_on_loss`]), since a window that has
+//! nothing to draw would otherwise go on showing what the loss left of it.
+//!
 //! The latch is carried with the device rather than looked up by it: wgpu
 //! compares devices by an id that two instances in one process can share, so
 //! a registry keyed by `wgpu::Device` would let one device's loss mark
@@ -21,17 +25,28 @@
 //! commit another already holds copies that texture on the device instead of
 //! uploading the frame again.
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use teksilo_canvas::live_image::internal::DeviceTextures;
+use teksilo_canvas::wake::{RedrawWaker, WakeKind};
 
 /// The lost-device latch of one device. `Clone` shares it.
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct DeviceHealth {
     lost: Arc<AtomicBool>,
+    /// The windows that draw on the device.
+    wakers: Arc<Mutex<Vec<Weak<dyn RedrawWaker>>>>,
     /// The live textures of the renderers on the device.
     live_textures: DeviceTextures<wgpu::Texture>,
+}
+
+impl std::fmt::Debug for DeviceHealth {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeviceHealth")
+            .field("lost", &self.is_lost())
+            .finish_non_exhaustive()
+    }
 }
 
 impl DeviceHealth {
@@ -41,21 +56,46 @@ impl DeviceHealth {
     pub fn install(device: &wgpu::Device) -> Self {
         let health = Self {
             lost: Arc::new(AtomicBool::new(false)),
+            wakers: Arc::default(),
             live_textures: DeviceTextures::new(),
         };
-        let lost = health.lost.clone();
+        let latch = health.clone();
         device.set_device_lost_callback(move |reason, message| {
-            if reason == wgpu::DeviceLostReason::Destroyed {
-                return;
-            }
-            if !lost.swap(true, Ordering::AcqRel) {
-                eprintln!(
-                    "teksilo-render: the GPU device was lost ({message}): nothing more reaches \
-                     the screen, and live images stop counting frames"
-                );
+            if reason != wgpu::DeviceLostReason::Destroyed {
+                latch.report_lost(&message);
             }
         });
         health
+    }
+
+    /// The device was lost: latch it and wake the windows on it. For what
+    /// learns of a loss before wgpu does. Any thread, any number of times.
+    #[doc(hidden)]
+    pub fn report_lost(&self, reason: &str) {
+        if self.lost.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        eprintln!("teksilo-render: the GPU device was lost ({reason})");
+        // Woken outside the lock, as a waker requires.
+        let wakers = std::mem::take(&mut *self.wakers());
+        for waker in wakers.iter().filter_map(Weak::upgrade) {
+            waker.wake(WakeKind::Draw);
+        }
+    }
+
+    /// Wake `waker` when the device is lost, once: at once when it already is.
+    pub fn wake_on_loss(&self, waker: &Arc<dyn RedrawWaker>) {
+        let mut wakers = self.wakers();
+        wakers.retain(|w| w.strong_count() > 0);
+        wakers.push(Arc::downgrade(waker));
+        drop(wakers);
+        if self.is_lost() {
+            waker.wake(WakeKind::Draw);
+        }
+    }
+
+    fn wakers(&self) -> std::sync::MutexGuard<'_, Vec<Weak<dyn RedrawWaker>>> {
+        self.wakers.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Whether the device was lost. Once it is, it stays lost.

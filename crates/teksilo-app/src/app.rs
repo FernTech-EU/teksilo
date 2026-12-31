@@ -3002,6 +3002,7 @@ impl TeksiloAppHandler {
         let clear = teksilo_render::vertex::srgb_to_linear_rgba(
             current.tree.theme().colors.surface_main.to_array(),
         );
+        self.recover_gpu(&mut current);
         let frame = current.tree.render();
         let frame = self.sync_window_glyph_atlas(&mut current, frame, event_loop);
         // A lost device fails the readback as a value. A panic anywhere in
@@ -3023,7 +3024,11 @@ impl TeksiloAppHandler {
             Ok(Ok(shot)) => teksilo_automation::live_image_shots(
                 &current.tree,
                 &frame,
-                current.platform_window.renderer().live_image_decisions(),
+                current
+                    .platform_window
+                    .renderer()
+                    .map(|renderer| renderer.live_image_decisions())
+                    .unwrap_or_default(),
                 scale,
                 shot.region,
             ),
@@ -3059,6 +3064,29 @@ impl TeksiloAppHandler {
         let _ = payload.reply_tx.send(reply);
     }
 
+    /// Give `managed`, taken out of the manager, a GPU to draw with if it
+    /// lost its own and one opens.
+    ///
+    /// Every window lets go of a lost GPU first, hidden ones included: see
+    /// `PlatformWindow::release_lost_gpu`. The others open theirs at their own
+    /// next frame.
+    fn recover_gpu(&mut self, managed: &mut crate::window_manager::ManagedWindow) {
+        if managed.platform_window.has_gpu() {
+            return;
+        }
+        for other in self.wm.iter_mut() {
+            if other.platform_window.release_lost_gpu() {
+                other.request_redraw();
+            }
+        }
+        if managed.platform_window.reopen_gpu() {
+            // The new renderer has no glyph yet, whatever version the old one
+            // had.
+            managed.atlas_uploaded_version = 0;
+            self.wm.apply_text_contrast(&mut managed.platform_window);
+        }
+    }
+
     /// Upload the glyph atlas `frame`'s text samples into `managed`'s
     /// renderer, and return the frame to draw.
     ///
@@ -3078,9 +3106,12 @@ impl TeksiloAppHandler {
         frame: std::rc::Rc<teksilo_canvas::RenderFrame>,
         event_loop: &ActiveEventLoop,
     ) -> std::rc::Rc<teksilo_canvas::RenderFrame> {
+        let Some(renderer) = managed.platform_window.renderer_mut() else {
+            return frame;
+        };
         let evicted = sync_glyph_atlas(
             &self.typesetter,
-            managed.platform_window.renderer_mut(),
+            renderer,
             &mut managed.atlas_uploaded_version,
         );
         if !evicted {
@@ -3103,9 +3134,12 @@ impl TeksiloAppHandler {
             current_arc,
         );
         let frame = managed.tree.render_with_ops(&mut ops);
+        let Some(renderer) = managed.platform_window.renderer_mut() else {
+            return frame;
+        };
         let evicted_again = sync_glyph_atlas(
             &self.typesetter,
-            managed.platform_window.renderer_mut(),
+            renderer,
             &mut managed.atlas_uploaded_version,
         );
         // The recovery re-render cannot legitimately evict again (the
@@ -4625,6 +4659,9 @@ impl TeksiloAppHandler {
             return;
         }
 
+        // Without a GPU the frame is made all the same, and skipped: what asked
+        // for it in the tree is settled, or it would ask again at once.
+        self.recover_gpu(&mut current);
         let frame = {
             let mut ops = crate::window_manager::WindowOpsImpl::new(
                 &mut self.wm,

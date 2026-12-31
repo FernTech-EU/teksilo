@@ -209,6 +209,9 @@ windows = { workspace = true, features = [
     # and the POINT/RECT/HWND core types those APIs traffic in.
     "Win32_Graphics_Dwm",
     "Win32_Graphics_Gdi",
+    # Hearing of a removed GPU while nothing is drawn (`gpu_loss.rs`):
+    # ID3D12Fence, on the device wgpu opened.
+    "Win32_Graphics_Direct3D12",
     "Win32_UI_HiDpi",
     "Win32_UI_Controls",                  # MARGINS
     "Win32_UI_Shell",                     # SetWindowSubclass / DefSubclassProc / RemoveWindowSubclass / DragQueryFileW / HDROP

@@ -239,7 +239,7 @@ and `example_live_image.py` drives the demo end to end.
 - `Renderer::live_texture_stats()` (also `PlatformWindow::live_texture_stats()`)
   reports what a window holds and uploads: textures and their bytes, parked
   ones apart, uploads and their bytes, `write_texture` calls, contended frames
-  and lost devices. Two windows showing one source upload each commit once:
+  and whether the device was lost. Two windows showing one source upload each commit once:
   the second to draw it copies the first's texture on the GPU, which
   `sibling_copies` counts.
 - `Renderer::live_texture_timings()` gives percentiles of the live pass's frame

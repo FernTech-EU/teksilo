@@ -1270,12 +1270,18 @@ impl WindowManager {
         }
         self.applied_text_contrast = wanted;
         for managed in self.windows.values_mut() {
-            managed
-                .platform_window
-                .renderer_mut()
-                .set_text_contrast(wanted);
+            if let Some(renderer) = managed.platform_window.renderer_mut() {
+                renderer.set_text_contrast(wanted);
+            }
         }
         true
+    }
+
+    /// Give a new renderer the text contrast in effect.
+    pub(crate) fn apply_text_contrast(&self, window: &mut PlatformWindow) {
+        if let Some(renderer) = window.renderer_mut() {
+            renderer.set_text_contrast(self.applied_text_contrast);
+        }
     }
 
     /// Publish the rendering in effect through `effective` (the handle `run`
@@ -2774,13 +2780,15 @@ impl WindowManager {
                     bridge.atlas_version(),
                 )
             };
-            if w > 0 && h > 0 {
-                pw.renderer_mut().upload_atlas(w, h, &pixels);
+            if w > 0
+                && h > 0
+                && let Some(renderer) = pw.renderer_mut()
+            {
+                renderer.upload_atlas(w, h, &pixels);
                 primed_atlas_version = version;
             }
         }
-        pw.renderer_mut()
-            .set_text_contrast(self.applied_text_contrast);
+        self.apply_text_contrast(&mut pw);
 
         // Attach this window's state to the tree so widgets can bind
         // against its own window signals via `ctx.window()`.

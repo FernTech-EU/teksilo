@@ -34,7 +34,19 @@ by crate for clarity, not because crates version independently.
 - **Teksilo renders with wgpu 31.0.1.** An application that uses the device or
   the types of Teksilo's renderer has to move to it too.
 
+#### Platform
+
+- `PlatformWindow::renderer()` and `renderer_mut()` return an `Option`: a window
+  has no renderer between letting go of a lost GPU and opening another.
+
 ### Fixed
+
+#### Platform
+
+- **An application goes on after the GPU is lost**: a driver update or reset, a
+  GPU unplugged. Every window opens it again and draws as before. They used to
+  stay frozen and keep a processor core busy. In a debug build,
+  `TEKSILO_LOSE_GPU=<seconds>` loses it on purpose.
 
 #### Core
 

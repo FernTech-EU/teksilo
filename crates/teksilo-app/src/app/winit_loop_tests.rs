@@ -31,7 +31,7 @@
 //!
 //! # What it decides, and what it cannot
 //!
-//! Forty-three claims, and they do not all carry the same weight. Verified by
+//! Forty-four claims, and they do not all carry the same weight. Verified by
 //! mutation — each of these reverts a production line and reddens this test:
 //!
 //! - **(a)** the pointer arm in `handle_window_event_inner` is reached at all;
@@ -48,6 +48,8 @@
 //!   reaches it at the end of the turn (`WindowManager::sync_text_contrast`);
 //! - **(at)** with a settings bundle and no builder value, `GLYPH_RENDERING_KEY`
 //!   decides the glyph rendering live, and `EffectiveGlyphRendering` reports it;
+//! - **(au)** a lost GPU is let go of by every window before one opens another,
+//!   and each window draws again, text, live picture and contrast included;
 //! - **(b)** the modal-blocked guard both swallows input and still delivers
 //!   `Resized`, and a click on the blocked window, or its taking the focus,
 //!   brings back a minimised modal child, and a raise it is owed is paid
@@ -1415,6 +1417,7 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
             app.wm.windows_map()[&window]
                 .platform_window
                 .renderer()
+                .expect("a GPU")
                 .text_contrast()
         };
         assert_eq!(
@@ -2005,6 +2008,7 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
             managed
                 .platform_window
                 .renderer_mut()
+                .expect("a GPU")
                 .set_live_refresh_interval(Duration::from_secs(1));
             app.window_event(
                 event_loop,
@@ -2017,7 +2021,8 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
                 .window()
                 .current_monitor()
                 .and_then(|monitor| monitor.refresh_rate_millihertz());
-            let interval = managed.platform_window.renderer().live_refresh_interval();
+            let renderer = managed.platform_window.renderer().expect("a GPU");
+            let interval = renderer.live_refresh_interval();
             match rate {
                 Some(millihertz) => assert_eq!(
                     interval,
@@ -2042,6 +2047,154 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
 
             let teksilo_id = app.wm.windows_map()[&picture].teksilo_id;
             app.wm.close_window(teksilo_id);
+            drop(writer);
+        }
+
+        // -- (au) the GPU is lost under every window
+        //
+        // The first window to draw makes them all let go of it, a hidden one
+        // too, before it opens another; each window then gets its text, its
+        // live picture and its text contrast back at its own next frame.
+        // Leaving the hidden window out of `recover_gpu`, or its reset of the
+        // atlas version or of the contrast, reddens this.
+        {
+            let (source, writer) = solid_source(16, 12, [255, 0, 0, 255]);
+            let picture = live_window(app, event_loop, "teksilo loop test: lost", &source);
+            let hidden = live_window(app, event_loop, "teksilo loop test: lost, hidden", &source);
+            let managed = app.wm.get_by_winit_mut(hidden).expect("the hidden window");
+            managed.occluded = true;
+            managed.sync_hidden();
+            // The frame it owes on its way to hidden.
+            app.window_event(event_loop, hidden, WindowEvent::RedrawRequested);
+            let text = {
+                let id = app.wm.create_window(
+                    WindowConfig::new()
+                        .title("teksilo loop test: lost, text")
+                        .size(200, 150)
+                        .root(|tree, _state| {
+                            tree.add(teksilo_widgets::primitives::TextWidget::new(
+                                teksilo_i18n::lit!("Glyphs"),
+                            ))
+                        }),
+                    event_loop,
+                );
+                app.wm.winit_id_for_teksilo(id).expect("just created")
+            };
+            let draw = |app: &mut TeksiloAppHandler, id: WindowId| {
+                let managed = app.wm.get_by_winit_mut(id).expect("an open window");
+                managed.occluded = false;
+                managed.minimized = false;
+                managed.sync_hidden();
+                managed.redraw.delivered();
+                app.window_event(event_loop, id, WindowEvent::RedrawRequested);
+            };
+            let shot = |app: &mut TeksiloAppHandler, id: WindowId| {
+                let managed = app.wm.get_by_winit_mut(id).expect("an open window");
+                let frame = managed.tree.render();
+                managed
+                    .platform_window
+                    .capture_offscreen(&frame, [0.0; 4], None)
+                    .expect("the window's device reads back")
+                    .rgba
+            };
+            let has_gpu = |app: &TeksiloAppHandler, id: WindowId| {
+                app.wm.windows_map()[&id].platform_window.has_gpu()
+            };
+            draw(app, text);
+            let written = shot(app, text);
+            assert!(
+                written.chunks(4).any(|p| p != &written[..4]),
+                "sanity: the text shows"
+            );
+            let contrast_before = text_contrast_of(app);
+
+            app.wm.windows_map()[&picture]
+                .platform_window
+                .lose_gpu_for_testing();
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while has_gpu(app, picture) {
+                assert!(Instant::now() < deadline, "the loss is never reported");
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            for id in [window, hidden, text] {
+                assert!(!has_gpu(app, id), "one device for every window");
+            }
+            let drawn = picture_stats(app, picture).attachment.frames_drawn;
+            draw(app, picture);
+            assert!(has_gpu(app, picture), "the window opened another");
+            assert_eq!(
+                picture_stats(app, picture).attachment.frames_drawn,
+                drawn + 1,
+                "and drew in the same frame"
+            );
+            let centre = (75 * 200 + 100) * 4;
+            assert_eq!(shot(app, picture)[centre..centre + 4], [255, 0, 0, 255]);
+            for id in [window, hidden, text] {
+                assert!(
+                    app.wm.windows_map()[&id]
+                        .platform_window
+                        .renderer()
+                        .is_none(),
+                    "nothing of the lost device is left"
+                );
+            }
+
+            draw(app, text);
+            assert!(has_gpu(app, text));
+            assert!(shot(app, text) == written, "its text is back");
+            draw(app, window);
+            assert_eq!(text_contrast_of(app), contrast_before);
+            draw(app, hidden);
+            assert!(has_gpu(app, hidden), "and the hidden one, once shown");
+
+            // Lost again at once: a frame asks for nothing yet, a window can
+            // be created meanwhile, and both draw when the wait is over.
+            app.wm.windows_map()[&picture]
+                .platform_window
+                .lose_gpu_for_testing();
+            while has_gpu(app, picture) {
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            let lost_at = Instant::now();
+            let managed = app.wm.get_by_winit_mut(picture).expect("the live window");
+            managed.tree.invalidate_all_paints();
+            draw(app, picture);
+            assert!(!has_gpu(app, picture), "a second loss waits");
+            assert!(
+                !app.wm.windows_map()[&picture].tree.needs_redraw(),
+                "and asks for no frame meanwhile, or the loop would spin"
+            );
+            let late = live_window(app, event_loop, "teksilo loop test: late", &source);
+            assert!(!has_gpu(app, late));
+            app.wm
+                .get_by_winit_mut(picture)
+                .expect("the live window")
+                .platform_window
+                .resize(winit::dpi::PhysicalSize::new(120, 90));
+            while !has_gpu(app, picture) {
+                assert!(lost_at.elapsed() < Duration::from_secs(30), "never opened");
+                std::thread::sleep(Duration::from_millis(100));
+                draw(app, picture);
+            }
+            assert!(lost_at.elapsed() >= Duration::from_secs(4));
+            assert_eq!(
+                shot(app, picture).len(),
+                120 * 90 * 4,
+                "at the size it was given without a surface"
+            );
+            for id in [window, hidden, text, late] {
+                draw(app, id);
+                assert!(has_gpu(app, id));
+            }
+            for id in [picture, hidden, text, late] {
+                let id = app.wm.windows_map()[&id].teksilo_id;
+                app.wm.close_window(id);
+            }
+            // The windows of the claims around this one were asked to draw too.
+            let others: Vec<_> = app.wm.windows_map().keys().copied().collect();
+            for id in others {
+                app.window_event(event_loop, id, WindowEvent::RedrawRequested);
+            }
             drop(writer);
         }
 
@@ -6242,6 +6395,18 @@ fn taskkill_on_the_hidden_window_quits_by_whether_a_window_is_open() {
     );
 }
 
+/// The GPU is lost, the last window on it is closed before it draws, and the
+/// next window opens another: nothing but the process held the lost one.
+#[test]
+#[ignore = "needs a display server and a wgpu adapter; CI runs it under Xvfb \
+            (see the test-x11 job in .github/workflows/ci.yml)"]
+fn a_window_opened_after_the_last_one_on_a_lost_gpu_closed_draws() {
+    run_no_window_child(
+        "a_window_opened_after_the_last_one_on_a_lost_gpu_closed_draws",
+        "lost-gpu",
+    );
+}
+
 /// Run `test` again as [`no_window_child`], sending it `what`.
 fn run_no_window_child(test: &str, what: &str) {
     if let Some(what) = std::env::var_os(SIGNAL_NO_WINDOW_CHILD) {
@@ -6278,6 +6443,7 @@ fn no_window_child(what: &str) {
         sent: bool,
         console: bool,
         hidden: bool,
+        lost_gpu: bool,
     }
     impl ApplicationHandler<AppEvent> for Child<'_> {
         fn resumed(&mut self, event_loop: &ActiveEventLoop) {
@@ -6298,6 +6464,9 @@ fn no_window_child(what: &str) {
         fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
             if !std::mem::replace(&mut self.sent, true) {
                 assert!(!event_loop.exiting(), "running with no window open");
+                if self.lost_gpu {
+                    lose_the_gpu_with_its_last_window(self.app, event_loop);
+                }
                 if self.hidden {
                     self.app.user_event(
                         event_loop,
@@ -6350,6 +6519,7 @@ fn no_window_child(what: &str) {
                     sent: false,
                     console: what == "console",
                     hidden: what == "hidden",
+                    lost_gpu: what == "lost-gpu",
                 };
                 event_loop
                     .run_app_on_demand(&mut child)
@@ -6358,6 +6528,35 @@ fn no_window_child(what: &str) {
                 assert!(child.app.wm.quit_completed(), "the run ended by the quit");
             },
         );
+}
+
+fn lose_the_gpu_with_its_last_window(app: &mut TeksiloAppHandler, event_loop: &ActiveEventLoop) {
+    let open = |app: &mut TeksiloAppHandler| {
+        let id = app.wm.create_window(
+            WindowConfig::new()
+                .title("teksilo loop test: last on its GPU")
+                .size(200, 120)
+                .root(|tree, _state| tree.add(logging_leaf(&Default::default(), false))),
+            event_loop,
+        );
+        (id, app.wm.winit_id_for_teksilo(id).expect("just created"))
+    };
+    let has_gpu =
+        |app: &TeksiloAppHandler, id: WindowId| app.wm.windows_map()[&id].platform_window.has_gpu();
+    let (last, winit) = open(app);
+    app.wm.windows_map()[&winit]
+        .platform_window
+        .lose_gpu_for_testing();
+    let started = Instant::now();
+    while has_gpu(app, winit) {
+        assert!(started.elapsed() < Duration::from_secs(5), "never reported");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    app.wm.close_window(last);
+    let (next, winit) = open(app);
+    app.window_event(event_loop, winit, WindowEvent::RedrawRequested);
+    assert!(has_gpu(app, winit), "at its first frame");
+    app.wm.close_window(next);
 }
 
 /// The child of [`taskkill_on_the_hidden_window_quits_by_whether_a_window_is_open`]

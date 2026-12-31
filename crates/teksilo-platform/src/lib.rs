@@ -13,6 +13,7 @@ pub mod external_dnd;
 #[cfg(feature = "file-dialog")]
 pub mod file_dialog;
 pub mod font_hinting;
+mod gpu_loss;
 pub mod icon_theme;
 pub mod key_report;
 #[cfg(target_os = "linux")]

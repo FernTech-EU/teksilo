@@ -3,6 +3,7 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, mpsc};
+use std::time::Instant;
 
 use teksilo_canvas::wake::{RedrawWaker, WakeKind};
 
@@ -12,6 +13,7 @@ use winit::window::Window;
 use accesskit::ActionRequest;
 use teksilo_render::Renderer;
 
+use crate::gpu_loss::{self, Losses};
 use crate::wake::{LiveWakeStats, RequestRedraw, WindowWakeTarget};
 
 /// Error returned when surface texture acquisition fails during rendering.
@@ -72,6 +74,9 @@ pub enum FrameOutcome {
     /// Wayland does not report a hidden surface this way: acquire keeps
     /// succeeding there. A hidden Wayland window is throttled by the frame
     /// callbacks `render_frame` requests, which its compositor withholds.
+    ///
+    /// A window whose GPU was lost skips its frames too, until
+    /// [`PlatformWindow::reopen_gpu`] gives it another.
     Skipped,
     /// Surface became outdated (resize, scale change, device switch).
     /// Caller should reconfigure the surface and try again.
@@ -89,18 +94,15 @@ pub enum FrameOutcome {
 /// and AccessKit adapter for screen reader support.
 pub struct PlatformWindow {
     window: Arc<Window>,
-    surface: wgpu::Surface<'static>,
-    surface_config: wgpu::SurfaceConfiguration,
-    /// The adapter this surface was matched against. Kept so that a configure
-    /// failure can ask the surface whether it still has formats for it, which
-    /// is how [`classify_configure_failure`] tells a departed display server
-    /// from a configuration wgpu genuinely refused.
-    adapter: wgpu::Adapter,
+    /// What the window draws with. `None` between the loss of a GPU and the
+    /// opening of another ([`reopen_gpu`](Self::reopen_gpu)).
+    gpu: Option<WindowGpu>,
+    /// The surface's size, kept while there is no surface.
+    surface_size: (u32, u32),
     /// Latched the first time the display server is found to be gone. Every
     /// later configure and every frame is then skipped: with no compositor
     /// there is nothing to present to, and retrying only spins the loop.
     display_lost: bool,
-    renderer: Renderer,
     scale_factor: f64,
     a11y_adapter: Option<accesskit_winit::Adapter>,
     /// Set by the activation handler when an assistive technology asks for
@@ -235,12 +237,45 @@ pub(crate) fn installed_display_handle() -> Option<&'static winit::event_loop::O
     DISPLAY_HANDLE.get()
 }
 
-/// The one wgpu instance for this process.
+/// The GPU of this process, as its windows open it.
+struct ProcessGpu {
+    instance: Option<wgpu::Instance>,
+    shared: Option<SharedGpu>,
+    losses: Losses,
+    /// A device was opened once, so a failure to open one is the loss of a
+    /// GPU, not a machine without any.
+    opened: bool,
+}
+
+static GPU: Mutex<ProcessGpu> = Mutex::new(ProcessGpu {
+    instance: None,
+    shared: None,
+    losses: Losses::NONE,
+    opened: false,
+});
+
+impl ProcessGpu {
+    /// Stop offering a shared device that was lost, and return it to be
+    /// dropped without the lock. The windows that drew on it may all be
+    /// closed: nothing else would let go of it.
+    fn take_lost(&mut self) -> Option<SharedGpu> {
+        let lost = self.shared.take_if(|shared| shared.health.is_lost())?;
+        self.losses.lost(Instant::now(), is_software(&lost.adapter));
+        self.instance = None;
+        Some(lost)
+    }
+}
+
+fn process_gpu() -> std::sync::MutexGuard<'static, ProcessGpu> {
+    GPU.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// The wgpu instance of this process.
 ///
 /// A surface has to come from the same instance that later enumerates adapters
-/// for it, so this is the root every window hangs off. `Instance::new` is
-/// synchronous, which is why this one can be a plain `OnceLock` while the
-/// adapter and device below cannot.
+/// for it, so this is the root every window hangs off. One serves until its
+/// shared device is lost, then another is made with the next device: DXGI goes
+/// on listing the adapters it knew when a driver was replaced under it.
 ///
 /// The descriptor is built `_from_env`, so wgpu's own variables —
 /// `WGPU_BACKEND`, `WGPU_GLES_MINOR_VERSION` and the rest — work here as they
@@ -260,9 +295,8 @@ pub(crate) fn installed_display_handle() -> Option<&'static winit::event_loop::O
 /// `WM_QUERYENDSESSION` answer, then ended the process, in every
 /// application, although Direct3D 12 drew. A machine with neither keeps
 /// OpenGL.
-fn shared_instance() -> &'static wgpu::Instance {
-    static INSTANCE: OnceLock<wgpu::Instance> = OnceLock::new();
-    INSTANCE.get_or_init(|| {
+fn shared_instance() -> wgpu::Instance {
+    let create = || {
         let descriptor = || {
             let mut descriptor = match DISPLAY_HANDLE.get() {
                 Some(display) => wgpu::InstanceDescriptor::new_with_display_handle_from_env(
@@ -287,7 +321,8 @@ fn shared_instance() -> &'static wgpu::Instance {
             }
         }
         wgpu::Instance::new(descriptor())
-    })
+    };
+    process_gpu().instance.get_or_insert_with(create).clone()
 }
 
 /// The adapter, device and queue every window shares.
@@ -490,11 +525,11 @@ fn device_type_rank(device_type: wgpu::DeviceType, prefer_integrated: bool) -> u
 /// `request_adapter`'s own `compatible_surface`; both ask wgpu the same
 /// question.
 ///
-/// Panics only when *every* adapter on the machine declines, with a message
+/// Fails only when *every* adapter on the machine declines, with a message
 /// naming what was tried and what the user can do about it.
 async fn open_gpu_for(
     surface: &wgpu::Surface<'static>,
-) -> (wgpu::Adapter, wgpu::Device, wgpu::Queue) {
+) -> Result<(wgpu::Adapter, wgpu::Device, wgpu::Queue), String> {
     // `WGPU_POWER_PREF` is wgpu's own knob; honour it for the same reason the
     // instance is built `_from_env`.
     let power_preference = wgpu::PowerPreference::from_env().unwrap_or_default();
@@ -508,7 +543,7 @@ async fn open_gpu_for(
     for &backends in preferred_backends() {
         for adapter in presentable_adapters(surface, backends, power_preference).await {
             match open_device(&adapter).await {
-                Ok((device, queue)) => return (adapter, device, queue),
+                Ok((device, queue)) => return Ok((adapter, device, queue)),
                 Err(err) => {
                     eprintln!(
                         "teksilo-platform: adapter {:?} could not open a device ({err}); \
@@ -544,7 +579,7 @@ async fn open_gpu_for(
         };
 
         match open_device(&adapter).await {
-            Ok((device, queue)) => return (adapter, device, queue),
+            Ok((device, queue)) => return Ok((adapter, device, queue)),
             Err(err) => {
                 // Worth saying out loud: the next pass silently landing on a
                 // software adapter is a large performance difference, and an
@@ -560,7 +595,7 @@ async fn open_gpu_for(
         }
     }
 
-    panic!(
+    Err(format!(
         "no usable GPU adapter for this window.\n\
          Tried every backend wgpu was built with, then an explicit software \
          fallback; none could both present to the window and open a device.\n\
@@ -571,23 +606,26 @@ async fn open_gpu_for(
          `mesa-vulkan-drivers` carries both the hardware drivers and the \
          software `lavapipe`. `WGPU_BACKEND=gl|vulkan|dx12|metal` forces a \
          specific backend."
-    );
+    ))
 }
 
-async fn shared_gpu_for(surface: &wgpu::Surface<'static>) -> SharedGpu {
-    static SHARED: Mutex<Option<SharedGpu>> = Mutex::new(None);
-
+async fn shared_gpu_for(surface: &wgpu::Surface<'static>) -> Result<SharedGpu, String> {
     // Clone out and release the lock: it is never held across the awaits below.
-    let cached = SHARED.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    let cached = process_gpu().shared.clone();
     if let Some(gpu) = cached {
         // A non-empty format list is wgpu's own answer to "can this adapter
         // present to this surface".
         if !surface.get_capabilities(&gpu.adapter).formats.is_empty() {
-            return gpu;
+            return Ok(gpu);
         }
     }
 
-    let (adapter, device, queue) = open_gpu_for(surface).await;
+    let (adapter, device, queue) = open_gpu_for(surface).await?;
+    let mut process = process_gpu();
+    if is_software(&adapter) && !process.losses.accepts_software(Instant::now()) {
+        return Err("only a software adapter answers yet".into());
+    }
+    process.opened = true;
 
     // Installed where the device is opened, the shared one and the
     // multi-GPU loser alike, so every renderer on it reads one latch.
@@ -602,11 +640,15 @@ async fn shared_gpu_for(surface: &wgpu::Surface<'static>) -> SharedGpu {
     // above (or a race that cannot happen while windows are created on one
     // thread): the loser keeps the device it just opened, which is the old
     // per-window behaviour and still correct.
-    let mut slot = SHARED.lock().unwrap_or_else(|e| e.into_inner());
-    if slot.is_none() {
-        *slot = Some(gpu.clone());
+    if process.shared.is_none() {
+        process.shared = Some(gpu.clone());
+        gpu_loss::watch(&gpu.device, &gpu.health);
     }
-    gpu
+    Ok(gpu)
+}
+
+fn is_software(adapter: &wgpu::Adapter) -> bool {
+    adapter.get_info().device_type == wgpu::DeviceType::Cpu
 }
 
 /// Configure `surface`, handing back the failure instead of letting wgpu's
@@ -659,13 +701,31 @@ fn classify_configure_failure(
     }
 }
 
-/// What [`PlatformWindow::surface_and_renderer`] hands to both constructors.
+/// What a window draws with. All of it goes when the device is lost.
 struct WindowGpu {
     surface: wgpu::Surface<'static>,
     surface_config: wgpu::SurfaceConfiguration,
     renderer: Renderer,
+    /// The adapter this surface was matched against. Kept so that a configure
+    /// failure can ask the surface whether it still has formats for it, which
+    /// is how [`classify_configure_failure`] tells a departed display server
+    /// from a configuration wgpu genuinely refused.
     adapter: wgpu::Adapter,
-    display_lost: bool,
+}
+
+impl WindowGpu {
+    fn is_lost(&self) -> bool {
+        self.renderer.device_health().is_lost()
+    }
+
+    fn configure(&self) -> Result<(), SurfaceConfigureError> {
+        configure_surface(
+            &self.surface,
+            &self.adapter,
+            self.renderer.device(),
+            &self.surface_config,
+        )
+    }
 }
 
 /// A window rendered offscreen and read back: what
@@ -715,6 +775,10 @@ fn display_refresh_interval(window: &Window) -> Option<std::time::Duration> {
     Some(refresh_interval_from_millihertz(millihertz))
 }
 
+fn nonzero(size: winit::dpi::PhysicalSize<u32>) -> (u32, u32) {
+    (size.width.max(1), size.height.max(1))
+}
+
 /// The interval of a refresh rate in millihertz. Rates below 20 Hz or above
 /// 1 kHz are read as those bounds: a frame never waits more than 50 ms for a
 /// producer, and always waits at least one millisecond.
@@ -724,17 +788,18 @@ fn refresh_interval_from_millihertz(millihertz: u32) -> std::time::Duration {
 }
 
 impl PlatformWindow {
-    /// Everything both constructors do: surface, shared device, swapchain
-    /// configuration, renderer. Kept in one place because the two entry points
-    /// differ only in whether they attach an AccessKit adapter, and sixty
-    /// duplicated lines of GPU setup is exactly the sort of thing that drifts.
-    async fn surface_and_renderer(window: &Arc<Window>) -> WindowGpu {
-        let size = window.inner_size();
+    /// Surface, shared device, swapchain configuration, renderer: what a
+    /// window is created with, and gets again after the GPU was lost.
+    async fn open_gpu(
+        window: &Arc<Window>,
+        (width, height): (u32, u32),
+        wake: &Arc<WindowWakeTarget>,
+    ) -> Result<(WindowGpu, bool), String> {
         let surface = shared_instance()
             .create_surface(window.clone())
-            .expect("wgpu surface creation failed for the platform window");
+            .map_err(|e| format!("wgpu surface creation failed for the platform window: {e}"))?;
 
-        let gpu = shared_gpu_for(&surface).await;
+        let gpu = shared_gpu_for(&surface).await?;
 
         let surface_caps = surface.get_capabilities(&gpu.adapter);
         // Guard the index accesses: a degenerate adapter/surface (software
@@ -751,8 +816,8 @@ impl PlatformWindow {
         let surface_config = wgpu::SurfaceConfiguration {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
             format: surface_format,
-            width: size.width.max(1),
-            height: size.height.max(1),
+            width,
+            height,
             present_mode: wgpu::PresentMode::Fifo,
             alpha_mode: surface_caps
                 .alpha_modes
@@ -765,19 +830,9 @@ impl PlatformWindow {
             // non-`Rgba16Float` formats we select above.
             color_space: wgpu::SurfaceColorSpace::Auto,
         };
-        // A compositor that goes away while the device above is being opened
-        // lands here, because opening one is the slowest step between the
-        // adapter's validation and this call. It used to panic out of wgpu's
-        // default error handler before the window ever existed.
-        let display_lost =
-            match configure_surface(&surface, &gpu.adapter, &gpu.device, &surface_config) {
-                Ok(()) => false,
-                Err(err) => {
-                    eprintln!("teksilo-platform: {err}");
-                    matches!(err, SurfaceConfigureError::DisplayLost)
-                }
-            };
 
+        gpu.health
+            .wake_on_loss(&(wake.clone() as Arc<dyn RedrawWaker>));
         // The renderer stays per-window: it owns the glyph atlas, the path
         // atlas and the blur pool, and it is `!Sync` besides.
         let mut renderer =
@@ -785,12 +840,53 @@ impl PlatformWindow {
         if let Some(interval) = display_refresh_interval(window) {
             renderer.set_live_refresh_interval(interval);
         }
-        WindowGpu {
+        let gpu = WindowGpu {
             surface,
             surface_config,
             renderer,
             adapter: gpu.adapter,
-            display_lost,
+        };
+        // A compositor that goes away while the device above is being opened
+        // lands here, because opening one is the slowest step between the
+        // adapter's validation and this call. It used to panic out of wgpu's
+        // default error handler before the window ever existed.
+        let display_lost = match gpu.configure() {
+            Ok(()) => false,
+            // Lost already: a later frame opens another.
+            Err(_) if gpu.is_lost() => false,
+            Err(err) => {
+                eprintln!("teksilo-platform: {err}");
+                matches!(err, SurfaceConfigureError::DisplayLost)
+            }
+        };
+        Ok((gpu, display_lost))
+    }
+
+    /// [`open_gpu`](Self::open_gpu) for a window being created. While the GPU
+    /// is lost it is created without one, and gets it with the others.
+    ///
+    /// # Panics
+    ///
+    /// When the machine has no GPU to open, not even a software one.
+    async fn first_gpu(
+        window: &Arc<Window>,
+        size: (u32, u32),
+        wake: &Arc<WindowWakeTarget>,
+    ) -> (Option<WindowGpu>, bool) {
+        let lost = || {
+            let process = process_gpu();
+            match &process.shared {
+                Some(gpu) => gpu.health.is_lost(),
+                None => process.opened,
+            }
+        };
+        if lost() {
+            return (None, false);
+        }
+        match Self::open_gpu(window, size, wake).await {
+            Ok((gpu, display_lost)) => (Some(gpu), display_lost),
+            Err(_) if lost() => (None, false),
+            Err(err) => panic!("{err}"),
         }
     }
 
@@ -812,13 +908,9 @@ impl PlatformWindow {
     ) -> Self {
         let window = Arc::new(window);
         let scale_factor = window.scale_factor();
-        let WindowGpu {
-            surface,
-            surface_config,
-            renderer,
-            adapter,
-            display_lost,
-        } = Self::surface_and_renderer(&window).await;
+        let surface_size = nonzero(window.inner_size());
+        let wake = WindowWakeTarget::new(Arc::clone(&window) as Arc<dyn RequestRedraw>);
+        let (gpu, display_lost) = Self::first_gpu(&window, surface_size, &wake).await;
 
         // Create AccessKit adapter with action channel
         let (action_tx, action_rx) = mpsc::channel();
@@ -832,7 +924,6 @@ impl PlatformWindow {
         // the channel until some unrelated window event happened to arrive.
         // A state wake, since what they leave must reach a window that draws
         // nothing: see `WindowWakeTarget`.
-        let wake = WindowWakeTarget::new(Arc::clone(&window) as Arc<dyn RequestRedraw>);
         let a11y_adapter = accesskit_winit::Adapter::with_direct_handlers(
             event_loop,
             &window,
@@ -860,11 +951,9 @@ impl PlatformWindow {
 
         Self {
             window,
-            surface,
-            surface_config,
-            adapter,
+            gpu,
+            surface_size,
             display_lost,
-            renderer,
             scale_factor,
             a11y_adapter: Some(a11y_adapter),
             a11y_action_rx: action_rx,
@@ -878,23 +967,16 @@ impl PlatformWindow {
     pub async fn new(window: Window) -> Self {
         let window = Arc::new(window);
         let scale_factor = window.scale_factor();
-        let WindowGpu {
-            surface,
-            surface_config,
-            renderer,
-            adapter,
-            display_lost,
-        } = Self::surface_and_renderer(&window).await;
-        let (_action_tx, action_rx) = mpsc::channel();
+        let surface_size = nonzero(window.inner_size());
         let wake = WindowWakeTarget::new(Arc::clone(&window) as Arc<dyn RequestRedraw>);
+        let (gpu, display_lost) = Self::first_gpu(&window, surface_size, &wake).await;
+        let (_action_tx, action_rx) = mpsc::channel();
 
         Self {
             window,
-            surface,
-            surface_config,
-            adapter,
+            gpu,
+            surface_size,
             display_lost,
-            renderer,
             scale_factor,
             a11y_adapter: None,
             a11y_action_rx: action_rx,
@@ -938,12 +1020,91 @@ impl PlatformWindow {
         self.window.clone()
     }
 
-    pub fn renderer(&self) -> &Renderer {
-        &self.renderer
+    /// The window's renderer. `None` from
+    /// [`release_lost_gpu`](Self::release_lost_gpu) until another GPU is open;
+    /// before that it may be the one of a GPU just lost, see
+    /// [`has_gpu`](Self::has_gpu).
+    pub fn renderer(&self) -> Option<&Renderer> {
+        self.gpu.as_ref().map(|gpu| &gpu.renderer)
     }
 
-    pub fn renderer_mut(&mut self) -> &mut Renderer {
-        &mut self.renderer
+    /// The window's renderer, as [`renderer`](Self::renderer).
+    pub fn renderer_mut(&mut self) -> Option<&mut Renderer> {
+        self.gpu.as_mut().map(|gpu| &mut gpu.renderer)
+    }
+
+    /// Whether the window can draw: it has a GPU, and it was not lost.
+    /// Otherwise call [`release_lost_gpu`](Self::release_lost_gpu) on every
+    /// window, then [`reopen_gpu`](Self::reopen_gpu) on this one.
+    pub fn has_gpu(&self) -> bool {
+        self.gpu.as_ref().is_some_and(|gpu| !gpu.is_lost())
+    }
+
+    /// Let go of the window's GPU if it was lost, and return whether it was.
+    ///
+    /// Every window has to before one reopens it: Direct3D 12 has one device
+    /// per GPU in a process, and opens no other while an object of a lost one
+    /// is left.
+    pub fn release_lost_gpu(&mut self) -> bool {
+        let gpu = self.gpu.take_if(|gpu| gpu.is_lost());
+        let had_one = gpu.is_some();
+        drop(gpu);
+        let shared = process_gpu().take_lost();
+        if had_one || shared.is_some() {
+            drop(shared);
+            // The textures an earlier frame dropped hold it too.
+            teksilo_render::poll_gpu_reclaim();
+        }
+        had_one
+    }
+
+    /// Open a GPU for a window that lost its own, and return whether it has
+    /// one. `false` asks for another try later: none answers yet, or the last
+    /// ones were lost too soon after they were opened.
+    ///
+    /// The renderer is a new one: upload the glyph atlas to it, and give it
+    /// back what [`renderer_mut`](Self::renderer_mut) was used to set.
+    pub fn reopen_gpu(&mut self) -> bool {
+        if self.has_gpu() {
+            return true;
+        }
+        if self.display_lost {
+            return false;
+        }
+        self.release_lost_gpu();
+        if !process_gpu().losses.may_open(Instant::now()) {
+            return false;
+        }
+        match pollster::block_on(Self::open_gpu(&self.window, self.surface_size, &self.wake)) {
+            Ok((gpu, display_lost)) => {
+                eprintln!(
+                    "teksilo-platform: a window draws again, on {:?}",
+                    gpu.adapter.get_info().name
+                );
+                self.gpu = Some(gpu);
+                self.display_lost = display_lost;
+                !display_lost
+            }
+            Err(err) => {
+                let mut process = process_gpu();
+                if process.losses.failed(Instant::now()) {
+                    eprintln!("teksilo-platform: the lost GPU does not open yet, trying on: {err}");
+                }
+                if process.shared.is_none() {
+                    // It lists the adapters of the moment it was made.
+                    process.instance = None;
+                }
+                false
+            }
+        }
+    }
+
+    /// Lose the window's GPU as a driver reset does. Test hook.
+    #[doc(hidden)]
+    pub fn lose_gpu_for_testing(&self) {
+        if let Some(gpu) = &self.gpu {
+            gpu_loss::lose(gpu.renderer.device().clone(), gpu.renderer.device_health());
+        }
     }
 
     pub fn scale_factor(&self) -> f64 {
@@ -960,14 +1121,18 @@ impl PlatformWindow {
     /// when the window may have moved to another display. A display that
     /// reports no rate keeps the last one (60 Hz until one is read).
     pub fn track_display_refresh(&mut self) {
-        if let Some(interval) = display_refresh_interval(&self.window) {
-            self.renderer.set_live_refresh_interval(interval);
+        if let Some(gpu) = &mut self.gpu
+            && let Some(interval) = display_refresh_interval(&self.window)
+        {
+            gpu.renderer.set_live_refresh_interval(interval);
         }
     }
 
     /// What this window's renderer holds and uploads for live pictures.
     pub fn live_texture_stats(&self) -> teksilo_render::LiveTextureStats {
-        self.renderer.live_texture_stats()
+        self.renderer()
+            .map(Renderer::live_texture_stats)
+            .unwrap_or_default()
     }
 
     /// How long this window's live pass has taken, each figure over its
@@ -975,7 +1140,9 @@ impl PlatformWindow {
     /// `live-image-timings` feature.
     #[cfg(feature = "live-image-timings")]
     pub fn live_texture_timings(&self) -> teksilo_render::LiveImageTimings {
-        self.renderer.live_texture_timings()
+        self.renderer()
+            .map(Renderer::live_texture_timings)
+            .unwrap_or_default()
     }
 
     /// Resize the surface.
@@ -986,14 +1153,13 @@ impl PlatformWindow {
         if self.display_lost || new_size.width == 0 || new_size.height == 0 {
             return;
         }
-        self.surface_config.width = new_size.width;
-        self.surface_config.height = new_size.height;
+        self.surface_size = (new_size.width, new_size.height);
         self.apply_surface_config();
     }
 
     /// Get current surface dimensions.
     pub fn surface_size(&self) -> (u32, u32) {
-        (self.surface_config.width, self.surface_config.height)
+        self.surface_size
     }
 
     /// Reconfigure the surface with the current config.
@@ -1015,18 +1181,21 @@ impl PlatformWindow {
         self.display_lost
     }
 
-    /// Push `surface_config` to the surface, latching a departed display
+    /// Push the current size to the surface, latching a departed display
     /// server and reporting anything else wgpu refused.
     ///
     /// The latch is what keeps the report to one line: every later configure
     /// returns before reaching here.
     fn apply_surface_config(&mut self) {
-        if let Err(err) = configure_surface(
-            &self.surface,
-            &self.adapter,
-            self.renderer.device(),
-            &self.surface_config,
-        ) {
+        // A lost device refuses it: the size waits for the next one.
+        let Some(gpu) = self.gpu.as_mut().filter(|gpu| !gpu.is_lost()) else {
+            return;
+        };
+        (gpu.surface_config.width, gpu.surface_config.height) = self.surface_size;
+        if let Err(err) = gpu.configure() {
+            if gpu.is_lost() {
+                return;
+            }
             eprintln!("teksilo-platform: {err}");
             if matches!(err, SurfaceConfigureError::DisplayLost) {
                 self.display_lost = true;
@@ -1043,7 +1212,16 @@ impl PlatformWindow {
         if self.display_lost {
             return FrameOutcome::DisplayLost;
         }
-        let current = self.surface.get_current_texture();
+        let (w, h) = self.surface_size;
+        // Without a GPU, or with one lost before or during this frame, nothing
+        // reaches the screen: the next frame finds it out and reopens one.
+        let Some(gpu) = self.gpu.as_mut().filter(|gpu| !gpu.is_lost()) else {
+            return FrameOutcome::Skipped;
+        };
+        let current = gpu.surface.get_current_texture();
+        if gpu.is_lost() {
+            return FrameOutcome::Skipped;
+        }
         let output = match current {
             wgpu::CurrentSurfaceTexture::Success(tex)
             | wgpu::CurrentSurfaceTexture::Suboptimal(tex) => tex,
@@ -1060,8 +1238,7 @@ impl PlatformWindow {
             .texture
             .create_view(&wgpu::TextureViewDescriptor::default());
 
-        let (w, h) = self.surface_size();
-        self.renderer
+        gpu.renderer
             .render(frame, &view, self.scale_factor as f32, w, h, clear_color);
 
         // Wayland: request a frame callback with the commit this present
@@ -1072,7 +1249,10 @@ impl PlatformWindow {
         // the present on the next line: an early return in between would
         // leave the window waiting for a callback that never comes.
         self.window.pre_present_notify();
-        self.renderer.queue().present(output);
+        gpu.renderer.queue().present(output);
+        if gpu.is_lost() {
+            return FrameOutcome::Skipped;
+        }
         FrameOutcome::Rendered
     }
 
@@ -1104,8 +1284,11 @@ impl PlatformWindow {
         clear_color: [f32; 4],
         crop: Option<teksilo_canvas::Rect>,
     ) -> Result<OffscreenCapture, teksilo_render::test_support::ReadbackError> {
-        let (w, h) = self.surface_size();
-        let format = self.surface_config.format;
+        let (w, h) = self.surface_size;
+        let Some(gpu) = self.gpu.as_mut().filter(|gpu| !gpu.is_lost()) else {
+            return Err(teksilo_render::test_support::ReadbackError::DeviceLost);
+        };
+        let format = gpu.surface_config.format;
         // The readback assumes a 4-byte, 8-bit RGBA/BGRA layout (the BGRA
         // swizzle below + `try_read_texture_rgba`'s fixed 4-bytes-per-pixel
         // copy). Desktop wgpu surfaces are always one of these four; a packed
@@ -1121,7 +1304,7 @@ impl PlatformWindow {
             ),
             "capture_offscreen: unsupported surface format {format:?} (expected 8-bit RGBA/BGRA)"
         );
-        let texture = self
+        let texture = gpu
             .renderer
             .device()
             .create_texture(&wgpu::TextureDescriptor {
@@ -1140,11 +1323,11 @@ impl PlatformWindow {
                 texture_binding_view_dimension: None,
             });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
-        self.renderer
+        gpu.renderer
             .render_capture(frame, &view, self.scale_factor as f32, w, h, clear_color);
         let mut bytes = teksilo_render::test_support::try_read_texture_rgba(
-            self.renderer.device(),
-            self.renderer.queue(),
+            gpu.renderer.device(),
+            gpu.renderer.queue(),
             &texture,
             w,
             h,
