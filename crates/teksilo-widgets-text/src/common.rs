@@ -23,4 +23,5 @@ pub(crate) mod input_journal;
 pub(crate) mod input_trace;
 pub(crate) mod notices;
 pub(crate) mod pending_arrivals;
+pub(crate) mod surface_place;
 pub(crate) mod word_step;

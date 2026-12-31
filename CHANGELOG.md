@@ -32,6 +32,14 @@ by crate for clarity, not because crates version independently.
   `Terminal` where it is drawn, touch selection acts on the text under the
   finger, the value a `Slider` shows sits over its thumb, and the page of a
   `WebView` follows the view and hides under a menu that covers it.
+- Selection handles, the selection toolbar and the input method's window follow
+  the text when a scroll area, a panned `SceneView` or the editor's own scroll
+  moves it, in every text widget; `Terminal`'s handles follow a pan. They stayed
+  where the text had been. Scrolled out of view, the handles and the toolbar
+  are hidden, and they come back with the text.
+- In a `CodeEditor`, `PlainTextEditor` or `LogView` scrolled down, the
+  selection handles, the input method's window and the completion list are
+  beside their text. They were higher by as much as the view was scrolled.
 - Holding a finger on the text of a `TextInput` or the number of a `SpinBox`
   selects the word and shows its handles. It did nothing in either.
 - A card of a `SceneView` stays while a menu or a popover opened on it has the

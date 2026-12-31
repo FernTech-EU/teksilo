@@ -38,10 +38,10 @@
 //!   [`reposition_caret_for_context_menu`](super::mouse::reposition_caret_for_context_menu)
 //!   already uses for the window-space right-click position.
 //!
-//! Neither conversion carries a transform term, so a field under a scene or
-//! zoom transform reports affordance geometry in the untransformed space —
-//! exactly as this stack's two existing window-space paths (the OS IME
-//! candidate area and the context-menu caret) already do.
+//! What goes out goes through the field's
+//! [`WindowSpace`](teksilo_core::window_space::WindowSpace), so it is right
+//! under a scene's pan and zoom too, and it is published again when a scroll or
+//! a pan moves the field ([`FieldTouch::follow`]).
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -58,6 +58,8 @@ use teksilo_core::widget::EventContext;
 use teksilo_core::widget_id::WidgetId;
 use teksilo_text::CursorAffinity;
 use teksilo_text::text_document::{MoveMode, SelectionType};
+
+use crate::common::surface_place::{PlaceWatch, SurfacePlace};
 
 use super::state::{SharedState, TextInputState, sync_cursor_signals_in};
 
@@ -220,12 +222,13 @@ impl TextHitSource for FieldHitSource<'_> {
         // suffix ("%", "€") scrolls its text behind that strip and the caret
         // can never enter it, so a handle clamped into the full width could sit
         // over a character that does not exist.
-        self.st.window_space.rect_to_window(Rect::new(
+        let shown = self.st.window_space.rect_to_window(Rect::new(
             self.st.viewport_origin.x,
             self.st.viewport_origin.y,
             (self.st.viewport_width - self.st.suffix_width).max(0.0),
             self.st.viewport_height,
-        ))
+        ));
+        self.st.window_space.visible_part(shown)
     }
 
     fn document_len(&self) -> usize {
@@ -282,6 +285,8 @@ pub(crate) struct FieldTouch {
     /// word the hold had just selected — every hold would end as a tap.
     hold_consumed: Cell<Option<teksilo_core::pointer::PointerId>>,
     slot: Rc<RefCell<Option<SharedState>>>,
+    /// Where the field was when its geometry was last published.
+    place: PlaceWatch,
 }
 
 impl std::fmt::Debug for FieldTouch {
@@ -303,6 +308,7 @@ impl FieldTouch {
             hold_consumed: Cell::new(None),
             toolbar_wanted: Signal::new(false),
             slot,
+            place: PlaceWatch::default(),
         })
     }
 
@@ -411,6 +417,46 @@ impl FieldTouch {
         self.mount(ctx, toolbar);
     }
 
+    /// Whether the field has moved in the window since its handles and its
+    /// input-method area were published. Asked after every layout pass.
+    pub(crate) fn has_moved(&self) -> bool {
+        let Some(state) = self.state() else {
+            return false;
+        };
+        let st = state.borrow();
+        self.place.moved(
+            SurfacePlace {
+                space: st.window_space.place(),
+                viewport: Rect::new(
+                    st.viewport_origin.x,
+                    st.viewport_origin.y,
+                    st.viewport_width,
+                    st.viewport_height,
+                ),
+                scroll: (st.scroll_x, 0.0),
+            },
+            st.has_focus || self.controller.borrow().is_raised(),
+            !st.needs_full_layout,
+            || {
+                if let Some(frame) = &st.frame_request {
+                    frame.set(true);
+                }
+            },
+        )
+    }
+
+    /// Publish them again where the text is now, after a scroll or a pan that
+    /// reached no handler of the field.
+    ///
+    /// A handle being dragged is left to its own samples: the finger decides
+    /// where it goes, and refreshing would take the lens down.
+    pub(crate) fn follow(self: &Rc<Self>, ctx: &mut EventContext<'_>) {
+        if !self.controller.borrow().is_dragging() {
+            self.refresh(ctx, ToolbarIntent::Keep);
+        }
+        self.report_ime_area(ctx);
+    }
+
     /// Retract every affordance.
     ///
     /// The one mechanism: the controller publishes empty geometry, and every
@@ -506,6 +552,9 @@ impl FieldTouch {
         Rc::new(move |_, _| {
             if let Some(this) = weak.upgrade() {
                 match what {
+                    // Closed by its own gate, because the selection was
+                    // scrolled out of view: still wanted when it is back.
+                    DismissedOverlay::Toolbar if this.controller.borrow().toolbar().is_none() => {}
                     DismissedOverlay::Toolbar => this.toolbar_wanted.set(false),
                     DismissedOverlay::Layer => this.dismiss(),
                 }
@@ -762,10 +811,20 @@ impl super::TextInputField {
         // signal `mount` consults before showing it, so "shown" and "visible"
         // are one fact; this is also what retires the toolbar on the paths that
         // have no `EventContext` to dismiss an overlay from.
-        ctx.visible_when(toolbar_id, self.touch.toolbar_wanted.clone());
+        // Off as well while the controller offers none: the selection is scrolled
+        // out of view, and a menu beside nothing says nothing.
+        let offered = {
+            let affordances = affordances.clone();
+            affordances
+                .version_signal()
+                .map(move |_| affordances.toolbar().is_some())
+        };
+        ctx.visible_when(toolbar_id, self.touch.toolbar_wanted.and(&offered));
         self.touch.toolbar.set(Some(toolbar_id));
 
         self.touch.field.set(Some(ctx.self_id()));
+        let (moved, follow) = (self.touch.clone(), self.touch.clone());
+        ctx.after_layout(move || moved.has_moved(), move |ctx| follow.follow(ctx));
     }
 
     /// The closure that fills the magnifier: **only** this field's text layer,

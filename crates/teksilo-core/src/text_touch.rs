@@ -613,6 +613,15 @@ impl TouchSelection {
         self.drag.is_some()
     }
 
+    // Used by teksilo-widgets-text, teksilo-widgets-editors and
+    // teksilo-terminal (following a surface that moved in the window).
+    /// Whether the affordances are raised, shown or not: a selection scrolled
+    /// out of view shows none, and has them again once it is back.
+    #[doc(hidden)]
+    pub fn is_raised(&self) -> bool {
+        self.raised
+    }
+
     /// Retract every affordance. The controller owns its own lifetime: the
     /// text-affordance band is exempt from outside-press dismissal, so nothing
     /// else will do this. Call it when focus leaves, the content changes, the
@@ -941,6 +950,10 @@ impl TouchSelection {
         let anchor = source
             .selection_bounds()
             .unwrap_or_else(|| source.caret_rect(source.selection().end));
+        // Nothing to hang it beside once the text is scrolled out of view.
+        if !rects_intersect(anchor, source.viewport()) {
+            return None;
+        }
         Some(SelectionToolbarRequest { actions, anchor })
     }
 
@@ -1052,7 +1065,13 @@ fn nudge_into(rect: Rect, bounds: Rect, slack: f32) -> Rect {
 }
 
 fn rects_intersect(a: Rect, b: Rect) -> bool {
-    a.x < b.right() && b.x < a.right() && a.y < b.bottom() && b.y < a.bottom()
+    // Strict, and an empty `b` (a surface scrolled out of view) meets nothing.
+    b.width > 0.0
+        && b.height > 0.0
+        && a.x < b.right()
+        && b.x < a.right()
+        && a.y < b.bottom()
+        && b.y < a.bottom()
 }
 
 #[cfg(test)]

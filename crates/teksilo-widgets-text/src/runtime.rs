@@ -116,6 +116,12 @@ pub mod pending_arrivals {
     pub use crate::common::pending_arrivals::PendingArrivals;
 }
 
+/// Noticing that a surface has moved in the window, to publish its handles and
+/// its input-method area again. Used by the rich text and code editors.
+pub mod surface_place {
+    pub use crate::common::surface_place::{PlaceWatch, SurfacePlace};
+}
+
 /// A forward word step that stops at the next word's start (Windows and
 /// Linux). Used by the rich text and code editors.
 pub mod word_step {

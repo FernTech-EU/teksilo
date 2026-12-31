@@ -751,10 +751,40 @@ impl WidgetTree {
         self.layout_passes += 1;
         self.run_layout_pass(proposal, ops);
         self.arena.refresh_window_spaces();
+        if self.run_after_layout_hooks(ops) {
+            // What they published in window coordinates (a selection handle)
+            // is overlay content: placed now, or it trails its text by a
+            // frame. Once: a hook that asks again waits for the next pass.
+            self.run_layout_pass(proposal, ops);
+            self.arena.refresh_window_spaces();
+        }
         // At the end: a rebuild marked during the pass itself is left to the
         // frames that follow, as it always was, and must not make every later
         // sweep lay the window out again.
         self.rebuild_marks_laid_out = self.arena.rebuild_marks();
+    }
+
+    /// Run what widgets asked to run after a pass, and say whether
+    /// any of it ran. See
+    /// [`BuildContext::after_layout`](crate::build_context::BuildContext::after_layout).
+    fn run_after_layout_hooks(&mut self, ops: &mut dyn crate::window::WindowOps) -> bool {
+        // Collected first: `run` may reach the arena through its context.
+        let wanted: Vec<_> = self
+            .arena
+            .after_layout
+            .iter()
+            .filter(|(_, hook)| (hook.wants)())
+            .map(|(_, hook)| std::rc::Rc::clone(&hook.run))
+            .collect();
+        if wanted.is_empty() {
+            return false;
+        }
+        self.run_with_event_context(ops, |ctx| {
+            for run in wanted {
+                run(ctx);
+            }
+        });
+        true
     }
 
     /// The body of [`layout_with_ops`](Self::layout_with_ops), which has two

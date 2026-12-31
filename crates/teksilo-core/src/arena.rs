@@ -761,12 +761,14 @@ pub struct WidgetArena {
     /// above it are not its own. Empty while no overlay is open.
     pub(crate) overlay_roots: Vec<WidgetId>,
     /// Whether any node was ever given a transform. Never reset: while it is
-    /// false every node's bounds are in window space, and nothing kept to map
-    /// them ([`window_spaces`](Self::window_spaces)) needs refreshing.
+    /// false every node's bounds are in window space.
     pub(crate) transforms_seen: bool,
     /// The [`WindowSpace`](crate::window_space::WindowSpace) handles widgets
     /// installed, refreshed by the layout pass and dropped with their node.
     pub(crate) window_spaces: std::collections::HashMap<WidgetId, crate::window_space::WindowSpace>,
+    /// What widgets asked to run after a layout pass, dropped with their node.
+    pub(crate) after_layout:
+        std::collections::HashMap<WidgetId, crate::window_space::AfterLayoutHook>,
     /// Every node that installed an `effective_enabled_signal`, so the
     /// per-pass refresh visits only opted-in nodes instead of the whole arena.
     /// Unlike `pending_activation_changes` this is NOT a change queue: an
@@ -828,6 +830,7 @@ impl WidgetArena {
             overlay_roots: Vec::new(),
             transforms_seen: false,
             window_spaces: std::collections::HashMap::new(),
+            after_layout: std::collections::HashMap::new(),
             effective_enabled_watchers: Vec::new(),
         }
     }
@@ -1122,16 +1125,45 @@ impl WidgetArena {
     }
 
     /// Bring every installed [`WindowSpace`](crate::window_space::WindowSpace)
-    /// up to date. Costs one test in a tree with no transform.
+    /// up to date: one walk to the root for each active widget that has one. A
+    /// dormant one is where it was, with nothing of it showing.
     pub(crate) fn refresh_window_spaces(&self) {
-        if !self.transforms_seen {
-            return;
-        }
         for (&id, space) in &self.window_spaces {
-            if self.is_active(id) {
-                space.update(self.bounds_to_window(id));
+            if !self.is_active(id) {
+                space.hide();
+                continue;
             }
+            let to_window = if self.transforms_seen {
+                self.bounds_to_window(id)
+            } else {
+                teksilo_canvas::Transform2D::IDENTITY
+            };
+            space.update(to_window, self.window_clip(id));
         }
+    }
+
+    // Used by teksilo-webview (the part of the page that shows).
+    /// The part of the window that every ancestor of `id` clipping its
+    /// children lets through. `None` with no such ancestor, an empty rectangle
+    /// when they leave nothing. An overlay's content is clipped by nothing
+    /// above it.
+    #[doc(hidden)]
+    pub fn window_clip(&self, id: WidgetId) -> Option<teksilo_canvas::Rect> {
+        let mut clip: Option<teksilo_canvas::Rect> = None;
+        let mut current = id;
+        while !self.is_overlay_root(current)
+            && let Some(ancestor) = self.parent(current)
+        {
+            if self.get(ancestor).is_some_and(|node| node.clips_children) {
+                let bounds = self.window_bounds(ancestor);
+                clip = Some(match clip {
+                    Some(clip) => crate::window_space::overlap(clip, bounds),
+                    None => bounds,
+                });
+            }
+            current = ancestor;
+        }
+        clip
     }
 
     /// The content transforms between `id`'s parent space and window space,
@@ -2204,6 +2236,7 @@ impl WidgetArena {
     pub fn remove_node(&mut self, id: WidgetId) {
         self.roots_dirty = true;
         self.window_spaces.remove(&id);
+        self.after_layout.remove(&id);
         if let Some(parent_id) = self.parent(id)
             && let Some(parent) = self.nodes.get_mut(parent_id)
         {

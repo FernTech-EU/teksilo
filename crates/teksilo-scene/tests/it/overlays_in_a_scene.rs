@@ -19,7 +19,6 @@ use teksilo_scene::{Scene, SceneView};
 use teksilo_text::text_document::TextDocument;
 use teksilo_tokens::PointerKind;
 use teksilo_widgets::code_editor::CodeEditor;
-use teksilo_widgets::primitives::TextInputField;
 use teksilo_widgets::rich_text::RichTextEditor;
 use teksilo_widgets::{
     Button, ComboBox, MenuItem, MenuList, Slider, SliderValueTooltipPlacement, TextInput,
@@ -448,11 +447,7 @@ fn a_right_click_moves_the_caret_where_it_points() {
 /// A finger held on a word selects the word it is on.
 #[test]
 fn a_finger_held_on_a_word_selects_that_word() {
-    let mut widgets = text_widgets();
-    // The bare field: a hold in a `TextInput` selects nothing, in a scene or
-    // out of one.
-    widgets[0].1 = || Box::new(TextInputField::new(Signal::new("hello world".to_string())));
-    for (name, make) in widgets {
+    for (name, make) in text_widgets() {
         for view in VIEWS {
             let mut s = stage(make(), (300.0, 80.0), view);
             s.tree.focus(s.widget);
@@ -464,5 +459,66 @@ fn a_finger_held_on_a_word_selects_that_word() {
             s.settle();
             assert_eq!(s.ask(|d| d.selection()), Some(6..11), "{name}, {view:?}");
         }
+    }
+}
+
+/// Panning takes the selection toolbar and the input method's window along
+/// with the text, in the pass that moves it. Out of view, the toolbar is gone;
+/// it is back with the text.
+#[test]
+fn a_pan_takes_along_what_stands_beside_the_text() {
+    for (name, make) in text_widgets() {
+        // Clear of the window's edges, where a toolbar would be pushed back in.
+        let at = View {
+            pan: (300.0, 200.0),
+            ..PLAIN
+        };
+        let mut s = stage(make(), (300.0, 80.0), at);
+        s.tree.focus(s.widget);
+        s.settle();
+        let line = s.ask(|d| d.first_line_rect(8..8)).expect("laid out").rect;
+        s.tree.long_press_at(
+            PointerKind::Touch,
+            Point::new(line.x + 0.5, line.center().y),
+        );
+        s.settle();
+        // The one overlay that is not the full-window layer of the handles.
+        let toolbar = |s: &Stage| {
+            s.tree
+                .active_overlays()
+                .into_iter()
+                .filter_map(|id| s.tree.overlay_content_bounds(id))
+                .find(|bounds| bounds.width < 1000.0)
+        };
+        let mut ops = ImeOps {
+            inner: NoopWindowOps,
+            area: None,
+        };
+        let mut pan = |s: &mut Stage, x: f32| {
+            s.pan_x.set(x);
+            s.tree.layout_with_ops(WINDOW, &mut ops);
+            (toolbar(s), ops.area.expect("a caret area was reported"))
+        };
+        let (before, ime) = pan(&mut s, 301.0);
+        let (after, ime_after) = pan(&mut s, 421.0);
+        let before = before.expect("a hold opens the toolbar").origin();
+        let after = after.expect("still open").origin();
+        assert!(
+            near(after, Point::new(before.x + 120.0, before.y), 0.01),
+            "{name}: from {before:?} to {after:?}"
+        );
+        assert!(
+            near(ime_after.origin(), Point::new(ime.x + 120.0, ime.y), 0.01),
+            "{name}: from {ime:?} to {ime_after:?}"
+        );
+        pan(&mut s, 5000.0);
+        s.settle();
+        assert_eq!(toolbar(&s), None, "{name}: the text is out of view");
+        pan(&mut s, 301.0);
+        s.settle();
+        let back = toolbar(&s)
+            .unwrap_or_else(|| panic!("{name}: it is back"))
+            .origin();
+        assert!(near(back, before, 0.01), "{name}: {back:?}");
     }
 }

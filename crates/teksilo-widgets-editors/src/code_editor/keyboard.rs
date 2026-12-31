@@ -1352,16 +1352,7 @@ pub(super) fn report_ime_cursor_area(state: &SharedState, ctx: &mut EventContext
             return;
         }
         let c = st.engine.caret_rect(st.shown_caret(), st.cursor_affinity);
-        // Subtract BOTH scroll axes: `caret_rect` returns content-local
-        // coordinates, and CodeEditor defaults to WrapMode::None, so horizontal
-        // scroll is the everyday state — omitting scroll_x misplaces the IME
-        // candidate window (and any caret-anchored popup) once scrolled right.
-        st.window_space.rect_to_window(teksilo_canvas::Rect::new(
-            st.viewport_origin.x + c[0] - st.scroll_x.get(),
-            st.viewport_origin.y + c[1] - st.scroll_y.get(),
-            c[2].max(1.0),
-            c[3],
-        ))
+        super::input_document::to_window(&st, c)
     };
     let changed = {
         let st = state.borrow();
@@ -1375,9 +1366,7 @@ pub(super) fn report_ime_cursor_area(state: &SharedState, ctx: &mut EventContext
 }
 
 /// A document position's rectangle in window coordinates, or
-/// `None` before a layout exists — the caret's `caret_rect` (content-local)
-/// shifted by the body's window origin and both scroll offsets, matching the
-/// paint path. Used to anchor a caret-relative popup (completion) at a chosen
+/// `None` before a layout exists, placed as the paint path places it. Used to anchor a caret-relative popup (completion) at a chosen
 /// position, e.g. the start of the word being completed rather than the moving
 /// caret.
 pub(super) fn window_rect_at(st: &CodeEditorState, pos: usize) -> Option<teksilo_canvas::Rect> {
@@ -1388,12 +1377,7 @@ pub(super) fn window_rect_at(st: &CodeEditorState, pos: usize) -> Option<teksilo
     let c = st
         .engine
         .caret_rect(st.shown_position(pos), st.cursor_affinity);
-    Some(st.window_space.rect_to_window(teksilo_canvas::Rect::new(
-        st.viewport_origin.x + c[0] - st.scroll_x.get(),
-        st.viewport_origin.y + c[1] - st.scroll_y.get(),
-        c[2].max(1.0),
-        c[3],
-    )))
+    Some(super::input_document::to_window(st, c))
 }
 
 /// Drive `smart_home` from the test module without a synthetic KeyDown.

@@ -799,15 +799,11 @@ impl WebView {
         let (Some(arena), Some(id)) = (ctx.arena(), self.self_id.get()) else {
             return Some(bounds);
         };
-        let mut rect = arena.window_bounds(id);
-        let mut cursor = arena.parent(id);
-        while let Some(ancestor) = cursor {
-            if arena.get(ancestor).is_some_and(|node| node.clips_children) {
-                rect = intersect(rect, arena.window_bounds(ancestor))?;
-            }
-            cursor = arena.parent(ancestor);
+        let rect = arena.window_bounds(id);
+        match arena.window_clip(id) {
+            Some(clip) => intersect(rect, clip),
+            None => Some(rect),
         }
-        Some(rect)
     }
 
     /// Place a surface page's picture for this layout: unscaled, its edges on

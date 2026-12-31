@@ -412,7 +412,14 @@ Placement rules, all of them driven by reachability rather than by taste:
   without losing the disc it belongs to. What remains on screen still clears the
   24 dp floor, which is what the nudge is for.
 * A caret scrolled out of the viewport has **no** handle. Leaving one behind
-  would put a live 44 dp target over unrelated content.
+  would put a live 44 dp target over unrelated content. The viewport is what the
+  containers around the surface leave visible of it, and a selection wholly out
+  of it has no toolbar either. Both return when the text is scrolled back.
+* Handles, toolbar and the input method's area follow the text when something
+  else moves it: a scroll area around the surface, a pan or zoom of the
+  `SceneView` it is in, its own scroll. The surface compares its place after
+  each layout pass and publishes again in that same pass; at rest it does
+  nothing.
 
 Logical order (`Start`, `End`) becomes a physical side in exactly one place,
 [`SelectionHandleKind::side`](../crates/teksilo-core/src/overlay/text_affordance.rs),
@@ -544,10 +551,6 @@ Three properties of these surfaces that the single-line family does not have:
   regardless is the drag preview, and the hit-test already takes an explicit
   exclusion for it, so widening two flags at once would be one behaviour tested
   and one merely hoped for.
-* The two coordinate conversions carry **no transform term**, so an editor under
-  a scene or zoom transform reports affordance geometry in the untransformed
-  space. The shipped single-line stack's two existing window-space paths, the OS
-  IME candidate area and the context-menu caret, already share that limitation.
 * `selection_bounds()` is one rectangle, not a list of per-line rectangles: the
   only consumer is the toolbar's placement, and the engines behind the shipped
   editors expose a union box. A surface with per-line geometry returns its union.

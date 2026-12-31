@@ -12,7 +12,7 @@ pub(crate) use teksilo_widgets_base::common::{
 };
 pub(crate) use teksilo_widgets_text::runtime::{
     composition, document_offsets, editor_runtime, input_editor, input_trace, notices,
-    pending_arrivals, word_step,
+    pending_arrivals, surface_place, word_step,
 };
 
 #[cfg(test)]

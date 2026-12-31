@@ -30,10 +30,10 @@
 //!   mid-press. That is the same arithmetic
 //!   [`to_engine_local`](super::mouse) already does in the other direction.
 //!
-//! Neither conversion carries a transform term, so an editor under a scene or
-//! zoom transform reports affordance geometry in the untransformed space —
-//! exactly as this stack's existing window-space paths (the OS IME candidate
-//! area, the context-menu caret) already do.
+//! What goes out goes through the editor's
+//! [`WindowSpace`](teksilo_core::window_space::WindowSpace), so it is right
+//! under a scene's pan and zoom too, and it is published again when a scroll,
+//! the editor's own included, or a pan moves the text ([`EditorTouch::follow`]).
 
 use std::ops::Range;
 use std::rc::Rc;
@@ -42,6 +42,8 @@ use teksilo_canvas::{Point, Rect};
 use teksilo_core::text_touch::{TextAffordances, TextHitSource};
 use teksilo_core::widget::{EventContext, Widget};
 use teksilo_text::text_document::{MoveMode, SelectionType};
+
+use crate::common::surface_place::{PlaceWatch, SurfacePlace};
 
 use super::policy::EditCommandKind;
 use super::state::SharedState;
@@ -190,12 +192,13 @@ impl TextHitSource for RichTextHitSource {
 
     fn viewport(&self) -> Rect {
         let st = self.state.borrow();
-        st.window_space.rect_to_window(Rect::new(
+        let shown = st.window_space.rect_to_window(Rect::new(
             st.viewport_origin.x,
             st.viewport_origin.y,
             st.viewport_width,
             st.viewport_height,
-        ))
+        ));
+        st.window_space.visible_part(shown)
     }
 
     fn document_len(&self) -> usize {
@@ -282,6 +285,29 @@ impl TouchTextSurface for RichTextTouchSurface {
 
     fn toolbar_rows(&self, affordances: TextAffordances) -> Box<dyn Widget> {
         super::context_menu::selection_toolbar(self.state.clone(), affordances)
+    }
+
+    fn has_moved(&self, watch: &PlaceWatch, raised: bool) -> bool {
+        let st = self.state.borrow();
+        watch.moved(
+            SurfacePlace {
+                space: st.window_space.place(),
+                viewport: Rect::new(
+                    st.viewport_origin.x,
+                    st.viewport_origin.y,
+                    st.viewport_width,
+                    st.viewport_height,
+                ),
+                scroll: (st.scroll_x.get(), st.scroll_y.get()),
+            },
+            st.has_focus || raised,
+            !st.needs_full_layout,
+            || {
+                if let Some(frame) = &st.frame_request {
+                    frame.set(true);
+                }
+            },
+        )
     }
 
     fn nudge_scroll(&self, dy: f32) -> bool {

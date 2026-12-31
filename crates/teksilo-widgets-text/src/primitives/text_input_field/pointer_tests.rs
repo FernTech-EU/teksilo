@@ -1529,3 +1529,179 @@ fn the_field_publishes_a_viewport_with_height() {
         st.viewport_height
     );
 }
+
+// ---------------------------------------------------------------------------
+// Something else moves the text
+// ---------------------------------------------------------------------------
+
+/// A field 120 dp down a scroll area 200 dp tall, with a word held by a finger.
+struct Scrolled {
+    tree: WidgetTree,
+    state: SharedState,
+    touch: Rc<FieldTouch>,
+    area: WidgetId,
+    scroll: Signal<f32>,
+}
+
+/// Everything a field keeps beside its text, in window coordinates.
+#[derive(Debug, PartialEq)]
+struct Beside {
+    /// The end handle's anchor, and the box of its widget.
+    handle: (Point, Rect),
+    toolbar: Point,
+    ime: Rect,
+}
+
+impl Scrolled {
+    fn new() -> Self {
+        let field = TextInputField::new(Signal::new("hello world".to_string()));
+        let (slot, touch) = (field.state_slot.clone(), field.touch.clone());
+        let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
+        let content = crate::primitives::VStack::new()
+            .child(crate::primitives::Padding::symmetric(120.0, 20.0).child(field))
+            .child(crate::primitives::MinSize::new(10.0, 2000.0));
+        let area = teksilo_widgets_base::scroll_area::ScrollArea::new().child(content);
+        let scroll = area.scroll_y_signal().clone();
+        let area = tree.add(
+            crate::primitives::FixedSize::new()
+                .width(400.0)
+                .height(200.0)
+                .child(area),
+        );
+        tree.add(crate::primitives::VStack::new().child(area));
+        tree.layout(viewport());
+        let _ = tree.render();
+        let field = tree.first_focusable_descendant(area).expect("focusable");
+        tree.focus(field);
+        tree.layout(viewport());
+        let _ = tree.render();
+        let state = slot.borrow().clone().expect("built");
+        let mut s = Self {
+            tree,
+            state,
+            touch,
+            area,
+            scroll,
+        };
+        let at = {
+            let st = s.state.borrow();
+            let x = st.engine.caret_rect(8, CursorAffinity::Downstream)[0];
+            Point::new(origin().x + x, origin().y + 8.0)
+        };
+        s.tree.long_press_at(PointerKind::Touch, at);
+        // A hold selects a range and reports no caret to the input method: a
+        // step and back, for a first report to compare with.
+        for y in [0.0, 1.0, 0.0] {
+            s.scroll.set(y);
+            s.tree.layout(viewport());
+        }
+        let _ = s.tree.render();
+        s
+    }
+
+    fn toolbar(&self) -> Option<Point> {
+        let content = self.touch.toolbar.get().expect("built");
+        let overlays = self.tree.overlay_manager();
+        let id = overlays.find_by_content(content)?;
+        self.tree
+            .overlay_content_bounds(id)
+            .map(|bounds| bounds.origin())
+    }
+
+    fn beside(&self) -> Beside {
+        let end = self.touch.controller.borrow().handles();
+        let end = end
+            .iter()
+            .find(|h| h.kind == SelectionHandleKind::End)
+            .expect("an end handle");
+        let host = self.touch.layer.get().expect("built");
+        let layer = self.tree.children(host)[0];
+        let widget = self
+            .tree
+            .children(layer)
+            .into_iter()
+            .filter(|&id| self.tree.is_active(id))
+            .map(|id| self.tree.bounds(id))
+            .max_by(|a, b| a.x.total_cmp(&b.x))
+            .expect("a handle widget");
+        Beside {
+            handle: (end.anchor, widget),
+            toolbar: self.toolbar().expect("the toolbar is open"),
+            ime: self.state.borrow().last_ime_area.expect("reported"),
+        }
+    }
+}
+
+impl Beside {
+    fn moved(self, dx: f32, dy: f32) -> Self {
+        let rect = |r: Rect| Rect::new(r.x + dx, r.y + dy, r.width, r.height);
+        let point = |p: Point| Point::new(p.x + dx, p.y + dy);
+        Self {
+            handle: (point(self.handle.0), rect(self.handle.1)),
+            toolbar: point(self.toolbar),
+            ime: rect(self.ime),
+        }
+    }
+}
+
+/// Scrolling what the field is in takes its handles, its toolbar and the input
+/// method's area along, in the pass that moves the text and not a frame later.
+/// They used to stay where the text had been.
+#[test]
+fn the_affordances_follow_the_field_through_a_scroll() {
+    let mut s = Scrolled::new();
+    let before = s.beside();
+    // Short of what would turn the toolbar over at the top of the window.
+    s.scroll.set(20.0);
+    s.tree.layout(viewport());
+    assert_eq!(s.beside(), before.moved(0.0, -20.0));
+}
+
+/// The same under a transform, which moves the field without laying it out.
+#[test]
+fn the_affordances_follow_the_field_through_a_transform() {
+    let mut s = Scrolled::new();
+    let before = s.beside();
+    s.tree
+        .set_transform(s.area, teksilo_canvas::Transform2D::translate(0.0, 40.0));
+    s.tree.layout(viewport());
+    assert_eq!(s.beside(), before.moved(0.0, 40.0));
+}
+
+/// Scrolled out of view, the text has no handles over whatever is there
+/// instead, and no toolbar. Both are back with it.
+#[test]
+fn the_affordances_leave_and_return_with_the_text() {
+    let mut s = Scrolled::new();
+    let before = s.beside();
+    s.scroll.set(160.0);
+    for _ in 0..3 {
+        s.tree.layout(viewport());
+    }
+    assert_eq!(s.touch.controller.borrow().handles(), Vec::new());
+    assert_eq!(s.toolbar(), None, "no toolbar, not an empty one");
+    s.scroll.set(30.0);
+    for _ in 0..3 {
+        s.tree.layout(viewport());
+    }
+    assert_eq!(s.beside(), before.moved(0.0, -30.0));
+}
+
+/// Nothing is published at rest: no frame is asked for, and no pass is made
+/// again.
+#[test]
+fn a_field_at_rest_publishes_nothing_again() {
+    let mut s = Scrolled::new();
+    s.scroll.set(60.0);
+    for _ in 0..3 {
+        s.tree.layout(viewport());
+        let _ = s.tree.render();
+    }
+    let version = s.touch.controller.borrow().affordances().version_signal();
+    let before = version.get();
+    for _ in 0..3 {
+        s.tree.layout(viewport());
+        let _ = s.tree.render();
+    }
+    assert_eq!(version.get(), before);
+}

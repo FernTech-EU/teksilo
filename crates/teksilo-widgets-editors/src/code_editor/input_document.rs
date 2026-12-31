@@ -105,10 +105,14 @@ fn clamp(range: Range<usize>, len: usize) -> Range<usize> {
 /// An engine caret rectangle (`[x, y, width, height]`, body space) in window
 /// space: shifted by the body's origin and scroll, as the editor paints it,
 /// then taken through the transforms above the editor.
-fn to_window(st: &CodeEditorState, c: [f32; 4]) -> Rect {
+///
+/// The engine's `y` already has the scroll taken off, but the one it was given
+/// at the last paint: a scroll since then is the difference. Its `x` has none.
+pub(super) fn to_window(st: &CodeEditorState, c: [f32; 4]) -> Rect {
+    let slip = (st.engine.scroll_offset() - st.scroll_y.get()) * st.engine.zoom();
     st.window_space.rect_to_window(Rect::new(
         st.viewport_origin.x + c[0] - st.scroll_x.get(),
-        st.viewport_origin.y + c[1] - st.scroll_y.get(),
+        st.viewport_origin.y + c[1] + slip,
         c[2].max(1.0),
         c[3],
     ))

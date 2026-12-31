@@ -268,7 +268,8 @@ impl TextHitSource for TerminalHitSource<'_> {
     /// last row's baseline box, and a handle for a selection ending there hangs
     /// below it; the chrome inset is the room it hangs in.
     fn viewport(&self) -> Rect {
-        self.st.window_space.rect_to_window(self.st.bounds)
+        let space = &self.st.window_space;
+        space.visible_part(space.rect_to_window(self.st.bounds))
     }
 
     fn document_len(&self) -> usize {
@@ -377,6 +378,17 @@ impl TerminalTouch {
     pub(crate) fn refresh(&self, st: &mut TerminalState, direction: LayoutDirection) {
         let source = TerminalHitSource::new(st);
         self.controller.borrow_mut().refresh(direction, &source);
+    }
+
+    /// Whether a selection has its handles raised, in view or not.
+    pub(crate) fn is_raised(&self) -> bool {
+        self.controller.borrow().is_raised()
+    }
+
+    /// The handles as published.
+    #[cfg(test)]
+    pub(crate) fn handles(&self) -> Vec<teksilo_core::text_touch::SelectionHandleGeometry> {
+        self.controller.borrow().handles()
     }
 
     /// Retire the chrome. Publishing empty geometry rather than tearing the

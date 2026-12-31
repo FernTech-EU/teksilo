@@ -51,6 +51,8 @@ use teksilo_core::text_touch::{
 use teksilo_core::widget::{EventContext, PaintContext, Widget};
 use teksilo_core::widget_id::WidgetId;
 
+use crate::common::surface_place::PlaceWatch;
+
 /// A magnifier painting closure: the host's **text layer**, re-emitted.
 pub(crate) type LensPainter = Rc<dyn Fn(&mut teksilo_canvas::Canvas, &PaintContext<'_>)>;
 
@@ -105,6 +107,10 @@ pub(crate) trait TouchTextSurface {
     /// The selection toolbar's rows, gated on `affordances`' published
     /// [`ClipboardActions`](teksilo_core::text_touch::ClipboardActions).
     fn toolbar_rows(&self, affordances: TextAffordances) -> Box<dyn Widget>;
+
+    /// Whether the surface has moved in the window since `watch` last said so,
+    /// while it has handles `raised` or the focus. See [`PlaceWatch::moved`].
+    fn has_moved(&self, watch: &PlaceWatch, raised: bool) -> bool;
 
     /// Scroll the surface vertically by `dy` logical pixels, clamped to its own
     /// range, and answer whether anything moved.
@@ -194,6 +200,8 @@ pub(crate) struct EditorTouch {
     /// to, so the correction belongs to the drag instead — which is also the
     /// standard shape, since it is just the grab offset every drag carries.
     drag_offset: Cell<Point>,
+    /// Where the surface was when its geometry was last published.
+    place: PlaceWatch,
 }
 
 impl std::fmt::Debug for EditorTouch {
@@ -217,6 +225,7 @@ impl EditorTouch {
             hold_consumed: Cell::new(None),
             press_origin: Cell::new(None),
             drag_offset: Cell::new(Point::ZERO),
+            place: PlaceWatch::default(),
         })
     }
 
@@ -376,6 +385,25 @@ impl EditorTouch {
         true
     }
 
+    /// Whether the editor has moved in the window since its handles and its
+    /// input-method area were published. Asked after every layout pass.
+    pub(crate) fn has_moved(&self) -> bool {
+        let raised = self.controller.borrow().is_raised();
+        self.surface.has_moved(&self.place, raised)
+    }
+
+    /// Publish them again where the text is now, after a scroll or a pan that
+    /// reached no handler of the editor.
+    ///
+    /// A handle being dragged is left to its own samples: the finger decides
+    /// where it goes, and refreshing would take the lens down.
+    pub(crate) fn follow(self: &Rc<Self>, ctx: &mut EventContext<'_>) {
+        if !self.controller.borrow().is_dragging() {
+            self.refresh(ctx, ToolbarIntent::Keep);
+        }
+        self.surface.report_ime_area(ctx);
+    }
+
     /// Retract every affordance.
     ///
     /// The one mechanism: the controller publishes empty geometry, and every
@@ -421,6 +449,9 @@ impl EditorTouch {
         Rc::new(move |_, _| {
             if let Some(this) = weak.upgrade() {
                 match what {
+                    // Closed by its own gate, because the selection was
+                    // scrolled out of view: still wanted when it is back.
+                    DismissedOverlay::Toolbar if this.controller.borrow().toolbar().is_none() => {}
                     DismissedOverlay::Toolbar => this.toolbar_wanted.set(false),
                     DismissedOverlay::Layer => this.dismiss(),
                 }
@@ -557,7 +588,7 @@ impl EditorTouch {
         ctx.set_dormant(layer_id);
         self.layer.set(Some(layer_id));
 
-        let toolbar_id = ctx.add_detached_boxed(self.surface.toolbar_rows(affordances));
+        let toolbar_id = ctx.add_detached_boxed(self.surface.toolbar_rows(affordances.clone()));
         ctx.set_dormant(toolbar_id);
         // The toolbar is a real menu, so an empty one would paint an empty
         // panel — and a `visible_when(true)` node outside an overlay is an
@@ -565,10 +596,20 @@ impl EditorTouch {
         // same signal `mount_overlays` consults before showing it, so "shown"
         // and "visible" are one fact; this is also what retires the toolbar on
         // the paths that have no `EventContext` to dismiss an overlay from.
-        ctx.visible_when(toolbar_id, self.toolbar_wanted.clone());
+        // Off as well while the controller offers none: the selection is scrolled
+        // out of view, and a menu beside nothing says nothing.
+        let offered = {
+            let affordances = affordances.clone();
+            affordances
+                .version_signal()
+                .map(move |_| affordances.toolbar().is_some())
+        };
+        ctx.visible_when(toolbar_id, self.toolbar_wanted.and(&offered));
         self.toolbar.set(Some(toolbar_id));
 
         self.anchor.set(Some(anchor));
+        let (moved, follow) = (Rc::clone(self), Rc::clone(self));
+        ctx.after_layout(move || moved.has_moved(), move |ctx| follow.follow(ctx));
     }
 }
 

@@ -672,3 +672,36 @@ fn the_visual_bell_fades_then_clears() {
     assert!(st.bell_flash.is_none(), "the bell ends");
     assert!(step.repaint && !step.another_frame, "with one last repaint");
 }
+
+/// The selection handles go where the grid goes when a transform above the
+/// terminal moves it, which lays nothing of it out, in that same pass.
+#[test]
+fn the_handles_follow_the_grid_through_a_transform() {
+    let mut touch = None;
+    let mut f = Fixture::with(|t| {
+        touch = Some(t.touch.clone());
+        t
+    });
+    let touch = touch.expect("configured");
+    f.state.borrow_mut().snapshot.selection = Some(crate::engine::SelectionSpan {
+        start: (2, 3),
+        end: (2, 9),
+        block: false,
+    });
+    let state = f.state.clone();
+    f.tree
+        .run_with_event_context(&mut NoopWindowOps, |ctx| touch.raise(&state, ctx));
+    f.frame();
+    let before = touch.handles();
+    assert_eq!(before.len(), 2);
+    f.tree
+        .set_transform(f.term, teksilo_canvas::Transform2D::translate(30.0, 15.0));
+    f.tree.layout(SizeProposal::exact(600.0, 300.0));
+    for (now, then) in touch.handles().iter().zip(&before) {
+        assert_eq!(
+            now.anchor,
+            Point::new(then.anchor.x + 30.0, then.anchor.y + 15.0)
+        );
+    }
+    assert_eq!(touch.handles().len(), 2);
+}

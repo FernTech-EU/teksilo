@@ -777,6 +777,26 @@ impl Widget for Terminal {
             st.window_active = ctx.window_active();
             st.window_space = ctx.window_space();
         }
+        // `place_children` keeps the handles on the grid; a transform or a clip
+        // above the terminal moves them with no layout of its own.
+        {
+            let (state, touch) = (self.state.clone(), self.touch.clone());
+            let seen = std::cell::Cell::new(self.state.borrow().window_space.place());
+            ctx.after_layout(
+                {
+                    let (state, touch) = (state.clone(), touch.clone());
+                    move || {
+                        let place = state.borrow().window_space.place();
+                        seen.replace(place) != place && touch.is_raised()
+                    }
+                },
+                move |_| {
+                    let mut st = state.borrow_mut();
+                    let direction = st.layout_direction;
+                    touch.refresh(&mut st, direction);
+                },
+            );
+        }
 
         // The child's output arrives through the trigger, and the pull hook
         // takes it in whether or not the terminal is shown. Every build: a

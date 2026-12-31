@@ -861,6 +861,34 @@ impl<'a> BuildContext<'a> {
         self.tree.window_space(id)
     }
 
+    // Used by teksilo-widgets-text, teksilo-widgets-editors and
+    // teksilo-terminal (selection handles and the input method's area).
+    /// After each layout pass ask `wants`, and when it says so call `run`.
+    /// Whatever `run` changes is laid out before the pass returns, so it shows
+    /// in the same frame.
+    ///
+    /// For what a widget publishes in window coordinates and has to publish
+    /// again when something else moves it: a scroll or a pan above it reaches
+    /// no handler of its own. `wants` runs at every pass and has to be cheap;
+    /// it says yes once for a change, not for as long as the change stands.
+    /// Asked of a dormant widget too: what it published stands for something no
+    /// longer shown. One hook for each widget, replaced by its next build.
+    #[doc(hidden)]
+    pub fn after_layout(
+        &mut self,
+        wants: impl Fn() -> bool + 'static,
+        run: impl Fn(&mut crate::widget::EventContext<'_>) + 'static,
+    ) {
+        let id = self.self_id();
+        self.tree.arena.after_layout.insert(
+            id,
+            crate::window_space::AfterLayoutHook {
+                wants: std::rc::Rc::new(wants),
+                run: std::rc::Rc::new(run),
+            },
+        );
+    }
+
     /// Whether an intent named `name`, sent from the window's logical focus,
     /// would be handled, as a signal the tree keeps current while the widget
     /// being built is active: what a menu row binds to grey itself out, and

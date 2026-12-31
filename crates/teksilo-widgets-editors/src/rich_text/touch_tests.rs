@@ -1439,3 +1439,50 @@ mod geometry {
         );
     }
 }
+
+// ---------------------------------------------------------------------------
+// The surface scrolls under its own handles
+// ---------------------------------------------------------------------------
+
+/// The wheel moves the text without moving the caret, so nothing published the
+/// handles again: they stayed on the glass while their word left.
+#[test]
+fn the_handles_follow_the_text_through_the_editors_own_scroll() {
+    let mut h = Harness::focused(&lines());
+    let word = lines().find("line_5").expect("there") + 2;
+    h.hold_at(PointerKind::Touch, h.at(word));
+    let before = h.handles();
+    assert_eq!(before.len(), 2, "a held word has two handles");
+    assert!(!h.toolbar_actions().is_empty());
+
+    h.state.borrow().scroll_y.set(40.0);
+    h.tree.layout(viewport());
+    let after = h.handles();
+    assert_eq!(after.len(), 2);
+    for (now, then) in after.iter().zip(&before) {
+        // The character it marks: near an edge the handle itself may go to the
+        // other side of the line.
+        let (now, then) = (now.caret, then.caret);
+        assert!(
+            (now.y - (then.y - 40.0)).abs() < 0.01 && now.x == then.x,
+            "from {then:?} to {now:?}"
+        );
+    }
+    let caret = h.state.borrow().last_ime_area.expect("reported");
+    assert!((h.at(h.caret()).y - caret.center().y).abs() < 0.01);
+
+    h.state.borrow().scroll_y.set(400.0);
+    h.render();
+    assert_eq!(h.handles(), Vec::new(), "scrolled out of view");
+    assert!(h.toolbar_actions().is_empty());
+
+    h.state.borrow().scroll_y.set(0.0);
+    h.render();
+    assert_eq!(h.handles(), before, "and back");
+    assert!(!h.toolbar_actions().is_empty());
+}
+
+/// Sixty lines, some four times the height of the editor.
+fn lines() -> String {
+    (0..60).map(|i| format!("let line_{i} = {i};\n")).collect()
+}
