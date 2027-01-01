@@ -72,6 +72,10 @@ pressure ramp live, are never delivered at all. Pinned by
 `the_drag_recognizer_swallows_the_start_of_a_stroke` in
 `crates/teksilo-scene/tests/it/ink_layer.rs`.
 
+A press can also end with no `PointerUp`: the system rejects a palm, a dialog
+opens, the window loses the focus. End the stroke in `.on_pointer_cancel(..)`
+too, or the next move goes on drawing with nothing pressed.
+
 ---
 
 ## 3. Where the ink lives

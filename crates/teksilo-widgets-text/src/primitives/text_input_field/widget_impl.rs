@@ -750,6 +750,7 @@ impl Widget for TextInputField {
         // to re-apply it — and needs the live theme to do so.
         let theme_for_focus = theme_signal.clone();
         let state_for_pointer = self.state().clone();
+        let state_for_cancel = self.state().clone();
         let state_for_hold = self.state().clone();
         let touch_for_pointer = self.touch.clone();
         let touch_for_hold = self.touch.clone();
@@ -957,6 +958,9 @@ impl Widget for TextInputField {
                     mouse::handle_pointer_event(&state_for_pointer, &touch_for_pointer, event, ctx);
                 crate::common::notices::deliver(&state_for_pointer);
                 response
+            })
+            .on_pointer_cancel(move |pointer, _, _| {
+                mouse::handle_pointer_cancel(&state_for_cancel, pointer);
             })
             // A hold selects the word under the finger. Attaching this
             // **withdraws** the tree-owned long-press route (`touch_route`

@@ -50,6 +50,7 @@ use std::rc::Rc;
 
 use teksilo_canvas::{Point, Rect};
 use teksilo_core::event::{EventResponse, PointerButton, WidgetEvent};
+use teksilo_core::pointer::PointerInfo;
 use teksilo_core::widget::{CursorIcon, EventContext};
 use teksilo_text::text_document::{MoveMode, SelectionKind, SelectionType};
 
@@ -872,6 +873,25 @@ pub(super) fn handle_pointer_event(
             EventResponse::Ignored
         }
         _ => EventResponse::Ignored,
+    }
+}
+
+/// The system took the press away. The selection stays as the drag left it, no
+/// later move extends it, and the edge stops scrolling; a picture keeps its
+/// size; a selection pressed on is not picked up. A direct pointer's cancel is
+/// not the drag's, which only a precise one starts.
+pub(super) fn handle_pointer_cancel(
+    state: &SharedState,
+    pointer: &PointerInfo,
+    ctx: &mut EventContext,
+) {
+    if pointer.kind.is_direct() {
+        return;
+    }
+    let mut st = state.borrow_mut();
+    st.drag_state = DragState::Idle;
+    if st.resize_preview.take().is_some() {
+        ctx.request_frame();
     }
 }
 

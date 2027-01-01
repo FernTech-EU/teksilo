@@ -726,7 +726,9 @@ pub enum CancelReason {
     /// asked for
     /// [`endless_drag`](crate::widget_builder::HandlerSet::endless_drag).
     ///
-    /// Also a catch-all for a deactivation that fits none of the above. Prefer a
+    /// Also what a widget disabled during its press hears when the button is
+    /// let go of, in place of the `PointerUp` and of a drag's `Ended`; and a
+    /// catch-all for a deactivation that fits none of the above. Prefer a
     /// specific variant; this one exists so a caller is never forced to lie.
     Deactivated,
 }

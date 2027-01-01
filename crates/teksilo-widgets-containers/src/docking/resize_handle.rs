@@ -276,6 +276,19 @@ impl Widget for DockResizeHandle {
             let is_dragging_h = is_dragging.clone();
             let focus = focus_h.clone();
             let drag_self_id = self_id;
+            // The pointer the running drag belongs to, so that another
+            // contact's cancel does not end it.
+            let drag_pointer = Rc::new(Cell::new(None));
+            handlers = handlers.on_pointer_cancel({
+                let is_dragging = is_dragging.clone();
+                let drag_pointer = drag_pointer.clone();
+                // The side stays at the size the drag left it.
+                move |pointer, _, _| {
+                    if drag_pointer.get() == Some(pointer.id) {
+                        is_dragging.set(false);
+                    }
+                }
+            });
             handlers =
                 handlers.on_pointer_event(move |event, ctx: &mut EventContext| match event {
                     WidgetEvent::PointerDown {
@@ -298,6 +311,7 @@ impl Widget for DockResizeHandle {
                         let size = model.side_size(side);
                         drag_offset.set(main - (rail + size));
                         is_dragging_h.set(true);
+                        drag_pointer.set(Some(ctx.pointer().id));
                         focus.set(Some(FocusOrigin::Pointer(ctx.pointer_kind())));
                         ctx.capture_pointer();
                         ctx.request_focus(drag_self_id);
@@ -781,6 +795,41 @@ mod grab_tests {
             "the side must widen by exactly 40 dp: {} → {}",
             before,
             model.side_size(DockSide::Leading)
+        );
+    }
+
+    /// An interrupted press ends the resize where it stands, and the divider
+    /// takes the next one.
+    #[test]
+    fn an_interrupted_drag_ends_and_the_next_press_resizes_again() {
+        let (mut tree, root, model) = leading_dock(TargetDensity::Compact);
+        let handle = find_splitter(&tree, root).expect("a dock resize handle");
+        let start = tree.bounds(handle).center();
+        let before = model.side_size(DockSide::Leading);
+        let button = teksilo_core::event::PointerButton::Primary;
+
+        tree.pointer_down_button(start, button);
+        tree.pointer_move(Point::new(start.x + 30.0, start.y));
+        tree.set_window_active(false);
+        tree.set_window_active(true);
+        tree.pointer_move(Point::new(start.x + 60.0, start.y));
+        let size = model.side_size(DockSide::Leading);
+        assert!(
+            (size - (before + 30.0)).abs() < 0.01,
+            "no button is down: {before} → {size}"
+        );
+
+        tree.layout(SizeProposal::exact(1000.0, 800.0));
+        // Off the middle: the travel counts from this press, not from the one
+        // that was interrupted.
+        let middle = tree.bounds(handle).center();
+        let start = Point::new(middle.x + 2.0, middle.y);
+        tree.pointer_down_button(start, button);
+        tree.pointer_move(Point::new(start.x + 20.0, start.y));
+        let size = model.side_size(DockSide::Leading);
+        assert!(
+            (size - (before + 50.0)).abs() < 0.01,
+            "the next press must resize: {before} → {size}"
         );
     }
 

@@ -147,6 +147,20 @@ by crate for clarity, not because crates version independently.
   cursors of a `ColorPicker` are let go.
 - A card of a `SceneView` stays while a menu or a popover opened on it has the
   focus, even when the view is panned away from it.
+- **A press that is interrupted ends what it was doing.** When a dialog opens,
+  the window loses the focus or the system takes the pointer, the text fields,
+  the editors, `LogView` and `Terminal` no longer go on selecting with no button
+  down, nor the editors and `LogView` scrolling; a picture being resized in a
+  `RichTextEditor` keeps its size; a column being resized in a `TableView` or
+  `TreeTableView` loses its guide, and a column pressed on is not picked up; the
+  handle of a `Splitter` or of a `DockingLayout` no longer looks pressed, and
+  its next drag starts from where it is. `Terminal` also reports the release to
+  a program that follows the mouse, and reports it too when the button is let go
+  of outside the terminal.
+- **A widget disabled while it is pressed is told that the press is over**, with
+  `DragPhase::Cancelled` and a `PointerCancel` in place of the release: a field
+  disabled during a selection no longer goes on selecting once it is enabled
+  again, and a `Slider` no longer looks dragged.
 
 #### Scene
 

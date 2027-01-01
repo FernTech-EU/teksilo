@@ -81,12 +81,27 @@ impl Widget for ResizeHandle {
         let handlers = HandlerSet::new()
             .focusable(false)
             .cursor(CursorIcon::RowResize)
+            // An interrupted press lets the strip go where it is. No other
+            // contact's cancel gets here: its press is refused below.
+            .on_pointer_cancel({
+                let anchor = state.panel_drag_anchor.clone();
+                move |_, _, _| anchor.set(None)
+            })
             .on_pointer_event(move |event, ctx| match event {
                 WidgetEvent::PointerDown {
                     position,
                     button: PointerButton::Primary,
                     ..
                 } => {
+                    // One pointer resizes at a time.
+                    let id = ctx.pointer().id;
+                    if state
+                        .panel_drag_anchor
+                        .get()
+                        .is_some_and(|(held, ..)| held != id)
+                    {
+                        return EventResponse::Ignored;
+                    }
                     // `position` is window-local. Snapshot both the
                     // anchor window-y and the panel's height at the
                     // press moment — every PointerMove computes a
@@ -94,7 +109,7 @@ impl Widget for ResizeHandle {
                     // against the live (already-updated) height.
                     state
                         .panel_drag_anchor
-                        .set(Some((position.y, state.panel_height.get())));
+                        .set(Some((id, position.y, state.panel_height.get())));
                     ctx.capture_pointer();
                     EventResponse::Handled
                 }
@@ -102,8 +117,10 @@ impl Widget for ResizeHandle {
                     // The anchor says "I started a resize"; `owns_pointer` says
                     // "and I still own the press" — capture is an arbitration
                     // act, so a handle that lost it stops driving.
-                    if let Some((anchor_y, start_h)) =
-                        state.panel_drag_anchor.get().filter(|_| ctx.owns_pointer())
+                    if let Some((_, anchor_y, start_h)) = state
+                        .panel_drag_anchor
+                        .get()
+                        .filter(|&(id, ..)| id == ctx.pointer().id && ctx.owns_pointer())
                     {
                         // Cursor moved UP from anchor → grow the
                         // panel by that amount; cursor moved DOWN →
@@ -121,7 +138,12 @@ impl Widget for ResizeHandle {
                     }
                 }
                 WidgetEvent::PointerUp { .. } => {
-                    if state.panel_drag_anchor.get().is_some() {
+                    let id = ctx.pointer().id;
+                    if state
+                        .panel_drag_anchor
+                        .get()
+                        .is_some_and(|(held, ..)| held == id)
+                    {
                         state.panel_drag_anchor.set(None);
                         ctx.release_pointer();
                         EventResponse::Handled

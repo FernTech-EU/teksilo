@@ -499,7 +499,7 @@ impl WidgetTree {
     /// payload and `EventContext::pointer()` inside the handler cannot disagree
     /// — which is how that defect stayed invisible, since the snapshot half was
     /// always right.
-    fn pointer_cancel_event(
+    pub(super) fn pointer_cancel_event(
         pointer: crate::pointer::PointerInfo,
         window_position: Point,
         reason: CancelReason,
@@ -1683,25 +1683,70 @@ mod tests {
     /// A widget that is disabled or hidden while it is dragged still unwinds.
     #[test]
     fn a_dragged_widget_hears_cancelled_disabled_or_parked() {
-        for parked in [false, true] {
+        for how in ["parked", "disabled", "disabled, then let go of"] {
             let story = Story::default();
             let (mut tree, id) = tree_with_dragged(&story);
             press(&mut tree, Point::new(50.0, 50.0));
             moved(&mut tree, Point::new(80.0, 50.0));
-            if parked {
+            if how == "parked" {
                 let _ = tree.arena.set_dormant(id);
                 moved(&mut tree, Point::new(90.0, 50.0));
             } else {
                 tree.enabled_when(id, false);
-                tree.set_window_active(false);
+                if how == "disabled" {
+                    tree.set_window_active(false);
+                } else {
+                    release(&mut tree, Point::new(90.0, 50.0));
+                }
             }
             let cancelled = story
                 .borrow()
                 .iter()
                 .filter(|told| matches!(told, Told::Cancelled(..)))
                 .count();
-            assert_eq!(cancelled, 1, "parked: {parked}: {:?}", story.borrow());
+            assert_eq!(cancelled, 1, "{how}: {:?}", story.borrow());
+            assert!(!story.borrow().contains(&Told::Ended), "{how}");
             tree.assert_no_leaked_pointer_state();
+        }
+    }
+
+    /// A widget disabled while it holds the pointer hears that the press is
+    /// over, whether the press is taken away or the button is let go of.
+    #[test]
+    fn a_pressed_widget_that_is_disabled_hears_the_end_of_the_press() {
+        for let_go in [false, true] {
+            let heard = Rc::new(RefCell::new(Vec::new()));
+            let (events, cancels) = (heard.clone(), heard.clone());
+            let mut tree = WidgetTree::new();
+            let id = tree.add(
+                FillWidget::new()
+                    .on_pointer_event(move |event, ctx| {
+                        match event {
+                            WidgetEvent::PointerDown { .. } => ctx.capture_pointer(),
+                            WidgetEvent::PointerUp { .. } => events.borrow_mut().push("up"),
+                            _ => return EventResponse::Ignored,
+                        }
+                        EventResponse::Handled
+                    })
+                    .on_pointer_cancel(move |_, _, _| cancels.borrow_mut().push("cancel")),
+            );
+            tree.layout(SizeProposal::exact(400.0, 100.0));
+            press(&mut tree, Point::new(50.0, 50.0));
+            tree.enabled_when(id, false);
+            if let_go {
+                release(&mut tree, Point::new(50.0, 50.0));
+            } else {
+                tree.set_window_active(false);
+            }
+            assert_eq!(*heard.borrow(), ["cancel"], "let go: {let_go}");
+            tree.assert_no_leaked_pointer_state();
+
+            // The next press is an ordinary one.
+            tree.set_window_active(true);
+            tree.enabled_when(id, true);
+            press(&mut tree, Point::new(50.0, 50.0));
+            release(&mut tree, Point::new(50.0, 50.0));
+            assert_eq!(*heard.borrow(), ["cancel", "up"], "let go: {let_go}");
         }
     }
 

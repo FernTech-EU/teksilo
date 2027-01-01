@@ -1591,6 +1591,13 @@ fn pointer_handler(
                     let mut st = state.borrow_mut();
                     report_mouse(&mut st, MouseKind::Press, mb, col, row, *modifiers);
                     st.mouse_button_held = Some(mb);
+                    st.press_pointer = Some(ctx.pointer().id);
+                    drop(st);
+                    // Held until the release, wherever that is: the child is
+                    // owed one. A finger is left to the pan that may claim it.
+                    if !kind.is_direct() {
+                        ctx.capture_pointer();
+                    }
                 }
                 // The child owns this press outright: no local selection, and
                 // no gesture arena either, so nothing can double-tap a word out
@@ -1618,6 +1625,7 @@ fn pointer_handler(
                         engine.selection_start(row, col, side, kind);
                     }
                     st.drag = Some(DragState { moved: false });
+                    st.press_pointer = Some(ctx.pointer().id);
                     st.refresh_snapshot();
                 }
                 ctx.request_frame();
@@ -1706,9 +1714,7 @@ fn pointer_handler(
             }
             let held = state.borrow().mouse_button_held;
             if let Some(mb) = held {
-                let (col, row) = cell_at_position(state, *position)
-                    .map(|(c, r, _)| (c, r))
-                    .unwrap_or((0, 0));
+                let (col, row) = nearest_cell(state, *position);
                 let mut st = state.borrow_mut();
                 if mouse_reporting_active(&st) {
                     report_mouse(&mut st, MouseKind::Release, mb, col, row, *modifiers);
@@ -1716,44 +1722,68 @@ fn pointer_handler(
                 st.mouse_button_held = None;
                 return EventResponse::Handled;
             }
-            if *button == PointerButton::Primary {
-                let (had_drag, moved) = {
-                    let st = state.borrow();
-                    (st.drag.is_some(), st.drag.map(|d| d.moved).unwrap_or(false))
-                };
-                if had_drag {
-                    let mut st = state.borrow_mut();
-                    st.drag = None;
-                    if !moved {
-                        if let Some(engine) = st.engine.as_mut() {
-                            engine.selection_clear();
-                        }
-                        st.refresh_snapshot();
-                    }
-                    let has_sel = st
-                        .engine
-                        .as_ref()
-                        .and_then(|e| e.selection_text())
-                        .is_some();
-                    drop(st);
-                    signals.has_selection.set(has_sel);
-                    publish_primary_selection(state, ctx);
-                    ctx.request_frame();
-                    // Declined so the arena sees the release: a double- or
-                    // triple-tap streak is counted on the *ups*.
-                    return EventResponse::Ignored;
-                }
+            if *button == PointerButton::Primary && end_selection_drag(state, signals) {
+                publish_primary_selection(state, ctx);
+                ctx.request_frame();
+                // Declined, like every other way out of here, so the arena sees
+                // the release: a double- or triple-tap streak is counted on the
+                // *ups*.
             }
             EventResponse::Ignored
         }
-        WidgetEvent::PointerCancel { .. } => {
+        WidgetEvent::PointerCancel {
+            window_position,
+            pointer,
+            ..
+        } => {
             if kind.is_direct() {
                 release_contact(&mut state.borrow_mut());
+            }
+            if state.borrow().press_pointer != Some(pointer.id) {
+                return EventResponse::Ignored;
+            }
+            // The press is over, and no release says so. The child is told of
+            // one where the pointer was, or it would hold the button down; what
+            // the drag had selected stays selected.
+            let held = state.borrow_mut().mouse_button_held.take();
+            if let Some(mb) = held {
+                let at = window_position.map(|p| window_to_local(&state.borrow(), p));
+                let (col, row) = at.map_or((0, 0), |at| nearest_cell(state, at));
+                let mut st = state.borrow_mut();
+                if mouse_reporting_active(&st) {
+                    report_mouse(&mut st, MouseKind::Release, mb, col, row, Modifiers::NONE);
+                }
+            }
+            if end_selection_drag(state, signals) {
+                ctx.request_frame();
             }
             EventResponse::Ignored
         }
         _ => EventResponse::Ignored,
     }
+}
+
+/// End the selection drag in progress, and say whether there was one. A press
+/// that never moved leaves no selection.
+fn end_selection_drag(state: &Rc<RefCell<TerminalState>>, signals: &TerminalSignals) -> bool {
+    let mut st = state.borrow_mut();
+    let Some(drag) = st.drag.take() else {
+        return false;
+    };
+    if !drag.moved {
+        if let Some(engine) = st.engine.as_mut() {
+            engine.selection_clear();
+        }
+        st.refresh_snapshot();
+    }
+    let has_selection = st
+        .engine
+        .as_ref()
+        .and_then(|e| e.selection_text())
+        .is_some();
+    drop(st);
+    signals.has_selection.set(has_selection);
+    true
 }
 
 /// The scrollback is a **ring position quantised to whole lines**, not a pixel
@@ -2063,6 +2093,19 @@ fn cell_at_position(
         CellSide::Left
     };
     Some((col, row, side))
+}
+
+/// The column and row of the cell nearest to `position`, which may be outside
+/// the grid: where a button held down in it is let go of.
+fn nearest_cell(state: &Rc<RefCell<TerminalState>>, position: Point) -> (usize, usize) {
+    let inside = {
+        let st = state.borrow();
+        Point::new(
+            position.x.max(st.origin.x - st.bounds.x),
+            position.y.max(st.origin.y - st.bounds.y),
+        )
+    };
+    cell_at_position(state, inside).map_or((0, 0), |(col, row, _)| (col, row))
 }
 
 /// Convert a **window**-space point into the widget-local space

@@ -247,6 +247,57 @@ fn a_mouse_move_after_the_release_extends_nothing() {
     assert_eq!(h.selection(), after_release);
 }
 
+/// An interrupted press is over too: the window went to another application, so
+/// the release never comes. What was selected stays, and nothing extends it.
+#[test]
+fn an_interrupted_mouse_drag_stops_selecting() {
+    let mut h = Harness::focused("hello world");
+    let from = h.at(2);
+    h.mouse_press(from);
+    h.mouse_move(h.at(6));
+    assert_eq!(h.selection(), 2..6, "fixture precondition: it selects");
+
+    h.tree.set_window_active(false);
+    h.tree.set_window_active(true);
+    h.mouse_move(h.at(11));
+    assert_eq!(h.selection(), 2..6, "no button is down");
+
+    h.mouse_press(h.at(8));
+    h.mouse_move(h.at(10));
+    assert_eq!(h.selection(), 8..10, "and the next press selects again");
+}
+
+/// A field disabled in the middle of a drag is not selecting any more when it is
+/// enabled again, the button having been let go of meanwhile.
+#[test]
+fn a_field_disabled_during_a_drag_stops_selecting() {
+    let mut h = Harness::focused("hello world");
+    let from = h.at(2);
+    h.mouse_press(from);
+    h.mouse_move(h.at(6));
+    let field = h.field;
+    h.tree.enabled_when(field, false);
+    h.mouse_release(h.at(6));
+    h.tree.enabled_when(field, true);
+    h.mouse_move(h.at(11));
+    assert_eq!(h.selection(), 2..6, "no button is down");
+}
+
+/// The cancel of another contact leaves the mouse's selection alone.
+#[test]
+fn a_cancelled_finger_does_not_stop_a_mouse_selection() {
+    let mut h = Harness::focused("hello world");
+    let from = h.at(2);
+    let finger = h.tree.new_contact();
+    h.mouse_press(from);
+    h.mouse_move(h.at(5));
+    let beside = h.at(9);
+    h.tree.touch_down(finger, beside);
+    h.tree.touch_cancel(finger, beside);
+    h.mouse_move(h.at(8));
+    assert_eq!(h.selection(), 2..8);
+}
+
 /// A double click selects the word under it.
 #[test]
 fn a_mouse_double_click_selects_the_word_under_it() {

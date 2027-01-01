@@ -146,6 +146,49 @@ fn find_resize_handle(tree: &WidgetTree, id: WidgetId) -> Option<WidgetId> {
         .find_map(|child| find_resize_handle(tree, child))
 }
 
+/// An interrupted press lets the strip go.
+#[test]
+fn an_interrupted_resize_ends_where_it_stands() {
+    let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
+    let app = tree.add(teksilo_widgets::primitives::RectWidget::new());
+    let state = InspectorState::new(true);
+    let shell = shell_around(&mut tree, app, &state);
+    layout(&mut tree);
+    let handle = find_resize_handle(&tree, shell).expect("the panel has a resize strip");
+    let start = tree.bounds(handle).center();
+    let before = state.panel_height.get();
+
+    tree.pointer_down_button(start, teksilo_core::event::PointerButton::Primary);
+    tree.pointer_move(Point::new(start.x, start.y - 20.0));
+    tree.set_window_active(false);
+    tree.set_window_active(true);
+    tree.pointer_move(Point::new(start.x, start.y - 60.0));
+    assert!((state.panel_height.get() - (before + 20.0)).abs() < 0.01);
+    assert!(state.panel_drag_anchor.get().is_none());
+}
+
+/// A finger that touches the strip during a mouse resize, and leaves it, changes
+/// nothing of it.
+#[test]
+fn another_contact_does_not_disturb_the_resize() {
+    let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
+    let app = tree.add(teksilo_widgets::primitives::RectWidget::new());
+    let state = InspectorState::new(true);
+    let shell = shell_around(&mut tree, app, &state);
+    layout(&mut tree);
+    let handle = find_resize_handle(&tree, shell).expect("the panel has a resize strip");
+    let start = tree.bounds(handle).center();
+    let before = state.panel_height.get();
+
+    tree.pointer_down_button(start, teksilo_core::event::PointerButton::Primary);
+    tree.pointer_move(Point::new(start.x, start.y - 20.0));
+    let finger = tree.new_contact();
+    tree.touch_down(finger, Point::new(start.x + 40.0, start.y + 1.0));
+    tree.touch_cancel(finger, Point::new(start.x + 40.0, start.y + 1.0));
+    tree.pointer_move(Point::new(start.x, start.y - 60.0));
+    assert!((state.panel_height.get() - (before + 60.0)).abs() < 0.01);
+}
+
 /// A 6 dp strip is not a 24 dp target, and what gives it reach at Touch density
 /// is the **slot**: `TouchTarget` reserves a target-sized row with the 6 dp
 /// paint centred in it, and inside that slot the framework's miss-only slop pass

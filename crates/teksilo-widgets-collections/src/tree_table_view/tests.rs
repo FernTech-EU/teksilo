@@ -4863,6 +4863,42 @@ fn tt_grip_reaches_into_the_next_column() {
 }
 
 #[test]
+fn tt_an_interrupted_resize_ends_and_loses_its_guide() {
+    use teksilo_canvas::Point;
+    use teksilo_core::event::{Modifiers, PointerButton, WidgetEvent};
+    let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
+    let id = tree.add(
+        TreeTableView::from_projection(SortFilterTreeModel::new(sample_tree()))
+            .add_column(name_col())
+            .add_column(size_col())
+            .row_height(20.0)
+            .column_resize_policy(ColumnResizePolicy::OnRelease)
+            .show_internal_scrollbars(false),
+    );
+    tree.layout(SizeProposal::exact(400.0, 200.0));
+    let guide = |tree: &WidgetTree| {
+        let any = tree.widget_as_any(id).unwrap();
+        let table = any.downcast_ref::<TreeTableView<&'static str>>().unwrap();
+        (table.resize_target.get(), table.resize_preview_x.get())
+    };
+    let y = cp::HEADER_HEIGHT * 0.5;
+    tree.dispatch_event(WidgetEvent::pointer_down(
+        Point::new(338.0, y),
+        PointerButton::Primary,
+        Modifiers::NONE,
+    ));
+    tree.dispatch_event(WidgetEvent::pointer_move(Point::new(308.0, y)));
+    assert!(guide(&tree).1.is_some(), "sanity: the guide shows");
+
+    tree.set_window_active(false);
+    tree.set_window_active(true);
+    assert_eq!(guide(&tree), (None, None));
+    tree.dispatch_event(WidgetEvent::pointer_move(Point::new(250.0, y)));
+    assert_eq!(guide(&tree), (None, None), "no button is down");
+    assert!(tt_overrides(&tree, id).is_empty());
+}
+
+#[test]
 fn tt_resize_keeps_preceding_flex_column_and_tracks_the_pointer() {
     // `name` Flex(1) | `size` Fixed(60) | `kind` Flex(1) at 400 px: name
     // and kind get 170 each, size sits at [170, 230]. Drag the size|kind

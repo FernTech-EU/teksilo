@@ -363,6 +363,19 @@ impl Widget for SplitterHandle {
             // full min (it's then a normal expanded pane again).
             let expanding_i = Rc::new(Cell::new(false));
             let expanding_j = Rc::new(Cell::new(false));
+            // The pointer the running drag belongs to, so that another
+            // contact's cancel does not end it.
+            let drag_pointer = Rc::new(Cell::new(None));
+            handlers = handlers.on_pointer_cancel({
+                let is_dragging = is_dragging.clone();
+                let drag_pointer = drag_pointer.clone();
+                // The divider stays where the drag left it.
+                move |pointer, _, _| {
+                    if drag_pointer.get() == Some(pointer.id) {
+                        is_dragging.set(false);
+                    }
+                }
+            });
             handlers = handlers.on_pointer_event(move |event, ctx: &mut EventContext| {
                 if !enabled {
                     return EventResponse::Ignored;
@@ -408,6 +421,7 @@ impl Widget for SplitterHandle {
                         expanding_i.set(false);
                         expanding_j.set(false);
                         is_dragging.set(true);
+                        drag_pointer.set(Some(ctx.pointer().id));
                         focus_origin.set(Some(FocusOrigin::Pointer(ctx.pointer_kind())));
                         ctx.capture_pointer();
                         ctx.request_focus(self_id);
@@ -1104,6 +1118,70 @@ mod grab_tests {
             (w0 - (avail * 0.5 + 60.0)).abs() < 0.01,
             "pane 0 must land exactly 60 dp wider, got {w0}"
         );
+    }
+
+    /// An interrupted press ends the resize where it stands, and the divider
+    /// takes the next one.
+    #[test]
+    fn an_interrupted_drag_ends_and_the_next_press_resizes_again() {
+        let avail = 400.0 - SPLITTER_GUTTER_THICKNESS;
+        let (mut tree, root) = two_pane();
+        let handle = tree.child_widget(root, 1);
+        let first_pane = tree.child_widget(root, 0);
+        let start = tree.bounds(handle).center();
+        tree.pointer_down_button(start, PointerButton::Primary);
+        tree.pointer_move(Point::new(start.x + 30.0, start.y));
+        tree.set_window_active(false);
+        tree.set_window_active(true);
+        tree.pointer_move(Point::new(start.x + 60.0, start.y));
+        tree.layout(SizeProposal::exact(400.0, 200.0));
+        let width = tree.bounds(first_pane).width;
+        assert!(
+            (width - (avail * 0.5 + 30.0)).abs() < 0.01,
+            "no button is down, got {width}"
+        );
+
+        // Off the middle: the travel counts from this press, not from the one
+        // that was interrupted.
+        let middle = tree.bounds(handle).center();
+        let start = Point::new(middle.x + 2.0, middle.y);
+        tree.pointer_down_button(start, PointerButton::Primary);
+        tree.pointer_move(Point::new(start.x + 20.0, start.y));
+        tree.layout(SizeProposal::exact(400.0, 200.0));
+        let width = tree.bounds(first_pane).width;
+        assert!(
+            (width - (avail * 0.5 + 50.0)).abs() < 0.01,
+            "the next press must resize, got {width}"
+        );
+    }
+
+    /// The cancel of a second finger leaves the first one's resize alone.
+    #[test]
+    fn another_contacts_cancel_does_not_end_the_resize() {
+        let avail = 400.0 - SPLITTER_GUTTER_THICKNESS;
+        let (mut tree, root) = two_pane();
+        let handle = tree.child_widget(root, 1);
+        let start = tree.bounds(handle).center();
+        let first = finger(13, true);
+        tree.dispatch_pointer(sample(first, PointerPhase::Down, start));
+        tree.dispatch_pointer(sample(
+            first,
+            PointerPhase::Move,
+            Point::new(start.x + 40.0, start.y),
+        ));
+        tree.layout(SizeProposal::exact(400.0, 200.0));
+        let second = finger(14, false);
+        let intruder = tree.bounds(handle).center();
+        tree.dispatch_pointer(sample(second, PointerPhase::Down, intruder));
+        tree.dispatch_pointer(sample(second, PointerPhase::Cancel, intruder));
+        tree.dispatch_pointer(sample(
+            first,
+            PointerPhase::Move,
+            Point::new(start.x + 70.0, start.y),
+        ));
+        tree.layout(SizeProposal::exact(400.0, 200.0));
+        let width = tree.bounds(tree.child_widget(root, 0)).width;
+        assert!((width - (avail * 0.5 + 70.0)).abs() < 0.01, "got {width}");
     }
 
     /// A second finger arriving mid-resize is refused.

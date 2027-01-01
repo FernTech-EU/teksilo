@@ -580,7 +580,8 @@ above.
   interaction, the OS took the pointer (`CancelReason::{WindowDeactivated, ModalOpened,
   Platform, …}`). A drag that was running ends with `DragPhase::Cancelled`, and the
   widget's `.on_pointer_cancel(..)` follows, also for a press that had not become a
-  drag.
+  drag. A widget disabled while it holds the pointer hears both too, in place of the
+  `Ended` and the `PointerUp` it will not get (`CancelReason::Deactivated`).
 - **`cancel_taps(pointer)`**, kills only the *tap family* (tap, double tap, triple tap,
   long press) and leaves everything else running. A drag the same press started keeps
   reporting.

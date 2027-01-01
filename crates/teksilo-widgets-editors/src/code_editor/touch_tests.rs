@@ -245,6 +245,42 @@ fn a_mouse_drag_still_selects_the_text_it_crossed() {
     assert_eq!(h.selection(), 3..9);
 }
 
+/// An interrupted press is over: the drag is `Idle`, which is what stops the
+/// scrolling at the edge, and no later move extends the selection. In an editor
+/// and in a log.
+#[test]
+fn an_interrupted_mouse_drag_stops_selecting() {
+    let text = "fn main() { let x = 1; }";
+    for mut h in [Harness::code(text), Harness::log(&[text])] {
+        h.mouse_press(h.at(3));
+        h.mouse_move(h.at(9));
+        assert_eq!(h.selection(), 3..9, "fixture precondition: it selects");
+
+        h.tree.set_window_active(false);
+        h.tree.set_window_active(true);
+        assert!(matches!(
+            h.state.borrow().drag_state,
+            super::state::DragState::Idle
+        ));
+        h.mouse_move(h.at(14));
+        assert_eq!(h.selection(), 3..9, "no button is down");
+    }
+}
+
+/// The cancel of another contact leaves the mouse's selection alone.
+#[test]
+fn a_cancelled_finger_does_not_stop_a_mouse_selection() {
+    let mut h = Harness::code("fn main() { let x = 1; }");
+    let finger = h.tree.new_contact();
+    h.mouse_press(h.at(3));
+    h.mouse_move(h.at(6));
+    let beside = h.at(12);
+    h.tree.touch_down(finger, beside);
+    h.tree.touch_cancel(finger, beside);
+    h.mouse_move(h.at(9));
+    assert_eq!(h.selection(), 3..9);
+}
+
 /// Alt-click still adds a caret. It is the one press-time commitment this module
 /// makes that has no direct-pointer form, so it is worth pinning that the
 /// precise path kept it.

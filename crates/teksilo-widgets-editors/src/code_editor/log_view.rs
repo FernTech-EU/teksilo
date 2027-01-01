@@ -390,6 +390,10 @@ impl Widget for LogView {
                     super::mouse::handle_pointer_event(&state, &touch, &v_sb, &h_sb, event, ctx)
                 }
             })
+            .on_pointer_cancel({
+                let state = self.state.clone();
+                move |pointer, _, _| super::mouse::handle_pointer_cancel(&state, pointer)
+            })
             // A hold selects the word under the finger and raises the toolbar —
             // which on a read-only log is Copy alone, since Select All is offered
             // only while nothing is selected and the hold has just selected a

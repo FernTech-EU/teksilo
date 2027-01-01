@@ -224,7 +224,7 @@ pub struct InspectorState {
     /// filter. The tab compares each widget's last-segment type name
     /// case-insensitively against this string.
     pub tree_filter: Signal<String>,
-    /// Panel-resize drag anchor — `(anchor_window_y, start_height)`
+    /// Panel-resize drag anchor: `(pointer, anchor_window_y, start_height)`
     /// captured at PointerDown. The handler sets `panel_height =
     /// start_height + (anchor_window_y - position.y)` on every
     /// `PointerMove` so total height tracks the cursor's total
@@ -233,7 +233,7 @@ pub struct InspectorState {
     /// `WidgetEvent::PointerMove` is window-local — repeated moves
     /// accumulate against the *live* height instead of the start
     /// height, multiplying the user's drag.
-    pub(crate) panel_drag_anchor: Signal<Option<(f32, f32)>>,
+    pub(crate) panel_drag_anchor: Signal<Option<(teksilo_core::pointer::PointerId, f32, f32)>>,
     /// Pre-formatted dump of the Properties tab's current rows
     /// (including the full multi-line Debug repr). Refreshed by the
     /// Properties leaf in `layout_response`; consumed by the Copy

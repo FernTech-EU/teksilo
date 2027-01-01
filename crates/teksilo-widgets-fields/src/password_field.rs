@@ -553,7 +553,8 @@ impl Widget for PasswordField {
                 // The pointer that shows the password, the one whose end hides it.
                 let holder = Rc::new(Cell::new(None));
                 let holder_cancel = holder.clone();
-                // A disabled eye hears neither the release nor the cancel.
+                // A disabled eye hides it at once, not when the button is let
+                // go of.
                 let revealed_disabled = revealed.clone();
                 ctx.effect(&effective_enabled, move |on| {
                     if !*on {

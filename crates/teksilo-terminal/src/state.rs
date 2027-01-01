@@ -105,6 +105,9 @@ pub(crate) struct TerminalState {
     /// The button currently held for mouse *reporting* (drives drag reports),
     /// distinct from a local selection drag.
     pub(crate) mouse_button_held: Option<crate::mouse::MouseButton>,
+    /// The pointer whose press `drag` or `mouse_button_held` is, so that
+    /// another contact's cancel ends neither.
+    pub(crate) press_pointer: Option<PointerId>,
     pub(crate) prev_cursor_line: usize,
     pub(crate) exit_reported: bool,
 
@@ -157,6 +160,7 @@ impl TerminalState {
             last_local_pointer: None,
             drag: None,
             mouse_button_held: None,
+            press_pointer: None,
             prev_cursor_line: 0,
             exit_reported: false,
             bell_flash: None,

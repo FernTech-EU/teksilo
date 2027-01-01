@@ -6266,6 +6266,73 @@ mod resize_grip {
     }
 
     #[test]
+    fn a_cancelled_press_on_a_header_picks_no_column_up() {
+        let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
+        let table = tree.add(
+            TableView::new(rows(5))
+                .add_column(id_col())
+                .add_column(name_col())
+                .row_height(20.0)
+                .show_internal_scrollbars(false),
+        );
+        relayout(&mut tree);
+        let y = cp::HEADER_HEIGHT * 0.5;
+        down(&mut tree, 20.0, y);
+        tree.set_window_active(false);
+        tree.set_window_active(true);
+        // No button is down. A click then drops what these moves picked up.
+        for x in [30.0, 40.0, 60.0, 200.0, 300.0] {
+            moved(&mut tree, x, y);
+        }
+        down(&mut tree, 300.0, y);
+        up(&mut tree, 300.0, y);
+        let any = tree.widget_as_any(table).unwrap();
+        let order = any.downcast_ref::<TableView<Row>>().unwrap();
+        assert!(order.column_order_signal().get().is_empty());
+    }
+
+    #[test]
+    fn a_cancelled_press_ends_the_resize_and_its_guide() {
+        // Not only the window going away: a modal opening, or the platform
+        // taking the pointer, ends the press with no PointerUp.
+        use teksilo_core::pointer::{CancelReason, PointerId};
+        use teksilo_core::window::NoopWindowOps;
+        let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
+        let table = tree.add(
+            TableView::new(rows(5))
+                .add_column(id_col())
+                .add_column(name_col())
+                .row_height(20.0)
+                .column_resize_policy(ColumnResizePolicy::OnRelease)
+                .show_internal_scrollbars(false),
+        );
+        relayout(&mut tree);
+        let preview = |tree: &WidgetTree| {
+            let any = tree.widget_as_any(table).unwrap();
+            let table = any.downcast_ref::<TableView<Row>>().unwrap();
+            table.resize_preview_x.get()
+        };
+        let y = cp::HEADER_HEIGHT * 0.5;
+        down(&mut tree, 398.0, y);
+        moved(&mut tree, 428.0, y);
+        assert!(preview(&tree).is_some(), "sanity: the guide shows");
+
+        tree.cancel_pointer(
+            PointerId::MOUSE,
+            CancelReason::ModalOpened,
+            &mut NoopWindowOps,
+        );
+        assert!(preview(&tree).is_none(), "the guide goes with the press");
+        moved(&mut tree, 528.0, y);
+        up(&mut tree, 528.0, y);
+        assert!(preview(&tree).is_none());
+        assert!(
+            overrides(&tree, table).is_empty(),
+            "an interrupted resize sets no width"
+        );
+    }
+
+    #[test]
     fn a_resizable_column_header_advertises_increment_and_decrement_to_at() {
         // Drag-resize is otherwise pointer-only — unreachable by a screen
         // reader, switch access, or the automation MCP, all of which act

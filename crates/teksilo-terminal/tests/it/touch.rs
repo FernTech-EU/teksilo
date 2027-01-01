@@ -97,6 +97,50 @@ impl Widget for Offset {
     }
 }
 
+/// A widget with nothing in it.
+#[derive(Debug)]
+struct Blank;
+
+impl Widget for Blank {
+    fn layout_response(&self, proposal: SizeProposal, _ctx: &LayoutContext) -> LayoutResponse {
+        proposal.resolve(0.0, 0.0).into()
+    }
+}
+
+/// Two widgets beside each other, the left one `width` wide.
+#[derive(Debug)]
+struct SideBySide {
+    left: WidgetId,
+    width: f32,
+    right: WidgetId,
+}
+
+impl Widget for SideBySide {
+    fn layout_response(&self, proposal: SizeProposal, _ctx: &LayoutContext) -> LayoutResponse {
+        proposal.resolve(0.0, 0.0).into()
+    }
+
+    fn place_children(
+        &self,
+        bounds: Rect,
+        _proposal: SizeProposal,
+        children: &mut [WidgetPlacement],
+        _ctx: &LayoutContext,
+    ) {
+        for (placement, (x, width)) in children
+            .iter_mut()
+            .zip([(0.0, self.width), (self.width, bounds.width - self.width)])
+        {
+            placement.origin = Point::new(bounds.x + x, bounds.y);
+            placement.size = Size::new(width, bounds.height);
+        }
+    }
+
+    fn children(&self) -> Vec<WidgetId> {
+        vec![self.left, self.right]
+    }
+}
+
 /// An ancestor pan claimant that records the vertical lines a declined pan
 /// chains out to it.
 #[derive(Debug)]
@@ -284,6 +328,119 @@ fn a_mouse_drag_still_selects_from_the_cell_it_pressed() {
         Some((2, 7)),
         "the drag extends it to the cell the pointer reached"
     );
+}
+
+/// An interrupted press is over: no later move extends the selection.
+#[test]
+fn an_interrupted_mouse_drag_stops_selecting() {
+    let f = mount(|t| t);
+    let mut tree = f.tree;
+    let (cw, ch) = cell_size();
+    let at = |col: f32| Point::new(cw * col + 6.0, ch * 2.5 + 6.0);
+    tree.pointer_down_button(at(3.5), PointerButton::Primary);
+    tree.pointer_move(at(7.5));
+    let reached = f.shared.borrow().selection_updates.len();
+    assert!(reached > 0, "fixture precondition: it selects");
+
+    tree.set_window_active(false);
+    tree.set_window_active(true);
+    tree.pointer_move(at(12.5));
+    assert_eq!(f.shared.borrow().selection_updates.len(), reached);
+}
+
+/// The cancel of another contact leaves the mouse's selection alone.
+#[test]
+fn a_cancelled_finger_does_not_stop_a_mouse_selection() {
+    let f = mount(|t| t);
+    let mut tree = f.tree;
+    let (cw, ch) = cell_size();
+    let at = |col: f32| Point::new(cw * col + 6.0, ch * 2.5 + 6.0);
+    tree.pointer_down_button(at(3.5), PointerButton::Primary);
+    tree.pointer_move(at(5.5));
+    let finger = tree.new_contact();
+    tree.touch_down(finger, at(9.5));
+    tree.touch_cancel(finger, at(9.5));
+    tree.pointer_move(at(7.5));
+    assert_eq!(
+        f.shared
+            .borrow()
+            .selection_updates
+            .last()
+            .map(|u| (u.0, u.1)),
+        Some((2, 7))
+    );
+}
+
+/// A program that was told of the press is told of its end, at the last cell
+/// the pointer was over: it would otherwise hold the button down for ever.
+#[test]
+fn an_interrupted_press_is_released_to_the_child() {
+    let f = mount(|t| t);
+    let mut tree = f.tree;
+    track_mouse(&f.shared);
+    let (cw, ch) = cell_size();
+    let at = |col: f32| Point::new(cw * col + 6.0, ch * 2.5 + 6.0);
+    tree.pointer_down_button(at(4.5), PointerButton::Primary);
+    tree.pointer_move(at(5.5));
+    tree.set_window_active(false);
+    tree.set_window_active(true);
+    assert_eq!(
+        writes(&f.shared),
+        "\x1b[<0;5;3M\x1b[<32;6;3M\x1b[<0;6;3m",
+        "press, drag, release"
+    );
+    tree.pointer_move(at(6.5));
+    assert!(
+        !writes(&f.shared)[26..].contains("\x1b[<32;7;3M"),
+        "no button is down"
+    );
+}
+
+/// A button held down in the terminal is let go of beside it, over a widget that
+/// takes the moves for itself: the child hears the release all the same, or is
+/// told of one when the press is interrupted there, at the nearest cell.
+#[test]
+fn a_press_reported_to_the_child_ends_wherever_the_pointer_is() {
+    use teksilo_core::widget_builder::WidgetBuilder;
+    for interrupted in [false, true] {
+        let mut tree = WidgetTree::new().with_theme(theme());
+        let factory = MemoryEngineFactory::new();
+        let shared = factory.shared();
+        let (cw, ch) = cell_size();
+        let terminal = tree.add(Terminal::with_engine_factory(factory));
+        let neighbour =
+            tree.add(Blank.on_pointer_event(|_, _| teksilo_core::event::EventResponse::Handled));
+        tree.add(SideBySide {
+            left: neighbour,
+            width: 100.0,
+            right: terminal,
+        });
+        tree.layout(SizeProposal::exact(480.0, 320.0));
+        tree.run_mount_actions(&mut NoopWindowOps);
+        track_mouse(&shared);
+        let row = ch * 2.5 + 6.0;
+
+        tree.pointer_down_button(
+            Point::new(100.0 + cw * 4.5 + 6.0, row),
+            PointerButton::Primary,
+        );
+        tree.pointer_move(Point::new(50.0, row));
+        if interrupted {
+            tree.set_window_active(false);
+        } else {
+            tree.dispatch_event(WidgetEvent::pointer_up(
+                Point::new(50.0, row),
+                PointerButton::Primary,
+                Modifiers::NONE,
+            ));
+        }
+        assert_eq!(
+            writes(&shared),
+            "\x1b[<0;5;3M\x1b[<0;1;3m",
+            "interrupted: {interrupted}"
+        );
+        tree.assert_no_leaked_pointer_state();
+    }
 }
 
 /// A press that leaves the widget's bounds keeps extending the selection.

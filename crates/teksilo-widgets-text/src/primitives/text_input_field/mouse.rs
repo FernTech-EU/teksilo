@@ -25,6 +25,7 @@
 
 use teksilo_canvas::Point;
 use teksilo_core::event::{EventResponse, PointerButton, WidgetEvent};
+use teksilo_core::pointer::PointerInfo;
 use teksilo_core::widget::EventContext;
 use teksilo_text::text_document::{MoveMode, SelectionType};
 
@@ -116,6 +117,15 @@ pub(crate) fn handle_pointer_event(
     }
 }
 
+/// The system took the press away: the selection stays as the drag left it, and
+/// no later move extends it. A direct pointer's cancel is not the drag's, which
+/// only a precise one starts.
+pub(crate) fn handle_pointer_cancel(state: &SharedState, pointer: &PointerInfo) {
+    if !pointer.kind.is_direct() {
+        state.borrow_mut().drag_state = DragState::Idle;
+    }
+}
+
 /// A middle click pastes the primary selection where it lands, on the
 /// platforms that have one (X11 and Wayland). Elsewhere, and in a field that
 /// takes no text, the press is not the field's.
@@ -141,9 +151,7 @@ fn paste_at_middle_click(
 /// belongs to it.
 ///
 /// `drag_state` is deliberately never armed here, so the `PointerMove` arm above
-/// stays inert for a direct pointer without needing a second guard of its own —
-/// and the module's missing `PointerCancel` arm stops mattering, because there
-/// is no selection session left to strand.
+/// stays inert for a direct pointer without needing a second guard of its own.
 ///
 /// Every arm answers `Ignored`: the press has to keep reaching the gesture arena
 /// (the hold that selects a word, the double and triple taps), and the release

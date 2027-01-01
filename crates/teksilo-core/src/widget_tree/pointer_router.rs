@@ -1417,7 +1417,20 @@ impl WidgetTree {
                 // control that takes no focus makes, for every pointer.
                 self.focus_on_release(*position, taps_unfocusable, &mut *ops);
                 if let Some(captured) = self.current_pointer_capture() {
-                    self.dispatch_to_widget(captured, &event, &mut *ops);
+                    if self.arena.is_enabled(captured) {
+                        self.dispatch_to_widget(captured, &event, &mut *ops);
+                    } else {
+                        // Disabled since its press: the release must do
+                        // nothing there, but the press is over all the same. A
+                        // drag it was running is told first, as the funnel does.
+                        let reason = crate::pointer::CancelReason::Deactivated;
+                        for (id, drag) in self.cancel_arenas_following(released, reason) {
+                            self.deliver_cancelled_drag(id, drag, &mut *ops);
+                        }
+                        let info = self.current_input.pointer;
+                        let cancelled = Self::pointer_cancel_event(info, *position, reason);
+                        self.dispatch_to_widget_direct(captured, &cancelled, &mut *ops);
+                    }
                     // Per pointer: this Up releases *this* pointer's capture and
                     // leaves every other contact's alone.
                     self.set_current_pointer_capture(None);
@@ -3202,9 +3215,14 @@ impl WidgetTree {
         event: &WidgetEvent,
         ops: &mut dyn crate::window::WindowOps,
     ) -> bool {
-        // `FocusLost` reaches a disabled widget too: see
+        // `FocusLost` and `PointerCancel` reach a disabled widget too: they
+        // tell it what it no longer has. See
         // `dispatch_to_widget_returning_handled`.
-        if !self.arena.is_enabled(target) && !matches!(event, WidgetEvent::FocusLost) {
+        let unwinds = matches!(
+            event,
+            WidgetEvent::FocusLost | WidgetEvent::PointerCancel { .. }
+        );
+        if !unwinds && !self.arena.is_enabled(target) {
             return false;
         }
 

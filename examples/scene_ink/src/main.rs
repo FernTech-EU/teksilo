@@ -46,7 +46,7 @@
 //! - `Backspace` removes the last stroke.
 //! - Pan with the mouse wheel or a trackpad; `Ctrl` + wheel zooms.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use teksilo::canvas::{Canvas, FillRule, Path, Point, Rect, Size};
@@ -377,9 +377,18 @@ fn attach_ink(
             .unwrap_or(Point::ZERO)
     };
 
+    // Whose stroke it is, so that the cancel of another contact leaves it.
+    let drawing_pointer = Rc::new(Cell::new(None));
+    let (cancelled, cancel_wet, cancel_layer) = (
+        drawing_pointer.clone(),
+        pointer_wet.clone(),
+        pointer_layer.clone(),
+    );
+
     base.on_pointer_event(move |event, ctx| {
         match event {
             WidgetEvent::PointerDown { position, .. } => {
+                drawing_pointer.set(Some(ctx.pointer().id));
                 pointer_wet.borrow_mut().begin(InkPoint {
                     at: to_scene(*position),
                     pressure: ctx.pointer().effective_pressure(),
@@ -437,6 +446,14 @@ fn attach_ink(
                 EventResponse::Handled
             }
             _ => EventResponse::Ignored,
+        }
+    })
+    // The system took the press away (a palm, a dialog, another window): no
+    // release follows, and the stroke is not kept.
+    .on_pointer_cancel(move |pointer, _, ctx| {
+        if cancelled.get() == Some(pointer.id) {
+            cancel_wet.borrow_mut().finish();
+            cancel_layer.request_repaint(ctx);
         }
     })
 }
@@ -735,6 +752,37 @@ mod tests {
             Some(SceneLayer::Interleaved),
             "and it dried into the band between the notes"
         );
+    }
+
+    /// An interrupted stroke leaves nothing, and the moves that follow with no
+    /// button down draw nothing.
+    #[test]
+    fn an_interrupted_stroke_is_dropped() {
+        let model = SceneModel::new();
+        let wet: Rc<RefCell<WetStroke>> = Rc::default();
+        let strokes: Rc<RefCell<Vec<ItemId>>> = Rc::default();
+        let view = attach_ink(
+            SceneView::with_model(model.clone()),
+            model,
+            wet.clone(),
+            strokes.clone(),
+        );
+        let mut tree = WidgetTree::new();
+        tree.add(view);
+        tree.layout(SizeProposal::exact(400.0, 300.0));
+        tree.pointer_down_button(
+            Point::new(100.0, 200.0),
+            teksilo::core::PointerButton::Primary,
+        );
+        tree.pointer_move(Point::new(150.0, 200.0));
+        assert!(wet.borrow().drawing);
+
+        tree.set_window_active(false);
+        tree.set_window_active(true);
+        tree.pointer_move(Point::new(200.0, 200.0));
+        assert!(!wet.borrow().drawing);
+        assert!(wet.borrow().all.is_empty());
+        assert!(strokes.borrow().is_empty());
     }
 
     /// The polygon [`outline`] built, read back out of a rendered frame.

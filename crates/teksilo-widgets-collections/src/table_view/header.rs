@@ -45,6 +45,7 @@ use teksilo_core::build_context::BuildContext;
 use teksilo_core::color_prop::ColorProp;
 use teksilo_core::drag_payload::DragPayload;
 use teksilo_core::event::{EventResponse, PointerButton, WidgetEvent};
+use teksilo_core::pointer::PointerId;
 use teksilo_core::signal::Signal;
 use teksilo_core::styles::{
     SharedTableStyle, SortDirection as StyleSortDirection, TableHeaderCellConfig,
@@ -145,6 +146,8 @@ pub(crate) struct ResizeState {
     /// the gesture, since grabbing a cell's *leading* edge resizes its
     /// predecessor (see [`HeaderCell`]'s grip docs).
     pub col_id: String,
+    /// The pointer whose press this is.
+    pub pointer: PointerId,
     /// Display slot of the column being resized — the slot `col_id` occupies
     /// in the shared [`ColumnResizeTable`] / widths vector, so the commit can
     /// tell which columns precede it.
@@ -178,6 +181,7 @@ pub(crate) type ResizeStateHandle = Rc<RefCell<Option<ResizeState>>>;
 /// cell cycles its sort on PointerUp.
 #[derive(Debug, Clone, Copy)]
 struct PressState {
+    pointer: PointerId,
     pointer_x: f32,
     pointer_y: f32,
 }
@@ -597,6 +601,30 @@ impl Widget for HeaderCell {
         let hold_for_press = hold_armed.clone();
 
         let handlers = HandlerSet::new()
+            // The system took the press away (the window lost the focus, a
+            // modal opened): no `PointerUp` follows. A resize stays where the
+            // last move put it, the guide of one that commits on release goes,
+            // and the press neither sorts nor picks the column up.
+            .on_pointer_cancel({
+                let press_state = press_state.clone();
+                let resize_state = resize_state.clone();
+                let resize_target = resize_target.clone();
+                let resize_preview_x = resize_preview_x.clone();
+                move |pointer, _, _| {
+                    if press_state.get().is_some_and(|p| p.pointer == pointer.id) {
+                        press_state.set(None);
+                    }
+                    let resizing = resize_state
+                        .borrow()
+                        .as_ref()
+                        .is_some_and(|s| s.pointer == pointer.id);
+                    if resizing {
+                        *resize_state.borrow_mut() = None;
+                        resize_target.set(None);
+                        resize_preview_x.set(None);
+                    }
+                }
+            })
             .on_hover({
                 let is_hovered = is_hovered.clone();
                 move |entered, _ctx| {
@@ -841,6 +869,7 @@ impl Widget for HeaderCell {
                             };
                             *resize_state.borrow_mut() = Some(ResizeState {
                                 col_id: info.id.clone(),
+                                pointer: ctx.pointer().id,
                                 target_index: target,
                                 anchor_index: width_index,
                                 start_pointer_x: position.x + cell_x0,
@@ -882,6 +911,7 @@ impl Widget for HeaderCell {
                         // whatever the last one did.
                         hold_armed.set(false);
                         press_state.set(Some(PressState {
+                            pointer: ctx.pointer().id,
                             pointer_x: local_x,
                             pointer_y: position.y,
                         }));

@@ -684,6 +684,10 @@ impl Widget for CodeEditor {
                     super::mouse::handle_pointer_event(&state, &touch, &v_sb, &h_sb, event, ctx)
                 }
             })
+            .on_pointer_cancel({
+                let state = self.state.clone();
+                move |pointer, _, _| super::mouse::handle_pointer_cancel(&state, pointer)
+            })
             // A hold selects the word under the finger. Attaching this
             // **withdraws** the tree-owned long-press route (`touch_route`
             // rule 1: a widget's own `on_long_press` wins), and the selection

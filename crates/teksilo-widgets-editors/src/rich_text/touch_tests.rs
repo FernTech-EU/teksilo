@@ -232,6 +232,36 @@ fn a_mouse_drag_still_selects_the_text_it_crossed() {
     assert_eq!(h.selection(), 2..9);
 }
 
+/// An interrupted press is over: no later move extends the selection, and the
+/// edge no longer scrolls the page.
+#[test]
+fn an_interrupted_mouse_drag_stops_selecting() {
+    let mut h = Harness::focused("hello world and a longer line of prose");
+    h.mouse_press(h.at(2));
+    h.mouse_move(h.at(9));
+    assert_eq!(h.selection(), 2..9, "fixture precondition: it selects");
+
+    h.tree.set_window_active(false);
+    h.tree.set_window_active(true);
+    assert_eq!(h.state.borrow().drag_state, super::state::DragState::Idle);
+    h.mouse_move(h.at(15));
+    assert_eq!(h.selection(), 2..9, "no button is down");
+}
+
+/// The cancel of another contact leaves the mouse's selection alone.
+#[test]
+fn a_cancelled_finger_does_not_stop_a_mouse_selection() {
+    let mut h = Harness::focused("hello world and a longer line of prose");
+    let finger = h.tree.new_contact();
+    h.mouse_press(h.at(2));
+    h.mouse_move(h.at(6));
+    let beside = h.at(14);
+    h.tree.touch_down(finger, beside);
+    h.tree.touch_cancel(finger, beside);
+    h.mouse_move(h.at(9));
+    assert_eq!(h.selection(), 2..9);
+}
+
 /// A mouse reaches **none** of the touch machinery: no handles, no lens, no
 /// toolbar. This is what "the mouse path is untouched" means, and it is the
 /// assertion that fails if the kind guard in `handle_pointer_event` is removed.
@@ -1236,6 +1266,33 @@ fn a_press_past_the_widened_reach_is_not_a_resize() {
     );
 }
 
+/// An interrupted resize leaves the picture at its size: the outline goes, no
+/// move brings it back, and the release that follows resizes nothing.
+#[test]
+fn an_interrupted_resize_changes_nothing() {
+    let (mut h, rect, _) = with_selected_image();
+    let resized = Rc::new(std::cell::Cell::new(0));
+    let seen = resized.clone();
+    h.state.borrow_mut().on_image_resized = Some(Rc::new(move |_: &super::ImageResize, _| {
+        seen.set(seen.get() + 1)
+    }));
+    h.mouse_press(window_off_corner(&h, rect, 0.0, 0.0));
+    h.mouse_move(window_off_corner(&h, rect, 20.0, 20.0));
+    assert!(
+        h.state.borrow().resize_preview.get().is_some(),
+        "fixture precondition: the resize shows its outline"
+    );
+
+    h.tree.set_window_active(false);
+    h.tree.set_window_active(true);
+    assert_eq!(h.state.borrow().resize_preview.get(), None);
+    let after = window_off_corner(&h, rect, 30.0, 30.0);
+    h.mouse_move(after);
+    assert_eq!(h.state.borrow().resize_preview.get(), None);
+    h.mouse_release(after);
+    assert_eq!(resized.get(), 0);
+}
+
 // ---------------------------------------------------------------------------
 // The text-drag threshold, through the press path
 // ---------------------------------------------------------------------------
@@ -1293,6 +1350,20 @@ fn a_mouse_needs_its_own_drag_slop_to_pick_a_passage_up() {
         "{} dp of travel did not hand the passage to the drag system",
         slop + 0.5
     );
+}
+
+/// A press inside the selection that is interrupted never picks the passage up.
+#[test]
+fn an_interrupted_press_on_a_selection_drags_nothing() {
+    let mut h = Harness::focused("hello world and a longer line of prose");
+    h.handle.select_range(6, 11);
+    let from = h.at(8);
+    h.mouse_press(from);
+    h.tree.set_window_active(false);
+    h.tree.set_window_active(true);
+    assert_eq!(h.state.borrow().drag_state, super::state::DragState::Idle);
+    h.mouse_move(Point::new(from.x + 40.0, from.y));
+    assert_eq!(h.selection(), 6..11);
 }
 
 // ---------------------------------------------------------------------------

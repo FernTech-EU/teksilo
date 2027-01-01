@@ -552,27 +552,6 @@ impl Widget for TableHeader {
             self.compute_display_order();
         }
 
-        // A resize drag that loses the window never gets its PointerUp: the
-        // user Alt-Tabs (or a native dialog steals focus) with the button
-        // down, releases it over another window, and the OS delivers the Up
-        // nowhere. Abandon the gesture on deactivation, or the state outlives
-        // it and the next bare PointerMove drags the column with no button
-        // held. Nothing is committed — an interrupted drag leaves the column
-        // wherever the last delivered move put it, which is what the user last
-        // saw.
-        {
-            let resize_state = self.link.resize_state.clone();
-            let resize_target = self.link.resize_target.clone();
-            let resize_preview_x = self.link.resize_preview_x.clone();
-            ctx.effect(&ctx.window_active_signal(), move |active| {
-                if !*active && resize_state.borrow().is_some() {
-                    *resize_state.borrow_mut() = None;
-                    resize_target.set(None);
-                    resize_preview_x.set(None);
-                }
-            });
-        }
-
         // A build destroys (and re-creates) every header cell, which drops the
         // pointer capture an in-flight resize depends on. Clear the shared drag
         // state with it: a `ResizeState` that outlived its anchor would
