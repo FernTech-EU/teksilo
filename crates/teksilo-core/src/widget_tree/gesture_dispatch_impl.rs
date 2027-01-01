@@ -429,6 +429,7 @@ impl WidgetTree {
                 // sequence records this node as its winner and every peer is
                 // cancelled exactly once.
                 ctx.recognized_owning_gesture = true;
+                ctx.endless_drag_started = node.endless_drag;
                 let phase = DragPhase::Started {
                     position,
                     button,

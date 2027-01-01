@@ -31,7 +31,7 @@
 //!
 //! # What it decides, and what it cannot
 //!
-//! Forty-six claims, and they do not all carry the same weight. Verified by
+//! Forty-seven claims, and they do not all carry the same weight. Verified by
 //! mutation — each of these reverts a production line and reddens this test:
 //!
 //! - **(a)** the pointer arm in `handle_window_event_inner` is reached at all;
@@ -98,6 +98,10 @@
 //!   while it is on its way the loop wakes to look for it;
 //! - **(aw)** what the application asked of the GPU is there, and again after the
 //!   GPU was lost;
+//! - **(ax)** an `.endless_drag()` holds the pointer: the widget hears the
+//!   whole distance the mouse goes, further than the window, and the pointer is
+//!   back where the button went down after the release, a loss of focus and the
+//!   window's closing;
 //! - **(s)** a producer committing through the end of the loop does not panic;
 //! - **(t)** with the `automation` feature, the bridge's `live_image_stats`
 //!   carries the window's textures and wakes, and its screenshot records the
@@ -1229,6 +1233,106 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
             ],
             "a press releases the held moves ahead of it"
         );
+        recorder.borrow_mut().phases.clear();
+
+        // -- (ax) a drag the edge of the window does not stop
+        //
+        // The pointer stays in a window 200 points wide and the widget hears
+        // of a distance several times that. Leaving `read_held_pointer` out
+        // of `window_event` hands the widget the jumps back to the middle;
+        // leaving `with_mouse_press` out of the input's sink holds nothing;
+        // leaving `settle_pointer_hold` out leaves the last move unsent.
+        {
+            use teksilo_core::WidgetBuilder as _;
+            let travelled = Rc::new(Cell::new(0.0_f32));
+            let cancelled = Rc::new(Cell::new(0_u32));
+            let (log, cancels) = (travelled.clone(), cancelled.clone());
+            let id = app.wm.create_window(
+                WindowConfig::new()
+                    .title("teksilo loop test: endless drag")
+                    .size(200, 150)
+                    .root(move |tree, _state| {
+                        tree.add(
+                            teksilo_widgets_base::primitives::RectWidget::new()
+                                .on_drag(move |phase, _ctx| {
+                                    if let teksilo_core::gesture::DragPhase::Moved {
+                                        delta, ..
+                                    } = phase
+                                    {
+                                        log.set(log.get() + delta.x);
+                                    }
+                                })
+                                .on_pointer_cancel(move |_, _, _| {
+                                    cancels.set(cancels.get() + 1);
+                                })
+                                .endless_drag(),
+                        )
+                    }),
+                event_loop,
+            );
+            let drag = app.wm.teksilo_to_winit_map()[&id];
+            app.window_event(event_loop, drag, WindowEvent::RedrawRequested);
+            let pointer = |app: &TeksiloAppHandler| {
+                app.wm.windows_map()[&drag]
+                    .translation_state
+                    .cursor_position()
+            };
+            let start = |app: &mut TeksiloAppHandler| {
+                travelled.set(0.0);
+                app.window_event(event_loop, drag, cursor(90.0, 70.0));
+                app.window_event(event_loop, drag, click(ElementState::Pressed));
+                app.window_event(event_loop, drag, cursor(120.0, 75.0));
+                assert!(
+                    app.wm.held_pointer().is_none(),
+                    "the move is still held back"
+                );
+                ApplicationHandler::about_to_wait(app, event_loop);
+                assert!(
+                    app.wm.held_pointer().is_some(),
+                    "the drag holds the pointer"
+                );
+            };
+            let back = teksilo_canvas::Point::new(90.0, 70.0);
+
+            start(app);
+            let before = travelled.get();
+            for _ in 0..20 {
+                // The user's move, then the jump it causes.
+                app.window_event(event_loop, drag, cursor(160.0, 75.0));
+                app.window_event(event_loop, drag, cursor(100.0, 75.0));
+            }
+            // What the window system says of a pointer it moves by itself.
+            app.window_event(
+                event_loop,
+                drag,
+                WindowEvent::CursorLeft {
+                    device_id: winit::event::DeviceId::dummy(),
+                },
+            );
+            ApplicationHandler::about_to_wait(app, event_loop);
+            // 40 from where the drag began, then 60 from the middle each time.
+            assert_eq!(travelled.get() - before, 40.0 + 19.0 * 60.0);
+            app.window_event(event_loop, drag, click(ElementState::Released));
+            assert!(app.wm.held_pointer().is_none());
+            assert_eq!(pointer(app), Some(back), "where the button went down");
+            assert_eq!(cancelled.get(), 0);
+
+            start(app);
+            app.window_event(event_loop, drag, WindowEvent::Focused(false));
+            assert!(
+                app.wm.held_pointer().is_none(),
+                "another window took the focus"
+            );
+            assert_eq!(pointer(app), Some(back));
+            assert_eq!(cancelled.get(), 1);
+            app.window_event(event_loop, drag, click(ElementState::Released));
+
+            app.window_event(event_loop, drag, WindowEvent::Focused(true));
+            start(app);
+            app.wm.close_window(id);
+            assert!(app.wm.held_pointer().is_none(), "the window is gone");
+            ApplicationHandler::about_to_wait(app, event_loop);
+        }
         recorder.borrow_mut().phases.clear();
 
         // -- (a) a contact handed to the real `window_event` reaches the tree

@@ -198,6 +198,8 @@ pub struct TranslationState {
     /// bitmask because [`ButtonMask`] is a union/intersection type with no
     /// "remove"; five entries is the ceiling.
     mouse_buttons: Vec<PointerButton>,
+    /// Where the first of them went down.
+    pressed_at: Option<Point>,
 
     /// The scroll-phase machine.
     scroll_state: ScrollStreamState,
@@ -255,6 +257,7 @@ impl TranslationState {
             contacts: HashMap::new(),
             last_lift: None,
             mouse_buttons: Vec::new(),
+            pressed_at: None,
             scroll_state: ScrollStreamState::default(),
             scroll_ended_at: None,
             warned_press_without_cursor: false,
@@ -282,6 +285,15 @@ impl TranslationState {
     /// `None` until the pointer has been inside it.
     pub fn cursor_position(&self) -> Option<Point> {
         self.cursor_position
+    }
+
+    /// Where the mouse press under way began, in logical coordinates: where
+    /// the first of the buttons now held went down. `None` with no button
+    /// held.
+    // Used by teksilo-app (the event loop's pointer hold).
+    #[doc(hidden)]
+    pub fn mouse_pressed_at(&self) -> Option<Point> {
+        self.pressed_at.filter(|_| !self.mouse_buttons.is_empty())
     }
 
     /// Record the modifiers the OS last reported, which every sample
@@ -1082,6 +1094,9 @@ impl PointerBackend for TranslationState {
                 }
                 let phase = match state {
                     winit::event::ElementState::Pressed => {
+                        if self.mouse_buttons.is_empty() {
+                            self.pressed_at = Some(position);
+                        }
                         if !self.mouse_buttons.contains(&button) {
                             self.mouse_buttons.push(button);
                         }

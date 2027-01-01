@@ -136,6 +136,24 @@ pub trait WindowOps {
         None
     }
 
+    /// Hold the system pointer of the window being dispatched, or give it
+    /// back, for a drag that the edge of the screen must not stop
+    /// (`.endless_drag()`, see
+    /// [`HandlerSet::endless_drag`](crate::widget_builder::HandlerSet::endless_drag)).
+    ///
+    /// Held, the pointer is hidden and stays where it is, and the platform
+    /// turns its raw movements into moves that go past the window, until the
+    /// pointer is given back: it then shows again where the button went down.
+    /// The framework calls it, with `true` once a drag has started on such a
+    /// widget and with `false` once that drag is over, however it ended.
+    ///
+    /// `true` when the pointer is held after the call. `false` leaves the
+    /// drag an ordinary one, and is the default: the standalone / test sink,
+    /// and a system that refuses.
+    fn hold_pointer(&mut self, _hold: bool) -> bool {
+        false
+    }
+
     /// Ask the platform to start a native OS drag for an in-app drag carrying
     /// an OS-exportable payload. The framework asks when the pointer leaves the
     /// window, or, for a payload with

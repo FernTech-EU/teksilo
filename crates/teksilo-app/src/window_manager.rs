@@ -24,6 +24,7 @@ use teksilo_platform::PlatformWindow;
 use teksilo_platform::create_title_bar_host;
 use teksilo_platform::event_translation::TranslationState;
 use teksilo_platform::font_hinting::DesktopFontHinting;
+use teksilo_platform::pointer_hold::PointerHold;
 use teksilo_render::TextContrast;
 use teksilo_text::GlyphRendering;
 
@@ -837,6 +838,13 @@ pub struct WindowManager {
     /// field reports its area as it takes focus, before the dispatch ends and
     /// the IME is allowed: the post-dispatch settle applies it again then.
     ime_cursor_areas: HashMap<TeksiloWindowId, teksilo_canvas::Rect>,
+    /// The system pointer, while an `.endless_drag()` of one of the windows
+    /// holds it. Dropping it gives the pointer back.
+    pointer_hold: Option<PointerHold>,
+    /// The window whose hold has just ended, and where in it the pointer
+    /// shows again: owed to the window as a move, which
+    /// [`settle_pointer_hold`](crate::app) delivers.
+    pointer_given_back: Option<(winit::window::WindowId, teksilo_canvas::Point)>,
     /// Stable string-id → id lookup, populated whenever a config carries
     /// `id(...)` and kept in step on close and on
     /// [`set_window_string_id`](Self::set_window_string_id). Used by
@@ -1148,6 +1156,26 @@ impl WindowManager {
         self.ime_cursor_areas.get(&id).copied()
     }
 
+    /// The system pointer, while a drag holds it.
+    pub(crate) fn held_pointer(&mut self) -> Option<&mut PointerHold> {
+        self.pointer_hold.as_mut()
+    }
+
+    /// Give the system pointer back, if a drag holds it.
+    pub(crate) fn give_pointer_back(&mut self) {
+        if let Some(hold) = self.pointer_hold.take() {
+            self.pointer_given_back = Some((hold.window_id(), hold.restore_point()));
+        }
+    }
+
+    /// The window a hold has just ended in and where the pointer is in it,
+    /// told once.
+    pub(crate) fn take_pointer_given_back(
+        &mut self,
+    ) -> Option<(winit::window::WindowId, teksilo_canvas::Point)> {
+        self.pointer_given_back.take()
+    }
+
     /// An empty manager whose windows will be built against `theme`.
     pub fn new(theme: Theme) -> Self {
         let a11y_prefs = AccessibilityPreferences::query();
@@ -1157,6 +1185,8 @@ impl WindowManager {
             ime_composition_finished: std::collections::HashSet::new(),
             late_ime_commits: HashMap::new(),
             ime_cursor_areas: HashMap::new(),
+            pointer_hold: None,
+            pointer_given_back: None,
             string_to_id: crate::window_identity::StringIds::default(),
             next_id: 1,
             pending_closes: Vec::new(),
@@ -3131,6 +3161,12 @@ impl WindowManager {
         self.deferred_closes.remove(&teksilo_id);
         self.ime_cursor_areas.remove(&teksilo_id);
         self.late_ime_commits.remove(&teksilo_id);
+        // Not when the loop next looks: the hold keeps the window alive.
+        if self.pointer_hold.as_ref().map(PointerHold::window_id)
+            == self.teksilo_to_winit.get(&teksilo_id).copied()
+        {
+            self.give_pointer_back();
+        }
         if let Some(winit_id) = self.teksilo_to_winit.remove(&teksilo_id)
             && let Some(mut managed) = self.windows.remove(&winit_id)
         {
@@ -5590,6 +5626,21 @@ pub struct WindowOpsImpl<'a> {
     /// [`with_ime_allowed`](Self::with_ime_allowed); `false` when not told,
     /// so a path that does not say never resets the input method.
     current_ime_allowed: bool,
+    /// The mouse press being dispatched, which `hold_pointer` needs. Set with
+    /// [`with_mouse_press`](Self::with_mouse_press) where the window's own
+    /// input is dispatched and nowhere else, so a drag a script or the
+    /// automation bridge makes never takes the user's pointer.
+    mouse_press: Option<MousePress>,
+}
+
+/// A mouse press under way in the dispatching window.
+#[derive(Clone, Copy)]
+struct MousePress {
+    system: teksilo_platform::window_system::WindowSystem,
+    /// Where the button went down, and where the pointer is, in logical
+    /// points.
+    pressed_at: teksilo_canvas::Point,
+    pointer_at: teksilo_canvas::Point,
 }
 
 impl<'a> WindowOpsImpl<'a> {
@@ -5605,6 +5656,7 @@ impl<'a> WindowOpsImpl<'a> {
             current_id: Some(current_id),
             current_window_arc,
             current_ime_allowed: false,
+            mouse_press: None,
         }
     }
 
@@ -5613,6 +5665,20 @@ impl<'a> WindowOpsImpl<'a> {
     /// cannot end a composition itself.
     pub(crate) fn with_ime_allowed(mut self, allowed: bool) -> Self {
         self.current_ime_allowed = allowed;
+        self
+    }
+
+    /// Say that the window's own input is dispatched, as `translator` has it,
+    /// so a drag it starts can hold the system pointer.
+    pub(crate) fn with_mouse_press(mut self, translator: &TranslationState) -> Self {
+        self.mouse_press = translator
+            .mouse_pressed_at()
+            .zip(translator.cursor_position())
+            .map(|(pressed_at, pointer_at)| MousePress {
+                system: translator.window_system(),
+                pressed_at,
+                pointer_at,
+            });
         self
     }
 
@@ -5631,6 +5697,7 @@ impl<'a> WindowOpsImpl<'a> {
             current_id: None,
             current_window_arc: None,
             current_ime_allowed: false,
+            mouse_press: None,
         }
     }
 }
@@ -5799,6 +5866,34 @@ impl teksilo_core::WindowOps for WindowOpsImpl<'_> {
         // `host_soft_keyboard_support`'s own doc says what such a test can
         // and cannot catch.
         crate::input_loop::host_soft_keyboard_support()
+    }
+
+    fn hold_pointer(&mut self, hold: bool) -> bool {
+        if !hold {
+            self.wm.give_pointer_back();
+            return false;
+        }
+        let (Some(press), Some(window)) = (self.mouse_press, self.current_window_arc.clone())
+        else {
+            return false;
+        };
+        // One that is already held is given back before, not after: its end
+        // would let go of the new one.
+        self.wm.give_pointer_back();
+        self.wm.pointer_hold =
+            PointerHold::take(window, press.system, press.pressed_at, press.pointer_at);
+        // The raw movements, which Windows sends only when asked. X11 is not
+        // asked: its hold reads the pointer itself.
+        let held = self.wm.pointer_hold.is_some();
+        if held {
+            // Nothing to tell of the one before: this one goes on from it.
+            self.wm.take_pointer_given_back();
+        }
+        if held && press.system != teksilo_platform::window_system::WindowSystem::X11 {
+            self.event_loop
+                .listen_device_events(winit::event_loop::DeviceEvents::WhenFocused);
+        }
+        held
     }
 
     fn set_ime_cursor_area(&mut self, area: teksilo_canvas::Rect) {

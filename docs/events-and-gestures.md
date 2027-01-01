@@ -302,6 +302,7 @@ Plus a handful of flag-like attachments that don't take event-data closures:
 | `.context_menu(factory)` | Right-click overlay factory, see §3.1.4 |
 | `.context_menu_contribution(f)` | A section added to the menu opened at or below the node, see §3.1.4 |
 | `.context_menu_on_release()` | The menu waits for the secondary button to come up, so that it can also drag, see §3.1.4 |
+| `.endless_drag()` | The edge of the screen does not stop a mouse drag on this node, see [below](#endless_drag-a-drag-past-the-edge-of-the-screen) |
 
 `.cursor(..)` is a **declaration**, and the tree applies it on the
 `PointerEnter` / `PointerLeave` pair alone, never on the moves in between. The
@@ -889,6 +890,42 @@ a drag the same press is driving is untouched.
 | `ctx.release_gesture()` | End the hold. |
 | `ctx.owns_pointer()` | Whether this node still holds the pointer's capture. A widget driving an interaction from `PointerMove` should gate on it: capture is an arbitration act, so a widget that lost the press must stop driving even though its own state says it started one. |
 | `ctx.set_drag_activation(a)` | From a **press** handler: choose when this node's own drag may begin, for this press alone, overriding the build-time `.drag_activation(..)`. For a node whose single `on_drag` means several things, a marquee, an item grab, a magnet port, because the answer depends on what the press landed on and the press handler has already hit-tested. Stashed on the sequence, so it dies with the press. Inert anywhere but a press handler. |
+
+#### `endless_drag`: a drag past the edge of the screen
+
+```rust
+view.on_drag(orbit).endless_drag()
+```
+
+Once a mouse drag has started on such a node, the system pointer is hidden and held,
+and the movements of the mouse go on reaching `on_drag`: a 3D view turns as many
+times as the hand wants. The phases are those of any drag. Only the positions
+differ: they go past the node, the window and the screen. Use the movement
+(`delta`, or the distance from the first position), and do not look for what is under
+the position: a handler that highlights what the pointer is on waits for the
+buttons to be up (`pointer.buttons`), and one that zooms where the pointer is takes the
+middle when that is outside. Nothing else in the window is hovered meanwhile, and no
+other button is heard. A handler that starts a drag and drop gets the pointer
+back, since the user aims with it.
+
+Everything that ends the drag gives the pointer back where the button went down: the
+release, a cancel, the window losing the focus, the node leaving the tree, a
+menu or a dialog opening. Escape also cancels a drag on such a node, held or
+not. As for any press, a cancel is told to `.on_pointer_cancel(..)`.
+
+It is an ordinary drag for a finger, a pen and a synthetic pointer, which have
+nothing to hold, and where the system refuses. Each system holds the pointer its
+own way (`teksilo-platform`'s `pointer_hold`):
+
+- Wayland and Windows give the movement without the acceleration of the
+  pointer, so a drag may go a little less far than the pointer would;
+- a tablet, or the mouse of a virtual machine, that gives positions to Windows
+  stops at the edge of its own range;
+- on macOS, when the window lost the focus during the drag, the pointer comes
+  back a few points from where it was pressed.
+
+The event loop asks through `WindowOps::hold_pointer`, which answers `false` by default. A
+headless test gives a tree its own `WindowOps` to say `true`.
 
 #### `gesture_dead_zone` stays itself
 

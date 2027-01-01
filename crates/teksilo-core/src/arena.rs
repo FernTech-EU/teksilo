@@ -282,6 +282,10 @@ pub struct WidgetNode {
     /// a pan surface. Set via `.drag_activation(..)`, read by the arbitration
     /// when the node is enrolled as a sequence member.
     pub drag_activation: teksilo_tokens::DragActivation,
+    /// Whether a mouse drag on this node holds the system pointer, so that
+    /// the edge of the screen does not stop it. Default `false`. Set via
+    /// `.endless_drag()`, read when a drag starts on the node.
+    pub endless_drag: bool,
     /// How many simultaneous contacts this node's gesture recognizers serve.
     /// Default [`MultiContact::First`] — one press at a time, which is what
     /// every widget written before the touch programme assumes. Under it a
@@ -598,6 +602,7 @@ impl WidgetNode {
             pan_claim: None,
             overscroll_behavior: crate::OverscrollBehavior::Chain,
             drag_activation: teksilo_tokens::DragActivation::Auto,
+            endless_drag: false,
             multi_contact: MultiContact::First,
             carried_tap_streak: None,
             keyboard_capture: false,
@@ -2624,6 +2629,9 @@ impl WidgetArena {
             }
             if let Some(activation) = handler_set.drag_activation {
                 node.drag_activation = activation;
+            }
+            if let Some(endless) = handler_set.endless_drag {
+                node.endless_drag = endless;
             }
             if let Some(policy) = handler_set.multi_contact {
                 node.multi_contact = policy;

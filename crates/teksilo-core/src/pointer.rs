@@ -683,7 +683,10 @@ pub enum CancelReason {
     /// The window became fully occluded mid-interaction. Raised by the
     /// platform layer's occlusion path (`WindowEvent::Occluded`).
     Occluded,
-    /// A modal surface opened over the interaction.
+    /// A modal surface opened over the interaction. Also a menu or a popover,
+    /// while a drag holds the pointer
+    /// ([`endless_drag`](crate::widget_builder::HandlerSet::endless_drag)):
+    /// nothing in it could be reached with a hidden pointer.
     ModalOpened,
     /// The interacting subtree went dormant (a `Switcher` branch was parked, a
     /// tab was switched away from).
@@ -719,7 +722,11 @@ pub enum CancelReason {
     /// instead, so its widget *is* told — which is the only way to guarantee
     /// it fires no tap.
     PalmRejected,
-    /// A catch-all for a deactivation that fits none of the above. Prefer a
+    /// The user gave the interaction up: Escape during a drag on a widget that
+    /// asked for
+    /// [`endless_drag`](crate::widget_builder::HandlerSet::endless_drag).
+    ///
+    /// Also a catch-all for a deactivation that fits none of the above. Prefer a
     /// specific variant; this one exists so a caller is never forced to lie.
     Deactivated,
 }

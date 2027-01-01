@@ -127,6 +127,8 @@ objc2-app-kit = { version = "0.3", features = [
     "NSImage",
     "NSApplication",
     "NSEvent",
+    # Hiding the pointer while a drag holds it (`pointer_hold.rs`).
+    "NSCursor",
     # Native (OS) menu bar mirroring a `MenuModel`: NSMenu / NSMenuItem,
     # key equivalents, on/off/mixed item state.
     "NSMenu",

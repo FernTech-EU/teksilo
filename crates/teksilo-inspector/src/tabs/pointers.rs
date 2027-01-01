@@ -132,6 +132,9 @@ fn declaration_line(arena: &WidgetArena, id: WidgetId) -> Option<String> {
     if node.drag_activation != teksilo_tokens::DragActivation::Auto {
         parts.push(format!("drag={:?}", node.drag_activation));
     }
+    if node.endless_drag {
+        parts.push("endless-drag".to_string());
+    }
     if parts.is_empty() {
         return None;
     }

@@ -153,6 +153,10 @@ pub struct EventContext<'ops> {
     /// and read by `collect_from_ctx`, which decides the pointer's sequence in
     /// the recognizer's favour.
     pub(crate) recognized_owning_gesture: bool,
+    /// A drag has just started on this node, which asked for
+    /// `.endless_drag()`. Read by `collect_from_ctx`, which records it for
+    /// the tree to hold the pointer once the dispatch is over.
+    pub(crate) endless_drag_started: bool,
     /// A press-time [`DragActivation`](teksilo_tokens::DragActivation) chosen
     /// for this node by its own press handler, overriding its build-time
     /// declaration for this press alone. Applied by `collect_from_ctx` onto the
@@ -626,6 +630,7 @@ impl<'ops> EventContext<'ops> {
             focus_lost_to_own_menu: false,
             explicit_capture: false,
             recognized_owning_gesture: false,
+            endless_drag_started: false,
             drag_activation_override: None,
             gesture_acts: Vec::new(),
             cancel_pointer_request: None,

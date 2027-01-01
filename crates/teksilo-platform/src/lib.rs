@@ -31,6 +31,8 @@ pub mod pen;
 #[cfg(all(windows, any(feature = "automation", feature = "single-instance")))]
 mod pipe_security;
 pub mod pointer_backend;
+#[doc(hidden)]
+pub mod pointer_hold;
 pub mod safe_area;
 pub mod session;
 #[cfg(feature = "single-instance")]

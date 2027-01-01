@@ -467,6 +467,11 @@ have a context menu too, add `.context_menu_on_release()`: the menu then waits
 for the button to come up without having moved.
 
 ## Accessibility
+`.endless_drag()` lets a drag that orbits or pans go on past the edge of the screen:
+the pointer is hidden and held, and comes back where it was pressed
+([how it works](events-and-gestures.md#endless_drag-a-drag-past-the-edge-of-the-screen)).
+The positions of such a drag go out of the view: do not pick with them.
+
 
 A view is one `Role::Image` node named by `.label(..)`. A decorative one calls
 `.a11y_hidden()` instead. Make it focusable and give it keys to orbit and zoom,

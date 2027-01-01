@@ -14,7 +14,9 @@
 //
 // `+code` presses, `-code` releases, `=code` taps (press, then release),
 // `wait:ms` pauses, and `move:x,y` puts the pointer at a position of the
-// output. A code is a Linux evdev key code (`linux/input-event-codes.h`),
+// output. `by:dx,dy` moves it by that much, as a mouse does (the only motion
+// an application that holds the pointer hears of), and `down:button` /
+// `up:button` press and release a mouse button (272 is the left one). A code is a Linux evdev key code (`linux/input-event-codes.h`),
 // which is what the protocol's `keyboard_key` takes.
 //
 // With `--stdin`, it stays connected and reads one line of steps at a time,
@@ -76,6 +78,27 @@ static int step(struct wl_display *display, const char *arg) {
         org_kde_kwin_fake_input_pointer_motion_absolute(fake, wl_fixed_from_double(x),
                                                         wl_fixed_from_double(y));
         wl_display_roundtrip(display);
+        return 0;
+    }
+    if (strncmp(arg, "by:", 3) == 0) {
+        double dx = 0, dy = 0;
+        if (sscanf(arg + 3, "%lf,%lf", &dx, &dy) != 2) {
+            return 2;
+        }
+        org_kde_kwin_fake_input_pointer_motion(fake, wl_fixed_from_double(dx),
+                                               wl_fixed_from_double(dy));
+        wl_display_roundtrip(display);
+        return 0;
+    }
+    int down = strncmp(arg, "down:", 5) == 0;
+    if (down || strncmp(arg, "up:", 3) == 0) {
+        uint32_t button = (uint32_t)strtoul(strchr(arg, ':') + 1, NULL, 10);
+        if (button == 0) {
+            return 2;
+        }
+        org_kde_kwin_fake_input_button(fake, button, down ? 1 : 0);
+        wl_display_roundtrip(display);
+        pause_ms(15);
         return 0;
     }
     char op = arg[0];

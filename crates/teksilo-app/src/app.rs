@@ -2469,7 +2469,8 @@ impl TeksiloAppHandler {
                 current_id,
                 current_arc,
             )
-            .with_ime_allowed(current.ime_allowed == Some(true));
+            .with_ime_allowed(current.ime_allowed == Some(true))
+            .with_mouse_press(&current.translation_state);
             let mut chrome = WindowChrome::new(
                 &current.platform_window,
                 &current.redraw,
@@ -2555,6 +2556,110 @@ impl TeksiloAppHandler {
                 )],
                 event_loop,
             );
+        }
+    }
+
+    /// A window event, once the pointer's hold has had its say: what the real
+    /// pointer does, and what a hold makes of the mouse's raw motion.
+    fn deliver_window_event(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+        window_id: WindowId,
+        event: WindowEvent,
+    ) {
+        // A held move is dispatched before anything else this window event
+        // does, unless the event is the next move of the same window and
+        // device, which the pointer arm offers to it.
+        let folds_into_held = matches!(
+            &event,
+            WindowEvent::CursorMoved { device_id, .. }
+                if self.held_move.holds_for((window_id, *device_id))
+        );
+        if !folds_into_held {
+            self.release_held_move(event_loop);
+        }
+        self.handle_window_event_inner(event_loop, window_id, event);
+        self.settle_pointer_hold(event_loop);
+        self.turn_clock.work_ended(Instant::now());
+    }
+
+    /// What the window hears of `event` while a drag holds the pointer over
+    /// it: `None` for what the pointer does because it is held (it stands
+    /// still, or jumps back to the middle).
+    fn read_held_pointer(
+        &mut self,
+        window_id: WindowId,
+        event: WindowEvent,
+    ) -> Option<WindowEvent> {
+        let Some(hold) = self
+            .wm
+            .held_pointer()
+            .filter(|hold| hold.window_id() == window_id)
+        else {
+            return Some(event);
+        };
+        match event {
+            WindowEvent::CursorMoved {
+                device_id,
+                position,
+            } => {
+                let moved = hold.pointer_moved(position)?;
+                self.held_pointer_moved(window_id, device_id, moved)
+            }
+            WindowEvent::CursorEntered { .. } | WindowEvent::CursorLeft { .. } => None,
+            event => Some(event),
+        }
+    }
+
+    /// The move the window hears when the mouse goes `moved` further while
+    /// its pointer is held: an ordinary one, from where the last one left the
+    /// pointer, which may lie far outside the window and the screen.
+    fn held_pointer_moved(
+        &mut self,
+        window_id: WindowId,
+        device_id: winit::event::DeviceId,
+        moved: teksilo_canvas::Vec2,
+    ) -> Option<WindowEvent> {
+        let managed = self.wm.get_by_winit_mut(window_id)?;
+        let from = managed.translation_state.cursor_position()?;
+        Some(cursor_moved(
+            device_id,
+            teksilo_canvas::Point::new(from.x + moved.x, from.y + moved.y),
+            managed.platform_window.scale_factor(),
+        ))
+    }
+
+    /// Give the pointer back when the drag that holds it is over, and tell
+    /// its window where it is now.
+    ///
+    /// After every window event and once per turn: most ends are told by the
+    /// dispatch they happen in ([`WindowOps::hold_pointer`]), and this finds
+    /// the others, such as a widget destroyed by a signal.
+    ///
+    /// [`WindowOps::hold_pointer`]: teksilo_core::WindowOps::hold_pointer
+    fn settle_pointer_hold(&mut self, event_loop: &ActiveEventLoop) {
+        if let Some(window_id) = self.wm.held_pointer().map(|hold| hold.window_id()) {
+            self.with_input_in_window(window_id, event_loop, |_chrome, _backend, tree, ops| {
+                tree.settle_endless_drag(ops);
+            });
+            let goes_on = self
+                .wm
+                .get_by_winit_mut(window_id)
+                .is_some_and(|managed| managed.tree.holds_pointer());
+            if !goes_on {
+                self.wm.give_pointer_back();
+            }
+        }
+        let Some((window_id, at)) = self.wm.take_pointer_given_back() else {
+            return;
+        };
+        event_loop.listen_device_events(winit::event_loop::DeviceEvents::Never);
+        if let Some(managed) = self.wm.get_by_winit_mut(window_id) {
+            let scale = managed.platform_window.scale_factor();
+            let event = cursor_moved(winit::event::DeviceId::dummy(), at, scale);
+            self.handle_window_event_inner(event_loop, window_id, event);
+        } else {
+            self.post_event(event_loop);
         }
     }
 
@@ -5321,6 +5426,21 @@ impl TeksiloAppHandler {
     }
 }
 
+/// winit's own event for the pointer at `at`, in logical points.
+fn cursor_moved(
+    device_id: winit::event::DeviceId,
+    at: teksilo_canvas::Point,
+    scale: f64,
+) -> WindowEvent {
+    WindowEvent::CursorMoved {
+        device_id,
+        position: winit::dpi::PhysicalPosition::new(
+            f64::from(at.x) * scale,
+            f64::from(at.y) * scale,
+        ),
+    }
+}
+
 impl ApplicationHandler<AppEvent> for TeksiloAppHandler {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         // Before the first window, and so before the wgpu instance exists: the
@@ -5810,19 +5930,32 @@ impl ApplicationHandler<AppEvent> for TeksiloAppHandler {
         if crate::input_loop::dropped_on_arrival(&event) {
             return;
         }
-        // A held move is dispatched before anything else this window event
-        // does, unless the event is the next move of the same window and
-        // device, which the pointer arm offers to it.
-        let folds_into_held = matches!(
-            &event,
-            WindowEvent::CursorMoved { device_id, .. }
-                if self.held_move.holds_for((window_id, *device_id))
-        );
-        if !folds_into_held {
-            self.release_held_move(event_loop);
+        let Some(event) = self.read_held_pointer(window_id, event) else {
+            return;
+        };
+        self.deliver_window_event(event_loop, window_id, event);
+    }
+
+    /// The mouse's raw motion, read only while a drag holds the pointer where
+    /// it is: the pointer itself then says nothing.
+    fn device_event(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+        device_id: winit::event::DeviceId,
+        event: winit::event::DeviceEvent,
+    ) {
+        let winit::event::DeviceEvent::MouseMotion { delta } = event else {
+            return;
+        };
+        let Some(hold) = self.wm.held_pointer() else {
+            return;
+        };
+        let window_id = hold.window_id();
+        if let Some(moved) = hold.mouse_moved(delta)
+            && let Some(event) = self.held_pointer_moved(window_id, device_id, moved)
+        {
+            self.deliver_window_event(event_loop, window_id, event);
         }
-        self.handle_window_event_inner(event_loop, window_id, event);
-        self.turn_clock.work_ended(Instant::now());
     }
 
     /// winit asks for no redraw after this, and on X11 panics if one is
@@ -5830,6 +5963,8 @@ impl ApplicationHandler<AppEvent> for TeksiloAppHandler {
     /// one.
     fn exiting(&mut self, _event_loop: &ActiveEventLoop) {
         self.wm.disconnect_redraw_wakers();
+        // The pointer goes back to the user, whatever drag was under way.
+        self.wm.give_pointer_back();
         // Here rather than after `run`'s loop, which macOS never reaches.
         #[cfg(all(feature = "automation", debug_assertions))]
         crate::automation_bridge::retract_endpoint();
@@ -5872,6 +6007,11 @@ impl ApplicationHandler<AppEvent> for TeksiloAppHandler {
         // The turn's last move, before the ticks, the pen pump and the frames
         // they ask for: none of them may see the pointer where it was before
         // the turn's burst, and no move may wait out the sleep.
+        self.release_held_move(event_loop);
+        // What ended a drag that holds the pointer since the last event (a
+        // timer's dialog, the move just dispatched), and the move that is
+        // then owed.
+        self.settle_pointer_hold(event_loop);
         self.release_held_move(event_loop);
         // The dialogs of the windows that took the focus this turn, now the
         // window system has finished giving it.
@@ -7463,10 +7603,10 @@ impl TeksiloAppBuilder {
 
         let event_loop = build_loop();
         event_loop.set_control_flow(ControlFlow::Wait);
-        // Nothing in Teksilo reads a winit `DeviceEvent`: the handler has no
-        // `device_event`, and the pointer and keyboard arrive as window
-        // events. winit asks for them by default (`WhenFocused`), so a fast
-        // mouse sends its motion twice.
+        // Teksilo reads a winit `DeviceEvent` only while an `.endless_drag()`
+        // holds the pointer, and asks for them then (`hold_pointer`): the
+        // pointer and keyboard arrive as window events. winit asks for them by
+        // default (`WhenFocused`), so a fast mouse sends its motion twice.
         //
         // When this takes effect differs per backend:
         // - Windows: at once. winit registered raw input for every mouse and
@@ -7486,8 +7626,8 @@ impl TeksiloAppBuilder {
         //   empty function on both; on Wayland the relative pointer is bound
         //   for every seat with a pointer whenever the compositor offers the
         //   protocol. The device events still arrive there, beside the
-        //   window events that carry the same motion, and the default
-        //   `device_event` drops them.
+        //   window events that carry the same motion, and `device_event`
+        //   drops them unless a drag holds the pointer.
         event_loop.listen_device_events(winit::event_loop::DeviceEvents::Never);
         // Before the first window: AppKit reads it as windows are ordered in.
         teksilo_platform::set_automatic_window_tabbing(self.window_tabbing);

@@ -81,6 +81,7 @@ pub fn is_widget_builder_method(name: &str) -> bool {
             | "content_language"
             // Drag / drop
             | "drag_activation"
+            | "endless_drag"
             | "on_drag_hover"
             | "on_drag_leave"
             | "on_drag_tick"

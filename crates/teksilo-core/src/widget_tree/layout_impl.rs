@@ -1200,6 +1200,9 @@ impl WidgetTree {
         // widget up and start its tooltip dwell for a pointer that is gone.
         if self.hovered_id().is_none()
             && !self.hover_owner_outside_window
+            // Nor while the pointer is held for an endless drag: its position
+            // is where the drag has gone, not where anything is shown.
+            && !self.holds_pointer()
             && let Some(pos) = self.hover_owner_position()
         {
             let new_target = self.hit_test(pos);

@@ -467,6 +467,9 @@ pub struct HandlerSet {
     /// When `Some(..)`, overrides when a drag on this node may begin. See
     /// [`super::arena::WidgetNode::drag_activation`].
     pub(crate) drag_activation: Option<teksilo_tokens::DragActivation>,
+    /// Whether a mouse drag on this node holds the pointer. See
+    /// [`super::arena::WidgetNode::endless_drag`].
+    pub(crate) endless_drag: Option<bool>,
 
     /// How many simultaneous contacts this node's recognizers serve. See
     /// [`super::arena::WidgetNode::multi_contact`].
@@ -557,6 +560,7 @@ impl HandlerSet {
             pan_claim,
             overscroll_behavior,
             drag_activation,
+            endless_drag,
             multi_contact,
             keyboard_capture,
             focus_region,
@@ -605,6 +609,7 @@ impl HandlerSet {
             focus_on_click: None,
             long_press_role: None,
             drag_activation: None,
+            endless_drag: None,
             touch_action: None,
             pan_claim: None,
             overscroll_behavior: None,
@@ -1051,6 +1056,38 @@ impl HandlerSet {
     /// [`super::arena::WidgetNode::drag_activation`].
     pub fn drag_activation(mut self, activation: teksilo_tokens::DragActivation) -> Self {
         self.drag_activation = Some(activation);
+        self
+    }
+
+    /// A drag on this widget is not stopped by the edge of the screen.
+    ///
+    /// While a mouse drags on it, the system pointer is hidden and held
+    /// still, and its movements go on reaching
+    /// [`on_drag`](Self::on_drag): turning a 3D view goes round as many
+    /// times as the hand wants. When the drag ends the pointer comes back
+    /// where the button went down.
+    ///
+    /// ```ignore
+    /// view.on_drag(orbit).endless_drag()
+    /// ```
+    ///
+    /// The [`DragPhase`]s are those of any drag. Only the
+    /// positions differ: they go past the widget, the window and the screen,
+    /// because nothing stops them. Read the movement (`delta`, or the
+    /// distance from the first position), not what lies under the position.
+    /// Nothing else in the window is hovered meanwhile, and no other button
+    /// is heard.
+    ///
+    /// Everything that ends a drag gives the pointer back: the release, a
+    /// cancel, the window losing the focus, the widget leaving the tree, a
+    /// menu or a dialog opening. So does Escape, which cancels a drag on
+    /// such a widget, held or not. A cancelled drag is told to
+    /// [`on_pointer_cancel`](Self::on_pointer_cancel), as any press is.
+    ///
+    /// Where the system refuses to hold the pointer, and for a finger or a
+    /// pen, which have nothing to hold, it is an ordinary drag.
+    pub fn endless_drag(mut self) -> Self {
+        self.endless_drag = Some(true);
         self
     }
 
@@ -1724,6 +1761,13 @@ impl<W: Widget> WidgetWithHandlers<W> {
     /// [`HandlerSet::drag_activation`].
     pub fn drag_activation(mut self, activation: teksilo_tokens::DragActivation) -> Self {
         self.handler_set.drag_activation = Some(activation);
+        self
+    }
+
+    /// A drag on this widget is not stopped by the edge of the screen. See
+    /// [`HandlerSet::endless_drag`].
+    pub fn endless_drag(mut self) -> Self {
+        self.handler_set.endless_drag = Some(true);
         self
     }
 
@@ -2744,6 +2788,13 @@ pub trait WidgetBuilder: Widget + Sized + 'static {
         activation: teksilo_tokens::DragActivation,
     ) -> WidgetWithHandlers<Self> {
         WidgetWithHandlers::new(self).drag_activation(activation)
+    }
+
+    /// A drag on this widget is not stopped by the edge of the screen: while
+    /// a mouse drags, the pointer is hidden and held, and comes back where
+    /// the button went down. See [`HandlerSet::endless_drag`].
+    fn endless_drag(self) -> WidgetWithHandlers<Self> {
+        WidgetWithHandlers::new(self).endless_drag()
     }
 
     /// Declare how many simultaneous contacts this widget serves. Default

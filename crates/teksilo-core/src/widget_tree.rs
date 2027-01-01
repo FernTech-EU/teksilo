@@ -75,6 +75,7 @@ mod overlay_impl;
 mod overlay_intent_tests;
 pub mod pan_arbiter;
 mod pointer_cancel;
+mod pointer_hold;
 mod pointer_router;
 pub(crate) use pointer_router::is_context_menu_chord;
 mod pointer_state;
@@ -721,6 +722,9 @@ pub struct WidgetTree {
     /// press — a fresh press is a fresh interaction. Bounded by the contact
     /// cap plus the mouse.
     cancelled_pointers: Vec<crate::pointer::PointerId>,
+    /// The drag under way on a node that asked for `.endless_drag()`, and
+    /// whether the system pointer is held for it. See `pointer_hold`.
+    endless_drag: Option<pointer_hold::EndlessDrag>,
     /// Current cursor selected by hover/interaction routing.
     current_cursor: crate::widget::CursorIcon,
     /// What the **node-declared** cursor mechanism last resolved for the
@@ -1293,6 +1297,7 @@ impl WidgetTree {
             cached_frame: None,
             pending_dispatch: std::collections::VecDeque::new(),
             cancelled_pointers: Vec::new(),
+            endless_drag: None,
             dispatch_depth: 0,
             current_cursor: crate::widget::CursorIcon::Default,
             node_declared_cursor: crate::widget::CursorIcon::Default,
@@ -5408,6 +5413,9 @@ impl WidgetTree {
                         if let Some(activation) = handler_set.drag_activation {
                             node.drag_activation = activation;
                         }
+                        if let Some(endless) = handler_set.endless_drag {
+                            node.endless_drag = endless;
+                        }
                         if let Some(policy) = handler_set.multi_contact {
                             node.multi_contact = policy;
                         }
@@ -5624,6 +5632,9 @@ impl WidgetTree {
                         }
                         if let Some(activation) = handler_set.drag_activation {
                             node.drag_activation = activation;
+                        }
+                        if let Some(endless) = handler_set.endless_drag {
+                            node.endless_drag = endless;
                         }
                         if let Some(policy) = handler_set.multi_contact {
                             node.multi_contact = policy;

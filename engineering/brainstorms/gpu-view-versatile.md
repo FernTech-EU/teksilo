@@ -490,7 +490,8 @@ view.on_drag(orbit).endless_drag()
   screen. At the end it reappears where it was pressed.
 - `DragPhase` does not change. A held pointer does not move, so the event loop adds the raw movements to the point
   of the press, and dispatches the sum as an ordinary move. Positions go
-  on beyond the window, and every existing handler works. While held, nothing else is hovered or entered.
+  on beyond the window, and every handler that reads the movement works as it is. While held, nothing else is
+  hovered or entered, and no other button is heard.
 - By system: winit locks the pointer on Wayland, Windows and macOS, and gives its raw movement; it refuses
   on X11 [S], where Teksilo puts the pointer back to the middle and subtracts it. `WindowOps` gains
   `hold_pointer(bool) -> bool`, which answers `false` by default, so other implementations still compile. The
@@ -505,6 +506,16 @@ view.on_drag(orbit).endless_drag()
 - **Proof:** headless with a scripted `WindowOps`; then by hand on the four systems, in the private session
   for Wayland and X11, with the `mac` and `win` workers for the others: turn through three screen widths,
   release, the pointer is where it was; Alt+Tab in the middle gives it back.
+- **Done.** Driven with a virtual mouse on Wayland, on X11 and on a Mac: 516 steps of 20 points travel exactly
+  that far, and the pointer is back where it was pressed after a release, Escape, and the loss of the focus. The factor
+  is 1 on each system, in the unit it counts in: a point, or a pixel on Windows and X11.
+  - macOS counted the way back to the press point in the next movement, and went dead for a quarter of a second
+    when the pointer was put back after the focus was lost. It is put back at the end, and not at all without
+    the focus: a few points off there.
+  - Windows gives positions, not movements, for a tablet or a virtual machine's mouse. They are told apart.
+  - Escape cancels a drag on such a node, which the pointer hidden makes necessary.
+  - On Windows the code is built, linted and its tests run there, but no hand has tried it yet; nor a real mouse
+    or trackpad on the Mac. Both belong to the release gate.
 
 ### C2. Two faults of `SceneView` found by the probes
 

@@ -535,6 +535,7 @@ impl WidgetTree {
                 }
             }
         }
+        self.settle_endless_drag(ops);
     }
 
     /// One dispatch at depth zero, with `snapshot` installed as the tree's view
@@ -874,6 +875,21 @@ impl WidgetTree {
                 self.return_focus_after_dismissal(focus_restore, mark, &mut *ops);
                 return;
             }
+        }
+
+        // A drag that nothing stops ends on Escape, before anything Escape
+        // would close: with the pointer hidden, it is the one thing the user
+        // can mean.
+        if let WidgetEvent::KeyDown {
+            key: Key::Escape, ..
+        } = &event
+            && self.cancel_endless_drag_on_escape(&mut *ops)
+        {
+            return;
+        }
+
+        if self.is_unheard_button(&event) {
+            return;
         }
 
         // Escape retires any shown tooltip first, and does **not** stop there —
@@ -4096,6 +4112,9 @@ impl WidgetTree {
             // A drag or a swipe recognized on this node owns the rest of the
             // press, however the recognizer was reached.
             self.note_gesture_recognized(source_widget);
+        }
+        if ctx.endless_drag_started {
+            self.note_endless_drag(source_widget);
         }
         if !ctx.gesture_acts.is_empty() {
             let acts = std::mem::take(&mut ctx.gesture_acts);

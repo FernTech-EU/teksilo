@@ -1763,6 +1763,31 @@ impl OverlayManager {
         std::mem::take(&mut self.pending_dismiss)
     }
 
+    /// The mark of an overlay shown from now on: see
+    /// [`input_overlay_shown_since`](Self::input_overlay_shown_since).
+    pub(crate) fn shown_mark(&self) -> u64 {
+        self.next_id
+    }
+
+    /// Whether an overlay the user is meant to act on (a menu, a popover, a
+    /// dialog) has been shown since `mark` and is still up. Not a tooltip, a
+    /// readout, a drag preview, a toast or a text field's handles, which ask
+    /// for nothing: what sets the others apart is that Escape or a click
+    /// outside closes them, or that they are modal.
+    pub(crate) fn input_overlay_shown_since(&self, mark: u64) -> bool {
+        self.stack.iter().any(|o| {
+            o.id.0 >= mark
+                && !o.inert
+                && !o.is_dismissing()
+                && o.band == OverlayBand::Standard
+                && (o.placement.is_modal()
+                    || !matches!(
+                        o.dismiss,
+                        DismissBehavior::Manual | DismissBehavior::PointerLeave { .. }
+                    ))
+        })
+    }
+
     /// Whether there are any active overlays.
     pub fn is_empty(&self) -> bool {
         self.stack.is_empty()

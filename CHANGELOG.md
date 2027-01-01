@@ -54,6 +54,9 @@ by crate for clarity, not because crates version independently.
   `docs/accessibility-overrides.md`.
 - `.context_menu_on_release()`: the context menu waits for the right button to
   come up, so that the same button can also drag.
+- `.endless_drag()`: the edge of the screen does not stop a mouse drag that
+  turns or pans a view. The pointer is hidden meanwhile, and comes back where it
+  was pressed. See `docs/events-and-gestures.md`.
 - `WidgetBuilder` has `on_access_action_request`, which was only there after
   another builder method.
 

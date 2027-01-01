@@ -9,7 +9,8 @@
 //!   (`render.rs`) into a [`GpuView`]: 4 samples, a reversed depth, the
 //!   theme's colors.
 //! - Drag to orbit, drag with the middle or the right button to pan, turn the
-//!   wheel or pinch to zoom at the pointer. With the view focused: arrows
+//!   wheel or pinch to zoom at the pointer. A mouse drag does not stop at the
+//!   edge of the screen, and Escape ends it. With the view focused: arrows
 //!   orbit, `+` and `-` zoom, `F` fits the part.
 //! - Enter goes into the part: the arrows then travel from one feature to the
 //!   next, Enter selects the one they are on and Escape comes back to the
@@ -293,10 +294,12 @@ fn part_view(
         };
         let size = size_of_view(&wheel_view);
         // A wheel says no position, since it goes to what the pointer is over;
-        // a touch scroll says one.
+        // a touch scroll says one. During a drag the pointer may be out of the view.
+        let inside = |p: &Point| Rect::new(0.0, 0.0, size.x, size.y).contains(*p);
         let at = window_position
             .or_else(|| ctx.tree_pointer_position())
             .and_then(|p| ctx.to_local(p))
+            .filter(inside)
             .map_or(size * 0.5, vec);
         doc.zoom(1.15_f32.powf(-lines), at, size);
         EventResponse::Handled
@@ -323,6 +326,8 @@ fn part_view(
             position, pointer, ..
         } = event
             && pointer.kind.hovers()
+            // A drag is not about what it passes over.
+            && pointer.buttons.is_empty()
         {
             doc.hover(doc.feature_at(vec(*position), size_of_view(&hover_view)));
         }
@@ -412,6 +417,7 @@ fn part_view(
         .touch_action(TouchAction::NONE)
         .long_press_role(LongPressRole::ContextMenu)
         .on_drag(drag)
+        .endless_drag()
         .on_scroll(wheel)
         .on_pinch(pinch)
         .on_tap(select)
