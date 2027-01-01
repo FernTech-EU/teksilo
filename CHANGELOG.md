@@ -55,6 +55,8 @@ by crate for clarity, not because crates version independently.
 
 - `cargo run -p cad-view`: a part drawn with wgpu, to orbit, pick and edit
   through fields that stand on it, by pointer, keyboard or screen reader.
+- `cargo run -p timeline`: an hour of sound on 24 tracks, drawn with one
+  `GpuView`. Clips are moved, trimmed, renamed and read one by one.
 
 ### Changed
 

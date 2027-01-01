@@ -3,7 +3,7 @@
 
 # Making `GpuView` versatile: the plan
 
-- **Status: plan approved by Cyril; steps 1 to 3 (part A) are done.** Written 2026-12-31 on `59de65dd2`
+- **Status: plan approved by Cyril; steps 1 to 4 are done.** Written 2026-12-31 on `59de65dd2`
   (v0.33.1 and the unreleased `GpuView`). It follows [gpu-view.md](gpu-view.md), and corrects it where
   section 10 says so.
 - **Question.** `cad-view` shows that a 3D part works. What is missing for a timeline, a 2D
@@ -516,6 +516,12 @@ Written after lot A, on purpose before the interface is frozen: it uses everythi
 - Budgets, release build: 2 ms of UI thread per pan or zoom frame at the median with all clips visible,
   0 render at rest, 0 accessibility walk during a pan.
 - If something here needs a change of an interface of lot A, the change is made there before the release.
+- **Done.** Measured in a release build on a Radeon 890M, 2000 clips: 0.3 ms of UI thread per pan or zoom
+  frame at the median, 0.5 ms at the 95th percentile; 0 render at rest and while playing; 0 accessibility walk
+  during a pan. Two points differ from the above. Past 500 clips in view a reader is given the tracks, and
+  Enter on one zooms to its clips: nobody listens to 800 objects. And `on_double_tap` beside `on_tap` takes
+  the single click away, so the view reads `TapEvent::count` in one `on_tap`. No interface of lot A had to
+  change.
 
 ### D2. `cargo run -p floor-plan`
 
@@ -557,6 +563,11 @@ Written after lot A, on purpose before the interface is frozen: it uses everythi
 
 The program of each recipe is compiled by `teksilo-doc-guard` where it stands alone, and the thread and
 the shared mesh are tests of `teksilo-gpu`, through a lost device too.
+
+**Done** with step 4 for all of the above. The three recipes are files of `teksilo-gpu`'s tests
+(`tests/it/recipes/`), and a test compares the guide with them word for word. `teksilo-doc-guard` has the
+`gpu-view` feature for the quick start. A `GpuRedraw` exists only once the view does, so the thread recipe
+passes it to the renderer afterwards, through a `OnceCell`.
 
 ## 6. Order, gates and decisions
 
