@@ -35,6 +35,7 @@ starts with [`teksilo-scene`](teksilo-scene.md), not here.
 | A node graph in 2D | `teksilo-scene` and its magnets | | `SceneCard` |
 | A timeline | Your tracks and clips | One `GpuView`: the clips and their sound | The names of the tracks beside it, an `AnchorLayer` for the clip being renamed, the playhead and the ruler as siblings |
 | A 3D model, a CAD part | Your model | One `GpuView` with depth | `AnchorLayer` for the dimensions |
+| A graph or a mind map in 3D | Your graph | One `GpuView` with depth, the names on a `GpuCanvas` | `AnchorLayer` for the node being renamed, a `TreeView` beside it as the outline |
 | A map | Its markers, in `teksilo-scene` or an `AnchorLayer` | A `GpuView` for the tiles | |
 | A large plot, a spectrogram | Your samples | A `GpuView`, its axes painted by a sibling | |
 | A picture made elsewhere: a video, a VM | | [`LiveImage`](live-image.md), not `GpuView` | |
@@ -466,12 +467,12 @@ and its redraws.
 have a context menu too, add `.context_menu_on_release()`: the menu then waits
 for the button to come up without having moved.
 
-## Accessibility
 `.endless_drag()` lets a drag that orbits or pans go on past the edge of the screen:
 the pointer is hidden and held, and comes back where it was pressed
 ([how it works](events-and-gestures.md#endless_drag-a-drag-past-the-edge-of-the-screen)).
 The positions of such a drag go out of the view: do not pick with them.
 
+## Accessibility
 
 A view is one `Role::Image` node named by `.label(..)`. A decorative one calls
 `.a11y_hidden()` instead. Make it focusable and give it keys to orbit and zoom,
@@ -512,7 +513,7 @@ GpuView::new(PartRenderer::new(current.clone()))
 show it: draw it in a way that does not rest on color alone. Where the content is
 a plane, a timeline or a map, give the arrows to `objects.handle_key(..)`
 directly. Where they turn a camera, let Enter go into the content and Escape come
-back, as `cad-view` does, and say so in `.access_description(..)`.
+back, as `cad-view` and `mind-map-3d` do, and say so in `.access_description(..)`.
 
 ## When something fails
 
@@ -808,3 +809,8 @@ return `next`.
   lengths, under a scene. A wall that is clicked leaves the drawing for the
   scene, where it is moved and resized, and goes back after; notes are real
   editors; the plan is exported in A1 at 300 dots per inch.
+- `cargo run -p mind-map-3d`: a thousand nodes in depth, beside their outline.
+  The names are in the picture, where a nearer node hides them. A node is
+  renamed in a real field that follows it, nodes come and go while the camera
+  moves, and a screen reader goes from one to the next. Its camera is
+  `cad-view`'s file, to copy.

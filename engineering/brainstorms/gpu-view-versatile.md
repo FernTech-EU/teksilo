@@ -3,7 +3,7 @@
 
 # Making `GpuView` versatile: the plan
 
-- **Status: plan approved by Cyril; steps 1 to 7 are done.** Written 2026-12-31 on `59de65dd2`
+- **Status: plan approved by Cyril; steps 1 to 8 are done.** What is left is the release gate (section 6). Written 2026-12-31 on `59de65dd2`
   (v0.33.1 and the unreleased `GpuView`). It follows [gpu-view.md](gpu-view.md), and corrects it where
   section 10 says so.
 - **Question.** `cad-view` shows that a 3D part works. What is missing for a timeline, a 2D
@@ -581,6 +581,14 @@ Written after lot A, on purpose before the interface is frozen: it uses everythi
 - Orbit without end (C1). Lighter picture while moving, by the recipe of D4.
 - The camera is `cad-view`'s own file, included by path. If it does not fit both, it is changed until it
   does: that is the test that it can be copied.
+- **Done.** Measured in a release build on a Radeon 890M, 1000 nodes: 0.15 ms of UI thread per step of the camera, 2 ms
+  for a node added. The camera fits both: it gained `points_per_unit`, which `pan` uses too, and nothing
+  else. Going to a node looks for a side where nothing is before it; a test does it for all the
+  thousand. Two things were learned:
+  - 1000 names do not fit on a sheet of 256. The renderer asks for those in view, and a name gives its cell up only
+    when another one needs it.
+  - Orca takes the selection of any tree that draws its rows again for the place where the user is, so after a
+    renaming it says "Outline tree" on top of the node. What is heard is right, and the next key comes back to the map.
 
 ### D4. The guide
 

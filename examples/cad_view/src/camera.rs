@@ -3,6 +3,8 @@
 
 //! An orbit camera. The renderer, the picking and the anchored fields all go
 //! through it, which is what keeps them agreeing.
+//!
+//! `cad-view` and `mind-map-3d` are built from this one file: copy it.
 
 // wgpu's clip space is Direct3D's: y up, depth from 0 to 1.
 use glam::camera::rh::{proj::directx, view::look_at_mat4};
@@ -13,7 +15,7 @@ const NEAR: f32 = 1.0;
 /// How near a zoom brings the eye to what it goes towards.
 const CLOSEST: f32 = 10.0;
 
-/// Millimetres, z up.
+/// In the units of the model, z up.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Camera {
     pub target: Vec3,
@@ -64,6 +66,14 @@ impl Camera {
         })
     }
 
+    /// How many logical points a unit of the model takes at `point`, in a view
+    /// `height` of them high. `None` behind the camera.
+    pub fn points_per_unit(&self, point: Vec3, height: f32) -> Option<f32> {
+        let ahead = (self.target - self.eye()) / self.distance;
+        let depth = (point - self.eye()).dot(ahead);
+        (depth > NEAR).then(|| height / (2.0 * depth * (FOV * 0.5).tan()))
+    }
+
     /// The ray through `at`: its origin and its direction.
     pub fn ray(&self, at: Vec2, size: Vec2) -> (Vec3, Vec3) {
         let ndc = Vec2::new(at.x / size.x, 1.0 - at.y / size.y) * 2.0 - 1.0;
@@ -86,8 +96,9 @@ impl Camera {
     pub fn pan(&mut self, delta: Vec2, height: f32) {
         let up = self.up();
         let right = (self.target - self.eye()).normalize().cross(up);
-        let per_point = 2.0 * self.distance * (FOV * 0.5).tan() / height;
-        self.target += per_point * (up * delta.y - right * delta.x);
+        // The target is always ahead.
+        let scale = self.points_per_unit(self.target, height).unwrap_or(1.0);
+        self.target += (up * delta.y - right * delta.x) / scale;
     }
 
     /// Come `factor` times nearer to `point`, which stays where it is in the
@@ -107,7 +118,7 @@ impl Camera {
         from + dir * (self.distance / dir.dot(axis))
     }
 
-    /// The same view of a sphere at the origin, filling a view of `size`.
+    /// The same view of a sphere, filling a view of `size`.
     pub fn fit(mut self, centre: Vec3, radius: f32, size: Vec2) -> Self {
         let narrow = (size.x / size.y).min(1.0);
         self.target = centre;
@@ -141,7 +152,7 @@ mod tests {
             let at = camera.project(point, SIZE).unwrap();
             let (from, dir) = camera.ray(at, SIZE);
             let miss = (point - from).cross(dir).length();
-            assert!(miss < 0.05, "{miss} mm off");
+            assert!(miss < 0.05, "{miss} off");
         }
     }
 

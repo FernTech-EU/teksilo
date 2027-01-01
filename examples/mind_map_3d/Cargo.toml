@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2027 FernTech
+
+[package]
+name = "mind-map-3d"
+edition.workspace = true
+version.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+teksilo = { workspace = true, features = ["automation", "gpu-view"] }
+bytemuck = { workspace = true }
+# The application's own choice of a math library.
+glam = { version = "0.34", features = ["bytemuck"] }
+
+[dev-dependencies]
+teksilo-render = { workspace = true }
+teksilo-text = { workspace = true }
+pollster = { workspace = true }

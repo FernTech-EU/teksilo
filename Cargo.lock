@@ -6131,6 +6131,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "mind-map-3d"
+version = "0.33.1"
+dependencies = [
+ "bytemuck",
+ "glam",
+ "pollster 1.0.1",
+ "teksilo",
+ "teksilo-render",
+ "teksilo-text",
+]
+
+[[package]]
 name = "minimal-lexical"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

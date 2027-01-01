@@ -69,6 +69,9 @@ by crate for clarity, not because crates version independently.
 - `cargo run -p floor-plan`: over 100 000 walls drawn by a `GpuView` under a
   `SceneView` that holds the walls being changed and the notes. The plan is
   exported in A1 at 300 dots per inch.
+- `cargo run -p mind-map-3d`: a thousand nodes in depth beside their outline,
+  with their names in the picture. Nodes are added, renamed where they are,
+  removed and read one by one while the camera turns.
 
 ### Changed
 
