@@ -181,6 +181,8 @@ def collect_first_commit_years(repo: Path) -> dict[str, int]:
             [
                 "git", "-C", str(repo), "log",
                 "--diff-filter=A",
+                # Else a renamed file is no addition, and has no year.
+                "--no-renames",
                 "--name-only",
                 "--format=__SPDX_COMMIT__ %ad",
                 "--date=format:%Y",
