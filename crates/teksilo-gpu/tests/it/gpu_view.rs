@@ -169,10 +169,9 @@ fn pipeline(
     })
 }
 
-/// A view under a caret-like square that repaints alone, both over the whole
-/// root.
+/// Views under a caret-like square that repaints alone, all over the whole root.
 struct Root {
-    view: Option<GpuView>,
+    views: Vec<GpuView>,
     shown: Signal<bool>,
     blink: Signal<bool>,
     children: Vec<WidgetId>,
@@ -186,10 +185,13 @@ impl std::fmt::Debug for Root {
 
 impl Widget for Root {
     fn build(&mut self, ctx: &mut BuildContext) -> Vec<WidgetId> {
-        if let Some(view) = self.view.take() {
-            let view = ctx.add(view);
-            ctx.visible_when(view, self.shown.clone());
-            self.children = vec![view, ctx.add(Blink(self.blink.clone()))];
+        if self.children.is_empty() {
+            for view in self.views.drain(..) {
+                let view = ctx.add(view);
+                ctx.visible_when(view, self.shown.clone());
+                self.children.push(view);
+            }
+            self.children.push(ctx.add(Blink(self.blink.clone())));
         }
         self.children.clone()
     }
@@ -241,21 +243,21 @@ impl Widget for Blink {
     }
 }
 
-struct Window {
+pub struct Window {
     tree: WidgetTree,
     renderer: Renderer,
-    device: wgpu::Device,
+    pub device: wgpu::Device,
     queue: wgpu::Queue,
     waker: Arc<CountingWaker>,
     script: Rc<Script>,
-    view: GpuViewHandle,
+    /// The first view.
+    pub view: GpuViewHandle,
     shown: Signal<bool>,
     blink: Signal<bool>,
 }
 
 impl Window {
     fn open(configure: impl FnOnce(GpuView) -> GpuView) -> Option<Self> {
-        let (renderer, device, queue) = pollster::block_on(require_test_renderer("gpu_view"))?;
         let script = Rc::new(Script::default());
         script.shader.set(CROSSED);
         let view = configure(
@@ -266,13 +268,20 @@ impl Window {
             .depth(GpuDepth::Depth32Float)
             .samples(4),
         );
-        let handle = view.handle();
+        let mut window = Self::around(vec![view])?;
+        window.script = script;
+        Some(window)
+    }
+
+    pub fn around(views: Vec<GpuView>) -> Option<Self> {
+        let (renderer, device, queue) = pollster::block_on(require_test_renderer("gpu_view"))?;
+        let handle = views[0].handle();
         let (shown, blink) = (Signal::new(true), Signal::new(false));
         let waker = Arc::new(CountingWaker::new());
         let mut tree = WidgetTree::new();
         tree.set_redraw_waker(Some(waker.clone() as Arc<dyn RedrawWaker>));
         tree.add(Root {
-            view: Some(view),
+            views,
             shown: shown.clone(),
             blink: blink.clone(),
             children: vec![],
@@ -283,7 +292,7 @@ impl Window {
             device,
             queue,
             waker,
-            script,
+            script: Rc::default(),
             view: handle,
             shown,
             blink,
@@ -291,7 +300,7 @@ impl Window {
     }
 
     /// One frame of the window, as pixels.
-    fn frame_at(&mut self, width: u32, height: u32) -> Vec<u8> {
+    pub fn frame_at(&mut self, width: u32, height: u32) -> Vec<u8> {
         self.tree
             .layout(SizeProposal::exact(width as f32, height as f32));
         let frame = self.tree.render();
@@ -324,12 +333,12 @@ impl Window {
         read_texture_rgba(&self.device, &self.queue, &texture, width, height)
     }
 
-    fn frame(&mut self) -> Vec<u8> {
+    pub fn frame(&mut self) -> Vec<u8> {
         self.frame_at(W, H)
     }
 
     /// Draw until nothing asks for another frame, as the event loop does.
-    fn settle(&mut self) {
+    pub fn settle(&mut self) {
         for _ in 0..50 {
             let before = self.waker.count();
             self.frame();
@@ -341,7 +350,7 @@ impl Window {
     }
 }
 
-fn pixel(pixels: &[u8], x: u32, y: u32) -> [u8; 4] {
+pub fn pixel(pixels: &[u8], x: u32, y: u32) -> [u8; 4] {
     let at = ((y * W + x) * 4) as usize;
     pixels[at..at + 4].try_into().unwrap()
 }

@@ -20,44 +20,162 @@ Use the wgpu that comes with it, `teksilo::gpu::wgpu`, and no other: the device
 is Teksilo's, and its types belong to that version. A Teksilo release that moves
 to a new wgpu moves your renderer with it.
 
-To show pixels something else produces (a video, a VM screen), use
-[`LiveImage`](live-image.md). To draw shapes and text, a widget's own `paint`
-is enough.
+## Is it what you need?
+
+`GpuView` has no model, no camera and no objects: it is a target and a moment to
+draw. What the picture shows, where a click lands and what can be edited stay in
+your application, or in another widget beside it or over it. A 2D document
+starts with [`teksilo-scene`](teksilo-scene.md), not here.
+
+| You are making | The document and its handles | The heavy drawing | The real widgets |
+| --- | --- | --- | --- |
+| A few shapes, an axis, a text | A widget of your own | Its `paint` | |
+| A 2D plan, up to a few thousand objects | `teksilo-scene` alone | | `SceneCard` |
+| A 2D plan, beyond | `teksilo-scene` for what is edited, and for every click | A `GpuView` [under a transparent scene](teksilo-scene.md#a-drawing-under-the-scene) | `SceneCard`, `AnchorLayer` |
+| A node graph in 2D | `teksilo-scene` and its magnets | | `SceneCard` |
+| A timeline | Your tracks and clips | One `GpuView`: the clips and their sound | The names of the tracks beside it, an `AnchorLayer` for the clip being renamed, the playhead and the ruler as siblings |
+| A 3D model, a CAD part | Your model | One `GpuView` with depth | `AnchorLayer` for the dimensions |
+| A map | Its markers, in `teksilo-scene` or an `AnchorLayer` | A `GpuView` for the tiles | |
+| A large plot, a spectrogram | Your samples | A `GpuView`, its axes painted by a sibling | |
+| A picture made elsewhere: a video, a VM | | [`LiveImage`](live-image.md), not `GpuView` | |
+
+A timeline is not a scene because a scene has one zoom for both axes, in 32-bit
+floats. A timeline zooms time alone, and an hour of sound has ten times more
+samples than an `f32` can count. Keep such an axis in `f64`, or in integers, and give the
+shader positions relative to what is in view.
 
 ## A renderer
 
-```rust
-use teksilo::gpu::{GpuDepth, GpuFrame, GpuRenderer, GpuSetup, GpuView, Next, wgpu};
+A whole program: a triangle that a drag or the arrow keys turn.
 
-struct Part {
-    camera: Signal<Camera>,
+<!-- compile-check -->
+```rust
+use std::error::Error;
+
+use teksilo::core::event::{EventResponse, WidgetEvent};
+use teksilo::core::gesture::DragPhase;
+use teksilo::gpu::{GpuFrame, GpuRenderer, GpuSetup, GpuView, Next, wgpu};
+use teksilo::prelude::*;
+
+const SHADER: &str = "
+@group(0) @binding(0) var<uniform> turn: vec4f; // The angle and the aspect.
+struct V { @builtin(position) at: vec4f, @location(0) color: vec3f }
+@vertex fn vertex(@builtin(vertex_index) n: u32) -> V {
+    let a = turn.x + f32(n) * 2.0944;
+    let at = vec2f(sin(a) / turn.y, cos(a)) * 0.8;
+    return V(vec4f(at, 0.0, 1.0), vec3f(f32(n == 0u), f32(n == 1u), f32(n == 2u)));
+}
+@fragment fn fragment(v: V) -> @location(0) vec4f { return vec4f(v.color, 1.0); }";
+
+struct Triangle {
+    angle: Signal<f32>,
 }
 
-impl GpuRenderer for Part {
-    // Everything made on the device goes here: pipelines, buffers, textures.
-    type Resources = wgpu::RenderPipeline;
+/// Everything made on the device: pipelines, buffers, textures.
+struct OnTheGpu {
+    pipeline: wgpu::RenderPipeline,
+    turn: wgpu::Buffer,
+    bindings: wgpu::BindGroup,
+}
 
-    fn setup(&mut self, gpu: &GpuSetup<'_>) -> Result<wgpu::RenderPipeline, Box<dyn Error>> {
+impl GpuRenderer for Triangle {
+    type Resources = OnTheGpu;
+
+    fn setup(&mut self, gpu: &GpuSetup<'_>) -> Result<OnTheGpu, Box<dyn Error>> {
+        let module = gpu.device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: None,
+            source: wgpu::ShaderSource::Wgsl(SHADER.into()),
+        });
         // Build for gpu.target: its color and depth formats, its samples.
-        Ok(build_pipeline(gpu.device, gpu.target))
+        let pipeline = gpu.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("triangle"),
+            layout: None,
+            vertex: wgpu::VertexState {
+                module: &module,
+                entry_point: None,
+                compilation_options: Default::default(),
+                buffers: &[],
+            },
+            fragment: Some(wgpu::FragmentState {
+                module: &module,
+                entry_point: None,
+                compilation_options: Default::default(),
+                targets: &[Some(gpu.target.color.into())],
+            }),
+            primitive: Default::default(),
+            depth_stencil: None,
+            multisample: wgpu::MultisampleState {
+                count: gpu.target.samples,
+                ..Default::default()
+            },
+            multiview_mask: None,
+            cache: None,
+        });
+        let turn = gpu.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("turn"),
+            size: 16,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let bindings = gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: None,
+            layout: &pipeline.get_bind_group_layout(0),
+            entries: &[wgpu::BindGroupEntry {
+                binding: 0,
+                resource: turn.as_entire_binding(),
+            }],
+        });
+        Ok(OnTheGpu { pipeline, turn, bindings })
     }
 
-    fn render(&mut self, pipeline: &mut wgpu::RenderPipeline, frame: &mut GpuFrame<'_>) -> Next {
+    fn render(&mut self, gpu: &mut OnTheGpu, frame: &mut GpuFrame<'_>) -> Next {
         // Read signals directly: this runs on the UI thread.
-        let camera = self.camera.get();
+        let turn = [self.angle.get(), frame.aspect(), 0.0, 0.0];
+        let turn: Vec<u8> = turn.iter().flat_map(|f| f.to_ne_bytes()).collect();
+        frame.queue().write_buffer(&gpu.turn, 0, &turn);
         let mut pass = frame.begin(wgpu::Color::BLACK);
-        // ... draw ...
+        pass.set_pipeline(&gpu.pipeline);
+        pass.set_bind_group(0, &gpu.bindings, &[]);
+        pass.draw(0..3, 0..1);
         Next::Idle
     }
 }
 
-let view = GpuView::new(Part { camera: camera.clone() })
-    .label(tr!(part_view()))
-    .depth(GpuDepth::Depth32Float)
-    .samples(4)
-    .redraw_on(&camera);
+fn main() {
+    TeksiloAppBuilder::new()
+        .theme(intui::dark())
+        .initial_window(WindowConfig::new().title("Triangle").size(600, 400).root(|tree, _| {
+            let angle = Signal::new(0.0_f32);
+            let (dragged, turned) = (angle.clone(), angle.clone());
+            let view = GpuView::new(Triangle { angle: angle.clone() })
+                .label(lit!("Triangle"))
+                .samples(4)
+                // Each signal the renderer reads.
+                .redraw_on(&angle);
+            tree.add(
+                view.on_drag(move |phase, _| {
+                    if let DragPhase::Moved { delta, .. } = phase {
+                        dragged.set(dragged.get() + delta.x * 0.01);
+                    }
+                })
+                .on_key(move |event, _| {
+                    let by = match event {
+                        WidgetEvent::KeyDown { key: Key::ArrowLeft, .. } => -0.1,
+                        WidgetEvent::KeyDown { key: Key::ArrowRight, .. } => 0.1,
+                        _ => return EventResponse::Ignored,
+                    };
+                    turned.set(turned.get() + by);
+                    EventResponse::Handled
+                })
+                .focusable(true),
+            )
+        }))
+        .run();
+}
 ```
 
+- Ask for a depth with `.depth(GpuDepth::Depth32Float)`, and give the same
+  format to the pipelines: `gpu.target.depth`.
 - The color target is sRGB: a shader writes linear color.
 - Depth is cleared to 0, for a reversed depth: compare with `Greater`, and use a
   projection that puts the near plane at 1. It keeps its precision at the
@@ -98,6 +216,10 @@ shown, when its size or scale changes, and when something asks:
 | An animation of its own | return `Next::NextFrame` until it ends |
 | A moment in the future | return `Next::At(instant)` |
 
+**A signal you forget in `redraw_on` leaves an old picture**, and nothing says so:
+the view cannot know what `render` reads. When a picture comes late, look there
+first.
+
 Several requests before a frame are one render. The interface repainting around
 the view (a caret, a hover) draws the picture it already has. A hidden view
 neither renders nor wakes the window, and catches up when it is shown.
@@ -105,7 +227,7 @@ neither renders nor wakes the window, and catches up when it is shown.
 The renderer shares the UI thread and the window's one GPU queue. A render that
 takes 40 ms on the CPU holds the interface for 40 ms, and one that takes 40 ms on
 the GPU delays the window's frame by as much. Prepare meshes on another thread,
-upload them in pieces, and draw a lighter picture while the camera moves.
+upload them in pieces, and see the [recipes](#recipes).
 
 ## The memory it takes
 
@@ -145,7 +267,10 @@ An [`AnchorLayer`](layout-primitives.md) holds real widgets on points of the
 model: they follow the camera and keep their focus and their text. Where the set
 of points changes, `.items(&keys, ..)` keeps one widget per key. A context
 menu, a tooltip or a popover works as on any widget. For picking, divide the
-position a handler receives by `handle.size()` and cast a ray.
+position a handler receives by `handle.size()` and cast a ray. That size is zero
+until the first picture. Keep the handle, `view.handle()`, when you build the
+view: once the view is in the tree, it is the only way to its size, its status
+and its redraws.
 
 `on_drag` says which button started the drag. To drag with the right one and
 have a context menu too, add `.context_menu_on_release()`: the menu then waits
@@ -226,7 +351,243 @@ To see your application recover, run a debug build with `TEKSILO_LOSE_GPU=10`:
 the GPU is lost ten seconds after it was opened, and again ten seconds after
 each recovery.
 
+## Recipes
+
+### A picture made on a thread
+
+A picture that takes 200 ms would hold the interface for 200 ms. Let a thread
+draw it into a texture of its own, and the view only copies the newest one. The
+camera never waits: it moves the last picture until the next one is there.
+
+```rust
+use std::cell::OnceCell;
+use std::error::Error;
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::rc::Rc;
+use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::{Arc, Mutex};
+use std::thread::JoinHandle;
+
+use teksilo::core::Signal;
+use teksilo::gpu::{GpuFrame, GpuRedraw, GpuRenderer, GpuSetup, Next, wgpu};
+
+/// What the thread is asked to draw.
+#[derive(Clone, Copy, PartialEq)]
+pub struct Job {
+    pub size: (u32, u32),
+    pub camera: f32,
+}
+
+/// Runs on the thread, for as long as it takes. It submits its own commands.
+pub type Draw = Arc<dyn Fn(&wgpu::Device, &wgpu::Queue, Job) -> wgpu::TextureView + Send + Sync>;
+
+/// Shows the newest picture a thread has drawn.
+pub struct OnAThread {
+    pub camera: Signal<f32>,
+    pub draw: Draw,
+    /// The view's own, set once the view is made.
+    pub redraw: Rc<OnceCell<GpuRedraw>>,
+}
+
+/// The newest picture, or that it could not be drawn.
+type Newest = Arc<Mutex<Option<std::thread::Result<wgpu::TextureView>>>>;
+
+/// The thread and what it has on the GPU.
+pub struct Work {
+    jobs: Option<Sender<Job>>,
+    asked: Option<Job>,
+    newest: Newest,
+    blit: wgpu::util::TextureBlitter,
+    thread: Option<JoinHandle<()>>,
+}
+
+impl Drop for Work {
+    fn drop(&mut self) {
+        // No more jobs: the thread ends. Wait for it, because the GPU cannot be
+        // opened again while it holds the device.
+        self.jobs = None;
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+impl GpuRenderer for OnAThread {
+    type Resources = Work;
+
+    fn setup(&mut self, gpu: &GpuSetup<'_>) -> Result<Work, Box<dyn Error>> {
+        let (jobs, to_do) = channel();
+        let newest = Newest::default();
+        let (device, queue) = (gpu.device.clone(), gpu.queue.clone());
+        let redraw = self.redraw.get().ok_or("the view is not made yet")?.clone();
+        let (draw, done) = (self.draw.clone(), newest.clone());
+        let thread = std::thread::Builder::new()
+            .name("picture".into())
+            .spawn(move || work(&device, &queue, &to_do, &draw, &done, &redraw))?;
+        Ok(Work {
+            jobs: Some(jobs),
+            asked: None,
+            newest,
+            blit: wgpu::util::TextureBlitter::new(gpu.device, gpu.target.color),
+            thread: Some(thread),
+        })
+    }
+
+    fn render(&mut self, work: &mut Work, frame: &mut GpuFrame<'_>) -> Next {
+        let job = Job {
+            size: frame.size(),
+            camera: self.camera.get(),
+        };
+        if work.asked != Some(job)
+            && let Some(jobs) = &work.jobs
+        {
+            jobs.send(job).expect("the thread lasts as long as this");
+            work.asked = Some(job);
+        }
+        // Until the new one is there, the last one, stretched to the new size.
+        match &*work.newest.lock().unwrap() {
+            Some(Ok(picture)) => {
+                let (device, to) = (frame.device(), frame.color_view());
+                work.blit.copy(device, frame.encoder(), picture, to);
+            }
+            // The view says it failed, and the next request makes a new thread.
+            Some(Err(_)) => panic!("the thread could not draw the picture"),
+            None => drop(frame.begin(wgpu::Color::BLACK)),
+        }
+        Next::Idle
+    }
+}
+
+fn work(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    jobs: &Receiver<Job>,
+    draw: &Draw,
+    newest: &Newest,
+    redraw: &GpuRedraw,
+) {
+    while let Ok(mut job) = jobs.recv() {
+        // The camera has moved on since: only the last job is worth drawing.
+        while let Ok(later) = jobs.try_recv() {
+            job = later;
+        }
+        let picture = catch_unwind(AssertUnwindSafe(|| draw(device, queue, job)));
+        *newest.lock().unwrap() = Some(picture);
+        redraw.request();
+    }
+}
+```
+
+Once the view is made, give the renderer the means to ask for a picture:
+`redraw.set(view.handle().redraw())`. The texture needs the usages
+`RENDER_ATTACHMENT` and `TEXTURE_BINDING`.
+
+The thread and the window share one queue: a picture that takes the GPU 200 ms
+holds the window's next frame too. Cut it into several submissions.
+
+### One mesh for several views
+
+A mesh made in `setup` is made once for each view. Four views of one part, in
+one window or several, can have it together:
+
+```rust
+use std::cell::RefCell;
+use std::rc::{Rc, Weak};
+
+use teksilo::gpu::GpuSetup;
+use teksilo::gpu::wgpu::{self, util::DeviceExt};
+
+/// A mesh on the GPU, with the device it is on.
+pub struct Mesh {
+    pub vertices: wgpu::Buffer,
+    device: wgpu::Device,
+}
+
+/// Where the views of one document find its mesh. It holds nothing on the GPU
+/// itself: the mesh goes with the last view that has it. `Clone` shares it.
+#[derive(Clone, Default)]
+pub struct Meshes(Rc<RefCell<Vec<Weak<Mesh>>>>);
+
+impl Meshes {
+    /// Call it in `setup`, and keep what it returns in the `Resources`.
+    pub fn get(&self, gpu: &GpuSetup<'_>, vertices: impl FnOnce() -> Vec<u8>) -> Rc<Mesh> {
+        let mut known = self.0.borrow_mut();
+        known.retain(|mesh| mesh.strong_count() > 0);
+        let mut there = known.iter().filter_map(Weak::upgrade);
+        if let Some(mesh) = there.find(|mesh| mesh.device == *gpu.device) {
+            return mesh;
+        }
+        drop(there);
+        let vertices = gpu
+            .device
+            .create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("mesh"),
+                contents: &vertices(),
+                usage: wgpu::BufferUsages::VERTEX,
+            });
+        let mesh = Rc::new(Mesh {
+            vertices,
+            device: gpu.device.clone(),
+        });
+        known.push(Rc::downgrade(&mesh));
+        mesh
+    }
+}
+```
+
+Keep the `Meshes` in your document, and the `Rc<Mesh>` in each view's
+`Resources`. After a GPU loss every view drops its own, so the mesh goes with
+them, and the first `setup` on the next GPU makes it again. A plain `Rc<Mesh>`
+in the document would keep the lost GPU, and on Windows no other could be
+opened.
+
+### A lighter picture while the camera moves
+
+Draw fewer details while the camera moves, and all of them 150 ms after it
+stops. The view wakes once for that and is idle again.
+
+```rust
+use std::time::{Duration, Instant};
+
+use teksilo::gpu::Next;
+
+/// How long the camera has to be still before the full picture.
+const STILL: Duration = Duration::from_millis(150);
+
+/// Kept by the renderer, which asks it at each picture.
+#[derive(Default)]
+pub struct Motion {
+    camera: Option<f32>,
+    moved: Option<Instant>,
+}
+
+impl Motion {
+    /// Whether to draw a lighter picture of `camera`, and what `render` returns
+    /// then.
+    pub fn of(&mut self, camera: f32) -> (bool, Next) {
+        if self
+            .camera
+            .replace(camera)
+            .is_some_and(|last| last != camera)
+        {
+            self.moved = Some(Instant::now());
+        }
+        match self.moved {
+            Some(at) if at.elapsed() < STILL => (true, Next::At(at + STILL)),
+            _ => (false, Next::Idle),
+        }
+    }
+}
+```
+
+In `render`: `let (lighter, next) = self.motion.of(self.camera.get());`, and
+return `next`.
+
 ## Limits
+
+- Indirect draws (`draw_indirect` and the like) are not checked: Teksilo opens
+  the GPU without that check, which makes some drivers fail. Arguments out of
+  bounds are undefined behavior, not an error.
 
 - Except with Direct3D 12, what Windows draws with by default, an application
   that is drawing nothing learns that the GPU is gone at its next frame.
@@ -239,7 +600,11 @@ each recovery.
   once a `GpuView` was drawn on it. To do something else, give the device your
   own handler from `setup`, with `on_uncaptured_error`.
 
-## Example
+## Examples
 
-`cargo run -p cad-view`: a part to orbit, pick and edit, with dimensions that
-are real fields standing on the part and features a screen reader reads.
+- `cargo run -p cad-view`: a part to orbit, pick and edit, with dimensions that
+  are real fields standing on the part and features a screen reader reads.
+- `cargo run -p timeline`: an hour of sound on 24 tracks. Time and tracks are
+  two axes of the application's own; the clips are dragged, trimmed, renamed
+  and read one by one; the playhead moves without drawing the picture
+  again, until the view has to follow it.
