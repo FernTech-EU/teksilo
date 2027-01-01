@@ -33,6 +33,11 @@ impl GpuRedraw {
     /// shows the view again when it is hidden.
     pub fn request(&self) {
         self.0.pending.store(true, Ordering::Release);
+        self.paint();
+    }
+
+    /// Have the view painted again, unless it is hidden.
+    pub(crate) fn paint(&self) {
         if self.0.shown.load(Ordering::Acquire) {
             self.0.trigger.request_repaint();
         }

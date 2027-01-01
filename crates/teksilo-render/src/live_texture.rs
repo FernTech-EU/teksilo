@@ -73,18 +73,16 @@ impl WgpuTexture {
     }
 }
 
-/// The two mip pipelines and their bind group layout: one non-filterable
-/// texture, read with `textureLoad`. Made once per renderer, when its first
-/// mipmapped texture is, so an app that never draws `Trilinear` never
-/// compiles them.
-struct LiveMipPipelines {
-    layout: wgpu::BindGroupLayout,
-    straight: wgpu::RenderPipeline,
-    opaque: wgpu::RenderPipeline,
+/// What mip pipelines are made with: the shader, and a bind group layout of
+/// one non-filterable texture, read with `textureLoad`.
+pub(crate) struct MipShader {
+    module: wgpu::ShaderModule,
+    pub(crate) layout: wgpu::BindGroupLayout,
+    pipeline_layout: wgpu::PipelineLayout,
 }
 
-impl LiveMipPipelines {
-    fn new(device: &wgpu::Device) -> Self {
+impl MipShader {
+    pub(crate) fn new(device: &wgpu::Device) -> Self {
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("live_mip"),
             source: wgpu::ShaderSource::Wgsl(
@@ -113,43 +111,72 @@ impl LiveMipPipelines {
             bind_group_layouts: &[Some(&layout)],
             immediate_size: 0,
         });
-        let pipeline = |entry: &'static str| {
-            crate::pipeline::create_render_pipeline(
-                device,
-                &wgpu::RenderPipelineDescriptor {
-                    label: Some(entry),
-                    layout: Some(&pipeline_layout),
-                    vertex: wgpu::VertexState {
-                        module: &module,
-                        entry_point: Some("vs_main"),
-                        buffers: &[],
-                        compilation_options: Default::default(),
-                    },
-                    fragment: Some(wgpu::FragmentState {
-                        module: &module,
-                        entry_point: Some(entry),
-                        targets: &[Some(wgpu::ColorTargetState {
-                            format: wgpu::TextureFormat::Rgba8UnormSrgb,
-                            blend: None,
-                            write_mask: wgpu::ColorWrites::ALL,
-                        })],
-                        compilation_options: Default::default(),
-                    }),
-                    primitive: wgpu::PrimitiveState {
-                        topology: wgpu::PrimitiveTopology::TriangleList,
-                        ..Default::default()
-                    },
-                    depth_stencil: None,
-                    multisample: wgpu::MultisampleState::default(),
-                    multiview_mask: None,
-                    cache: None,
+        Self {
+            module,
+            layout,
+            pipeline_layout,
+        }
+    }
+
+    /// The pipeline that makes a level of `format` from the one below with the
+    /// fragment function `entry`.
+    pub(crate) fn pipeline(
+        &self,
+        device: &wgpu::Device,
+        entry: &'static str,
+        format: wgpu::TextureFormat,
+    ) -> wgpu::RenderPipeline {
+        crate::pipeline::create_render_pipeline(
+            device,
+            &wgpu::RenderPipelineDescriptor {
+                label: Some(entry),
+                layout: Some(&self.pipeline_layout),
+                vertex: wgpu::VertexState {
+                    module: &self.module,
+                    entry_point: Some("vs_main"),
+                    buffers: &[],
+                    compilation_options: Default::default(),
                 },
-            )
-        };
+                fragment: Some(wgpu::FragmentState {
+                    module: &self.module,
+                    entry_point: Some(entry),
+                    targets: &[Some(wgpu::ColorTargetState {
+                        format,
+                        blend: None,
+                        write_mask: wgpu::ColorWrites::ALL,
+                    })],
+                    compilation_options: Default::default(),
+                }),
+                primitive: wgpu::PrimitiveState {
+                    topology: wgpu::PrimitiveTopology::TriangleList,
+                    ..Default::default()
+                },
+                depth_stencil: None,
+                multisample: wgpu::MultisampleState::default(),
+                multiview_mask: None,
+                cache: None,
+            },
+        )
+    }
+}
+
+/// The two mip pipelines of live pictures and their bind group layout. Made
+/// once per renderer, when its first mipmapped texture is, so an app that never
+/// draws `Trilinear` never compiles them.
+struct LiveMipPipelines {
+    layout: wgpu::BindGroupLayout,
+    straight: wgpu::RenderPipeline,
+    opaque: wgpu::RenderPipeline,
+}
+
+impl LiveMipPipelines {
+    fn new(device: &wgpu::Device) -> Self {
+        let shader = MipShader::new(device);
+        let pipeline = |entry| shader.pipeline(device, entry, wgpu::TextureFormat::Rgba8UnormSrgb);
         Self {
             straight: pipeline("fs_straight"),
             opaque: pipeline("fs_opaque"),
-            layout,
+            layout: shader.layout,
         }
     }
 }

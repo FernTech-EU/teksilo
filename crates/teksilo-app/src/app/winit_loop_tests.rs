@@ -31,7 +31,7 @@
 //!
 //! # What it decides, and what it cannot
 //!
-//! Forty-five claims, and they do not all carry the same weight. Verified by
+//! Forty-six claims, and they do not all carry the same weight. Verified by
 //! mutation — each of these reverts a production line and reddens this test:
 //!
 //! - **(a)** the pointer arm in `handle_window_event_inner` is reached at all;
@@ -96,6 +96,8 @@
 //! - **(av)** an answer of the GPU, which the loop gives outside any window
 //!   event, brings the redraw of the window that shows the signal it wrote, and
 //!   while it is on its way the loop wakes to look for it;
+//! - **(aw)** what the application asked of the GPU is there, and again after the
+//!   GPU was lost;
 //! - **(s)** a producer committing through the end of the loop does not panic;
 //! - **(t)** with the `automation` feature, the bridge's `live_image_stats`
 //!   carries the window's textures and wakes, and its screenshot records the
@@ -293,6 +295,9 @@ use teksilo_core::widget::{LayoutContext, LayoutResponse, PaintContext, Widget, 
 use teksilo_core::{LiveImageAttachment, LiveImageSignals, WidgetId};
 
 use teksilo_render::gpu_reclaim::POLL_INTERVAL;
+
+/// A feature every Vulkan driver of Mesa has and Teksilo does not ask for.
+const ASKED: wgpu::Features = wgpu::Features::POLYGON_MODE_LINE;
 
 use super::{
     AppEvent, SessionChanged, TeksiloAppBuilder, TeksiloAppHandler, WindowWake, WmStateChanged,
@@ -1130,6 +1135,8 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
     let settings_dir = tempfile::tempdir().expect("a scratch directory");
     let settings_path =
         teksilo_settings::AppPaths::for_testing(settings_dir.path()).config_file("settings");
+    // Claim (aw): heard by the first device and by the one after a loss.
+    teksilo_render::GpuRequest::new().features(ASKED).ask();
     let builder = app_with_recorder(&log, &waker_at_build)
         .app_state(AppStateProbe)
         .app_paths(teksilo_settings::AppPaths::for_testing(settings_dir.path()))
@@ -2105,6 +2112,11 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
             let has_gpu = |app: &TeksiloAppHandler, id: WindowId| {
                 app.wm.windows_map()[&id].platform_window.has_gpu()
             };
+            let asked = |app: &TeksiloAppHandler, id: WindowId| {
+                let renderer = app.wm.windows_map()[&id].platform_window.renderer();
+                renderer.is_some_and(|r| r.device().features().contains(ASKED))
+            };
+            assert!(asked(app, picture), "(aw) the GPU has what was asked for");
             draw(app, text);
             let written = shot(app, text);
             assert!(
@@ -2127,6 +2139,7 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
             let drawn = picture_stats(app, picture).attachment.frames_drawn;
             draw(app, picture);
             assert!(has_gpu(app, picture), "the window opened another");
+            assert!(asked(app, picture), "(aw) and so has the next one");
             assert_eq!(
                 picture_stats(app, picture).attachment.frames_drawn,
                 drawn + 1,

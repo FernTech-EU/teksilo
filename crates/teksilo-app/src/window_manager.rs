@@ -1274,6 +1274,7 @@ impl WindowManager {
                 renderer.set_text_contrast(wanted);
             }
         }
+        teksilo_render::gpu_content::text_changed();
         true
     }
 
@@ -1336,6 +1337,7 @@ impl WindowManager {
         if let Some(tree) = &mut self.app_tree {
             tree.text_metrics_changed();
         }
+        teksilo_render::gpu_content::text_changed();
         true
     }
 

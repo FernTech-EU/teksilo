@@ -15,7 +15,7 @@ use teksilo_core::{
 
 use crate::host::Host;
 use crate::redraw::GpuRedraw;
-use crate::{GpuDepth, GpuExport, GpuImage, GpuRenderer, GpuTarget};
+use crate::{GpuCanvas, GpuDepth, GpuExport, GpuImage, GpuRenderer, GpuTarget};
 
 /// Whether a [`GpuView`] has a picture to show.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -30,8 +30,9 @@ pub enum GpuStatus {
     Failed(String),
 }
 
-/// Makes a mounted view follow one signal, its type erased.
-type Attach = Box<dyn Fn(&mut BuildContext, GpuRedraw)>;
+/// Makes a mounted view follow one signal, its type erased: what it is given is
+/// called at each change.
+pub(crate) type Attach = Box<dyn Fn(&mut BuildContext, Rc<dyn Fn()>)>;
 
 /// A widget an application draws with wgpu. See the [crate] documentation.
 ///
@@ -116,8 +117,16 @@ impl GpuView {
     pub fn redraw_on<T: Clone + 'static>(mut self, signal: &Signal<T>) -> Self {
         let signal = signal.clone();
         self.redraw_on.push(Box::new(move |ctx, redraw| {
-            ctx.effect(&signal, move |_| redraw.request());
+            ctx.effect(&signal, move |_| redraw());
         }));
+        self
+    }
+
+    /// Give the renderer a sheet of Teksilo's text and shapes, for
+    /// [`GpuFrame::canvas`](crate::GpuFrame::canvas). Call it once per sheet.
+    pub fn canvas(self, canvas: &GpuCanvas) -> Self {
+        canvas.0.give_to(&self.host);
+        self.host.canvases.borrow_mut().push(canvas.clone());
         self
     }
 
@@ -126,6 +135,27 @@ impl GpuView {
         GpuViewHandle {
             host: self.host.clone(),
         }
+    }
+
+    /// Have `canvas` drawn again with everything a widget would be.
+    fn follow(&self, canvas: &GpuCanvas, ctx: &mut BuildContext) {
+        let (sheet, redraw) = (Rc::downgrade(&canvas.0), self.host.redraw.clone());
+        let stale: Rc<dyn Fn()> = Rc::new(move || {
+            if let Some(sheet) = sheet.upgrade() {
+                sheet.set_stale();
+                redraw.paint();
+            }
+        });
+        stale();
+        for attach in &*canvas.0.redraw_on.borrow() {
+            attach(ctx, stale.clone());
+        }
+        let (theme, scale) = (ctx.theme_signal(), ctx.device_scale_signal());
+        let locale = ctx.locale_signal();
+        let (again, once_more) = (stale.clone(), stale.clone());
+        ctx.effect(&theme, move |_| stale());
+        ctx.effect(&scale, move |_| again());
+        ctx.effect(&locale, move |_| once_more());
     }
 
     fn with_target(self, change: impl FnOnce(&mut GpuTarget)) -> Self {
@@ -211,8 +241,13 @@ impl fmt::Debug for GpuViewHandle {
 impl Widget for GpuView {
     fn build(&mut self, ctx: &mut BuildContext) -> Vec<WidgetId> {
         ctx.attach_repaint_trigger(self.host.redraw.trigger());
+        let redraw = self.host.redraw.clone();
+        let redraw: Rc<dyn Fn()> = Rc::new(move || redraw.request());
         for attach in &self.redraw_on {
-            attach(ctx, self.host.redraw.clone());
+            attach(ctx, redraw.clone());
+        }
+        for canvas in &*self.host.canvases.borrow() {
+            self.follow(canvas, ctx);
         }
 
         let id = ctx.self_id();
@@ -222,7 +257,13 @@ impl Widget for GpuView {
         let shown = ctx.activation_signal(id);
         self.host.redraw.set_shown(shown.get());
         let host = self.host.clone();
-        ctx.effect(&shown, move |shown| host.redraw.set_shown(*shown));
+        ctx.effect(&shown, move |shown| {
+            host.redraw.set_shown(*shown);
+            // What changed while it was hidden asked for no paint.
+            if *shown && host.canvases.borrow().iter().any(|c| c.0.needs_paint()) {
+                host.redraw.paint();
+            }
+        });
 
         *self.host.wake_at.borrow_mut() = Some(ctx.wake_at_handle());
         let host = self.host.clone();
@@ -234,8 +275,11 @@ impl Widget for GpuView {
         proposal.resolve(self.ideal.width, self.ideal.height).into()
     }
 
-    fn paint(&self, bounds: Rect, canvas: &mut Canvas, _ctx: &PaintContext) {
+    fn paint(&self, bounds: Rect, canvas: &mut Canvas, ctx: &PaintContext) {
         self.host.size.set(bounds.size());
+        for sheet in &*self.host.canvases.borrow() {
+            sheet.0.record(&self.host, canvas, ctx);
+        }
         canvas.draw_gpu_content(bounds, &self.content);
     }
 

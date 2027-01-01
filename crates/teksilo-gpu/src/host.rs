@@ -13,13 +13,14 @@ use std::time::{Duration, Instant};
 use teksilo_canvas::Size;
 use teksilo_core::Signal;
 use teksilo_render::gpu_answers::{Kind, answer};
+use teksilo_render::gpu_content::Sheet;
 use teksilo_render::gpu_reclaim::flag_device;
 use teksilo_render::gpu_scratch::{Scratch, ScratchKey};
 use teksilo_render::{DeviceHealth, GpuContentSource, GpuPicture, GpuPictureRequest};
 
 use crate::frame::ReadBack;
 use crate::redraw::GpuRedraw;
-use crate::{GpuFrame, GpuRenderer, GpuSetup, GpuStatus, GpuTarget, Next};
+use crate::{GpuCanvas, GpuFrame, GpuRenderer, GpuSetup, GpuStatus, GpuTarget, Next};
 
 pub(crate) const COLOR: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
 
@@ -90,6 +91,10 @@ pub(crate) struct Host {
     /// run again until something changes.
     tried: Cell<Option<((u32, u32), f32)>>,
     pub(crate) picture: RefCell<Option<Picture>>,
+    /// Teksilo's drawings the renderer samples.
+    pub(crate) canvases: RefCell<Vec<GpuCanvas>>,
+    /// Whether one was drawn since the picture was.
+    canvas_drawn: Rc<Cell<bool>>,
     /// When the last device was lost under the renderer.
     lost_at: Cell<Option<Instant>>,
     /// Goes with the view: nobody reads an answer that comes after it.
@@ -179,6 +184,8 @@ impl Host {
             refused: Cell::new(false),
             tried: Cell::new(None),
             picture: RefCell::new(None),
+            canvases: RefCell::default(),
+            canvas_drawn: Rc::default(),
             lost_at: Cell::new(None),
             alive: Rc::new(()),
         }
@@ -251,6 +258,7 @@ impl Host {
         self.tried.set(Some((size, scale)));
         self.due.set(None);
         self.refused.set(false);
+        let canvas_drawn = self.canvas_drawn.take();
 
         let submission = Cell::new(None);
         let drawn = contained(device, || {
@@ -303,6 +311,10 @@ impl Host {
                 for scratch in scratches.into_iter().flatten() {
                     scratch.keep(submission.clone());
                 }
+                // The canvas it replaced is freed once the GPU is done with it.
+                if let Some(submission) = submission.filter(|_| canvas_drawn) {
+                    flag_device(health, device, submission);
+                }
                 if let Some(fresh) = fresh {
                     *self.picture.borrow_mut() = Some(fresh);
                 }
@@ -341,6 +353,19 @@ impl Host {
         }
     }
 
+    fn shown(&self) -> Option<GpuPicture> {
+        self.picture.borrow().as_ref().map(|p| GpuPicture {
+            view: p.color.clone(),
+            opaque: self.opaque.get(),
+        })
+    }
+
+    fn release_canvases(&self) {
+        for canvas in &*self.canvases.borrow() {
+            canvas.0.release(self);
+        }
+    }
+
     /// Publish `status`, and wake the window for the widgets that show it.
     fn set_status(&self, status: GpuStatus) {
         if self.status.get() != status {
@@ -350,21 +375,50 @@ impl Host {
     }
 }
 
+impl Drop for Host {
+    /// The application may keep a canvas longer than its view.
+    fn drop(&mut self) {
+        self.release_canvases();
+    }
+}
+
 impl GpuContentSource for Host {
     fn picture(&self, request: &GpuPictureRequest<'_>) -> Option<GpuPicture> {
-        let asked = self.redraw.take();
+        let canvases = self.canvases.borrow();
+        if !canvases.iter().all(|c| c.0.is_drawn(self)) {
+            // Their turn is the next paint's. What was asked stays so.
+            self.redraw.paint();
+            return self.shown();
+        }
+        let asked = self.redraw.take() || self.canvas_drawn.get();
         let moved = !self.refused.get() && self.tried.get() != Some((request.size, request.scale));
         let elsewhere = self.gpu.borrow().is_some() && !self.is_on(request.device);
         if asked || moved || elsewhere {
             self.render(request);
         }
-        self.picture.borrow().as_ref().map(|p| GpuPicture {
-            view: p.color.clone(),
-            opaque: self.opaque.get(),
-        })
+        self.shown()
+    }
+
+    fn take_sheets(&self) -> Vec<Sheet> {
+        let canvases = self.canvases.borrow();
+        let drawn = &self.canvas_drawn;
+        canvases
+            .iter()
+            .filter_map(|c| c.0.take(drawn.clone()))
+            .collect()
+    }
+
+    fn text_changed(&self) {
+        let canvases = self.canvases.borrow();
+        canvases.iter().for_each(|c| c.0.set_stale());
+        if !canvases.is_empty() {
+            self.redraw.paint();
+        }
     }
 
     fn device_lost(&self, device: &wgpu::Device) {
+        // They can be there before the first picture is.
+        self.release_canvases();
         if !self.is_on(device) {
             return;
         }

@@ -12,8 +12,9 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use teksilo_canvas::live_image::{LiveImageConsumer, LiveImageDraw, LiveImageSource};
 use teksilo_canvas::wake::{CountingWaker, RedrawWaker};
-use teksilo_canvas::{Canvas, Rect, SizeProposal};
+use teksilo_canvas::{Canvas, Rect, SizeProposal, Transform2D};
 use teksilo_core::{
     BindingLevel, BuildContext, LayoutContext, LayoutResponse, PaintContext, Signal, Widget,
     WidgetId, WidgetPlacement, WidgetTree,
@@ -24,6 +25,7 @@ use teksilo_gpu::{
 };
 use teksilo_render::Renderer;
 use teksilo_render::test_support::{read_texture_rgba, require_test_renderer};
+use teksilo_text::SharedTypesetter;
 
 pub const W: u32 = 80;
 pub const H: u32 = 60;
@@ -174,6 +176,8 @@ struct Root {
     views: Vec<GpuView>,
     shown: Signal<bool>,
     blink: Signal<bool>,
+    live: Live,
+    zoom: f32,
     children: Vec<WidgetId>,
 }
 
@@ -189,9 +193,13 @@ impl Widget for Root {
             for view in self.views.drain(..) {
                 let view = ctx.add(view);
                 ctx.visible_when(view, self.shown.clone());
+                if self.zoom != 1.0 {
+                    ctx.set_transform(view, Transform2D::scale(self.zoom, self.zoom));
+                }
                 self.children.push(view);
             }
-            self.children.push(ctx.add(Blink(self.blink.clone())));
+            self.children
+                .push(ctx.add(Blink(self.blink.clone(), self.live.clone())));
         }
         self.children.clone()
     }
@@ -218,8 +226,11 @@ impl Widget for Root {
     }
 }
 
+/// A live picture the window shows in its corner, if any.
+type Live = Rc<RefCell<Option<LiveImageConsumer>>>;
+
 #[derive(Debug)]
-struct Blink(Signal<bool>);
+struct Blink(Signal<bool>, Live);
 
 impl Widget for Blink {
     fn build(&mut self, ctx: &mut BuildContext) -> Vec<WidgetId> {
@@ -234,6 +245,10 @@ impl Widget for Blink {
     }
 
     fn paint(&self, _: Rect, canvas: &mut Canvas, _: &PaintContext) {
+        if let Some(live) = &*self.1.borrow() {
+            let corner = Rect::new(0.0, H as f32 - 8.0, 8.0, 8.0);
+            canvas.draw_live_image(live, &LiveImageDraw::new(corner, corner));
+        }
         if self.0.get() {
             canvas.fill_rect(
                 Rect::new(38.0, 28.0, 4.0, 4.0),
@@ -244,16 +259,21 @@ impl Widget for Blink {
 }
 
 pub struct Window {
-    tree: WidgetTree,
-    renderer: Renderer,
+    pub tree: WidgetTree,
+    pub renderer: Renderer,
+    /// With the version of the atlas the renderer has.
+    text: Option<(SharedTypesetter, u64)>,
     pub device: wgpu::Device,
-    queue: wgpu::Queue,
+    pub queue: wgpu::Queue,
     pub waker: Arc<CountingWaker>,
     pub script: Rc<Script>,
     /// The first view.
     pub view: GpuViewHandle,
     pub shown: Signal<bool>,
     pub blink: Signal<bool>,
+    /// Device pixels per logical point.
+    pub scale: f32,
+    live: Live,
 }
 
 impl Window {
@@ -273,10 +293,47 @@ impl Window {
         Some(window)
     }
 
+    /// A window that draws text.
+    pub fn with_text(view: GpuView, typesetter: &SharedTypesetter, zoom: f32) -> Option<Self> {
+        let mut window = Self::zoomed(vec![view], zoom)?;
+        window.tree = window.tree.with_text_backend(typesetter.as_text_backend());
+        window.text = Some((typesetter.clone(), 0));
+        Some(window)
+    }
+
+    /// Give the renderer the glyphs of the last paint, and tell whether older
+    /// ones are gone.
+    fn sync_glyphs(&mut self) -> bool {
+        let Some((typesetter, seen)) = &mut self.text else {
+            return false;
+        };
+        let atlas = typesetter.bridge().borrow_mut().atlas_info(*seen);
+        if atlas.version != *seen && atlas.width > 0 {
+            self.renderer
+                .upload_atlas(atlas.width, atlas.height, &atlas.pixels);
+            *seen = atlas.version;
+        }
+        atlas.glyphs_evicted
+    }
+
+    /// Show `source` in the corner.
+    pub fn show_live(&self, source: &LiveImageSource) {
+        let consumer = source.attach(None);
+        let _ = consumer.take_geometry();
+        consumer.record_layout_meta(source.meta());
+        *self.live.borrow_mut() = Some(consumer);
+        self.blink.set(true);
+    }
+
     pub fn around(views: Vec<GpuView>) -> Option<Self> {
+        Self::zoomed(views, 1.0)
+    }
+
+    pub fn zoomed(views: Vec<GpuView>, zoom: f32) -> Option<Self> {
         let (renderer, device, queue) = pollster::block_on(require_test_renderer("gpu_view"))?;
         let handle = views[0].handle();
         let (shown, blink) = (Signal::new(true), Signal::new(false));
+        let live = Live::default();
         let waker = Arc::new(CountingWaker::new());
         let mut tree = WidgetTree::new();
         tree.set_redraw_waker(Some(waker.clone() as Arc<dyn RedrawWaker>));
@@ -284,11 +341,14 @@ impl Window {
             views,
             shown: shown.clone(),
             blink: blink.clone(),
+            live: live.clone(),
+            zoom,
             children: vec![],
         });
         Some(Self {
             tree,
             renderer,
+            text: None,
             device,
             queue,
             waker,
@@ -296,6 +356,8 @@ impl Window {
             view: handle,
             shown,
             blink,
+            scale: 1.0,
+            live,
         })
     }
 
@@ -303,7 +365,16 @@ impl Window {
     pub fn frame_at(&mut self, width: u32, height: u32) -> Vec<u8> {
         self.tree
             .layout(SizeProposal::exact(width as f32, height as f32));
-        let frame = self.tree.render();
+        let mut frame = self.tree.render();
+        // As `teksilo-app` does it: paint everything again, and only then draw.
+        if self.sync_glyphs() {
+            let (typesetter, _) = self.text.as_ref().unwrap();
+            typesetter.bridge().borrow_mut().invalidate_cache();
+            self.tree.invalidate_all_paints();
+            drop(frame);
+            frame = self.tree.render();
+            assert!(!self.sync_glyphs(), "evicted again");
+        }
         let texture = self.device.create_texture(&wgpu::TextureDescriptor {
             label: None,
             size: wgpu::Extent3d {
@@ -323,7 +394,7 @@ impl Window {
         self.renderer.render(
             &frame,
             &texture.create_view(&Default::default()),
-            1.0,
+            self.scale,
             width,
             height,
             [0.0; 4],

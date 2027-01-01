@@ -8,6 +8,7 @@ pub(crate) mod fullscreen;
 pub mod gpu_answers;
 pub mod gpu_content;
 pub mod gpu_reclaim;
+pub mod gpu_request;
 #[doc(hidden)]
 pub mod gpu_scratch;
 pub mod image_manager;
@@ -28,6 +29,7 @@ pub mod vertex;
 pub use device_health::DeviceHealth;
 pub use gpu_content::{GpuContentSource, GpuPicture, GpuPictureRequest};
 pub use gpu_reclaim::poll_gpu_reclaim;
+pub use gpu_request::GpuRequest;
 pub use image_manager::ImageManager;
 pub use instance::instance_flags;
 #[cfg(any(debug_assertions, feature = "live-image-timings"))]

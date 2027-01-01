@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 FernTech
 
+mod sheets;
+
 use wgpu;
 
 use teksilo_canvas::RenderFrame;
@@ -28,6 +30,8 @@ const MAX_ANIM_SLOTS: usize = 128;
 pub struct Renderer {
     device: wgpu::Device,
     queue: wgpu::Queue,
+    /// The format every pipeline here draws to.
+    format: wgpu::TextureFormat,
     /// `max_texture_dimension_2d` of the device behind `device`.
     ///
     /// Cached because both atlases grow to a compiled-in ceiling that a
@@ -97,6 +101,8 @@ pub struct Renderer {
     live: LivePass<WgpuBackend>,
     /// Pictures other code draws on the device, as the last frame drew them.
     gpu_contents: crate::gpu_content::GpuContentPass,
+    /// Made with the first sheet that has mip levels.
+    sheet_mips: Option<sheets::SheetMips>,
     /// The live pass's timing histograms.
     #[cfg(any(debug_assertions, feature = "live-image-timings"))]
     live_timings: crate::live_timings::LiveTimingRings,
@@ -195,7 +201,9 @@ impl Renderer {
     /// Create a new renderer from an existing wgpu device and queue. It
     /// installs the device's lost-device latch: a device shared by several
     /// renderers opens one latch where it is opened and builds each renderer
-    /// with [`with_device_health`](Self::with_device_health).
+    /// with [`with_device_health`](Self::with_device_health). Never call it on
+    /// the device of a window: the latch it replaces is what tells the window
+    /// that its GPU is gone.
     pub fn new(
         device: wgpu::Device,
         queue: wgpu::Queue,
@@ -271,6 +279,7 @@ impl Renderer {
         Self {
             device,
             queue,
+            format: surface_format,
             max_texture_dimension: device_max_texture_dimension,
             rect_pipeline,
             sdf_pipeline,
@@ -300,6 +309,7 @@ impl Renderer {
             live_timings: crate::live_timings::LiveTimingRings::new(),
             last_submission: None,
             gpu_contents: crate::gpu_content::GpuContentPass::default(),
+            sheet_mips: None,
         }
     }
 
@@ -443,7 +453,7 @@ impl Renderer {
             viewport_width,
             viewport_height,
             clear_color,
-            LivePassMode::Present,
+            Some(LivePassMode::Present),
         );
     }
 
@@ -468,7 +478,7 @@ impl Renderer {
             viewport_width,
             viewport_height,
             clear_color,
-            LivePassMode::Capture,
+            Some(LivePassMode::Capture),
         );
     }
 
@@ -585,6 +595,8 @@ impl Renderer {
         self.live.backend().health()
     }
 
+    /// `mode` is `None` for a sheet, drawn before the window's own frame: that
+    /// one alone keeps, by showing them, the pictures of others.
     #[allow(clippy::too_many_arguments)]
     fn render_frame(
         &mut self,
@@ -594,8 +606,13 @@ impl Renderer {
         viewport_width: u32,
         viewport_height: u32,
         clear_color: [f32; 4],
-        mode: LivePassMode,
+        mode: Option<LivePassMode>,
     ) {
+        if mode.is_some() && !self.device_health().is_lost() {
+            for sheet in crate::gpu_content::take_sheets(frame) {
+                self.draw_sheet(sheet, scale_factor);
+            }
+        }
         // Begin frame for path atlas LRU tracking
         self.path_atlas.begin_frame();
         // Reset blur intermediate-texture pool — marks every texture
@@ -633,11 +650,13 @@ impl Renderer {
         // this submission's pending writes and are sampled by this frame.
         #[cfg(any(debug_assertions, feature = "live-image-timings"))]
         let live_started = std::time::Instant::now();
-        self.live.prepare(&frame.live_images, mode);
+        if let Some(mode) = mode {
+            self.live.prepare(&frame.live_images, mode);
+        }
         // Pictures other code draws: also before anything is recorded, each
         // in a submission of its own, so one that fails cannot fail this one.
         let health = self.live.backend().health();
-        if !health.is_lost() {
+        if mode.is_some() && !health.is_lost() {
             if !frame.gpu_contents.is_empty() {
                 health.report_uncaptured_errors(&self.device);
             }
@@ -815,12 +834,14 @@ impl Renderer {
         // filled a texture it copies ran with that window's last one.
         #[cfg(any(debug_assertions, feature = "live-image-timings"))]
         let mips_started = std::time::Instant::now();
-        self.live.backend_mut().encode(&mut encoder);
-        #[cfg(any(debug_assertions, feature = "live-image-timings"))]
-        self.live_timings.record(
-            (!frame.live_images.is_empty()).then(|| live_prepared + mips_started.elapsed()),
-            self.live.last_timings(),
-        );
+        if mode.is_some() {
+            self.live.backend_mut().encode(&mut encoder);
+            #[cfg(any(debug_assertions, feature = "live-image-timings"))]
+            self.live_timings.record(
+                (!frame.live_images.is_empty()).then(|| live_prepared + mips_started.elapsed()),
+                self.live.last_timings(),
+            );
+        }
 
         // Per-frame mutable viewport — overridden inside blur scopes
         // (the offscreen intermediate is sized differently from the
@@ -2255,6 +2276,10 @@ impl Renderer {
         }
 
         let submission = self.queue.submit(std::iter::once(encoder.finish()));
+        if mode.is_none() {
+            self.last_submission = submission;
+            return;
+        }
         // The staging this frame's uploads used is mapped again; with no
         // live texture left, it all goes.
         let idle = self.live.stats().textures == 0;

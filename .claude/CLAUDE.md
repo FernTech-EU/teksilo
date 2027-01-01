@@ -699,6 +699,13 @@ teksilo-gpu             `GpuView`, a widget an application draws with wgpu (umbr
                      was asked of the GPU (`teksilo-render`'s `gpu_answers`: `GpuFrame::read_back`, and the tiles
                      of `GpuViewHandle::export`, all drawn within one call and read back one per turn) and, when it
                      gave something, the loop runs `post_event` so the windows showing a signal it wrote draw.
+                     `GpuCanvas` is a sheet of Teksilo's text and shapes the app's shader samples
+                     (`GpuView::canvas`, `GpuFrame::canvas`): its closure records in the view's `paint`, only
+                     while the sheet is stale, and it stays stale until `teksilo-render` takes it
+                     (`GpuContentSource::take_sheets`, drawn by `renderer/sheets.rs` before the pictures are
+                     asked for), because an eviction in the glyph atlas paints every window twice.
+                     `TeksiloAppBuilder::gpu_request(GpuRequest)` (`teksilo-render`'s `gpu_request`, whose
+                     `open_device` opens every device) asks for features and limits, as wishes.
                      `Canvas::draw_gpu_content`
                      carries an opaque `GpuContent` (teksilo-canvas); `teksilo-render`'s `gpu_content`
                      asks its `GpuContentSource` for the picture before the window's pass and draws it as a

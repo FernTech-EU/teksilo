@@ -89,25 +89,9 @@ async fn open_shared_device(label: &'static str) -> Option<(wgpu::Device, wgpu::
             continue;
         };
 
-        // `downlevel_defaults` caps `max_texture_dimension_2d` at 2048, but the
-        // path atlas grows past that — so a path-heavy frame would fail here
-        // while rendering fine anywhere the cap is lifted. `using_resolution`
-        // lifts exactly the resolution limits to whatever this adapter really
-        // supports, keeping every other downlevel bound. The live window path
-        // asks for the same set, so a frame that renders in a test renders in
-        // a window too.
-        let limits = wgpu::Limits::downlevel_defaults().using_resolution(adapter.limits());
-
-        if let Ok((device, queue)) = adapter
-            .request_device(&wgpu::DeviceDescriptor {
-                label: Some(label),
-                required_features: wgpu::Features::empty(),
-                required_limits: limits,
-                ..Default::default()
-            })
-            .await
-        {
-            return Some((device, queue));
+        // As a window's: a frame that renders in a test renders in a window.
+        if let Ok(opened) = crate::gpu_request::open_device(&adapter, label).await {
+            return Some(opened);
         }
     }
     None

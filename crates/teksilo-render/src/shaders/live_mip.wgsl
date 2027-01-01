@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 FernTech
 
-// One level of a live texture's mip chain from the level below, for
-// `ScalingFilter::Trilinear`. The kernel is `teksilo_canvas::resample::
-// downsample_half`'s, the one static images get on the CPU: a 2x2 box in
-// linear light, odd sides halving down and reads clamping to the last row
-// and column. Prepended with `fullscreen.wgsl`.
+// One level of a texture's mip chain from the level below, for a live one
+// (`ScalingFilter::Trilinear`) and a `GpuCanvas`. The kernel is
+// `teksilo_canvas::resample::downsample_half`'s, the one static images get on
+// the CPU: a 2x2 box in linear light, odd sides halving down and reads
+// clamping to the last row and column. Prepended with `fullscreen.wgsl`.
 //
-// Every view is `Rgba8UnormSrgb`: `textureLoad` returns linear light and
+// Every view is sRGB: `textureLoad` returns linear light and
 // the attachment encodes it again, so no `view_formats` are needed. The
 // kernel works per channel, so a BGR source needs nothing: the quad shader
 // swaps red and blue after sampling.
@@ -56,4 +56,11 @@ fn fs_straight(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
 fn fs_opaque(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
     let t = taps(pos.xy);
     return vec4<f32>((t.a.rgb + t.b.rgb + t.c.rgb + t.d.rgb) * 0.25, 1.0);
+}
+
+// A sheet: its color is multiplied by its alpha already.
+@fragment
+fn fs_premultiplied(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
+    let t = taps(pos.xy);
+    return (t.a + t.b + t.c + t.d) * 0.25;
 }

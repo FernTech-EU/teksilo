@@ -3,7 +3,8 @@
 
 //! What a view keeps on the GPU: its picture, and for two seconds the depth
 //! and the samples it was drawn with, which the views of one size share. An
-//! exported picture leaves nothing. What was asked of a lost GPU is answered.
+//! exported picture leaves nothing. A sheet that was drawn again leaves the last
+//! one only. What was asked of a lost GPU is answered.
 //!
 //! A binary of its own, with one test: what is kept belongs to the process,
 //! and the test loses its device.
@@ -14,10 +15,10 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use teksilo_canvas::{RenderFrame, SizeProposal};
-use teksilo_core::WidgetTree;
+use teksilo_core::{Signal, WidgetTree};
 use teksilo_gpu::{
-    GpuDepth, GpuExport, GpuFrame, GpuRenderer, GpuSetup, GpuStatus, GpuView, GpuViewHandle, Next,
-    wgpu,
+    GpuCanvas, GpuDepth, GpuExport, GpuFrame, GpuRenderer, GpuSetup, GpuStatus, GpuView,
+    GpuViewHandle, Next, wgpu,
 };
 use teksilo_render::gpu_content::device_lost;
 use teksilo_render::gpu_reclaim::{gpu_turn, next_gpu_turn, pending_reclaims, release_lost};
@@ -30,6 +31,7 @@ const FULL_HD: (u32, u32) = (1920, 1080);
 const MIB: u64 = 1 << 20;
 
 struct Green {
+    sheet: GpuCanvas,
     broken: Rc<Cell<bool>>,
     /// Goes with each answer that was asked for, and is told when one comes.
     answers: Rc<Cell<u32>>,
@@ -43,6 +45,7 @@ impl GpuRenderer for Green {
     }
 
     fn render(&mut self, _: &mut (), frame: &mut GpuFrame<'_>) -> Next {
+        frame.canvas(&self.sheet);
         frame.begin(wgpu::Color::GREEN);
         assert!(!self.broken.get(), "the model is broken");
         let values = frame.device().create_buffer(&wgpu::BufferDescriptor {
@@ -64,6 +67,8 @@ struct Window {
     device: wgpu::Device,
     queue: wgpu::Queue,
     view: GpuViewHandle,
+    sheet: GpuCanvas,
+    sheet_changed: Signal<()>,
     broken: Rc<Cell<bool>>,
     answers: Rc<Cell<u32>>,
 }
@@ -71,11 +76,15 @@ struct Window {
 impl Window {
     fn open(device: &wgpu::Device, queue: &wgpu::Queue, health: &DeviceHealth) -> Self {
         let (broken, answers) = (Rc::new(Cell::new(false)), Rc::new(Cell::new(0)));
+        let sheet_changed = Signal::new(());
+        let sheet = GpuCanvas::new(1024.0, 1024.0, |_, _| {}).redraw_on(&sheet_changed);
         let view = GpuView::new(Green {
+            sheet: sheet.clone(),
             broken: broken.clone(),
             answers: answers.clone(),
         })
         .label("Green")
+        .canvas(&sheet)
         .depth(GpuDepth::Depth32Float)
         .samples(4);
         let handle = view.handle();
@@ -93,6 +102,8 @@ impl Window {
             device,
             queue,
             view: handle,
+            sheet,
+            sheet_changed,
             broken,
             answers,
         }
@@ -212,6 +223,21 @@ fn at_rest_a_view_keeps_its_picture_only() {
     }
     assert_eq!(kept_scratches(), 0, "no picture was drawn again");
 
+    // A sheet drawn again replaces the one before, which goes without another
+    // frame.
+    let sheets = memory(&device, "gpu_canvas");
+    if let Some(sheets) = sheets {
+        // Four of 1024 by 1024 pixels.
+        assert!((16 * MIB..18 * MIB).contains(&sheets), "{sheets} bytes");
+    }
+    for _ in 0..3 {
+        windows[0].sheet_changed.set(());
+        drop(windows[0].window_frame(FULL_HD));
+        assert_eq!(pending_reclaims(), 1, "the event loop has to come back");
+    }
+    rest(Instant::now() + KEPT_FOR);
+    assert_eq!(memory(&device, "gpu_canvas"), sheets);
+
     // The next picture makes them again. Nothing polled the device since it was
     // drawn: letting go of them does, or they would stay on it.
     let [w, others @ ..] = &mut windows;
@@ -291,7 +317,11 @@ fn at_rest_a_view_keeps_its_picture_only() {
     assert_eq!(w.answers.get(), heard);
     assert_eq!(next_gpu_turn(Instant::now()), None);
 
+    // The application still has its sheets, and nothing of them is on the GPU.
     device_lost(&w.device);
+    let _ = device.poll(wgpu::PollType::wait_indefinitely());
+    assert!(matches!(memory(&device, "gpu_canvas"), None | Some(0)));
+    assert!(format!("{:?}", w.sheet).contains("stale: true"));
     let again = export(w);
     gpu_turn(Instant::now());
     assert!(again.take().unwrap().unwrap_err().contains("no picture"));

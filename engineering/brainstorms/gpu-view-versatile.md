@@ -3,7 +3,7 @@
 
 # Making `GpuView` versatile: the plan
 
-- **Status: plan approved by Cyril; steps 1 to 5 are done.** Written 2026-12-31 on `59de65dd2`
+- **Status: plan approved by Cyril; steps 1 to 6 are done.** Written 2026-12-31 on `59de65dd2`
   (v0.33.1 and the unreleased `GpuView`). It follows [gpu-view.md](gpu-view.md), and corrects it where
   section 10 says so.
 - **Question.** `cad-view` shows that a 3D part works. What is missing for a timeline, a 2D
@@ -343,6 +343,8 @@ TeksiloAppBuilder::new()
   gives `Failed` with the renderer's sentence; after `TEKSILO_LOSE_GPU`, the same features. Every
   `request_device` outside the tests of the loss itself goes through the one function: today the window's
   (`window.rs`) and the test device's (`test_support.rs`).
+- **Done.** The proof is `teksilo-gpu/tests/request`, a binary of its own since the request is the process's, and
+  one more claim of the event loop's test for the loss.
 
 ### B2. An answer from the GPU while the window rests
 
@@ -470,6 +472,11 @@ let sheet = frame.canvas(&self.labels);
 - **Proof:** a sheet redrawn 0 times over 100 camera steps and 20 caret blinks, and once after a theme change;
   a forced eviction in the frame that records it, every label inked; a `LiveImage` in the same window uploads
   nothing more; pixels of a label hidden by a nearer object.
+- **Done.** Three things were not foreseen. What a widget reads in its `PaintContext` changes without a
+  signal (the window left, the size of text, the contrast), so a paint compares it and runs the closure again
+  when it differs. The application's contrast and fit to the pixels change the glyphs but not the context: the window
+  manager tells every view. And a sheet that is drawn again leaves a texture that only the next poll of the
+  device frees, so the picture that follows asks for one.
 
 ## 5. Lots C and D: input, then the proof by use
 

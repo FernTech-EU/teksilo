@@ -11938,6 +11938,7 @@ dependencies = [
  "teksilo-canvas",
  "teksilo-core",
  "teksilo-render",
+ "teksilo-text",
  "teksilo-tokens",
  "wgpu",
 ]

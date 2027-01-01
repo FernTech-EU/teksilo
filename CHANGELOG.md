@@ -37,8 +37,11 @@ by crate for clarity, not because crates version independently.
   alone; a renderer can also refuse a GPU that lacks what it needs.
   `GpuFrame::read_back` gives the UI thread bytes from the GPU, such as the object
   under the pointer, while the window rests. `GpuViewHandle::export` draws the
-  picture at any size into an image, in tiles, for a printer or a thumbnail. See
-  `docs/gpu-view.md`.
+  picture at any size into an image, in tiles, for a printer or a thumbnail. A
+  `GpuCanvas` is a sheet of Teksilo's text, icons and shapes that the renderer samples as
+  a texture, for labels that the model hides or that lean with it.
+  `TeksiloAppBuilder::gpu_request` asks for optional GPU features and larger limits,
+  given where the GPU has them. See `docs/gpu-view.md`.
 
 #### Core
 

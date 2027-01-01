@@ -58,6 +58,32 @@ pub trait GpuContentSource: 'static {
     /// GPU while one object of the lost one is left. The next
     /// [`picture`](Self::picture) comes with another device.
     fn device_lost(&self, device: &wgpu::Device);
+
+    /// What the window's renderer has to draw for this source before it asks
+    /// for the picture, each given once.
+    // Used by teksilo-gpu (`GpuCanvas`), as the next one.
+    #[doc(hidden)]
+    fn take_sheets(&self) -> Vec<Sheet> {
+        Vec::new()
+    }
+
+    /// Text is drawn another way from now on: its contrast or its fit to the
+    /// pixels changed.
+    #[doc(hidden)]
+    fn text_changed(&self) {}
+}
+
+/// Teksilo's own drawing, to be made into a texture of the source's.
+#[doc(hidden)]
+pub struct Sheet {
+    pub frame: RenderFrame,
+    /// In logical points.
+    pub size: (f32, f32),
+    pub mipmaps: bool,
+    /// Given the texture, its color premultiplied by its alpha, or why there is
+    /// none.
+    #[allow(clippy::type_complexity)]
+    pub done: Box<dyn FnOnce(Result<wgpu::TextureView, String>)>,
 }
 
 thread_local! {
@@ -66,12 +92,33 @@ thread_local! {
     static SOURCES: RefCell<Vec<Weak<dyn GpuContentSource>>> = const { RefCell::new(Vec::new()) };
 }
 
+fn sources() -> Vec<Rc<dyn GpuContentSource>> {
+    SOURCES.with_borrow(|s| s.iter().filter_map(Weak::upgrade).collect())
+}
+
 /// Tell every source on this thread that `device` was lost.
 pub fn device_lost(device: &wgpu::Device) {
-    let sources = SOURCES.with_borrow(|s| s.iter().filter_map(Weak::upgrade).collect::<Vec<_>>());
-    for source in sources {
+    for source in sources() {
         source.device_lost(device);
     }
+}
+
+/// Tell every source on this thread that text is drawn another way.
+// Used by teksilo-app (the text contrast and the glyph rendering).
+#[doc(hidden)]
+pub fn text_changed() {
+    for source in sources() {
+        source.text_changed();
+    }
+}
+
+/// What the sources of `frame` have for the renderer to draw first.
+pub(crate) fn take_sheets(frame: &RenderFrame) -> Vec<Sheet> {
+    let payloads = frame
+        .gpu_contents
+        .iter()
+        .filter_map(|quad| quad.content.downcast_ref::<Payload>());
+    payloads.flat_map(|p| p.0.take_sheets()).collect()
 }
 
 /// The payload type the renderer looks for in a [`GpuContent`].

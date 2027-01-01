@@ -155,6 +155,19 @@ impl<'a> GpuFrame<'a> {
         [-(x as f32), -(y as f32), width as f32, height as f32]
     }
 
+    /// The texture of a sheet given to the view with
+    /// [`GpuView::canvas`](crate::GpuView::canvas), at any size: sample it with
+    /// coordinates from 0 to 1. Its colors are premultiplied by their alpha, as
+    /// the picture's are.
+    ///
+    /// It is another texture each time the sheet was drawn again, and the same one
+    /// otherwise: keep in `Resources` the bind group with the view it was made for, and compare.
+    /// A sheet that this view was not given, or that the GPU had no memory for, is
+    /// a failure of the view.
+    pub fn canvas(&self, canvas: &crate::GpuCanvas) -> wgpu::TextureView {
+        canvas.0.texture()
+    }
+
     /// Give `answer` the bytes of a part of `buffer`, as they are at this point
     /// of the [`encoder`](Self::encoder): what a compute pass found, or the texel
     /// under the pointer once `copy_texture_to_buffer` has put it there.

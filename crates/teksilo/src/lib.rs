@@ -116,6 +116,11 @@ pub use teksilo_webview as web_view;
 #[cfg(feature = "gpu-view")]
 pub use teksilo_gpu as gpu;
 
+/// What an application asks of the GPU (extension trait on
+/// `TeksiloAppBuilder`).
+#[cfg(feature = "gpu-view")]
+pub mod gpu_install;
+
 /// Embeddable terminal-emulator [`Terminal`](teksilo_terminal::Terminal)
 /// widget. Re-exported as `teksilo::terminal`. The view is self-contained (it
 /// renders into the wgpu surface and needs no app wiring); the PTY + VT model
@@ -282,6 +287,10 @@ pub mod prelude {
     // come into scope so apps `use teksilo::prelude::*` and embed web content.
     #[cfg(any(feature = "web-view-headless", feature = "web-view"))]
     pub use crate::webview_install::TeksiloAppBuilderWebViewExt;
+
+    // The builder's `gpu_request`.
+    #[cfg(feature = "gpu-view")]
+    pub use crate::gpu_install::TeksiloAppBuilderGpuExt;
     #[cfg(any(feature = "web-view-headless", feature = "web-view"))]
     pub use teksilo_webview::{
         WebSource, WebView, WebViewBackend, WebViewEvent, WebViewHandle, WebViewId,

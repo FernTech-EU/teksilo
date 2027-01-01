@@ -47,15 +47,18 @@
 //! # let _ = view;
 //! ```
 
+mod canvas;
 mod export;
 mod frame;
 mod host;
 mod redraw;
 mod view;
 
+pub use canvas::GpuCanvas;
 pub use export::{GpuExport, GpuImage};
 pub use frame::{GpuDepth, GpuFrame, GpuRenderer, GpuSetup, GpuTarget, Next};
 pub use redraw::GpuRedraw;
+pub use teksilo_render::GpuRequest;
 pub use view::{GpuStatus, GpuView, GpuViewHandle};
 /// The wgpu Teksilo renders with, the one a [`GpuRenderer`] must use.
 pub use wgpu;

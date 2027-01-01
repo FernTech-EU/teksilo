@@ -23,6 +23,7 @@ pollster = { workspace = true }
 wgpu = { workspace = true }
 
 [dev-dependencies]
+teksilo-text = { workspace = true }
 teksilo-tokens = { workspace = true }
 
 [[test]]
@@ -36,3 +37,7 @@ path = "tests/uncaptured_errors/main.rs"
 [[test]]
 name = "memory_at_rest"
 path = "tests/memory_at_rest/main.rs"
+
+[[test]]
+name = "request"
+path = "tests/request/main.rs"

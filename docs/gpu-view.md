@@ -205,6 +205,89 @@ after it:
   already set it in its own. On the screen a pass without it draws the same; in
   an [exported image](#an-image-of-the-picture) it does not.
 
+### What the GPU can do
+
+Teksilo opens the GPU with what it needs itself: no optional feature, and the
+limits of a small GPU, except for the size of a texture, which is the largest
+there is. Ask for more when you build the application:
+
+```rust
+use teksilo::gpu::{GpuRequest, wgpu};
+
+TeksiloAppBuilder::new()
+    .gpu_request(
+        GpuRequest::new()
+            .features(wgpu::Features::POLYGON_MODE_LINE)
+            .limits(wgpu::Limits {
+                max_storage_buffers_per_shader_stage: 8,
+                ..wgpu::Limits::downlevel_defaults()
+            }),
+    )
+```
+
+Each of it is a wish. The window opens on any GPU, with what that GPU has of it,
+and again after the GPU was lost. So look before you use it: a renderer that
+can do without takes another way, and one that cannot refuses in `setup`. The
+view then [fails](#when-something-fails) with your sentence.
+
+```rust
+fn setup(&mut self, gpu: &GpuSetup<'_>) -> Result<Self::Resources, Box<dyn Error>> {
+    if !gpu.device.features().contains(wgpu::Features::POLYGON_MODE_LINE) {
+        return Err("This graphics card cannot draw wireframes.".into());
+    }
+    ..
+}
+```
+
+Several requests add up, so a library can make its own. They have to come before the
+first window: a later one is not heard, and a debug build panics. Experimental
+features cannot be asked for.
+
+### Text in the picture
+
+Text that stays upright and in front of the picture is not the renderer's: paint it
+in a widget over the view, or hold it with an `AnchorLayer`. A `GpuCanvas` is for
+what the model hides, what leans with a surface and what shrinks with the
+distance. It is a sheet that Teksilo's own `Canvas` draws on, with the
+application's fonts, and that your shader samples:
+
+```rust
+let labels = GpuCanvas::new(1024.0, 2048.0, move |canvas, ctx| {
+    for (i, name) in names.get().iter().enumerate() {
+        canvas.draw_text(name, cell(i), &ctx.theme.typography.body, ink);
+    }
+})
+.redraw_on(&names_for_the_sheet)
+.mipmaps(true);
+
+GpuView::new(MindMap { labels: labels.clone(), .. }).canvas(&labels)
+
+// In `render`:
+let sheet: wgpu::TextureView = frame.canvas(&self.labels);
+```
+
+- **Put many labels on one sheet**, each in a cell of its own, and give the shader the
+  cell of each: divided by the size of the sheet, it is the texture coordinates. One
+  sheet per label costs a texture and a bind group each.
+- The size is in logical points. The texture is that times the window's scale, and
+  smaller where the GPU has none that large. Text is sharp when a point of the
+  sheet covers about a point of the screen; draw it larger for what comes closer.
+- **The color is premultiplied**: in the pass of `begin`, blend with
+  `wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING`, or discard what has little alpha and
+  write depth.
+- The closure runs when a signal given to `redraw_on` changes, and when the theme, the
+  language, the size of text or the window's scale do, never because the camera
+  moved. `frame.canvas` then returns another texture: keep in `Resources` the bind group
+  with the view it was made for, and make it again when they differ.
+- `mipmaps(true)` keeps small text smooth, with a sampler that has a `mipmap_filter`. Leave
+  some room between two cells.
+- A sheet shows text, icons, shapes and images. A `LiveImage`, a `GpuView` and a shader
+  animation are left out of it.
+- A sheet belongs to one view. [An export](#an-image-of-the-picture) samples it as it
+  is on the screen: for paper, draw larger text on a larger sheet, and let `mipmaps`
+  shrink it on the screen.
+- A screen reader reads nothing of it: see [Accessibility](#accessibility).
+
 ## When it draws
 
 A `GpuView` is idle until asked. The renderer runs when the picture is first
@@ -340,7 +423,8 @@ only uses `frame.begin` and `frame.size()` has nothing to do. For the others:
 A view keeps its picture on the GPU: 8 MiB at 1920x1080. The depth and the 4
 samples take eight times that, and are needed only while a picture is drawn. So
 the views of one size share them, in every window, and they are dropped two
-seconds after the last picture. A view at rest costs its picture, and four of them that move together
+seconds after the last picture. A view at rest costs its picture and its `GpuCanvas`
+sheets, and four of them that move together
 have one depth between them. What the renderer makes in `setup` is its own.
 
 ## Widgets over the view
@@ -691,14 +775,15 @@ return `next`.
 
 ## Limits
 
+- Do not build a `teksilo_render::Renderer` on the view's device: it takes the place of
+  the window's when the GPU is lost, and the application no longer recovers. For
+  Teksilo's text, use a [`GpuCanvas`](#text-in-the-picture).
 - Indirect draws (`draw_indirect` and the like) are not checked: Teksilo opens
   the GPU without that check, which makes some drivers fail. Arguments out of
   bounds are undefined behavior, not an error.
 
 - Except with Direct3D 12, what Windows draws with by default, an application
   that is drawing nothing learns that the GPU is gone at its next frame.
-- The device has the features and limits Teksilo asks for. An application cannot
-  ask for more.
 - An error raised outside `setup` and `render`, such as a pipeline made on
   another thread or a buffer written from an event, is not the view's failure.
   A debug build panics with it; a release build writes it to the error output and
