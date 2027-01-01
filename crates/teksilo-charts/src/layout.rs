@@ -178,6 +178,18 @@ pub struct PlotGeometry {
     pub x_label_band: f32,
 }
 
+impl PlotGeometry {
+    /// Where the y-axis band starts in the chart's `bounds`: past the legend
+    /// when it is on the leading side, at the chart's own edge otherwise.
+    pub(crate) fn y_band_start(&self, bounds: Rect) -> f32 {
+        if self.legend.width > 0.0 && self.legend.right() <= self.plot.x {
+            self.legend.right() + cs::LEGEND_TO_PLOT_GAP
+        } else {
+            bounds.x
+        }
+    }
+}
+
 /// Inputs for [`compute_plot_geometry`].
 pub struct PlotGeometryParams<'a> {
     pub bounds: Rect,

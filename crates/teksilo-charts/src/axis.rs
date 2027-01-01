@@ -467,6 +467,64 @@ pub fn tilted_label_transform(angle: f32, center_x: f32, top: f32) -> teksilo_ca
     Transform2D::rotate(-angle).then(&Transform2D::translate(center_x, top))
 }
 
+/// Draw the titles of both axes ([`AxisConfig::label`]) in the bands the carve kept for
+/// them. Shared by both charts.
+///
+/// The y title reads from bottom to top: its band is one line wide, so that a long title
+/// costs the plot no more width than a short one. It stands against `leading_edge`, the
+/// edge the y-axis band starts from, clear of the tick labels. Each title is centred on
+/// the plot, and shortened when it is longer than that.
+///
+/// `x_label_band` is the height the carve granted the x labels; see
+/// [`PlotGeometry::x_label_band`](crate::layout::PlotGeometry::x_label_band).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn draw_axis_titles(
+    canvas: &mut teksilo_canvas::Canvas,
+    axis_x: &AxisConfig,
+    axis_y: &AxisConfig,
+    plot: teksilo_canvas::Rect,
+    leading_edge: f32,
+    x_label_band: f32,
+    style: &teksilo_tokens::TextStyle,
+    color: teksilo_tokens::Color,
+) {
+    use crate::style as cs;
+    use crate::text::measure_text_width;
+    use teksilo_canvas::Rect;
+
+    let line = style.size * 1.2;
+    if let Some(title) = axis_y.label.as_ref() {
+        let w = measure_text_width(canvas, title, style).min(plot.height);
+        let middle = plot.y + plot.height * 0.5;
+        canvas.save();
+        canvas.apply_transform(tilted_label_transform(
+            std::f32::consts::FRAC_PI_2,
+            leading_edge + line * 0.5,
+            middle,
+        ));
+        canvas.draw_text(
+            title,
+            Rect::new(-w * 0.5, -line * 0.5, w, line),
+            style,
+            color,
+        );
+        canvas.restore();
+    }
+    if let Some(title) = axis_x.label.as_ref() {
+        let w = measure_text_width(canvas, title, style).min(plot.width);
+        let mut top = plot.bottom() + style.size * 0.2;
+        // The labels start below the ticks, whether these are drawn or not.
+        if axis_x.show_axis_line || axis_x.show_labels {
+            top += cs::AXIS_TICK_LENGTH;
+        }
+        if axis_x.show_labels {
+            top += cs::AXIS_LABEL_GAP + x_label_band;
+        }
+        let rect = Rect::new(plot.x + (plot.width - w) * 0.5, top, w, line);
+        canvas.draw_text(title, rect, style, color);
+    }
+}
+
 #[cfg(test)]
 mod label_layout_tests {
     use super::*;

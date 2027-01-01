@@ -186,6 +186,11 @@ by crate for clarity, not because crates version independently.
 - The tooltip and the highlighted mark of a `BarChart`, `LineChart` or
   `PieChart` go away when the mouse leaves the chart. They stayed until it came
   back.
+- **The title of the y axis of a `BarChart` or a `LineChart` is drawn on its side**,
+  whole, beside the tick labels. It was drawn across them and cut at the edge of
+  the chart.
+- The title of the x axis is under the category labels when they are tilted, and
+  when `show_axis_line(false)` hides the line. It was drawn over them.
 
 #### Automation
 

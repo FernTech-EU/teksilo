@@ -726,6 +726,16 @@ impl<T: Clone + std::fmt::Display + 'static> Widget for BarChart<T> {
             &label_style,
             geometry.x_label_band,
         );
+        crate::axis::draw_axis_titles(
+            canvas,
+            &self.axis_x,
+            &self.axis_y,
+            plot,
+            geometry.y_band_start(bounds),
+            geometry.x_label_band,
+            &label_style,
+            TextRole::Secondary.resolve(&theme.colors),
+        );
 
         // ─── Hover marker + tooltip ─────────────────────────────────────
         if self.show_hover_tooltip
@@ -1146,27 +1156,6 @@ impl<T: Clone + std::fmt::Display + 'static> BarChart<T> {
                     label_color,
                 );
             }
-        }
-
-        if let Some(title) = self.axis_y.label.as_ref() {
-            let w = measure_text_width(canvas, title, label_style);
-            let rect = Rect::new(
-                plot.x - cs::AXIS_TICK_LENGTH - cs::AXIS_LABEL_GAP - w - 4.0,
-                plot.y + plot.height * 0.5 - label_style.size * 0.6,
-                w,
-                label_style.size * 1.2,
-            );
-            canvas.draw_text(title, rect, label_style, label_color);
-        }
-        if let Some(title) = self.axis_x.label.as_ref() {
-            let w = measure_text_width(canvas, title, label_style);
-            let rect = Rect::new(
-                plot.x + plot.width * 0.5 - w * 0.5,
-                plot.bottom() + cs::AXIS_TICK_LENGTH + cs::AXIS_LABEL_GAP + label_style.size * 1.4,
-                w,
-                label_style.size * 1.2,
-            );
-            canvas.draw_text(title, rect, label_style, label_color);
         }
     }
 }
