@@ -367,14 +367,14 @@ checksum = "4b46cbb362ab8752921c97e041f5e366ee6297bd428a31275b9fcf1e380f7299"
 
 [[package]]
 name = "animations"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
 
 [[package]]
 name = "animations-kit"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -583,7 +583,7 @@ dependencies = [
 
 [[package]]
 name = "async-demo"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -836,7 +836,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "automation_bridge_smoke"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "serde_json",
  "teksilo",
@@ -1263,7 +1263,7 @@ checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
 name = "cad-view"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "earcut",
  "glam",
@@ -1343,7 +1343,7 @@ dependencies = [
 
 [[package]]
 name = "cargo-teksilo"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "clap",
  "fastembed",
@@ -1359,7 +1359,7 @@ dependencies = [
 
 [[package]]
 name = "cargo-teksilo-fmt"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "clap",
  "teksilo-fmt",
@@ -1369,7 +1369,7 @@ dependencies = [
 
 [[package]]
 name = "cargo-teksilo-telemetry-lint"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "clap",
  "serde",
@@ -1512,7 +1512,7 @@ dependencies = [
 
 [[package]]
 name = "chart-demo"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
  "teksilo-charts",
@@ -1633,7 +1633,7 @@ dependencies = [
 
 [[package]]
 name = "close-confirmation"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -1664,7 +1664,7 @@ dependencies = [
 
 [[package]]
 name = "code_editor"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -1682,7 +1682,7 @@ dependencies = [
 
 [[package]]
 name = "collapsible-menu-bar"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -1698,7 +1698,7 @@ dependencies = [
 
 [[package]]
 name = "color-picker-demo"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -2260,7 +2260,7 @@ dependencies = [
 
 [[package]]
 name = "data-collections"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -2273,7 +2273,7 @@ checksum = "4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06"
 
 [[package]]
 name = "data-grid"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -2286,7 +2286,7 @@ checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
 name = "datetime-pickers"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "jiff",
  "teksilo",
@@ -2417,7 +2417,7 @@ dependencies = [
 
 [[package]]
 name = "dialogs-and-popovers"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -2547,7 +2547,7 @@ dependencies = [
 
 [[package]]
 name = "docking"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -2607,7 +2607,7 @@ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 
 [[package]]
 name = "drag-and-drop"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -3108,14 +3108,14 @@ dependencies = [
 
 [[package]]
 name = "file-dialogs"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
 
 [[package]]
 name = "file-drop"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -3195,7 +3195,7 @@ checksum = "98de4bbd547a563b716d8dfa9aad1cb19bfab00f4fa09a6a4ed21dbcf44ce9c4"
 
 [[package]]
 name = "floor-plan"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "bytemuck",
  "png",
@@ -3271,7 +3271,7 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
 name = "font-picker"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -3937,7 +3937,7 @@ checksum = "b40ca9252762c466af32d0b1002e91e4e1bc5398f77455e55474deb466355ff5"
 
 [[package]]
 name = "grid-view"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -5286,7 +5286,7 @@ checksum = "65b27460c2c92b037f3f94c538ed9a3342f3fdf923606781629ccb35f82d042a"
 
 [[package]]
 name = "ime-playground"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -5379,7 +5379,7 @@ dependencies = [
 
 [[package]]
 name = "internationalization"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "jiff",
  "teksilo",
@@ -5910,14 +5910,14 @@ checksum = "4744e383959f0db86ede514b809b1c53251889093803c05267acc7d4e7030d70"
 
 [[package]]
 name = "live-image-bench"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
 
 [[package]]
 name = "live-image-demo"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -5943,7 +5943,7 @@ dependencies = [
 
 [[package]]
 name = "log_view"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -6101,7 +6101,7 @@ dependencies = [
 
 [[package]]
 name = "menus-and-dropdowns"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
  "teksilo-data",
@@ -6125,7 +6125,7 @@ dependencies = [
 
 [[package]]
 name = "mind-map-3d"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "glam",
  "teksilo",
@@ -6302,7 +6302,7 @@ dependencies = [
 
 [[package]]
 name = "multi-window"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -6353,7 +6353,7 @@ dependencies = [
 
 [[package]]
 name = "native-menu"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -6405,7 +6405,7 @@ dependencies = [
 
 [[package]]
 name = "new-widgets-kit"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -7246,7 +7246,7 @@ dependencies = [
 
 [[package]]
 name = "over-constraint"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -7367,7 +7367,7 @@ dependencies = [
 
 [[package]]
 name = "password-field"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -7686,7 +7686,7 @@ dependencies = [
 
 [[package]]
 name = "point-cloud"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
  "teksilo-gpu-kit",
@@ -8142,7 +8142,7 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
 name = "radio-tile"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -8389,7 +8389,7 @@ checksum = "03251193000f4bd3b042892be858ee50e8b3719f2b08e5833ac4353724632430"
 
 [[package]]
 name = "recent-projects"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "serde",
  "teksilo",
@@ -8612,14 +8612,14 @@ dependencies = [
 
 [[package]]
 name = "rich-text-editor"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
 
 [[package]]
 name = "rich-text-viewer"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -8950,7 +8950,7 @@ dependencies = [
 
 [[package]]
 name = "scene-corkboard"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit 0.25.2",
  "teksilo",
@@ -8959,7 +8959,7 @@ dependencies = [
 
 [[package]]
 name = "scene-ink"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
  "teksilo-platform",
@@ -8968,7 +8968,7 @@ dependencies = [
 
 [[package]]
 name = "scene-magnetism"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
  "teksilo-scene",
@@ -8976,7 +8976,7 @@ dependencies = [
 
 [[package]]
 name = "scene-showcase"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
  "teksilo-scene",
@@ -10933,7 +10933,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "shortcuts-demo"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -11001,7 +11001,7 @@ checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
 
 [[package]]
 name = "simple-button"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -11179,7 +11179,7 @@ dependencies = [
 
 [[package]]
 name = "spin-box"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -11205,7 +11205,7 @@ dependencies = [
 
 [[package]]
 name = "splitter"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -11654,14 +11654,14 @@ dependencies = [
 
 [[package]]
 name = "tab-migration"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
 
 [[package]]
 name = "tab-widget"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -11714,7 +11714,7 @@ checksum = "876fef147edbcbddc8ac5cbbba92c7b86519e314e86638596c09673b2ed01e7f"
 
 [[package]]
 name = "teksilo"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo-app",
  "teksilo-async",
@@ -11747,7 +11747,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-analytics-otlp"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -11760,7 +11760,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-analytics-plausible"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -11773,7 +11773,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-app"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "base64 0.23.1",
  "libc",
@@ -11805,7 +11805,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-async"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "async-channel 2.5.0",
  "teksilo-app",
@@ -11816,7 +11816,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-async-std"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "async-std",
  "teksilo-app",
@@ -11826,7 +11826,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-automation"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit_consumer",
  "serde",
@@ -11838,7 +11838,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-automation-mcp"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -11860,7 +11860,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-canvas"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "bytemuck",
  "image-webp",
@@ -11878,7 +11878,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-charts"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo-canvas",
  "teksilo-core",
@@ -11891,7 +11891,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-core"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit 0.25.2",
  "accesskit_consumer",
@@ -11910,7 +11910,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-corpus"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -11919,7 +11919,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-data"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "proptest",
  "slotmap",
@@ -11929,14 +11929,14 @@ dependencies = [
 
 [[package]]
 name = "teksilo-doc-guard"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
 
 [[package]]
 name = "teksilo-fmt"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -11947,7 +11947,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-fmt-lsp"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -11956,7 +11956,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-gpu"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "pollster 1.0.1",
  "teksilo-canvas",
@@ -11969,7 +11969,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-gpu-kit"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "bytemuck",
  "glam",
@@ -11985,7 +11985,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-i18n"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "fixed_decimal 0.7.3",
  "fluent-bundle",
@@ -12009,7 +12009,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-i18n-macros"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "fluent-syntax",
  "proc-macro2",
@@ -12019,7 +12019,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-inspector"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "serde_json",
  "teksilo-app",
@@ -12035,7 +12035,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-kde-scheme"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "proptest",
  "serde_json",
@@ -12045,7 +12045,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-macros"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -12055,7 +12055,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-parse"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "proc-macro2",
  "syn 3.0.9",
@@ -12063,7 +12063,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-platform"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit 0.25.2",
  "accesskit_winit",
@@ -12103,7 +12103,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-preview"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "inventory",
  "teksilo-core",
@@ -12112,7 +12112,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-preview-ui"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "clap",
  "png",
@@ -12132,7 +12132,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-render"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "bytemuck",
  "pollster 1.0.1",
@@ -12145,7 +12145,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-resources"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -12155,7 +12155,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-scene"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit 0.25.2",
  "accesskit_consumer",
@@ -12173,7 +12173,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-settings"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "etcetera",
  "fs2",
@@ -12189,7 +12189,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-target-conformance"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "jiff",
  "teksilo-canvas",
@@ -12207,7 +12207,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-teksu-guard"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -12221,7 +12221,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-telemetry"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "redb",
  "serde",
@@ -12235,7 +12235,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-telemetry-codegen"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -12246,7 +12246,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-terminal"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit 0.25.2",
  "alacritty_terminal",
@@ -12260,7 +12260,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-text"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "memmap2",
  "teksilo-canvas",
@@ -12271,7 +12271,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-theme-fluent"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo-canvas",
  "teksilo-core",
@@ -12284,7 +12284,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-theme-kde"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "pollster 1.0.1",
  "proptest",
@@ -12308,7 +12308,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-theme-macos"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo-canvas",
  "teksilo-core",
@@ -12321,7 +12321,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-theme-material3"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo-canvas",
  "teksilo-core",
@@ -12333,7 +12333,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-tokens"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "proptest",
  "serde",
@@ -12342,7 +12342,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-tokio"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo-app",
  "teksilo-async",
@@ -12352,7 +12352,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-webview"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit 0.25.2",
  "dpi",
@@ -12373,7 +12373,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-widgets"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit_consumer",
  "jiff",
@@ -12399,7 +12399,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-widgets-base"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit_consumer",
  "inventory",
@@ -12418,7 +12418,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-widgets-collections"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit_consumer",
  "proptest",
@@ -12437,7 +12437,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-widgets-containers"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit_consumer",
  "proptest",
@@ -12462,7 +12462,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-widgets-controls"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit_consumer",
  "inventory",
@@ -12479,7 +12479,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-widgets-dialogs"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit_consumer",
  "jiff",
@@ -12510,7 +12510,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-widgets-editors"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit_consumer",
  "png",
@@ -12527,7 +12527,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-widgets-fields"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit_consumer",
  "teksilo-canvas",
@@ -12545,7 +12545,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-widgets-pickers"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit_consumer",
  "jiff",
@@ -12564,7 +12564,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-widgets-previewer"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit_consumer",
  "clap",
@@ -12579,7 +12579,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-widgets-testkit"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit_consumer",
  "fluent-syntax",
@@ -12591,7 +12591,7 @@ dependencies = [
 
 [[package]]
 name = "teksilo-widgets-text"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "accesskit_consumer",
  "png",
@@ -12609,7 +12609,7 @@ dependencies = [
 
 [[package]]
 name = "telemetry-codegen"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo-telemetry",
  "teksilo-telemetry-codegen",
@@ -12617,7 +12617,7 @@ dependencies = [
 
 [[package]]
 name = "telemetry-plausible"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
  "teksilo-analytics-plausible",
@@ -12658,14 +12658,14 @@ dependencies = [
 
 [[package]]
 name = "terminal-demo"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
 
 [[package]]
 name = "text-and-layout"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -12868,7 +12868,7 @@ dependencies = [
 
 [[package]]
 name = "theme-styles"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -12996,7 +12996,7 @@ dependencies = [
 
 [[package]]
 name = "timeline"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "bytemuck",
  "teksilo",
@@ -13093,7 +13093,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "title-bar-demo"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -13127,7 +13127,7 @@ dependencies = [
 
 [[package]]
 name = "toast-demo"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -13346,14 +13346,14 @@ checksum = "06bdbd8cfc056b8d2e2e85f29b56a3bdbecb527cef81eb39e3e7b98af4652770"
 
 [[package]]
 name = "tool-box"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
 
 [[package]]
 name = "tooltips-showcase"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -13366,7 +13366,7 @@ checksum = "aa7c7f42dea4b1b99439786f5633aeb9c14c1b53f75e282803c2ec2ad545873c"
 
 [[package]]
 name = "touch-playground"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "serde_json",
  "teksilo",
@@ -13487,7 +13487,7 @@ checksum = "ce607aae8ab0ab3abf3a2723a9ab6f09bb8639ed83fdd888d857b8e556c868d8"
 
 [[package]]
 name = "tree-table-view"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -14255,7 +14255,7 @@ dependencies = [
 
 [[package]]
 name = "web-view-demo"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "teksilo",
 ]
@@ -14671,7 +14671,7 @@ dependencies = [
 
 [[package]]
 name = "widget-catalog"
-version = "0.33.1"
+version = "0.34.0"
 dependencies = [
  "jiff",
  "pollster 1.0.1",
