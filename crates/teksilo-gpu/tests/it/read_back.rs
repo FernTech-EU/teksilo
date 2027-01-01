@@ -359,7 +359,13 @@ fn a_large_export_is_drawn_in_tiles_that_make_one_picture() {
     w.script.sizes.borrow_mut().clear();
     let image = exported(&w, GpuExport::new(LARGE.0, LARGE.1)).unwrap();
     assert_eq!(*w.script.sizes.borrow(), [LARGE; 4], "one size, four tiles");
-    assert!(image.rgba == whole);
+    // The window draws the picture through a filter, and a software GPU rounds
+    // there by one level beside an edge. A pixel out of place is 255 away.
+    assert_eq!(image.rgba.len(), whole.len());
+    assert!(
+        (image.rgba.iter().zip(&whole)).all(|(tile, screen)| tile.abs_diff(*screen) <= 1),
+        "a tile differs from the screen"
+    );
 
     // And the view goes on at its own size.
     let small = w.frame();
