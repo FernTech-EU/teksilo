@@ -322,6 +322,11 @@ fn a_press_on_a_calendar_month_cell_shows_its_pressed_chrome() {
 
     let mut tree = tree_at(TargetDensity::Compact);
     let calendar = Calendar::single(teksilo_core::signal::Signal::new(None));
+    // Not the month of the cell held below, the first one: the chrome of the
+    // month on show wins over the pressed one.
+    calendar
+        .visible_month_signal()
+        .set(teksilo_widgets::common::datetime::YearMonth::new(2026, 6));
     // Zoom out to the months grid, which is what a `ZoomCell` is. The mode
     // signal is bound at `Rebuild`, so writing it is the supported way in.
     let mode = calendar.mode_signal();
