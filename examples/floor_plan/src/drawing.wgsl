@@ -1,32 +1,27 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2027 FernTech
 
-struct Globals {
-    // Linear colors.
-    ink: vec4f,
-    ground: vec4f,
-    accent: vec4f,
-    // Around what the keyboard is on, in the plan. Empty for nothing.
-    ring: vec4f,
-    // From the plan to the picture, in device pixels.
-    turn: vec2f,
-    pan: vec2f,
-    size: vec2f,
-    // Device pixels in a logical point, and in a unit of the plan.
-    scale: f32,
-    zoom: f32,
-}
+// After `View::WGSL`.
 
-@group(0) @binding(0) var<uniform> g: Globals;
 @group(1) @binding(0) var sheet: texture_2d<f32>;
 @group(1) @binding(1) var smooth_sheet: sampler;
 
-fn to_pixels(p: vec2f) -> vec2f {
-    return vec2f(p.x * g.turn.x - p.y * g.turn.y, p.x * g.turn.y + p.y * g.turn.x) + g.pan;
+// The styles of the picture: see `styled`.
+fn ink() -> vec3f {
+    return view.styles[0].color.rgb;
 }
 
-fn to_clip(pixels: vec2f) -> vec4f {
-    return vec4f(pixels / g.size * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0), 0.0, 1.0);
+fn ground() -> vec3f {
+    return view.styles[1].color.rgb;
+}
+
+// Device pixels in a unit of the plan.
+fn zoom() -> f32 {
+    return kit_pixels_per_unit(1.0);
+}
+
+fn to_clip(p: vec2f) -> vec4f {
+    return kit_clip(vec3f(p, 0.0));
 }
 
 fn corner(index: u32) -> vec2f {
@@ -36,8 +31,8 @@ fn corner(index: u32) -> vec2f {
 // How much of a pixel a line covers, `away` from its middle, in units of the
 // plan. It is a pixel wide at least.
 fn line(away: f32, width: f32) -> f32 {
-    let half = max(width * 0.5, 0.5 * g.scale / g.zoom);
-    return clamp((half - abs(away)) * g.zoom + 0.5, 0.0, 1.0);
+    let half = max(width * 0.5, 0.5 * view.scale / zoom());
+    return clamp((half - abs(away)) * zoom() + 0.5, 0.0, 1.0);
 }
 
 // ── The walls ──
@@ -75,11 +70,11 @@ fn wall(
         high = vec2f(max(size.x, size.y));
     }
     // From far away a wall is thinner than a pixel: it gets lighter instead.
-    let width = max(size, vec2f(0.75 * g.scale / g.zoom));
+    let width = max(size, vec2f(0.75 * view.scale / zoom()));
     let more = (width - size) * 0.5;
     let p = mix(-more, high + more, corner(index));
     let thin = size.x / width.x * size.y / width.y;
-    let at = select(to_clip(to_pixels(rect.xy + p)), vec4f(0.0), (style.x & LIFTED) != 0u);
+    let at = select(to_clip(rect.xy + p), vec4f(0.0), (style.x & LIFTED) != 0u);
     return Wall(at, p, size, kind, id, thin);
 }
 
@@ -89,14 +84,14 @@ fn wall_color(in: Wall) -> @location(0) vec4f {
     // Along the wall, and through it.
     let p = select(in.p, in.p.yx, across);
     let size = select(in.size, in.size.yx, across);
-    var color = g.ink.rgb;
+    var color = ink();
     var cover = 1.0;
     switch in.kind {
-        case PARTITION: { color = mix(color, g.ground.rgb, 0.25); }
-        case FENCE: { color = mix(color, g.ground.rgb, 0.5); }
+        case PARTITION: { color = mix(color, ground(), 0.25); }
+        case FENCE: { color = mix(color, ground(), 0.5); }
         case WINDOW: {
             let panes = max(line(p.y, 0.6), max(line(p.y - size.y * 0.5, 0.6), line(p.y - size.y, 0.6)));
-            color = mix(g.ground.rgb, color, max(panes, max(line(p.x, 0.6), line(p.x - size.x, 0.6))));
+            color = mix(ground(), color, max(panes, max(line(p.x, 0.6), line(p.x - size.x, 0.6))));
         }
         case DOOR: {
             let leaf = line(p.x - 1.0, 2.0);
@@ -105,12 +100,12 @@ fn wall_color(in: Wall) -> @location(0) vec4f {
         }
         default: {}
     }
-    return vec4f(color, cover * in.thin);
+    return vec4f(color, 1.0) * cover * in.thin;
 }
 
 @fragment
 fn wall_edges(in: Wall) -> @location(0) vec4f {
-    return vec4f(g.ink.rgb, 1.0);
+    return vec4f(ink(), 1.0);
 }
 
 // What is under the pointer: 0 is nothing.
@@ -136,7 +131,7 @@ fn in_plan(p: vec2f, house: House) -> vec2f {
 
 @vertex
 fn outline(house: House, @location(2) p: vec2f) -> @builtin(position) vec4f {
-    return to_clip(to_pixels(in_plan(p, house)));
+    return to_clip(in_plan(p, house));
 }
 
 @fragment
@@ -152,7 +147,7 @@ struct Floor {
 
 @vertex
 fn cover(house: House, @location(2) p: vec2f, @location(3) pattern: u32) -> Floor {
-    return Floor(to_clip(to_pixels(in_plan(p, house))), p, pattern);
+    return Floor(to_clip(in_plan(p, house)), p, pattern);
 }
 
 fn nearest_line(at: f32, period: f32) -> f32 {
@@ -161,7 +156,7 @@ fn nearest_line(at: f32, period: f32) -> f32 {
 
 // A pattern goes away before its lines touch.
 fn visible(period: f32) -> f32 {
-    return clamp(period * g.zoom / g.scale / 4.0 - 1.0, 0.0, 1.0);
+    return clamp(period * zoom() / view.scale / 4.0 - 1.0, 0.0, 1.0);
 }
 
 @fragment
@@ -191,8 +186,8 @@ fn floor_color(in: Floor) -> @location(0) vec4f {
             hue = vec3f(0.1, 0.35, 0.08);
         }
     }
-    let ground = mix(g.ground.rgb, hue, 0.22);
-    return vec4f(mix(ground, mix(hue, g.ink.rgb, 0.3), marks * 0.5), 1.0);
+    let ground = mix(ground(), hue, 0.22);
+    return vec4f(mix(ground, mix(hue, ink(), 0.3), marks * 0.5), 1.0);
 }
 
 // ── The labels ──
@@ -212,19 +207,20 @@ struct Label {
 fn label(index: u32, cell: u32, middle: vec2f, x: vec2f, off: f32, room: f32) -> Label {
     let width = f32(cell >> 16u);
     // 30 cm in the plan, and 12 points at the most.
-    let text = min(15.0 * g.zoom, 12.0 * g.scale);
+    let text = min(15.0 * zoom(), 12.0 * view.scale);
     let k = text / TEXT;
     let n = (cell & 0xffffu) - 1u;
-    if (cell == 0u || text < 5.0 * g.scale || width * k > room * g.zoom) {
+    if (cell == 0u || text < 5.0 * view.scale || width * k > room * zoom()) {
         return Label(vec4f(0.0), vec2f(0.0));
     }
-    let right = vec2f(x.x * g.turn.x - x.y * g.turn.y, x.x * g.turn.y + x.y * g.turn.x) / g.zoom;
+    // In device pixels, y down.
+    let to_ndc = vec2f(2.0, -2.0) / view.size;
+    let right = normalize((view.clip_from_origin * vec4f(x, 0.0, 0.0)).xy / to_ndc);
     let down = vec2f(-right.y, right.x);
     let from_middle = (corner(index) - 0.5) * vec2f(width, CELL.y);
-    let at = to_pixels(middle) - down * off
-        + (right * from_middle.x + down * from_middle.y) * k;
+    let away = (right * from_middle.x + down * from_middle.y) * k - down * off;
     let in_sheet = vec2f(f32(n % 8u), f32(n / 8u)) * CELL + CELL * 0.5 + from_middle;
-    return Label(to_clip(at), in_sheet / (CELL * SHEET));
+    return Label(to_clip(middle) + vec4f(away * to_ndc, 0.0, 0.0), in_sheet / (CELL * SHEET));
 }
 
 @vertex
@@ -235,7 +231,7 @@ fn wall_label(
 ) -> Label {
     let across = rect.w > rect.z;
     let length = max(rect.z, rect.w);
-    let off = min(rect.z, rect.w) * 0.5 * g.zoom + 0.6 * min(15.0 * g.zoom, 12.0 * g.scale);
+    let off = min(rect.z, rect.w) * 0.5 * zoom() + 0.6 * min(15.0 * zoom(), 12.0 * view.scale);
     let x = select(vec2f(1.0, 0.0), vec2f(0.0, -1.0), across);
     let cell = select(style.y, 0u, (style.x & LIFTED) != 0u);
     return label(index, cell, rect.xy + rect.zw * 0.5, x, off, length);
@@ -253,32 +249,5 @@ fn room_label(
 
 @fragment
 fn label_color(in: Label) -> @location(0) vec4f {
-    return vec4f(g.ink.rgb, textureSample(sheet, smooth_sheet, in.uv).a);
-}
-
-// ── The keyboard ──
-
-struct Ring {
-    @builtin(position) at: vec4f,
-    @location(0) p: vec2f,
-    @location(1) @interpolate(flat) size: vec2f,
-}
-
-@vertex
-fn ring(@builtin(vertex_index) index: u32) -> Ring {
-    let more = vec2f(5.0 * g.scale / g.zoom);
-    let p = mix(-more, g.ring.zw + more, corner(index));
-    let size = (g.ring.zw + 2.0 * more) * g.zoom;
-    return Ring(to_clip(to_pixels(g.ring.xy + p)), (p + more) * g.zoom, size);
-}
-
-@fragment
-fn ring_color(in: Ring) -> @location(0) vec4f {
-    let inside = min(in.p, in.size - in.p);
-    let edge = min(inside.x, inside.y) < 2.5 * g.scale;
-    let dash = fract((in.p.x + in.p.y) / (8.0 * g.scale)) < 0.65;
-    if (!edge || !dash) {
-        discard;
-    }
-    return g.accent;
+    return vec4f(ink(), 1.0) * textureSample(sheet, smooth_sheet, in.uv).a;
 }

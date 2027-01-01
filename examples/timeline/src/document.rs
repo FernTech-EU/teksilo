@@ -12,7 +12,7 @@ use std::rc::Rc;
 use teksilo::core::accesskit::{Action, Role};
 use teksilo::prelude::*;
 
-use crate::axes::{Axes, clock};
+use crate::axes::{self, Axes, clock};
 use crate::model::{self, Clip, Edit, LENGTH, RATE, TRACKS};
 
 /// Past this many clips in the view, a screen reader is given the tracks.
@@ -62,12 +62,7 @@ impl Document {
         Self {
             clips: Rc::new(RefCell::new(model::session())),
             version: Signal::new(0),
-            axes: Signal::new(Axes {
-                start: 0.0,
-                per_point: 180.0 * RATE / 900.0,
-                top: 0.0,
-                lane: 64.0,
-            }),
+            axes: Signal::new(axes::start(64.0)),
             size: Signal::new(Size::new(0.0, 0.0)),
             selected: Signal::new(BTreeSet::new()),
             dragged: Signal::new(None),
@@ -86,26 +81,24 @@ impl Document {
     // ── The view ──
 
     /// Look at `axes`, kept on the hour and on the tracks.
-    pub fn look(&self, axes: Axes) {
-        let axes = axes.within(self.size.get());
+    pub fn look(&self, [time, tracks]: Axes) {
+        let Size { width, height } = self.size.get();
+        let axes = [time.within(width), tracks.within(height)];
         if self.axes.get() != axes {
             self.axes.set(axes);
         }
     }
 
-    pub fn pan(&self, dx: f32, dy: f32) {
-        let axes = self.axes.get();
-        self.look(axes.pan(f64::from(dx), f64::from(dy), self.size.get()));
-    }
-
     pub fn zoom(&self, factor: f64, x: f32) {
-        self.look(self.axes.get().zoom(factor, x, self.size.get()));
+        let [mut time, tracks] = self.axes.get();
+        time.zoom(factor, x, self.size.get().width);
+        self.look([time, tracks]);
     }
 
     /// Zoom on the playhead where it shows, else on the middle.
     pub fn zoom_here(&self, factor: f64) {
         let width = self.size.get().width;
-        let x = self.axes.get().x(self.playhead.get());
+        let x = self.axes.get()[0].at(self.playhead.get());
         let x = if (0.0..=width).contains(&x) {
             x
         } else {
@@ -115,27 +108,32 @@ impl Document {
     }
 
     pub fn show_all(&self) {
-        self.look(self.axes.get().whole(self.size.get()));
+        let [time, tracks] = self.axes.get();
+        self.look([time.whole(self.size.get().width), tracks]);
     }
 
     pub fn reveal(&self, clip: &Clip) {
-        let axes = self.axes.get();
-        let (from, to) = (clip.start as f64, clip.end() as f64);
-        self.look(axes.reveal(from, to, clip.track, self.size.get()));
+        let Size { width, height } = self.size.get();
+        let ([mut time, mut tracks], track) = (self.axes.get(), clip.track as f64);
+        time.reveal(clip.start as f64, clip.end() as f64, 24.0, width);
+        tracks.reveal(track, track + 1.0, 0.0, height);
+        self.look([time, tracks]);
     }
 
     /// Go to `sample`, and look where it is if it is out of the view.
     pub fn seek(&self, sample: f64) {
         let sample = sample.clamp(0.0, LENGTH as f64);
         self.playhead.set(sample);
-        let axes = self.axes.get();
-        let width = f64::from(self.size.get().width) * axes.per_point;
-        if sample < axes.start || sample > axes.start + width {
-            self.look(Axes {
-                start: sample - width * 0.05,
-                ..axes
-            });
+        let ([mut time, tracks], width) = (self.axes.get(), self.size.get().width);
+        if sample < time.start || sample > time.value(width) {
+            time.bring(sample, width * 0.05, width);
+            self.look([time, tracks]);
         }
+    }
+
+    /// The height of a track, in logical points.
+    pub fn lane(&self) -> f32 {
+        (1.0 / self.axes.get()[1].per_point) as f32
     }
 
     // ── The clips ──
@@ -151,11 +149,11 @@ impl Document {
 
     /// Where a clip is in the view, wherever that is.
     pub fn rect(&self, clip: &Clip) -> Rect {
-        let axes = self.axes.get();
-        let (left, right) = (axes.x(clip.start as f64), axes.x(clip.end() as f64));
+        let [time, tracks] = self.axes.get();
+        let (left, right) = (time.at(clip.start as f64), time.at(clip.end() as f64));
         // A line between the tracks stays.
-        let height = axes.lane as f32 - 3.0;
-        Rect::new(left, axes.y(clip.track) + 1.0, right - left, height)
+        let (top, height) = (tracks.at(clip.track as f64), self.lane() - 3.0);
+        Rect::new(left, top + 1.0, right - left, height)
     }
 
     pub fn clip(&self, key: u64) -> Option<Clip> {
@@ -223,8 +221,8 @@ impl Document {
         if !self.snap.get() {
             return sample;
         }
-        let axes = self.axes.get();
-        let grid = axes.grid() as f64;
+        let [time, _] = self.axes.get();
+        let grid = axes::grid(&time) as f64;
         let mut near = vec![(sample / grid).round() * grid, self.playhead.get().round()];
         for clip in self.clips.borrow().iter() {
             if !moved.contains(&clip.key) {
@@ -233,7 +231,7 @@ impl Document {
         }
         near.into_iter()
             .min_by(|a, b| (a - sample).abs().total_cmp(&(b - sample).abs()))
-            .filter(|to| (to - sample).abs() < STICKS * axes.per_point)
+            .filter(|to| (to - sample).abs() < STICKS * time.per_point)
             .unwrap_or(sample)
     }
 
@@ -338,7 +336,7 @@ impl Document {
 
     /// Where a clip is and how long, as heard.
     fn said(&self, clip: &Clip) -> String {
-        let step = self.axes.get().grid();
+        let step = axes::grid(&self.axes.get()[0]);
         let length = clip.length as f64 / RATE;
         format!("at {}, {length:.1} seconds", clock(clip.start as f64, step))
     }

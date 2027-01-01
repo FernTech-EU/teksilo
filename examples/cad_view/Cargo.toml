@@ -9,8 +9,7 @@ authors.workspace = true
 publish = false
 
 [dependencies]
-teksilo = { workspace = true, features = ["automation", "gpu-view"] }
-bytemuck = { workspace = true }
+teksilo = { workspace = true, features = ["automation", "gpu-kit"] }
 # The application's own choices: a math library and a polygon triangulator.
 earcut = "0.4"
-glam = { version = "0.34", features = ["bytemuck"] }
+glam = "0.34"

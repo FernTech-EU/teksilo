@@ -13,9 +13,11 @@
 //!   ([`editor`]). The camera, the handles that resize a wall and the notes with
 //!   their text editors are the scene's; the drawing reads the same four
 //!   signals.
-//! - **The GPU says what is under a click** ([`drawing`]): the walls write their
-//!   number in a texture of 15 by 15 pixels around it. The wall found leaves the
-//!   drawing for the scene, and goes back once it is no longer picked.
+//! - **Shaders of its own among the units of `teksilo::gpu::kit`** ([`drawing`]),
+//!   which give it the camera, the colors of the theme and the pass.
+//! - **The GPU says what is under a click** ([`IdPick`](teksilo::gpu::kit::IdPick)).
+//!   The wall found leaves the drawing for the scene, and goes back once it is no
+//!   longer picked.
 //! - **Hatches** with the stencil, for rooms of any shape.
 //! - **Labels at any size and angle** ([`labels`]): one sheet drawn by Teksilo,
 //!   that the shader samples, so the paper has them too.
@@ -35,13 +37,14 @@ use std::io::BufWriter;
 use std::path::{Path, PathBuf};
 
 use teksilo::core::accesskit::Live;
+use teksilo::gpu::kit::Palette;
 use teksilo::gpu::{
     GpuDepth, GpuExport, GpuImage, GpuRequest, GpuStatus, GpuView, GpuViewHandle, wgpu,
 };
 use teksilo::prelude::*;
 use teksilo::widgets::{
-    Button, Center, Checkbox, Expand, FixedSize, HStack, Padding, Panel, Spacer, TextWidget,
-    VStack, ZStack,
+    Button, Center, Checkbox, Expand, HStack, MaxSize, Padding, Panel, Spacer, TextWidget, VStack,
+    ZStack,
 };
 
 use crate::drawing::Drawing;
@@ -185,7 +188,7 @@ fn failure(view: &GpuViewHandle) -> impl Widget + use<> {
         .child(TextWidget::new(lit!("")).text(reason))
         .child(Button::new(lit!("Draw it again")).on_activate_fn(move |_| redraw.request()))
         .access_live(Live::Polite);
-    Center::new().child(Panel::new().child(FixedSize::new().width(380.0).child(content)))
+    Center::new().child(Panel::new().child(MaxSize::width(380.0).child(content)))
 }
 
 /// The window's content.
@@ -217,13 +220,13 @@ impl std::fmt::Debug for PlanWindow {
 impl Widget for PlanWindow {
     fn build(&mut self, ctx: &mut BuildContext) -> Vec<WidgetId> {
         let editor = self.editor.clone();
-        let theme = ctx.theme_signal();
+        let palette = Palette::signal(ctx).map(drawing::styled);
         let (wireframe, has_wireframe) = (ctx.signal(false), ctx.signal(false));
         let sheet = labels::sheet(&editor.plan);
         let drawing = Drawing {
             editor: editor.clone(),
             sheet: sheet.clone(),
-            theme: theme.clone(),
+            palette: palette.clone(),
             wireframe: wireframe.clone(),
             has_wireframe: has_wireframe.clone(),
             answered: 0,
@@ -243,7 +246,7 @@ impl Widget for PlanWindow {
             .redraw_on(&editor.ask)
             .redraw_on(&editor.current)
             .redraw_on(&wireframe)
-            .redraw_on(&theme);
+            .redraw_on(&palette);
         let handle = view.handle();
         #[cfg(test)]
         let _ = self.view.set(handle.clone());

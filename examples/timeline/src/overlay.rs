@@ -14,7 +14,7 @@ use teksilo::core::{AccessNodeBuilder, BindingLevel, PaintContext};
 use teksilo::prelude::*;
 use teksilo::tokens::CornerRadius;
 
-use crate::axes::clock;
+use crate::axes::{clock, graduation, grid};
 use crate::document::Document;
 use crate::model::{LENGTH, RATE};
 use crate::render::name_height;
@@ -125,7 +125,7 @@ impl Widget for Playhead {
             canvas.fill_rect(area, colors.accent.with_alpha(0.2));
             canvas.stroke_rect(area, colors.accent, 1.0);
         }
-        let x = self.doc.axes.get().x(self.doc.playhead.get());
+        let x = self.doc.axes.get()[0].at(self.doc.playhead.get());
         if (-1.0..=bounds.width).contains(&x) {
             let line = Rect::new(bounds.x + x - 1.0, bounds.y, 2.0, bounds.height);
             canvas.fill_rect(line, colors.text_error);
@@ -174,16 +174,16 @@ impl Widget for Ruler {
         // it comes back to it, and playing says where it stopped.
         let (tapped, dragged, keyed, asked) = (doc.clone(), doc.clone(), doc.clone(), doc.clone());
         let step = |doc: &Document, by: f64, ctx: &mut EventContext| {
-            doc.seek(doc.playhead.get() + by * doc.axes.get().grid() as f64);
+            doc.seek(doc.playhead.get() + by * grid(&doc.axes.get()[0]) as f64);
             ctx.request_accessibility_update();
         };
         ctx.apply_self_handlers(
             HandlerSet::new()
                 .focusable(true)
-                .on_tap(move |tap, _| tapped.seek(tapped.axes.get().sample(tap.position.x)))
+                .on_tap(move |tap, _| tapped.seek(tapped.axes.get()[0].value(tap.position.x)))
                 .on_drag(move |phase, _| {
                     if let DragPhase::Moved { position, .. } = phase {
-                        dragged.seek(dragged.axes.get().sample(position.x));
+                        dragged.seek(dragged.axes.get()[0].value(position.x));
                     }
                 })
                 .on_key(move |event, ctx| {
@@ -223,14 +223,14 @@ impl Widget for Ruler {
 
     fn paint(&self, bounds: Rect, canvas: &mut Canvas, ctx: &PaintContext) {
         let colors = &ctx.theme.colors;
-        let axes = self.0.axes.get();
-        let (step, grid) = (axes.graduation(), axes.grid());
+        let [time, _] = self.0.axes.get();
+        let (step, grid) = (graduation(&time), grid(&time));
         canvas.set_clip(bounds);
-        let mut at = (axes.start / grid as f64).floor() as i64 * grid;
+        let mut at = (time.start / grid as f64).floor() as i64 * grid;
         // One graduation further left, whose number may show.
         at -= step;
-        while axes.x(at as f64) < bounds.width {
-            let x = bounds.x + axes.x(at as f64).round();
+        while time.at(at as f64) < bounds.width {
+            let x = bounds.x + time.at(at as f64).round();
             let numbered = at.rem_euclid(step) == 0;
             let height = if numbered { bounds.height } else { 6.0 };
             let line = Rect::new(x, bounds.bottom() - height, 1.0, height);
@@ -247,7 +247,7 @@ impl Widget for Ruler {
             }
             at += grid;
         }
-        let x = bounds.x + axes.x(self.0.playhead.get());
+        let x = bounds.x + time.at(self.0.playhead.get());
         let head = Rect::new(x - 4.0, bounds.bottom() - 10.0, 8.0, 10.0);
         canvas.fill_rounded_rect(head, CornerRadius::uniform(2.0), colors.text_error);
         canvas.clear_clip();
@@ -260,8 +260,9 @@ impl Widget for Ruler {
         builder.set_numeric_value(at / RATE);
         builder.set_min_numeric_value(0.0);
         builder.set_max_numeric_value(LENGTH as f64 / RATE);
-        builder.set_numeric_value_step(self.0.axes.get().grid() as f64 / RATE);
-        builder.set_value(clock(at, self.0.axes.get().grid()));
+        let step = grid(&self.0.axes.get()[0]);
+        builder.set_numeric_value_step(step as f64 / RATE);
+        builder.set_value(clock(at, step));
         builder.add_action(Action::Increment);
         builder.add_action(Action::Decrement);
     }

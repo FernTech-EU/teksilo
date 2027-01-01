@@ -8,10 +8,9 @@
 //! cargo run -p mind-map-3d
 //! ```
 //!
-//! What it shows:
-//! - **Text in the picture** ([`names`]): the names are on one sheet drawn by
-//!   Teksilo, a [`GpuCanvas`](teksilo::gpu::GpuCanvas), that the shader samples.
-//!   A nearer node hides them, and they shrink with the distance.
+//! It is drawn with the units of [`teksilo::gpu::kit`] ([`render`]), and shows:
+//! - **Text in the picture**: the names are [`Labels`](teksilo::gpu::kit::Labels),
+//!   which a nearer node hides and which shrink with the distance.
 //! - **Widgets that come and go on the model** ([`editor`]): the node being
 //!   renamed has a real field, an item of an
 //!   [`AnchorLayer`](teksilo::widgets::AnchorLayer) that stays on it while the
@@ -19,33 +18,30 @@
 //! - **One model, two views** ([`document`]): a
 //!   [`TreeView`] and the picture show the same nodes
 //!   and the same selection.
-//! - **The picture, heard and travelled** : Enter goes into the map, an arrow
+//! - **The picture, heard and travelled**: Enter goes into the map, an arrow
 //!   moves to the nearest node on its side, Escape gives the camera back.
 //! - **A drag without end**: the edge of the screen does not stop it.
-//! - **A lighter picture while the camera moves** ([`render`]): the smallest names
-//!   come back 150 ms after it stops. The map is then not drawn again.
-//! - **A camera that is copied**: this one is `cad-view`'s file.
+//! - **A lighter picture while the camera moves**: the smallest names come back
+//!   150 ms after it stops. The map is then not drawn again.
 //!
 //! Drag to orbit, drag with the middle or the right button to pan, turn the wheel
 //! or pinch to zoom at the pointer. Click a node to select it, twice to rename it;
 //! a right click opens its menu. In the outline, Enter goes before a node.
 
-#[path = "../../cad_view/src/camera.rs"]
-mod camera;
 mod document;
 mod editor;
 mod graph;
-mod names;
 mod render;
 #[cfg(test)]
 mod tests;
 
 use teksilo::core::accesskit::Live;
+use teksilo::gpu::kit::Palette;
 use teksilo::gpu::{GpuDepth, GpuStatus, GpuView, GpuViewHandle};
 use teksilo::prelude::*;
 use teksilo::tokens::{Alignment, Orientation};
 use teksilo::widgets::{
-    Button, Center, Checkbox, Expand, FixedSize, Padding, PaneDescriptor, Panel, Splitter,
+    Button, Center, Checkbox, Expand, FixedSize, MaxSize, Padding, PaneDescriptor, Panel, Splitter,
     SplitterModel, StandardTreeItem, TextWidget, TreeView, VStack, Wrap, ZStack,
 };
 
@@ -161,7 +157,10 @@ fn failure(view: &GpuViewHandle) -> impl Widget {
         .child(TextWidget::new(lit!("")).text(reason))
         .child(Button::new(lit!("Draw it again")).on_activate_fn(move |_| redraw.request()))
         .access_live(Live::Polite);
-    Center::new().child(Panel::new().child(FixedSize::new().width(380.0).child(content)))
+    // Over the panel in a small window. What is beside the message lets the
+    // pointer through to what is under it.
+    let message = Panel::new().child(MaxSize::width(380.0).child(content));
+    Center::new().child(message).event_pass_through(true)
 }
 
 /// The window's content.
@@ -193,20 +192,18 @@ impl Widget for MapWindow {
         let mut doc = self.doc.clone();
         doc.text_scale = ctx.text_scale_signal();
         let theme = ctx.theme_signal();
-        let sheet = doc.names.sheet();
+        let palette = Palette::signal(ctx).map(render::styled);
         let renderer = MapRenderer {
             doc: doc.clone(),
-            sheet: sheet.clone(),
-            theme: theme.clone(),
+            palette: palette.clone(),
             motion: Default::default(),
         };
         let view = GpuView::new(renderer)
             .label(lit!("Mind map, 3D view"))
             .depth(GpuDepth::Depth32Float)
             .samples(4)
-            .canvas(&sheet)
-            .redraw_on(&theme)
-            .redraw_on(&doc.text_scale)
+            .canvas(doc.names.canvas())
+            .redraw_on(&palette)
             .redraw_on(&doc.camera)
             .redraw_on(&doc.version)
             .redraw_on(&doc.selection.selection_signal())
@@ -217,7 +214,8 @@ impl Widget for MapWindow {
         let current = doc.current.clone();
         ctx.effect(&editor.objects.current(), move |on| current.set(*on));
 
-        let failure = ctx.add(Expand::new().child(failure(&handle)));
+        let failure = Expand::new().child(failure(&handle));
+        let failure = ctx.add(failure.event_pass_through(true));
         let failed = handle.status().map(|s| matches!(s, GpuStatus::Failed(_)));
         ctx.visible_when(failure, failed);
         let dark = ctx.signal(theme.get().appearance == ThemeAppearance::Dark);
@@ -226,8 +224,8 @@ impl Widget for MapWindow {
             .alignment(Alignment::TOP_TRAILING)
             .child(map)
             .child(editor.field_layer())
-            .child(failure)
-            .child(Padding::uniform(16.0).child(panel(&editor, &dark)));
+            .child(Padding::uniform(16.0).child(panel(&editor, &dark)))
+            .child(failure);
         let outline = outline(&editor, ctx);
         let panes = vec![
             PaneDescriptor::new()

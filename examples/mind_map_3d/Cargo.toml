@@ -9,12 +9,10 @@ authors.workspace = true
 publish = false
 
 [dependencies]
-teksilo = { workspace = true, features = ["automation", "gpu-view"] }
-bytemuck = { workspace = true }
+teksilo = { workspace = true, features = ["automation", "gpu-kit"] }
 # The application's own choice of a math library.
-glam = { version = "0.34", features = ["bytemuck"] }
+glam = "0.34"
 
 [dev-dependencies]
-teksilo-render = { workspace = true }
-teksilo-text = { workspace = true }
-pollster = { workspace = true }
+# A window without a screen.
+teksilo-gpu-kit = { workspace = true, features = ["testing"] }

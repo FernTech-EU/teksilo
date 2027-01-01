@@ -1,47 +1,52 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2027 FernTech
 
-//! Draws the tracks, the clips and their waveforms with wgpu.
+//! Draws the tracks and the clips with the units of `teksilo::gpu::kit`, and the
+//! waveforms in them with a shader of its own.
 
 use bytemuck::{Pod, Zeroable};
-use teksilo::core::styles::Theme;
+use teksilo::gpu::kit::{
+    Look, Marks, Paint, Palette, RectList, Rects, Shader, Style, View, linear,
+};
 use teksilo::gpu::{GpuFrame, GpuRenderer, GpuSetup, Next, wgpu};
 use teksilo::prelude::*;
 
+use crate::axes::{Axes, graduation};
 use crate::document::Document;
 use crate::model::{Clip, TRACKS};
 use crate::sound::{self, LEVELS, SAMPLES, SOUNDS, Sounds};
 
+const TRACK: Style = Style(0);
+const OTHER_TRACK: Style = Style(1);
+const GRADUATION: Style = Style(2);
+const CLIP: Style = Style(3);
+/// Over the clip or the track the keyboard is on: there is its frame alone.
+const KEYBOARD: Style = Style(4);
+
+/// What the waveforms need to know that the view does not. Mirrors `Sound` in
+/// the shader.
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
 struct Globals {
-    line: [f32; 4],
-    ring: [f32; 4],
-    size: [f32; 2],
-    scale: f32,
     per_pixel: f32,
     strip: f32,
     level: u32,
     block: u32,
     blocks: u32,
+    rest: [u32; 3],
 }
 
-/// A track, a graduation or a clip.
+/// The waveform of a clip.
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
-struct Shape {
+struct Wave {
+    /// In device pixels: left, top, right and bottom.
     rect: [f32; 4],
-    fill: [f32; 4],
-    wave: [f32; 4],
-    flags: u32,
+    color: [f32; 4],
     sound: u32,
     sample: u32,
     fraction: f32,
 }
-
-const SELECTED: u32 = 1;
-const CURRENT: u32 = 2;
-const SOUND: u32 = 4;
 
 /// What one sound takes in the buffer of the peaks.
 const SOUND_BYTES: u64 = 4 * sound_blocks() as u64;
@@ -56,25 +61,25 @@ const fn sound_blocks() -> usize {
 }
 
 pub struct Resources {
-    bodies: wgpu::RenderPipeline,
+    view: View,
+    shapes: Rects,
+    keyboard: Rects,
     waveforms: wgpu::RenderPipeline,
+    waves: wgpu::Buffer,
     globals: wgpu::Buffer,
     peaks: wgpu::Buffer,
     /// Which sounds are in `peaks`.
     there: [bool; SOUNDS],
     bind_group: wgpu::BindGroup,
-    shapes: wgpu::Buffer,
 }
 
 pub struct TimelineRenderer {
-    document: Document,
-    sounds: Sounds,
-    theme: Signal<Theme>,
-    text_scale: Signal<f32>,
+    pub document: Document,
+    pub sounds: Sounds,
+    pub palette: Signal<Palette>,
+    pub text_scale: Signal<f32>,
     /// The object the keyboard is on.
-    current: Signal<Option<u64>>,
-    /// Kept from one picture to the next for its memory.
-    shapes: Vec<Shape>,
+    pub current: Signal<Option<u64>>,
 }
 
 /// The height of the name of a clip, in logical points.
@@ -82,139 +87,93 @@ pub fn name_height(text_scale: f32) -> f32 {
     18.0 * text_scale
 }
 
-type Rgb = [f32; 3];
-
-/// A theme color, encoded in sRGB, as the linear light a shader works in.
-fn linear(c: Color) -> Rgb {
-    [c.r(), c.g(), c.b()].map(|v| {
-        if v <= 0.04045 {
-            v / 12.92
-        } else {
-            ((v + 0.055) / 1.055).powf(2.4)
-        }
-    })
-}
-
-fn mix(a: Rgb, b: Rgb, t: f32) -> Rgb {
-    std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t)
-}
-
-fn with_alpha([r, g, b]: Rgb, a: f32) -> [f32; 4] {
-    [r, g, b, a]
+/// The styles of the picture, in the colors of the window.
+pub fn styled(palette: &Palette) -> Palette {
+    let ink = palette.color(TextRole::Primary);
+    palette
+        .clone()
+        .style(TRACK, Look::new(ink.with_alpha(0.03)))
+        .style(OTHER_TRACK, Look::new(ink.with_alpha(0.06)))
+        .style(GRADUATION, Look::new(ink.with_alpha(0.12)))
+        .style(CLIP, Look::new(ink).rounded(4.0))
+        .style(KEYBOARD, Look::new(Color::TRANSPARENT).rounded(4.0))
 }
 
 /// One color for each sound, around the wheel.
-fn hue(sound: usize) -> Rgb {
-    let turn = sound as f32 * 0.618;
-    std::array::from_fn(|i| {
-        let angle = std::f32::consts::TAU * (turn + i as f32 / 3.0);
-        0.35 + 0.3 * angle.cos()
-    })
+fn hue(sound: usize) -> Color {
+    Color::from_hsv(sound as f32 * 0.618 * 360.0 % 360.0, 0.55, 0.8)
 }
 
 impl TimelineRenderer {
-    pub fn new(
-        document: Document,
-        sounds: Sounds,
-        theme: Signal<Theme>,
-        text_scale: Signal<f32>,
-        current: Signal<Option<u64>>,
-    ) -> Self {
-        Self {
-            document,
-            sounds,
-            theme,
-            text_scale,
-            current,
-            shapes: Vec::new(),
-        }
-    }
-
     /// Everything the picture shows, from the back to the front.
-    fn list_shapes(&mut self, (width, height): (f32, f32), scale: f32) {
-        let theme = self.theme.get();
-        let colors = &theme.colors;
-        let (ground, ink) = (linear(colors.surface_sunken), linear(colors.text_primary));
-        let shapes = &mut self.shapes;
-        shapes.clear();
-        let plain = |rect: [f32; 4], color: Rgb| Shape {
-            rect,
-            fill: with_alpha(color, 1.0),
-            wave: [0.0; 4],
-            flags: 0,
-            sound: 0,
-            sample: 0,
-            fraction: 0.0,
+    fn list(&self, list: &mut RectList, waves: &mut Vec<Wave>, size: Size, scale: f32) {
+        let doc = &self.document;
+        let [time, tracks] = doc.axes.get();
+        // From the corner of the view, near what shows. It is given points.
+        list.origin([time.start, tracks.start]);
+        let mut rect = |rect: Rect, paint: Paint| {
+            let [from, to] = corners([time, tracks], rect);
+            list.rect(from, to, paint);
         };
 
-        let doc = &self.document;
-        let axes = doc.axes.get();
+        let lane = doc.lane();
         for track in 0..TRACKS.len() {
-            let y = axes.y(track) * scale;
-            let bottom = y + axes.lane as f32 * scale - scale;
-            if y < height && bottom > 0.0 {
-                let shade = if track % 2 == 0 { 0.03 } else { 0.06 };
-                shapes.push(plain([0.0, y, width, bottom], mix(ground, ink, shade)));
-            }
+            let style = [TRACK, OTHER_TRACK][track % 2];
+            let y = tracks.at(track as f64);
+            rect(Rect::new(0.0, y, size.width, lane - 1.0), style.into());
         }
-        let step = axes.graduation();
-        let mut at = (axes.start / step as f64).ceil() as i64 * step;
+        let step = graduation(&time);
+        let mut at = (time.start / step as f64).ceil() as i64 * step;
         loop {
-            let x = (axes.x(at as f64) * scale).round();
-            if x >= width {
+            // On whole pixels.
+            let x = (time.at(at as f64) * scale).round() / scale;
+            if x >= size.width {
                 break;
             }
-            let line = [x, 0.0, x + scale.round().max(1.0), height];
-            shapes.push(plain(line, mix(ground, ink, 0.15)));
+            let width = scale.round().max(1.0) / scale;
+            rect(Rect::new(x, 0.0, width, size.height), GRADUATION.into());
             at += step;
         }
 
+        let palette = self.palette.get();
+        let ground = palette.color(SurfaceRole::Sunken);
+        let ink = palette.color(TextRole::Primary);
         let selected = doc.selected.get();
-        let current = self.current.get();
         let heard: Vec<bool> = doc.heard.iter().map(Signal::get).collect();
         doc.each_shown(|clip| {
-            let rect = doc.rect(clip);
-            let (top, bottom) = (rect.y * scale, (rect.y + rect.height) * scale);
-            let (left, right) = (rect.x * scale, (rect.x + rect.width) * scale);
-            if right < 0.0 || left > width || bottom < 0.0 || top > height {
+            let of = doc.rect(clip);
+            if of.right() < 0.0 || of.x > size.width || of.bottom() < 0.0 || of.y > size.height {
                 return;
             }
-            // An hour is too wide for the numbers of a shader: what is far
-            // outside is cut here, and its corners are not seen.
-            let cut = left.max(-32.0);
-            let (sample, fraction) = playing_at(
-                clip,
-                f64::from(cut - left) * axes.per_point / f64::from(scale),
-            );
             let color = hue(clip.sound);
             let loud = if heard[clip.track] { 1.0 } else { 0.35 };
-            shapes.push(Shape {
-                rect: [cut, top, right.min(width + 32.0), bottom],
-                fill: with_alpha(mix(ground, color, 0.6 * loud), 1.0),
-                wave: with_alpha(mix(color, ink, 0.6), loud),
-                flags: SOUND
-                    | if selected.contains(&clip.key) {
-                        SELECTED
-                    } else {
-                        0
-                    }
-                    | if current == Some(clip.key) {
-                        CURRENT
-                    } else {
-                        0
-                    },
+            let paint = CLIP.color(ground.mix(color, 0.6 * loud));
+            let selected = selected.contains(&clip.key);
+            rect(of, paint.key(clip.key as u32).selected(selected));
+
+            // An hour is too wide for the numbers of a shader: what is far
+            // outside is cut here, and its corners are not seen.
+            let cut = of.x.max(-32.0);
+            let (sample, fraction) = playing_at(clip, time.span(cut - of.x));
+            let (right, bottom) = (of.right().min(size.width + 32.0), of.bottom());
+            waves.push(Wave {
+                rect: [cut, of.y, right, bottom].map(|v| v * scale),
+                color: linear(color.mix(ink, 0.6).with_alpha(loud)),
                 sound: (clip.sound * sound_blocks()) as u32,
                 sample,
                 fraction,
             });
         });
-        if let Some(track) = current.and_then(Document::track_of) {
-            let y = axes.y(track) * scale;
-            let mut row = plain([0.0, y, width, y + axes.lane as f32 * scale], ground);
-            row.fill = [0.0; 4];
-            row.flags = CURRENT;
-            shapes.push(row);
-        }
+    }
+
+    /// Where the clip or the track of this key is in a view of `size`.
+    fn keyboard_on(&self, key: u64, size: Size) -> Option<Rect> {
+        let doc = &self.document;
+        let Some(track) = Document::track_of(key) else {
+            return doc.clip(key).map(|clip| doc.rect(&clip));
+        };
+        let y = doc.axes.get()[1].at(track as f64);
+        Some(Rect::new(0.0, y, size.width, doc.lane()))
     }
 
     /// Put one more sound on the GPU, if one is ready. Returns whether another
@@ -234,11 +193,26 @@ impl TimelineRenderer {
     }
 }
 
+/// A rectangle of the view in samples and tracks, from what its corner shows.
+fn corners([time, tracks]: Axes, rect: Rect) -> [[f32; 2]; 2] {
+    [(rect.x, rect.y), (rect.right(), rect.bottom())]
+        .map(|(x, y)| [time.span(x) as f32, tracks.span(y) as f32])
+}
+
 /// The sample of its sound a clip plays `after` its start, whole and rest.
 fn playing_at(clip: &Clip, after: f64) -> (u32, f32) {
     let whole = after.floor();
     let sample = (clip.offset + whole as i64).rem_euclid(SAMPLES as i64);
     (sample as u32, (after - whole) as f32)
+}
+
+fn buffer(device: &wgpu::Device, size: u64, usage: wgpu::BufferUsages) -> wgpu::Buffer {
+    device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("timeline"),
+        size,
+        usage: usage | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    })
 }
 
 impl GpuRenderer for TimelineRenderer {
@@ -249,28 +223,21 @@ impl GpuRenderer for TimelineRenderer {
         if device.limits().max_storage_buffers_per_shader_stage == 0 {
             return Err("this GPU gives a shader no storage buffer to read the sound from".into());
         }
-        let buffer = |label, size, usage| {
-            device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some(label),
-                size,
-                usage: usage | wgpu::BufferUsages::COPY_DST,
-                mapped_at_creation: false,
-            })
-        };
+        let view = View::flat(device, gpu.target);
         let globals = buffer(
-            "globals",
+            device,
             size_of::<Globals>() as u64,
             wgpu::BufferUsages::UNIFORM,
         );
         // Zero until a sound is there: silence.
         let peaks = buffer(
-            "peaks",
+            device,
             SOUND_BYTES * SOUNDS as u64,
             wgpu::BufferUsages::STORAGE,
         );
-        let entry = |binding, visibility, ty| wgpu::BindGroupLayoutEntry {
+        let entry = |binding, ty| wgpu::BindGroupLayoutEntry {
             binding,
-            visibility,
+            visibility: wgpu::ShaderStages::FRAGMENT,
             ty: wgpu::BindingType::Buffer {
                 ty,
                 has_dynamic_offset: false,
@@ -278,13 +245,12 @@ impl GpuRenderer for TimelineRenderer {
             },
             count: None,
         };
-        let both = wgpu::ShaderStages::VERTEX_FRAGMENT;
         let storage = wgpu::BufferBindingType::Storage { read_only: true };
         let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("timeline"),
             entries: &[
-                entry(0, both, wgpu::BufferBindingType::Uniform),
-                entry(1, wgpu::ShaderStages::FRAGMENT, storage),
+                entry(0, wgpu::BufferBindingType::Uniform),
+                entry(1, storage),
             ],
         });
         let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
@@ -301,108 +267,96 @@ impl GpuRenderer for TimelineRenderer {
                 },
             ],
         });
-        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("timeline"),
-            bind_group_layouts: &[Some(&layout)],
-            immediate_size: 0,
+        let source = [View::WGSL, include_str!("waveform.wgsl")].concat();
+        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("waveform"),
+            source: wgpu::ShaderSource::Wgsl(source.into()),
         });
-        let module = device.create_shader_module(wgpu::include_wgsl!("timeline.wgsl"));
-        let pipeline = |fragment: &str| {
-            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some(fragment),
-                layout: Some(&pipeline_layout),
-                vertex: wgpu::VertexState {
-                    module: &module,
-                    entry_point: Some("shape"),
-                    compilation_options: Default::default(),
-                    buffers: &[Some(wgpu::VertexBufferLayout {
-                        array_stride: size_of::<Shape>() as u64,
-                        step_mode: wgpu::VertexStepMode::Instance,
-                        attributes: &wgpu::vertex_attr_array![
-                            0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Uint32x3,
-                            4 => Float32
-                        ],
-                    })],
-                },
-                fragment: Some(wgpu::FragmentState {
-                    module: &module,
-                    entry_point: Some(fragment),
-                    compilation_options: Default::default(),
-                    targets: &[Some(wgpu::ColorTargetState {
-                        format: gpu.target.color,
-                        blend: Some(wgpu::BlendState::ALPHA_BLENDING),
-                        write_mask: wgpu::ColorWrites::ALL,
-                    })],
-                }),
-                primitive: wgpu::PrimitiveState {
-                    topology: wgpu::PrimitiveTopology::TriangleStrip,
-                    ..Default::default()
-                },
-                depth_stencil: None,
-                multisample: wgpu::MultisampleState {
-                    count: gpu.target.samples,
-                    ..Default::default()
-                },
-                multiview_mask: None,
-                cache: None,
-            })
+        let waves = wgpu::VertexBufferLayout {
+            array_stride: size_of::<Wave>() as u64,
+            step_mode: wgpu::VertexStepMode::Instance,
+            attributes: &wgpu::vertex_attr_array![
+                0 => Float32x4, 1 => Float32x4, 2 => Uint32x2, 3 => Float32
+            ],
         };
+        let strip = wgpu::PrimitiveState {
+            topology: wgpu::PrimitiveTopology::TriangleStrip,
+            ..Default::default()
+        };
+        let waveforms = Shader::new(&module, "wave_vertex", "wave_fragment")
+            .buffer(waves)
+            .group(&layout)
+            .primitive(strip);
         Ok(Resources {
-            bodies: pipeline("body"),
-            waveforms: pipeline("waveform"),
+            shapes: Rects::new(&view),
+            keyboard: Rects::new(&view),
+            waveforms: view.pipeline(&waveforms),
+            view,
+            waves: buffer(device, 64 << 10, wgpu::BufferUsages::VERTEX),
             globals,
             peaks,
             there: [false; SOUNDS],
             bind_group,
-            shapes: buffer("shapes", 64 << 10, wgpu::BufferUsages::VERTEX),
         })
     }
 
     fn render(&mut self, resources: &mut Resources, frame: &mut GpuFrame<'_>) -> Next {
         let (width, height) = frame.size();
-        let (width, height) = (width as f32, height as f32);
         let scale = frame.scale();
-        self.list_shapes((width, height), scale);
-        let bytes: &[u8] = bytemuck::cast_slice(&self.shapes);
-        if bytes.len() as u64 > resources.shapes.size() {
-            resources.shapes = frame.device().create_buffer(&wgpu::BufferDescriptor {
-                label: Some("shapes"),
-                size: (bytes.len() as u64).next_power_of_two(),
-                usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
-                mapped_at_creation: false,
+        let size = Size::new(width as f32 / scale, height as f32 / scale);
+        let mut waves = Vec::new();
+        resources
+            .shapes
+            .write(frame, |list| self.list(list, &mut waves, size, scale));
+        let axes = self.document.axes.get();
+        let current = self
+            .current
+            .get()
+            .and_then(|key| self.keyboard_on(key, size));
+        if let Some(rect) = current {
+            let [from, to] = corners(axes, rect);
+            resources.keyboard.write(frame, |list| {
+                list.origin(axes.map(|axis| axis.start))
+                    .rect(from, to, KEYBOARD.key(0));
+            });
+            resources.keyboard.mark(Marks {
+                current: Some(0),
+                ..Marks::default()
             });
         }
-        frame.queue().write_buffer(&resources.shapes, 0, bytes);
+        let bytes: &[u8] = bytemuck::cast_slice(&waves);
+        if bytes.len() as u64 > resources.waves.size() {
+            let size = (bytes.len() as u64).next_power_of_two();
+            resources.waves = buffer(frame.device(), size, wgpu::BufferUsages::VERTEX);
+        }
+        frame.queue().write_buffer(&resources.waves, 0, bytes);
         let more = self.upload_sound(resources, frame.queue());
 
-        let theme = self.theme.get();
-        let per_pixel = self.document.axes.get().per_point / f64::from(scale);
+        let per_pixel = axes[0].per_point / f64::from(scale);
         // The coarsest level that still has a whole block under each pixel.
         let level = (per_pixel.log2() / 2.0)
             .floor()
             .clamp(0.0, f64::from(LEVELS - 1)) as u32;
         let globals = Globals {
-            line: with_alpha(linear(theme.colors.text_primary), 1.0),
-            ring: with_alpha(linear(theme.colors.focus_ring), 1.0),
-            size: [width, height],
-            scale,
             per_pixel: per_pixel as f32,
             strip: name_height(self.text_scale.get()) * scale,
             level: sound::start_of(level) as u32,
             block: 1 << (2 * level),
             blocks: (SAMPLES >> (2 * level)) as u32,
+            rest: [0; 3],
         };
         frame
             .queue()
             .write_buffer(&resources.globals, 0, bytemuck::bytes_of(&globals));
 
-        let [r, g, b] = linear(theme.colors.surface_sunken).map(f64::from);
-        let mut pass = frame.begin(wgpu::Color { r, g, b, a: 1.0 });
-        pass.set_bind_group(0, &resources.bind_group, &[]);
-        pass.set_vertex_buffer(0, resources.shapes.slice(..));
-        for pipeline in [&resources.bodies, &resources.waveforms] {
-            pass.set_pipeline(pipeline);
-            pass.draw(0..4, 0..self.shapes.len() as u32);
+        let mut pass = resources.view.begin(frame, &axes, &self.palette.get());
+        resources.shapes.draw(&mut pass);
+        pass.set_pipeline(&resources.waveforms);
+        pass.set_bind_group(1, &resources.bind_group, &[]);
+        pass.set_vertex_buffer(0, resources.waves.slice(..));
+        pass.draw(0..4, 0..waves.len() as u32);
+        if current.is_some() {
+            resources.keyboard.draw(&mut pass);
         }
         if more { Next::NextFrame } else { Next::Idle }
     }

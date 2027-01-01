@@ -4,24 +4,17 @@
 //! The window used by hand, with the keyboard and by a screen reader, and what
 //! it costs. Those that draw return early without an adapter.
 
-use std::any::{Any, TypeId};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use teksilo::core::WidgetTree;
 use teksilo::core::accessibility::audit::logical_bounds;
 use teksilo::core::accesskit::{Node, NodeId, Role, TreeUpdate};
 use teksilo::core::event::{PointerButton, ScrollDelta, WidgetEvent};
-use teksilo::core::event_source::TreeAppContext;
-use teksilo::core::window::NoopWindowOps;
-use teksilo::gpu::{GpuImage, GpuViewHandle, wgpu};
+use teksilo::gpu::kit::testing::{self, Pixels};
+use teksilo::gpu::{GpuImage, GpuViewHandle};
 use teksilo::prelude::*;
-use teksilo_render::Renderer;
-use teksilo_render::gpu_reclaim::gpu_turn;
-use teksilo_render::test_support::{read_texture_rgba, require_test_renderer};
-use teksilo_text::SharedTypesetter;
 
 use crate::editor::{Editor, Level};
 use crate::plan::{Kind, NUMBERS, Plan, STREETS, Wall, touches};
@@ -30,62 +23,46 @@ use crate::{PlanWindow, print, write_png};
 const SIZE: (u32, u32) = (1100, 720);
 
 struct Window {
-    tree: WidgetTree,
+    win: testing::Window,
     editor: Editor,
-    typesetter: SharedTypesetter,
     view: GpuViewHandle,
 }
 
 impl Window {
     fn open() -> Self {
+        let on = |window| testing::Window::without_gpu(window, intui::light(), SIZE);
+        Self::with(|window| Some(on(window))).unwrap()
+    }
+
+    /// Drawn for real, where there is a GPU.
+    fn drawn() -> Option<Self> {
+        Self::with(|window| testing::Window::with_gpu(window, intui::light(), SIZE))
+    }
+
+    fn with(open: impl FnOnce(PlanWindow) -> Option<testing::Window>) -> Option<Self> {
         let editor = Editor::new(Plan::new());
         let window = PlanWindow::new(editor.clone());
         let view = window.view.clone();
-        let typesetter = SharedTypesetter::new_with_default_font();
-        let mut tree = WidgetTree::new()
-            .with_theme(intui::light())
-            .with_text_backend(typesetter.as_text_backend());
-        // The text of the notes, as the event loop gives it.
-        let mut state: HashMap<TypeId, Box<dyn Any>> = HashMap::new();
-        state.insert(
-            TypeId::of::<SharedTypesetter>(),
-            Box::new(typesetter.clone()),
-        );
-        tree.set_app_context(Rc::new(TreeAppContext::empty().with_app_state(state)));
-        tree.add(window);
-        // The simulated clock from the start, never the real one.
-        tree.advance_time(Duration::from_millis(1));
-        let size = SizeProposal::exact(SIZE.0 as f32, SIZE.1 as f32);
-        tree.layout(size);
-        let mut window = Self {
-            tree,
+        Some(Self {
+            win: open(window)?,
             editor,
-            typesetter,
             view: view.get().expect("the window is built").clone(),
-        };
-        window.frame();
-        window
+        })
     }
 
     fn frame(&mut self) -> TreeUpdate {
-        let size = SizeProposal::exact(SIZE.0 as f32, SIZE.1 as f32);
-        self.tree.layout(size);
-        self.tree.render();
-        self.tree.sync_accessibility()
+        self.win.frame()
     }
 
     /// What the view does by itself once it is still.
     fn settle(&mut self) -> TreeUpdate {
-        self.frame();
-        self.tree.run_mount_actions(&mut NoopWindowOps);
-        self.tree.advance_time(Duration::from_millis(200));
-        self.frame()
+        self.win.settle()
     }
 
     /// A point of the plan, in the window.
     fn at(&self, x: f32, y: f32) -> Point {
-        let view = self.tree.bounds(self.editor.scene.get().unwrap());
-        let at = self.editor.camera.to_view().apply_point(Point::new(x, y));
+        let view = self.win.tree.bounds(self.editor.scene.get().unwrap());
+        let at = self.editor.camera.get().project([x.into(), y.into()]);
         Point::new(at.x + view.x, at.y + view.y)
     }
 
@@ -100,34 +77,38 @@ impl Window {
     }
 
     fn press(&mut self, key: Key, modifiers: Modifiers) {
-        self.tree.press_key(key, modifiers);
+        self.win.tree.press_key(key, modifiers);
         self.frame();
     }
 
     fn click(&mut self, at: Point, modifiers: Modifiers) {
         // Not the second one of a double click.
-        self.tree.advance_time(Duration::from_secs(1));
+        self.win.tree.advance_time(Duration::from_secs(1));
         let left = PointerButton::Primary;
-        self.tree
+        self.win
+            .tree
             .dispatch_event(WidgetEvent::pointer_down(at, left, modifiers));
-        self.tree
+        self.win
+            .tree
             .dispatch_event(WidgetEvent::pointer_up(at, left, modifiers));
         self.frame();
-        self.tree.assert_no_leaked_pointer_state();
+        self.win.tree.assert_no_leaked_pointer_state();
     }
 
     fn drag(&mut self, from: Point, by: (f32, f32)) {
-        self.tree.pointer_move(from);
-        self.tree.pointer_down_button(from, PointerButton::Primary);
+        self.win.tree.pointer_move(from);
+        self.win
+            .tree
+            .pointer_down_button(from, PointerButton::Primary);
         for part in [0.25, 0.5, 0.75, 1.0] {
             let at = Point::new(from.x + by.0 * part, from.y + by.1 * part);
-            self.tree.pointer_move(at);
+            self.win.tree.pointer_move(at);
             self.frame();
         }
         let to = Point::new(from.x + by.0, from.y + by.1);
-        self.tree.pointer_up_button(to, PointerButton::Primary);
+        self.win.tree.pointer_up_button(to, PointerButton::Primary);
         self.frame();
-        self.tree.assert_no_leaked_pointer_state();
+        self.win.tree.assert_no_leaked_pointer_state();
     }
 
     /// The name of what a screen reader is on in the drawing.
@@ -333,18 +314,18 @@ fn a_drag_on_the_drawing_pans_and_the_wheel_zooms_at_the_pointer() {
     let camera = w.editor.camera.clone();
     let before = (camera.pan_x.get(), camera.pan_y.get());
     w.drag(w.at(300.0, 300.0), (-50.0, -30.0));
-    w.tree.advance_time(Duration::from_secs(5));
+    w.win.tree.advance_time(Duration::from_secs(5));
     assert!(camera.pan_x.get() < before.0 && camera.pan_y.get() < before.1);
     assert_eq!(w.editor.model.len(), 0);
 
     let (zoom, at) = (camera.zoom.get(), w.at(300.0, 300.0));
-    w.tree.dispatch_event(WidgetEvent::pointer_move(at));
-    w.tree.dispatch_event(WidgetEvent::scroll_at(
+    w.win.tree.dispatch_event(WidgetEvent::pointer_move(at));
+    w.win.tree.dispatch_event(WidgetEvent::scroll_at(
         ScrollDelta::Lines { x: 0.0, y: -1.0 },
         Modifiers::CTRL,
         at,
     ));
-    w.tree.advance_time(Duration::from_secs(5));
+    w.win.tree.advance_time(Duration::from_secs(5));
     assert!(
         camera.zoom.get() > zoom,
         "{} is not over {zoom}",
@@ -365,8 +346,8 @@ fn a_note_is_written_where_it_appears_and_removed_by_its_button() {
     w.editor.add_note();
     w.settle();
     w.settle();
-    let field = w.tree.focused().expect("the note has the focus");
-    w.tree.type_text(field, "Too narrow");
+    let field = w.win.tree.focused().expect("the note has the focus");
+    w.win.tree.type_text(field, "Too narrow");
     let update = w.settle();
     let written = update.nodes.iter().any(|(_, n)| {
         n.role() == Role::TextRun && n.value().is_some_and(|v| v.contains("Too narrow"))
@@ -397,6 +378,15 @@ fn enter_goes_into_a_street_a_house_and_a_wall_and_escape_comes_back() {
     assert_eq!(w.editor.level(), Level::Streets);
     w.enter_the_drawing();
     assert_eq!(w.read().as_deref(), Some("Street 1, 96 houses"));
+    w.press(Key::Escape, Modifiers::NONE);
+    assert_eq!(w.read(), None);
+    w.press(Key::Enter, Modifiers::NONE);
+    assert_eq!(
+        w.editor.level(),
+        Level::Streets,
+        "the first Enter only goes in"
+    );
+    assert_eq!(w.read().as_deref(), Some("Street 1, 96 houses"));
     w.press(Key::ArrowDown, Modifiers::NONE);
     assert_eq!(w.read().as_deref(), Some("Street 2, 96 houses"));
     w.press(Key::Enter, Modifiers::NONE);
@@ -409,18 +399,18 @@ fn enter_goes_into_a_street_a_house_and_a_wall_and_escape_comes_back() {
     assert_eq!(w.editor.level(), Level::Walls);
     assert_eq!(w.read().as_deref(), Some("Bearing wall"));
 
-    let drawing = w.tree.focused();
+    let drawing = w.win.tree.focused();
     let plan = w.editor.plan.clone();
     let wall = w.editor.current.get().unwrap() as usize;
     let before = plan.wall(wall).rect;
     w.press(Key::Enter, Modifiers::NONE);
     w.settle();
     assert!(plan.is_lifted(wall));
-    assert_eq!(w.tree.focused(), w.editor.scene.get());
+    assert_eq!(w.win.tree.focused(), w.editor.scene.get());
     w.press(Key::ArrowDown, Modifiers::ALT);
     w.press(Key::Escape, Modifiers::NONE);
     w.settle();
-    assert_eq!(w.tree.focused(), drawing);
+    assert_eq!(w.win.tree.focused(), drawing);
     assert_eq!(plan.wall(wall).rect.y, before.y + 1.0);
     assert_eq!(w.read().as_deref(), Some("Bearing wall"), "where it was");
     w.press(Key::Escape, Modifiers::NONE);
@@ -475,151 +465,77 @@ fn plus_and_minus_zoom_and_command_scrolls() {
 
 // ── What is drawn ──
 
-struct Drawn {
-    window: Window,
-    renderer: Renderer,
-    atlas: u64,
-    texture: wgpu::Texture,
-    device: wgpu::Device,
-    queue: wgpu::Queue,
-}
-
-impl Drawn {
-    fn open() -> Option<Self> {
-        let (renderer, device, queue) = pollster::block_on(require_test_renderer("floor plan"))?;
-        let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: None,
-            size: wgpu::Extent3d {
-                width: SIZE.0,
-                height: SIZE.1,
-                depth_or_array_layers: 1,
-            },
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::Rgba8UnormSrgb,
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
-            view_formats: &[],
-            texture_binding_view_dimension: None,
-        });
-        let mut drawn = Self {
-            window: Window::open(),
-            renderer,
-            atlas: 0,
-            texture,
-            device,
-            queue,
-        };
-        for _ in 0..3 {
-            drawn.frame();
-        }
-        Some(drawn)
-    }
-
-    /// One frame. Returns the time of the window's thread in it.
-    fn frame(&mut self) -> Duration {
-        let (width, height) = SIZE;
-        let began = Instant::now();
-        let tree = &mut self.window.tree;
-        tree.layout(SizeProposal::exact(width as f32, height as f32));
-        let frame = tree.render();
-        let atlas = self.window.typesetter.bridge().borrow_mut();
-        let atlas = { atlas }.atlas_info(self.atlas);
-        if !atlas.pixels.is_empty() {
-            self.renderer
-                .upload_atlas(atlas.width, atlas.height, &atlas.pixels);
-            self.atlas = atlas.version;
-        }
-        let target = self.texture.create_view(&Default::default());
-        self.renderer
-            .render(&frame, &target, 1.0, width, height, [0.0; 4]);
-        tree.refresh_accessibility();
-        let took = began.elapsed();
-        self.device
-            .poll(wgpu::PollType::wait_indefinitely())
-            .unwrap();
-        took
-    }
-
+impl Window {
     /// Turn the event loop until the answer of the GPU is there.
-    fn turn_until(&self, done: impl Fn() -> bool) {
+    fn turn_until(&mut self, done: impl Fn() -> bool) {
         let end = Instant::now() + Duration::from_secs(60);
         while !done() {
             assert!(Instant::now() < end, "no answer");
-            gpu_turn(Instant::now());
+            self.win.turn();
             std::thread::sleep(Duration::from_millis(1));
         }
     }
 
-    fn export(&self, width: u32, height: u32) -> GpuImage {
+    fn export(&mut self, width: u32, height: u32) -> GpuImage {
         let image = Rc::new(RefCell::new(None));
         let to = image.clone();
-        print(
-            &self.window.editor,
-            &self.window.view,
-            (width, height),
-            move |given| *to.borrow_mut() = Some(given.expect("an image")),
-        );
+        print(&self.editor, &self.view, (width, height), move |given| {
+            *to.borrow_mut() = Some(given.expect("an image"))
+        });
         self.turn_until(|| image.borrow().is_some());
         image.take().unwrap()
     }
 
-    fn pixels(&mut self) -> Vec<u8> {
-        self.frame();
-        read_texture_rgba(&self.device, &self.queue, &self.texture, SIZE.0, SIZE.1)
-    }
-
     /// The color of the window at a point of the plan.
-    fn color(&self, pixels: &[u8], x: f32, y: f32) -> [u8; 3] {
-        let at = self.window.at(x, y);
-        let at = (at.y as u32 * SIZE.0 + at.x as u32) as usize * 4;
-        [pixels[at], pixels[at + 1], pixels[at + 2]]
+    fn color(&self, pixels: &Pixels, x: f32, y: f32) -> [u8; 3] {
+        let at = self.at(x, y);
+        pixels.at(at.x as u32, at.y as u32)
     }
 }
 
 #[test]
 fn a_click_picks_the_wall_the_gpu_finds() {
-    let Some(mut drawn) = Drawn::open() else {
+    let Some(mut w) = Window::drawn() else {
         return;
     };
-    let plan = drawn.window.editor.plan.clone();
+    let plan = w.editor.plan.clone();
     let partition = wall(&plan, 0, Kind::Partition);
-    let at = drawn.window.middle(partition);
+    let at = w.middle(partition);
     // Four pixels beside it: a thin wall is taken from a little further.
     for off in [0.0, 4.0] {
         let at = Point::new(at.x, at.y + off);
-        drawn.window.click(at, Modifiers::NONE);
-        drawn.frame();
-        drawn.turn_until(|| plan.is_lifted(partition));
-        drawn.window.editor.selection.clear();
+        w.click(at, Modifiers::NONE);
+        w.frame();
+        w.turn_until(|| plan.is_lifted(partition));
+        w.editor.selection.clear();
         assert!(!plan.is_lifted(partition));
     }
     // In the middle of a room there is none.
     let other = wall(&plan, 0, Kind::Window);
-    drawn.window.editor.picked(Some(other), false);
-    drawn.frame();
-    let room = drawn.window.at(80.0, 90.0);
-    drawn.window.click(room, Modifiers::NONE);
-    drawn.frame();
-    drawn.turn_until(|| !plan.is_lifted(other));
+    w.editor.picked(Some(other), false);
+    w.frame();
+    let room = w.at(80.0, 90.0);
+    w.click(room, Modifiers::NONE);
+    w.frame();
+    w.turn_until(|| !plan.is_lifted(other));
 }
 
 /// The corner that goes in of the living room, which is the kitchen's.
 #[test]
 fn each_room_has_its_own_floor() {
-    let Some(mut drawn) = Drawn::open() else {
+    let Some(mut w) = Window::drawn() else {
         return;
     };
-    let camera = drawn.window.editor.camera.clone();
-    camera.look_at(drawn.window.editor.plan.house_rect(0));
-    let pixels = drawn.pixels();
+    let camera = w.editor.camera.clone();
+    camera.look_at(w.editor.plan.house_rect(0));
+    let pixels = w.win.pixels();
     let hue = |x: f32, y: f32| {
         // Between the lines of the pattern and the names: what most are.
         let mut colors: HashMap<[u8; 3], u32> = HashMap::new();
         for dx in 0..20 {
             for dy in 0..20 {
                 let (x, y) = (x + dx as f32 * 0.5, y + dy as f32 * 0.5);
-                *colors.entry(drawn.color(&pixels, x, y)).or_default() += 1;
+                *colors.entry(w.color(&pixels, x, y)).or_default() += 1;
             }
         }
         colors.into_iter().max_by_key(|(_, n)| *n).unwrap().0
@@ -635,34 +551,34 @@ fn each_room_has_its_own_floor() {
 
 #[test]
 fn a_lifted_wall_is_drawn_once_and_by_the_scene() {
-    let Some(mut drawn) = Drawn::open() else {
+    let Some(mut w) = Window::drawn() else {
         return;
     };
-    let plan = drawn.window.editor.plan.clone();
+    let plan = w.editor.plan.clone();
     let bearing = wall(&plan, 0, Kind::Bearing);
     let Rect { x, y, .. } = plan.wall(bearing).rect;
-    let before = drawn.pixels();
-    let ink = drawn.color(&before, x + 8.0, y + 8.0);
-    drawn.window.editor.picked(Some(bearing), false);
-    let after = drawn.pixels();
-    let accent = drawn.color(&after, x + 8.0, y + 8.0);
+    let before = w.win.pixels();
+    let ink = w.color(&before, x + 8.0, y + 8.0);
+    w.editor.picked(Some(bearing), false);
+    let after = w.win.pixels();
+    let accent = w.color(&after, x + 8.0, y + 8.0);
     assert_ne!(ink, accent);
-    drawn.window.editor.selection.clear();
-    let again = drawn.pixels();
-    assert_eq!(drawn.color(&again, x + 8.0, y + 8.0), ink);
+    w.editor.selection.clear();
+    let again = w.win.pixels();
+    assert_eq!(w.color(&again, x + 8.0, y + 8.0), ink);
 }
 
 #[test]
 fn the_sheet_of_paper_is_black_on_white_whatever_the_theme() {
-    let Some(mut drawn) = Drawn::open() else {
+    let Some(mut w) = Window::drawn() else {
         return;
     };
-    let light = drawn.export(1000, 700);
-    drawn.window.tree.set_theme(intui::dark());
-    drawn.window.enter_the_drawing();
-    drawn.frame();
-    assert!(drawn.window.editor.current.get().is_some());
-    let dark = drawn.export(1000, 700);
+    let light = w.export(1000, 700);
+    w.win.tree.set_theme(intui::dark());
+    w.enter_the_drawing();
+    w.frame();
+    assert!(w.editor.current.get().is_some());
+    let dark = w.export(1000, 700);
     assert!(light == dark, "nor what the keyboard is on");
     assert_eq!(&light.rgba[..4], [255; 4], "the street");
     let black = light.rgba.as_chunks::<4>().0.iter();
@@ -679,32 +595,32 @@ fn the_sheet_of_paper_is_black_on_white_whatever_the_theme() {
 
 #[test]
 fn the_renderer_runs_for_the_picture_alone() {
-    let Some(mut drawn) = Drawn::open() else {
+    let Some(mut w) = Window::drawn() else {
         return;
     };
-    let camera = drawn.window.editor.camera.clone();
-    drawn.window.settle();
-    drawn.frame();
-    let renders = drawn.window.view.renders();
+    let camera = w.editor.camera.clone();
+    w.settle();
+    w.frame();
+    let renders = w.view.renders();
     for _ in 0..5 {
-        drawn.frame();
+        w.frame();
     }
-    assert_eq!(drawn.window.view.renders(), renders, "at rest");
+    assert_eq!(w.view.renders(), renders, "at rest");
     for _ in 0..20 {
         camera.pan_x.set(camera.pan_x.get() - 3.0);
-        drawn.frame();
+        w.frame();
     }
-    assert_eq!(drawn.window.view.renders(), renders + 20, "once a step");
+    assert_eq!(w.view.renders(), renders + 20, "once a step");
 }
 
 /// `cargo test -p floor-plan --release -- --ignored --nocapture`
 #[test]
 #[ignore = "a measure, for a release build on a real GPU"]
 fn what_a_step_of_the_view_and_a_sheet_of_paper_cost_the_window() {
-    let Some(mut drawn) = Drawn::open() else {
+    let Some(mut w) = Window::drawn() else {
         return;
     };
-    let editor = drawn.window.editor.clone();
+    let editor = w.editor.clone();
     let camera = editor.camera.clone();
     let walls = editor.plan.walls().len();
     for (name, area) in [
@@ -712,13 +628,13 @@ fn what_a_step_of_the_view_and_a_sheet_of_paper_cost_the_window() {
         ("one house", editor.plan.house_rect(1000)),
     ] {
         camera.look_at(area);
-        drawn.window.settle();
-        drawn.frame();
+        w.settle();
+        w.frame();
         let mut times: Vec<Duration> = (0..200)
             .map(|n| {
                 let by = if n % 2 == 0 { 3.0 } else { -3.0 };
                 camera.pan_x.set(camera.pan_x.get() + by);
-                drawn.frame()
+                w.win.timed_frame()
             })
             .collect();
         times.sort();
@@ -730,18 +646,18 @@ fn what_a_step_of_the_view_and_a_sheet_of_paper_cost_the_window() {
     }
 
     camera.look_at(editor.plan.extent());
-    drawn.frame();
+    w.frame();
     let began = Instant::now();
     let image = Rc::new(RefCell::new(None));
     let to = image.clone();
-    print(&editor, &drawn.window.view, crate::A1, move |given| {
+    print(&editor, &w.view, crate::A1, move |given| {
         *to.borrow_mut() = Some(given.expect("an image"));
     });
     let call = began.elapsed();
     let mut longest = call;
     while image.borrow().is_none() {
         let turn = Instant::now();
-        gpu_turn(turn);
+        w.win.turn();
         longest = longest.max(turn.elapsed());
         std::thread::sleep(Duration::from_millis(1));
     }

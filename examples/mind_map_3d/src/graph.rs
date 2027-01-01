@@ -57,8 +57,16 @@ pub struct Node {
 
 impl Node {
     pub fn radius(&self) -> f32 {
-        (22.0 * 0.54_f32.powi(self.depth)).max(2.0)
+        radius(self.depth)
     }
+}
+
+/// How many sizes of nodes there are. What is deeper has the last one.
+pub const RADII: usize = 5;
+
+/// Of a node at `depth`.
+pub fn radius(depth: i32) -> f32 {
+    22.0 * 0.54_f32.powi(depth.min(RADII as i32 - 1))
 }
 
 /// How far from a node at `depth` those under it are.

@@ -9,8 +9,9 @@
 //! ```
 //!
 //! What it shows:
-//! - **Two axes that zoom apart.** Time is an `f64` up to the vertices
-//!   ([`axes`]), so a sample of the last second is as sharp as the first one.
+//! - **Two axes that zoom apart.** Time is an `f64` ([`axes`]), and the vertices
+//!   are an `f32` from the corner of the view, so a sample of the last second is
+//!   as sharp as the first one.
 //! - **A picture that costs the same at any zoom.** The clips are one instanced
 //!   draw and the peaks of the sounds are read at the level a pixel needs
 //!   ([`render`], [`sound`]). Threads compute them, and each asks for a picture
@@ -38,12 +39,13 @@ mod view;
 
 use teksilo::core::accesskit::Live;
 use teksilo::core::{BindingLevel, PaintContext, WidgetPlacement};
+use teksilo::gpu::kit::{Axis, Palette};
 use teksilo::gpu::{GpuStatus, GpuView, GpuViewHandle};
 use teksilo::prelude::*;
 use teksilo::widgets::scroll_bar::{ScrollBar, ScrollBarOrientation, ScrollBarVariant};
 use teksilo::widgets::{
     Anchor, AnchorItem, AnchorLayer, AnchorOutside, AnchorPlacement, Button, Center, Checkbox,
-    Expand, FixedSize, HStack, Padding, Panel, Spacer, TextWidget, VStack, ZStack,
+    Expand, FixedSize, HStack, MaxSize, Padding, Panel, Spacer, TextWidget, VStack, ZStack,
 };
 
 use crate::axes::clock;
@@ -175,15 +177,15 @@ fn toolbar(doc: &Document, dark: &Signal<bool>) -> impl Widget {
 
 /// The names of the tracks, on their rows of the picture. A box that is not
 /// checked dims the clips of its track.
-fn headers(doc: &Document, rows: &Signal<(f64, f64)>) -> AnchorLayer {
+fn headers(doc: &Document, rows: &Signal<Axis>) -> AnchorLayer {
     let mut layer = AnchorLayer::new().track(rows);
     for (track, name) in TRACKS.into_iter().enumerate() {
         let doc = doc.clone();
         let heard = Checkbox::new(doc.heard[track].clone()).label(lit!(name));
         layer = layer.item(
             AnchorItem::new(heard, move |_| {
-                let axes = doc.axes.get();
-                Anchor::At(Point::new(0.0, axes.y(track) + axes.lane as f32 / 2.0))
+                let middle = doc.axes.get()[1].at(track as f64 + 0.5);
+                Anchor::At(Point::new(0.0, middle))
             })
             .placement(AnchorPlacement::Trailing { gap: 8.0 })
             .outside(AnchorOutside::Hide),
@@ -204,7 +206,7 @@ fn failure(view: &GpuViewHandle) -> impl Widget {
         .child(TextWidget::new(lit!("")).text(reason))
         .child(Button::new(lit!("Draw it again")).on_activate_fn(move |_| redraw.request()))
         .access_live(Live::Polite);
-    Center::new().child(Panel::new().child(FixedSize::new().width(380.0).child(content)))
+    Center::new().child(Panel::new().child(MaxSize::width(380.0).child(content)))
 }
 
 /// What a scroll bar shows and writes, kept equal to one side of the view.
@@ -251,20 +253,22 @@ impl Scrolled {
 impl Document {
     /// Keep the scroll bars, and the rows of the track names, with the view.
     /// Returns the two bars and the rows.
-    fn scroll_bars(&self, ctx: &mut BuildContext) -> (Scrolled, Scrolled, Signal<(f64, f64)>) {
+    fn scroll_bars(&self, ctx: &mut BuildContext) -> (Scrolled, Scrolled, Signal<Axis>) {
         let (across, down) = (Scrolled::new(), Scrolled::new());
-        let rows = Signal::new((0.0, 0.0));
+        let rows = Signal::new(self.axes.get()[1]);
         let follow = {
             let (doc, across, down, rows) =
                 (self.clone(), across.clone(), down.clone(), rows.clone());
             move || {
-                let (axes, size) = (doc.axes.get(), doc.size.get());
-                let width = f64::from(size.width) * axes.per_point;
-                across.follow(axes.start / RATE, width / RATE, LENGTH as f64 / RATE);
-                let tracks = TRACKS.len() as f64 * axes.lane;
-                down.follow(axes.top, f64::from(size.height), tracks);
-                if rows.get() != (axes.top, axes.lane) {
-                    rows.set((axes.top, axes.lane));
+                let ([time, tracks], size) = (doc.axes.get(), doc.size.get());
+                let width = time.span(size.width);
+                across.follow(time.start / RATE, width / RATE, LENGTH as f64 / RATE);
+                // In points, which is what a notch of the wheel over it is.
+                let points = |count: f64| count / tracks.per_point;
+                let all = points(TRACKS.len() as f64);
+                down.follow(points(tracks.start), f64::from(size.height), all);
+                if rows.get() != tracks {
+                    rows.set(tracks);
                 }
             }
         };
@@ -280,22 +284,18 @@ impl Document {
         // given back to it.
         let doc = self.clone();
         ctx.effect(&across.at, move |&at| {
-            let axes = doc.axes.get();
-            if at != (axes.start / RATE) as f32 {
-                doc.look(axes::Axes {
-                    start: f64::from(at) * RATE,
-                    ..axes
-                });
+            let [mut time, tracks] = doc.axes.get();
+            if at != (time.start / RATE) as f32 {
+                time.start = f64::from(at) * RATE;
+                doc.look([time, tracks]);
             }
         });
         let doc = self.clone();
         ctx.effect(&down.at, move |&at| {
-            let axes = doc.axes.get();
-            if at != axes.top as f32 {
-                doc.look(axes::Axes {
-                    top: f64::from(at),
-                    ..axes
-                });
+            let [time, mut tracks] = doc.axes.get();
+            if at != (tracks.start / tracks.per_point) as f32 {
+                tracks.start = f64::from(at) * tracks.per_point;
+                doc.look([time, tracks]);
             }
         });
         (across, down, rows)
@@ -303,11 +303,9 @@ impl Document {
 
     /// A track is as high as the name of a clip and its waveform.
     fn fit_lanes(&self, text_scale: f32) {
-        let lane = f64::from(46.0 + name_height(text_scale));
-        self.look(axes::Axes {
-            lane,
-            ..self.axes.get()
-        });
+        let [time, mut tracks] = self.axes.get();
+        tracks.per_point = 1.0 / f64::from(46.0 + name_height(text_scale));
+        self.look([time, tracks]);
     }
 
     fn play_or_pause(&self, ctx: &mut EventContext) {
@@ -344,26 +342,26 @@ impl std::fmt::Debug for TimelineWindow {
 impl Widget for TimelineWindow {
     fn build(&mut self, ctx: &mut BuildContext) -> Vec<WidgetId> {
         let doc = self.doc.clone();
-        let (theme, text_scale) = (ctx.theme_signal(), ctx.text_scale_signal());
+        let text_scale = ctx.text_scale_signal();
+        let palette = Palette::signal(ctx).map(render::styled);
         doc.fit_lanes(text_scale.get());
         let lanes = doc.clone();
         ctx.effect(&text_scale, move |&scale| lanes.fit_lanes(scale));
         let (across, down, rows) = doc.scroll_bars(ctx);
 
-        let editor = Editor::new(doc.clone());
-        let current = editor.objects.current();
+        let objects = doc.objects();
+        let current = objects.current();
         let sounds = sound::silence();
-        let renderer = TimelineRenderer::new(
-            doc.clone(),
-            sounds.clone(),
-            theme.clone(),
-            text_scale.clone(),
-            current.clone(),
-        );
+        let renderer = TimelineRenderer {
+            document: doc.clone(),
+            sounds: sounds.clone(),
+            palette: palette.clone(),
+            text_scale,
+            current: current.clone(),
+        };
         let mut view = GpuView::new(renderer)
             .label(lit!("Timeline"))
-            .redraw_on(&theme)
-            .redraw_on(&text_scale)
+            .redraw_on(&palette)
             .redraw_on(&doc.axes)
             .redraw_on(&doc.version)
             .redraw_on(&doc.dragged)
@@ -373,6 +371,7 @@ impl Widget for TimelineWindow {
             view = view.redraw_on(heard);
         }
         let handle = view.handle();
+        let editor = Editor::new(doc.clone(), objects, &handle);
         let redraw = handle.redraw();
         sound::compute(&sounds, move || redraw.request());
         let failure_id = ctx.add(Expand::new().child(failure(&handle)));

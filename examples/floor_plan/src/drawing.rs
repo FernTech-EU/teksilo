@@ -1,32 +1,40 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2027 FernTech
 
-//! Draws the plan with wgpu: the floors, the walls and the labels, each kind in
-//! one instanced draw. It also answers which wall is under a click.
+//! Draws the plan: the floors, the walls and the labels, each kind in one
+//! instanced draw with a shader of its own, on what `teksilo::gpu::kit` gives.
 
 use bytemuck::{Pod, Zeroable};
-use teksilo::core::styles::Theme;
+use teksilo::gpu::kit::{IdPick, Look, Marks, Palette, Rects, Shader, Style, View};
 use teksilo::gpu::wgpu::util::DeviceExt;
 use teksilo::gpu::{GpuCanvas, GpuFrame, GpuRenderer, GpuSetup, Next, wgpu};
 use teksilo::prelude::*;
 
-use crate::editor::{Ask, Editor};
+use crate::editor::{Ask, Editor, corners};
 use crate::labels;
-use crate::plan::ROOMS;
+use crate::plan::{Kind, ROOMS};
 
-/// Mirrors `Globals` in the shader.
-#[repr(C)]
-#[derive(Clone, Copy, Pod, Zeroable)]
-struct Globals {
-    ink: [f32; 4],
-    ground: [f32; 4],
-    accent: [f32; 4],
-    ring: [f32; 4],
-    turn: [f32; 2],
-    pan: [f32; 2],
-    size: [f32; 2],
-    scale: f32,
-    zoom: f32,
+/// The shader knows these two by their number.
+const INK: Style = Style(0);
+const GROUND: Style = Style(1);
+/// Of what the keyboard is on: there is its frame alone.
+const KEYBOARD: Style = Style(2);
+
+/// The styles of the picture, in the colors of the window.
+pub fn styled(palette: &Palette) -> Palette {
+    palette
+        .clone()
+        .style(INK, Look::new(TextRole::Primary))
+        .style(GROUND, Look::new(SurfaceRole::Sunken))
+        .style(KEYBOARD, Look::new(Color::TRANSPARENT))
+}
+
+/// Black on white, whatever the theme.
+fn on_paper(palette: Palette) -> Palette {
+    palette
+        .background(Color::WHITE)
+        .style(INK, Look::new(Color::BLACK))
+        .style(GROUND, Look::new(Color::WHITE))
 }
 
 #[repr(C)]
@@ -55,16 +63,11 @@ struct FloorVertex {
     what: u32,
 }
 
-/// How far from the click a wall is taken, in pixels: the side of the square of
-/// ids, and its middle.
-const SIDE: u32 = 15;
-const MIDDLE: u32 = SIDE / 2;
-const ROW: u32 = wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
-const IDS: wgpu::TextureFormat = wgpu::TextureFormat::R32Uint;
-
 pub struct Resources {
-    globals: wgpu::Buffer,
-    globals_group: wgpu::BindGroup,
+    view: View,
+    ids: IdPick,
+    keyboard: Rects,
+
     sheet_layout: wgpu::BindGroupLayout,
     sampler: wgpu::Sampler,
     /// The sheet as it was last drawn, with what gives it to the shader.
@@ -81,44 +84,23 @@ pub struct Resources {
     outline: wgpu::RenderPipeline,
     cover: wgpu::RenderPipeline,
     wall: wgpu::RenderPipeline,
+    wall_id: wgpu::RenderPipeline,
     /// Where the GPU can draw the edges of triangles.
     edges: Option<wgpu::RenderPipeline>,
     wall_label: wgpu::RenderPipeline,
     room_label: wgpu::RenderPipeline,
-    ring: wgpu::RenderPipeline,
-
-    id: wgpu::RenderPipeline,
-    ids: wgpu::Texture,
-    ids_back: wgpu::Buffer,
 }
 
 pub struct Drawing {
     pub editor: Editor,
     pub sheet: GpuCanvas,
-    pub theme: Signal<Theme>,
+    pub palette: Signal<Palette>,
     /// The edges of the triangles instead of the walls.
     pub wireframe: Signal<bool>,
     /// Whether the GPU can do it: known once the view has one.
     pub has_wireframe: Signal<bool>,
     /// The last click answered.
     pub answered: u64,
-}
-
-type Rgb = [f32; 3];
-
-/// A theme color, encoded in sRGB, as the linear light a shader works in.
-fn linear(c: Color) -> Rgb {
-    [c.r(), c.g(), c.b()].map(|v| {
-        if v <= 0.04045 {
-            v / 12.92
-        } else {
-            ((v + 0.055) / 1.055).powf(2.4)
-        }
-    })
-}
-
-fn opaque([r, g, b]: Rgb) -> [f32; 4] {
-    [r, g, b, 1.0]
 }
 
 /// The triangles of the rooms, then the rectangles around them, then the names.
@@ -157,17 +139,6 @@ fn floors() -> (Vec<FloorVertex>, u32, u32) {
     (vertices, covers, names)
 }
 
-/// What a pipeline of the picture has of its own.
-struct Draws<'a> {
-    vertex: &'a str,
-    fragment: &'a str,
-    buffers: &'a [Option<wgpu::VertexBufferLayout<'a>>],
-    topology: wgpu::PrimitiveTopology,
-    polygons: wgpu::PolygonMode,
-    stencil: wgpu::StencilFaceState,
-    writes: wgpu::ColorWrites,
-}
-
 impl Drawing {
     fn instance(&self, wall: usize) -> WallInstance {
         let plan = &self.editor.plan;
@@ -180,7 +151,7 @@ impl Drawing {
         } = it.rect;
         let lifted = if plan.is_lifted(wall) { LIFTED } else { 0 };
         // The swing of a door is where its length would be.
-        let label = if it.kind == crate::plan::Kind::Door {
+        let label = if it.kind == Kind::Door {
             0
         } else {
             labels::length_label(plan, it.length())
@@ -220,84 +191,21 @@ impl Drawing {
         resources.sheet = Some((view, group.clone()));
         group
     }
-
-    /// Draw the ids of the walls around a click, and ask for them.
-    fn pick(&mut self, resources: &Resources, frame: &mut GpuFrame<'_>, at: Point, ask: Ask) {
-        let (width, height) = frame.size();
-        let ids = resources.ids.create_view(&Default::default());
-        let mut pass = frame
-            .encoder()
-            .begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("ids"),
-                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                    view: &ids,
-                    depth_slice: None,
-                    resolve_target: None,
-                    ops: wgpu::Operations {
-                        load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
-                        store: wgpu::StoreOp::Store,
-                    },
-                })],
-                ..Default::default()
-            });
-        // The picture, moved so that the click is in the middle of the texture.
-        let middle = MIDDLE as f32;
-        let (left, top) = (middle - at.x.floor(), middle - at.y.floor());
-        pass.set_viewport(left, top, width as f32, height as f32, 0.0, 1.0);
-        pass.set_bind_group(0, &resources.globals_group, &[]);
-        pass.set_pipeline(&resources.id);
-        pass.set_vertex_buffer(0, resources.walls.slice(..));
-        pass.draw(0..4, 0..self.editor.plan.walls().len() as u32);
-        drop(pass);
-        frame.encoder().copy_texture_to_buffer(
-            resources.ids.as_image_copy(),
-            wgpu::TexelCopyBufferInfo {
-                buffer: &resources.ids_back,
-                layout: wgpu::TexelCopyBufferLayout {
-                    offset: 0,
-                    bytes_per_row: Some(ROW),
-                    rows_per_image: None,
-                },
-            },
-            resources.ids.size(),
-        );
-        let editor = self.editor.clone();
-        let size = u64::from(ROW * SIDE);
-        frame.read_back(&resources.ids_back, 0..size, move |bytes| {
-            editor.answered(ask, nearest(bytes));
-        });
-    }
-}
-
-/// The wall nearest to the middle of the square of ids.
-fn nearest(bytes: &[u8]) -> Option<usize> {
-    let ids = bytes.chunks(ROW as usize).enumerate().flat_map(|(y, row)| {
-        let (ids, _) = row[..4 * SIDE as usize].as_chunks::<4>();
-        ids.iter().enumerate().map(move |(x, id)| (x, y, id))
-    });
-    ids.filter_map(|(x, y, id)| {
-        let id = u32::from_ne_bytes(*id).checked_sub(1)?;
-        let middle = MIDDLE as usize;
-        let away = x.abs_diff(middle).pow(2) + y.abs_diff(middle).pow(2);
-        Some((away, id as usize))
-    })
-    .min()
-    .map(|(_, id)| id)
 }
 
 impl GpuRenderer for Drawing {
     type Resources = Resources;
 
     fn setup(&mut self, gpu: &GpuSetup<'_>) -> Result<Resources, Box<dyn std::error::Error>> {
-        use wgpu::{BufferUsages, PrimitiveTopology, VertexFormat, VertexStepMode};
+        use wgpu::{PrimitiveTopology, VertexStepMode};
         let device = gpu.device;
         let plan = &self.editor.plan;
 
-        let buffer = |label, contents: &[u8], usage| {
+        let vertices = |label, contents: &[u8]| {
             device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some(label),
                 contents,
-                usage: usage | BufferUsages::COPY_DST,
+                usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
             })
         };
         let count = plan.walls().len();
@@ -312,25 +220,7 @@ impl GpuRenderer for Drawing {
             })
             .collect();
         let (floors, outlines, names) = floors();
-        let globals = buffer(
-            "globals",
-            bytemuck::bytes_of(&Globals::zeroed()),
-            BufferUsages::UNIFORM,
-        );
 
-        let globals_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("globals"),
-            entries: &[wgpu::BindGroupLayoutEntry {
-                binding: 0,
-                visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
-                ty: wgpu::BindingType::Buffer {
-                    ty: wgpu::BufferBindingType::Uniform,
-                    has_dynamic_offset: false,
-                    min_binding_size: None,
-                },
-                count: None,
-            }],
-        });
         let of_fragment = |binding, ty| wgpu::BindGroupLayoutEntry {
             binding,
             visibility: wgpu::ShaderStages::FRAGMENT,
@@ -354,104 +244,40 @@ impl GpuRenderer for Drawing {
                 ),
             ],
         });
-        let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        let source = [View::WGSL, include_str!("drawing.wgsl")].concat();
+        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("plan"),
-            bind_group_layouts: &[Some(&globals_layout), Some(&sheet_layout)],
-            immediate_size: 0,
+            source: wgpu::ShaderSource::Wgsl(source.into()),
         });
-        let ids_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("ids"),
-            bind_group_layouts: &[Some(&globals_layout)],
-            immediate_size: 0,
-        });
-        let module = device.create_shader_module(wgpu::include_wgsl!("drawing.wgsl"));
 
-        let wall_attributes = wgpu::vertex_attr_array![0 => Float32x4, 1 => Uint32x2];
-        let house_attributes = wgpu::vertex_attr_array![0 => Float32x2, 1 => Float32];
-        let floor_attributes = [
-            wgpu::VertexAttribute {
-                format: VertexFormat::Float32x2,
-                offset: 0,
-                shader_location: 2,
-            },
-            wgpu::VertexAttribute {
-                format: VertexFormat::Uint32,
-                offset: 8,
-                shader_location: 3,
-            },
-        ];
-        fn layout_of<T>(
-            step_mode: VertexStepMode,
-            attributes: &[wgpu::VertexAttribute],
-        ) -> Option<wgpu::VertexBufferLayout<'_>> {
-            Some(wgpu::VertexBufferLayout {
-                array_stride: size_of::<T>() as u64,
-                step_mode,
-                attributes,
-            })
-        }
-        let by_wall = [layout_of::<WallInstance>(
-            VertexStepMode::Instance,
-            &wall_attributes,
-        )];
-        let by_house = [
-            layout_of::<HouseInstance>(VertexStepMode::Instance, &house_attributes),
-            layout_of::<FloorVertex>(VertexStepMode::Vertex, &floor_attributes),
-        ];
-
-        let pipeline = |draws: Draws<'_>| {
-            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some(draws.vertex),
-                layout: Some(&layout),
-                vertex: wgpu::VertexState {
-                    module: &module,
-                    entry_point: Some(draws.vertex),
-                    compilation_options: Default::default(),
-                    buffers: draws.buffers,
-                },
-                fragment: Some(wgpu::FragmentState {
-                    module: &module,
-                    entry_point: Some(draws.fragment),
-                    compilation_options: Default::default(),
-                    targets: &[Some(wgpu::ColorTargetState {
-                        format: gpu.target.color,
-                        blend: Some(wgpu::BlendState::ALPHA_BLENDING),
-                        write_mask: draws.writes,
-                    })],
-                }),
-                primitive: wgpu::PrimitiveState {
-                    topology: draws.topology,
-                    polygon_mode: draws.polygons,
-                    ..Default::default()
-                },
-                depth_stencil: gpu.target.depth.map(|format| wgpu::DepthStencilState {
-                    format,
-                    depth_write_enabled: Some(false),
-                    depth_compare: Some(wgpu::CompareFunction::Always),
-                    stencil: wgpu::StencilState {
-                        front: draws.stencil,
-                        back: draws.stencil,
-                        read_mask: !0,
-                        write_mask: !0,
-                    },
-                    bias: Default::default(),
-                }),
-                multisample: wgpu::MultisampleState {
-                    count: gpu.target.samples,
-                    ..Default::default()
-                },
-                multiview_mask: None,
-                cache: None,
-            })
+        let by_wall = wgpu::VertexBufferLayout {
+            array_stride: size_of::<WallInstance>() as u64,
+            step_mode: VertexStepMode::Instance,
+            attributes: &wgpu::vertex_attr_array![0 => Float32x4, 1 => Uint32x2],
         };
-        let plain = |vertex, fragment, buffers| Draws {
-            vertex,
-            fragment,
-            buffers,
+        let by_house = wgpu::VertexBufferLayout {
+            array_stride: size_of::<HouseInstance>() as u64,
+            step_mode: VertexStepMode::Instance,
+            attributes: &wgpu::vertex_attr_array![0 => Float32x2, 1 => Float32],
+        };
+        let by_corner = wgpu::VertexBufferLayout {
+            array_stride: size_of::<FloorVertex>() as u64,
+            step_mode: VertexStepMode::Vertex,
+            attributes: &wgpu::vertex_attr_array![2 => Float32x2, 3 => Uint32],
+        };
+        let strip = wgpu::PrimitiveState {
             topology: PrimitiveTopology::TriangleStrip,
-            polygons: wgpu::PolygonMode::Fill,
-            stencil: wgpu::StencilFaceState::IGNORE,
-            writes: wgpu::ColorWrites::ALL,
+            ..Default::default()
+        };
+        let of_walls = |vertex, fragment| {
+            Shader::new(&module, vertex, fragment)
+                .buffer(by_wall.clone())
+                .primitive(strip)
+        };
+        let of_houses = |vertex, fragment| {
+            Shader::new(&module, vertex, fragment)
+                .buffer(by_house.clone())
+                .buffer(by_corner.clone())
         };
         let has_wireframe = device
             .features()
@@ -460,31 +286,11 @@ impl GpuRenderer for Drawing {
             self.has_wireframe.set(has_wireframe);
         }
 
-        let ids = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("ids"),
-            size: wgpu::Extent3d {
-                width: SIDE,
-                height: SIDE,
-                depth_or_array_layers: 1,
-            },
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: IDS,
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
-            view_formats: &[],
-            texture_binding_view_dimension: None,
-        });
+        let view = View::flat(device, gpu.target);
         Ok(Resources {
-            globals_group: device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("globals"),
-                layout: &globals_layout,
-                entries: &[wgpu::BindGroupEntry {
-                    binding: 0,
-                    resource: globals.as_entire_binding(),
-                }],
-            }),
-            globals,
+            ids: IdPick::new(&view),
+            keyboard: Rects::new(&view),
+
             sampler: device.create_sampler(&wgpu::SamplerDescriptor {
                 label: Some("sheet"),
                 mag_filter: wgpu::FilterMode::Linear,
@@ -494,94 +300,58 @@ impl GpuRenderer for Drawing {
             }),
             sheet: None,
 
-            walls: buffer("walls", bytemuck::cast_slice(&walls), BufferUsages::VERTEX),
-            houses: buffer(
-                "houses",
-                bytemuck::cast_slice(&houses),
-                BufferUsages::VERTEX,
-            ),
-            floors: buffer(
-                "floors",
-                bytemuck::cast_slice(&floors),
-                BufferUsages::VERTEX,
-            ),
+            walls: vertices("walls", bytemuck::cast_slice(&walls)),
+            houses: vertices("houses", bytemuck::cast_slice(&houses)),
+            floors: vertices("floors", bytemuck::cast_slice(&floors)),
             outlines,
             covers: names,
 
-            outline: pipeline(Draws {
-                topology: PrimitiveTopology::TriangleList,
-                stencil: wgpu::StencilFaceState {
-                    compare: wgpu::CompareFunction::Always,
-                    pass_op: wgpu::StencilOperation::Invert,
-                    ..Default::default()
-                },
-                writes: wgpu::ColorWrites::empty(),
-                ..plain("outline", "nothing", &by_house)
-            }),
+            outline: view.pipeline(
+                &of_houses("outline", "nothing")
+                    .stencil(wgpu::StencilFaceState {
+                        compare: wgpu::CompareFunction::Always,
+                        pass_op: wgpu::StencilOperation::Invert,
+                        ..Default::default()
+                    })
+                    .writes(wgpu::ColorWrites::empty()),
+            ),
             // It empties the stencil as it goes, so the rooms of a house come in
             // an order in which none is covered by the rectangle of another one
             // before its own.
-            cover: pipeline(Draws {
-                topology: PrimitiveTopology::TriangleList,
-                stencil: wgpu::StencilFaceState {
+            cover: view.pipeline(&of_houses("cover", "floor_color").stencil(
+                wgpu::StencilFaceState {
                     compare: wgpu::CompareFunction::NotEqual,
                     pass_op: wgpu::StencilOperation::Zero,
                     ..Default::default()
                 },
-                ..plain("cover", "floor_color", &by_house)
-            }),
-            wall: pipeline(plain("wall", "wall_color", &by_wall)),
+            )),
+            wall: view.pipeline(&of_walls("wall", "wall_color")),
+            wall_id: IdPick::pipeline(&view, &of_walls("wall", "wall_id")),
             edges: has_wireframe.then(|| {
-                pipeline(Draws {
-                    polygons: wgpu::PolygonMode::Line,
-                    ..plain("wall", "wall_edges", &by_wall)
-                })
+                view.pipeline(
+                    &of_walls("wall", "wall_edges").primitive(wgpu::PrimitiveState {
+                        polygon_mode: wgpu::PolygonMode::Line,
+                        ..strip
+                    }),
+                )
             }),
-            wall_label: pipeline(plain("wall_label", "label_color", &by_wall)),
-            room_label: pipeline(plain("room_label", "label_color", &by_house)),
-            ring: pipeline(plain("ring", "ring_color", &[])),
-
-            id: device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("ids"),
-                layout: Some(&ids_layout),
-                vertex: wgpu::VertexState {
-                    module: &module,
-                    entry_point: Some("wall"),
-                    compilation_options: Default::default(),
-                    buffers: &by_wall,
-                },
-                fragment: Some(wgpu::FragmentState {
-                    module: &module,
-                    entry_point: Some("wall_id"),
-                    compilation_options: Default::default(),
-                    targets: &[Some(IDS.into())],
-                }),
-                primitive: wgpu::PrimitiveState {
-                    topology: PrimitiveTopology::TriangleStrip,
-                    ..Default::default()
-                },
-                depth_stencil: None,
-                multisample: Default::default(),
-                multiview_mask: None,
-                cache: None,
-            }),
-            ids,
-            ids_back: device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("ids"),
-                size: u64::from(ROW * SIDE),
-                usage: BufferUsages::COPY_DST | BufferUsages::COPY_SRC,
-                mapped_at_creation: false,
-            }),
+            wall_label: view.pipeline(&of_walls("wall_label", "label_color").group(&sheet_layout)),
+            room_label: view.pipeline(
+                &of_houses("room_label", "label_color")
+                    .group(&sheet_layout)
+                    .primitive(strip),
+            ),
             sheet_layout,
+            view,
         })
     }
 
     fn render(&mut self, resources: &mut Resources, frame: &mut GpuFrame<'_>) -> Next {
-        let (width, height) = frame.size();
-        let size = [width as f32, height as f32];
-        let to_picture = self.editor.camera.to_picture(size[0], size[1]);
-        let [cos, sin, _, _, pan_x, pan_y] = to_picture.m;
-        let zoom = cos.hypot(sin);
+        let ((width, height), scale) = (frame.size(), frame.scale());
+        let picture = Size::new(width as f32 / scale, height as f32 / scale);
+        // A sheet of paper has another shape than the view.
+        let camera = self.editor.camera.get();
+        let camera = camera.framed(self.editor.camera.size.get(), picture);
         let plan = self.editor.plan.clone();
         for wall in plan.take_changed() {
             let at = (wall * size_of::<WallInstance>()) as u64;
@@ -589,51 +359,55 @@ impl GpuRenderer for Drawing {
             let bytes = bytemuck::bytes_of(&instance);
             frame.queue().write_buffer(&resources.walls, at, bytes);
         }
-
-        // Black on white on paper, without what is only for the screen.
-        let paper = self.editor.paper.get();
-        let theme = self.theme.get();
-        let (ink, ground) = if paper {
-            ([0.0; 3], [1.0; 3])
-        } else {
-            (
-                linear(theme.colors.text_primary),
-                linear(theme.colors.surface_sunken),
-            )
-        };
-        let ring = self.editor.current.get();
-        let ring = ring.filter(|key| !paper && !plan.is_lifted(*key as usize));
-        let ring = ring.map(|key| self.editor.rect_of(key));
-        let globals = Globals {
-            ink: opaque(ink),
-            ground: opaque(ground),
-            accent: opaque(linear(theme.colors.focus_ring)),
-            ring: ring.map_or([0.0; 4], |ring| ring.to_array()),
-            turn: [cos, sin],
-            pan: [pan_x, pan_y],
-            size,
-            scale: frame.scale(),
-            zoom,
-        };
-        frame
-            .queue()
-            .write_buffer(&resources.globals, 0, bytemuck::bytes_of(&globals));
-
         let sheet = self.sheet_group(resources, frame);
+        let walls = 0..plan.walls().len() as u32;
+        let houses = 0..plan.houses().len() as u32;
+
+        // Paper has nothing of what is only for the screen.
+        let paper = self.editor.paper.get();
+        let palette = self.palette.get();
+        let palette = if paper { on_paper(palette) } else { palette };
+        let on = self.editor.current.get();
+        let on = on.filter(|key| !paper && !plan.is_lifted(*key as usize));
+        if let Some(key) = on {
+            let [from, to] = corners(self.editor.rect_of(key));
+            // Two points away from it, for the frame is inside.
+            let around = 8.0 / camera.zoom;
+            resources.keyboard.write(frame, |list| {
+                let size = [0, 1].map(|n| (to[n] - from[n] + 2.0 * around) as f32);
+                list.origin(from.map(|v| v - around))
+                    .rect([0.0; 2], size, KEYBOARD.key(0));
+            });
+            resources.keyboard.mark(Marks {
+                current: Some(0),
+                ..Marks::default()
+            });
+        }
         let ask = self.editor.ask.get();
         if ask.count != self.answered && !paper {
             self.answered = ask.count;
-            self.pick(resources, frame, to_picture.apply_point(ask.at), ask);
+            let Ask { at, .. } = ask;
+            let editor = self.editor.clone();
+            let Resources {
+                wall_id,
+                walls: buffer,
+                ..
+            } = &*resources;
+            resources.ids.pick(
+                frame,
+                camera.project([at.x.into(), at.y.into()]),
+                |pass| {
+                    pass.set_pipeline(wall_id);
+                    pass.set_vertex_buffer(0, buffer.slice(..));
+                    pass.draw(0..4, walls.clone());
+                },
+                // See `wall_id` in the shader.
+                move |id| editor.answered(ask, id.map(|id| id as usize - 1)),
+            );
         }
 
-        let walls = 0..plan.walls().len() as u32;
-        let houses = 0..plan.houses().len() as u32;
         let wireframe = resources.edges.as_ref().filter(|_| self.wireframe.get());
-        let [r, g, b] = ground.map(f64::from);
-        let mut pass = frame.begin(wgpu::Color { r, g, b, a: 1.0 });
-        pass.set_bind_group(0, &resources.globals_group, &[]);
-        pass.set_bind_group(1, &sheet, &[]);
-
+        let mut pass = resources.view.begin(frame, &camera, &palette);
         pass.set_vertex_buffer(0, resources.houses.slice(..));
         pass.set_vertex_buffer(1, resources.floors.slice(..));
         pass.set_pipeline(&resources.outline);
@@ -646,7 +420,8 @@ impl GpuRenderer for Drawing {
         pass.draw(0..4, walls.clone());
 
         // See `label` in the shader: they would all be too small to read.
-        if 15.0 * zoom >= 5.0 * globals.scale {
+        if 15.0 * camera.zoom >= 5.0 {
+            pass.set_bind_group(1, &sheet, &[]);
             pass.set_pipeline(&resources.wall_label);
             pass.draw(0..4, walls);
             pass.set_vertex_buffer(0, resources.houses.slice(..));
@@ -656,9 +431,8 @@ impl GpuRenderer for Drawing {
                 pass.draw(first..first + 4, houses.clone());
             }
         }
-        if ring.is_some() {
-            pass.set_pipeline(&resources.ring);
-            pass.draw(0..4, 0..1);
+        if on.is_some() {
+            resources.keyboard.draw(&mut pass);
         }
         Next::Idle
     }

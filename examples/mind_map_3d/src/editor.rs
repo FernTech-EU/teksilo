@@ -4,24 +4,23 @@
 //! What the pointer, the keyboard and the menus do on the map, and the field
 //! that renames a node where it is.
 
-use std::cell::{Cell, RefCell};
+use std::cell::Cell;
 use std::rc::Rc;
 
-use glam::{Vec2, Vec3};
-use teksilo::core::animation_builder::AnimationSpec;
-use teksilo::core::event::{EventResponse, PointerButton, ScrollDelta, WidgetEvent};
-use teksilo::core::gesture::{DragPhase, PinchPhase};
+use teksilo::core::event::{EventResponse, WidgetEvent};
 use teksilo::core::widget_builder::ContextMenuTrigger;
-use teksilo::core::{LongPressRole, TouchAction};
+use teksilo::gpu::kit::{Flight, OrbitInput};
 use teksilo::gpu::{GpuView, GpuViewHandle};
 use teksilo::prelude::*;
 use teksilo::widgets::{
     Anchor, AnchorItem, AnchorLayer, AnchorPlacement, FixedSize, MenuItem, MenuList, TextInput,
 };
 
-use crate::camera::Camera;
-use crate::document::{Document, GAP};
-use crate::graph::{ROOT, reach};
+use crate::document::{Document, apart, middle};
+use crate::graph::ROOT;
+
+/// Between a node and its field, in logical points.
+const GAP: f32 = 4.0;
 
 /// `Clone` shares it.
 #[derive(Clone)]
@@ -36,87 +35,14 @@ pub struct Editor {
     fresh: Rc<Cell<Option<u64>>>,
 }
 
-/// Brings the camera somewhere in one slow movement, or at once for a user who asked
-/// for less motion.
-#[derive(Clone)]
-struct Flight {
-    doc: Document,
-    view: GpuViewHandle,
-    /// From where to where, until it is over or the user takes the camera.
-    route: Rc<RefCell<Option<(Camera, Camera)>>>,
-    progress: Signal<f32>,
-    motion: AnimationSpec,
-}
-
-impl Flight {
-    fn new(doc: &Document, view: &GpuViewHandle, ctx: &mut BuildContext) -> Self {
-        let flight = Self {
-            doc: doc.clone(),
-            view: view.clone(),
-            route: Rc::default(),
-            progress: ctx.animated_signal(1.0),
-            motion: ctx.animate().slow().ease_in_out(),
-        };
-        let (camera, route) = (doc.camera.clone(), flight.route.clone());
-        ctx.effect(&flight.progress, move |t| {
-            let Some((from, to)) = *route.borrow() else {
-                return;
-            };
-            camera.set(from.lerp(&to, *t));
-        });
-        flight
-    }
-
-    fn to(&self, to: Camera) {
-        *self.route.borrow_mut() = None;
-        self.progress.set(0.0);
-        *self.route.borrow_mut() = Some((self.doc.camera.get(), to));
-        self.motion.to_or_snap(&self.progress, 1.0);
-    }
-
-    fn whole(&self) {
-        let radius = self.doc.graph().radius();
-        let camera = self.doc.camera.get();
-        self.to(camera.fit(Vec3::ZERO, radius, size_of(&self.view)));
-    }
-
-    /// In front of a node, close enough to read what is under it.
-    fn before(&self, key: u64) {
-        if key == ROOT {
-            return self.whole();
-        }
-        let graph = self.doc.graph();
-        let Some(node) = graph.node(key) else { return };
-        let radius = (reach(node.depth - 1) * 0.8).max(40.0);
-        let camera = self.doc.camera.get();
-        let to = camera.fit(node.at, radius, size_of(&self.view));
-        let from = graph.clear_side(key, to.distance);
-        drop(graph);
-        self.to(Camera {
-            yaw: from.y.atan2(from.x),
-            pitch: from.z.asin(),
-            ..to
-        });
-    }
-}
-
-fn vec(p: Point) -> Vec2 {
-    Vec2::new(p.x, p.y)
-}
-
-fn size_of(view: &GpuViewHandle) -> Vec2 {
-    let size = view.size();
-    Vec2::new(size.width.max(1.0), size.height.max(1.0))
-}
-
 impl Editor {
     pub fn new(doc: &Document, view: &GpuViewHandle, ctx: &mut BuildContext) -> Self {
-        let flight = Flight::new(doc, view, ctx);
-        let (selection, to) = (doc.selection.clone(), flight.clone());
+        let flight = Flight::new(&doc.camera, ctx).motion(ctx.animate().slow().ease_in_out());
+        let (on, to, size) = (doc.clone(), flight.clone(), view.clone());
         // They offer nothing but a click.
         let objects = doc.objects().on_action(move |key, _click, _| {
-            selection.select(key);
-            to.before(key);
+            on.selection.select(key);
+            to.to(on.before(key, size.size()));
         });
         Self {
             doc: doc.clone(),
@@ -128,37 +54,16 @@ impl Editor {
         }
     }
 
-    fn size(&self) -> Vec2 {
-        size_of(&self.view)
-    }
-
     // ── The camera ──
 
-    /// The user moves the camera, whatever it was going to.
-    fn move_camera(&self, change: impl FnOnce(&mut Camera)) {
-        *self.flight.route.borrow_mut() = None;
-        let mut camera = self.doc.camera.get();
-        change(&mut camera);
-        self.doc.camera.set(camera);
-    }
-
-    /// Come nearer to what is under `at`, or go away from it.
-    fn zoom(&self, factor: f32, at: Vec2) {
-        let size = self.size();
-        let under = self.doc.pick(at, 0.0, size);
-        let node = under.and_then(|key| self.doc.graph().node(key).map(|node| node.at));
-        let point = node.unwrap_or_else(|| self.doc.camera.get().facing_target(at, size));
-        self.move_camera(|camera| camera.zoom(factor, point));
-    }
-
     pub fn whole(&self) {
-        self.flight.whole();
+        self.flight.to(self.doc.whole(self.view.size()));
     }
 
     /// Select a node and go before it.
     pub fn go_to(&self, key: u64) {
         self.doc.selection.select(key);
-        self.flight.before(key);
+        self.flight.to(self.doc.before(key, self.view.size()));
     }
 
     // ── The nodes ──
@@ -239,39 +144,13 @@ impl Editor {
 
     // ── The pointer ──
 
-    fn wheel(&self, event: &WidgetEvent, ctx: &mut EventContext) -> EventResponse {
-        let WidgetEvent::Scroll {
-            delta,
-            window_position,
-            ..
-        } = event
-        else {
-            return EventResponse::Ignored;
-        };
-        let lines = match delta {
-            ScrollDelta::Lines { y, .. } => *y,
-            ScrollDelta::Pixels { y, .. } => y / 40.0,
-        };
-        // A wheel says no position, since it goes to what the pointer is over;
-        // a touch scroll says one. During a drag the pointer may be out of the view.
-        let size = self.size();
-        let inside = |p: &Point| Rect::new(0.0, 0.0, size.x, size.y).contains(*p);
-        let at = window_position
-            .or_else(|| ctx.tree_pointer_position())
-            .and_then(|p| ctx.to_local(p))
-            .filter(inside)
-            .map_or(size * 0.5, vec);
-        self.zoom(1.15_f32.powf(-lines), at);
-        EventResponse::Handled
-    }
-
     fn tap(&self, tap: &TapEvent) {
         let reach = if tap.pointer.kind.is_coarse() {
             20.0
         } else {
             3.0
         };
-        let on = self.doc.pick(vec(tap.position), reach, self.size());
+        let on = self.doc.pick(tap.position, reach, self.view.size());
         match on {
             Some(key) if tap.count == 2 => self.rename(key),
             Some(key) => self.doc.selection.select(key),
@@ -282,8 +161,8 @@ impl Editor {
     fn menu(&self, at: Point, ctx: &mut EventContext) -> Option<Box<dyn Widget>> {
         if ctx.context_menu_trigger() == Some(ContextMenuTrigger::Pointer) {
             // A menu is opened at a point of the window.
-            let at = ctx.to_local(at).map(vec)?;
-            if let Some(key) = self.doc.pick(at, 3.0, self.size()) {
+            let at = ctx.to_local(at)?;
+            if let Some(key) = self.doc.pick(at, 3.0, self.view.size()) {
                 self.doc.selection.select(key);
             }
         }
@@ -307,18 +186,20 @@ impl Editor {
 
     // ── The keyboard ──
 
+    /// What the camera and the objects leave.
     fn key(&self, event: &WidgetEvent, ctx: &mut EventContext) -> EventResponse {
         let WidgetEvent::KeyDown { key, modifiers, .. } = event else {
             return EventResponse::Ignored;
         };
-        let current = self.objects.current();
-        match (key, current.get()) {
-            (Key::Enter, None) => current.set(self.entrance()),
-            (Key::Escape, Some(_)) => current.set(None),
-            // Where the keyboard is in the map, the arrows travel in it.
-            (_, Some(_)) if self.objects.handle_key(event, ctx) => {}
-            _ if modifiers.command() || modifiers.alt() => return EventResponse::Ignored,
-            _ => return self.camera_key(*key, ctx),
+        if modifiers.command() || modifiers.alt() {
+            return EventResponse::Ignored;
+        }
+        match (key, self.target()) {
+            (Key::F, _) => self.whole(),
+            (Key::Insert | Key::N, _) => self.add(),
+            (Key::F2, Some(node)) => self.rename(node),
+            (Key::Delete | Key::Backspace, Some(node)) => self.remove(node, ctx),
+            _ => return EventResponse::Ignored,
         }
         EventResponse::Handled
     }
@@ -326,77 +207,40 @@ impl Editor {
     /// Where the keyboard goes into the map: on the selected node where it can
     /// be read, or on the one nearest the middle of the view.
     fn entrance(&self) -> Option<u64> {
-        let size = self.size();
+        let size = self.view.size();
         let mut seen = self.doc.seen(size);
         seen.retain(|seen| seen.name.is_some());
         let selected = self.doc.selected();
         let on = seen.iter().find(|seen| Some(seen.key) == selected);
-        let middle = || {
-            let from_middle = |at: Vec2| at.distance(size * 0.5);
+        let nearest = || {
+            let from_middle = |at: Point| apart(at, middle(size));
             seen.iter()
                 .min_by(|a, b| from_middle(a.at).total_cmp(&from_middle(b.at)))
         };
-        on.or_else(middle).map(|seen| seen.key)
-    }
-
-    fn camera_key(&self, key: Key, ctx: &mut EventContext) -> EventResponse {
-        let middle = self.size() * 0.5;
-        match key {
-            Key::ArrowLeft => self.move_camera(|c| c.orbit(-15.0, 0.0)),
-            Key::ArrowRight => self.move_camera(|c| c.orbit(15.0, 0.0)),
-            Key::ArrowUp => self.move_camera(|c| c.orbit(0.0, -15.0)),
-            Key::ArrowDown => self.move_camera(|c| c.orbit(0.0, 15.0)),
-            Key::Character('+' | '=') => self.zoom(1.15, middle),
-            Key::Character('-') => self.zoom(1.0 / 1.15, middle),
-            Key::F => self.whole(),
-            Key::Insert | Key::N => self.add(),
-            Key::F2 | Key::Delete | Key::Backspace => match self.target() {
-                Some(node) if key == Key::F2 => self.rename(node),
-                Some(node) => self.remove(node, ctx),
-                None => return EventResponse::Ignored,
-            },
-            _ => return EventResponse::Ignored,
-        }
-        EventResponse::Handled
+        on.or_else(nearest).map(|seen| seen.key)
     }
 
     // ── The widgets ──
 
     /// The picture, with all that is done on it.
     pub fn mount(&self, view: GpuView, ctx: &mut BuildContext) -> WidgetId {
-        let [drag, wheel, pinch, tap, hover, leave, key, blur, menu] =
-            [(); 9].map(|()| self.clone());
-        let mut panning = false;
-        // The objects make it take focus.
+        let [under, enter, tap, hover, leave, key, blur, menu] = [(); 8].map(|()| self.clone());
+        let input = OrbitInput::new(&self.doc.camera, &self.view)
+            .zoom_to(move |at, size| {
+                // The smallest nodes are drawn a little larger than they are.
+                let node = under.doc.pick(at, 1.0, size)?;
+                let graph = under.doc.graph();
+                graph.node(node).map(|node| node.at.as_dvec3().to_array())
+            })
+            .objects(&self.objects, move || enter.entrance());
         let id = ctx.add(
-            view.access_objects(&self.objects)
+            input
+                .attach(view)
                 .access_description(lit!(
                     "Arrows turn the map. Enter goes into it, where arrows move from node to \
                      node, Enter or Space goes before one and Escape comes back. N adds a node, \
                      F2 renames one, Delete removes one and all under it, F shows the whole map."
                 ))
-                .touch_action(TouchAction::NONE)
-                .long_press_role(LongPressRole::ContextMenu)
-                .on_drag(move |phase, _| match phase {
-                    DragPhase::Started { button, .. } => {
-                        panning = button != PointerButton::Primary;
-                    }
-                    DragPhase::Moved { delta, .. } => drag.move_camera(|camera| {
-                        if panning {
-                            camera.pan(Vec2::new(delta.x, delta.y), drag.size().y);
-                        } else {
-                            camera.orbit(delta.x, delta.y);
-                        }
-                    }),
-                    _ => {}
-                })
-                .endless_drag()
-                .on_scroll(move |event, ctx| wheel.wheel(event, ctx))
-                .on_pinch(move |phase, _| {
-                    if let PinchPhase::Changed { center, scale, .. } = phase {
-                        pinch.zoom(scale, vec(center));
-                    }
-                })
                 .on_tap(move |event, _| tap.tap(event))
                 .on_pointer_event(move |event, _| {
                     if let WidgetEvent::PointerMove {
@@ -406,7 +250,7 @@ impl Editor {
                         // A drag is not about what it passes over.
                         && pointer.buttons.is_empty()
                     {
-                        let on = hover.doc.pick(vec(*position), 3.0, hover.size());
+                        let on = hover.doc.pick(*position, 3.0, hover.view.size());
                         hover.doc.hover(on);
                     }
                     EventResponse::Ignored
@@ -416,7 +260,10 @@ impl Editor {
                         leave.doc.hover(None);
                     }
                 })
-                .on_key(move |event, ctx| key.key(event, ctx))
+                .on_key(move |event, ctx| match input.key(event, ctx) {
+                    EventResponse::Ignored => key.key(event, ctx),
+                    handled => handled,
+                })
                 .on_focus(move |gained, ctx| {
                     // The field of a node comes back where it was opened.
                     let away = !ctx.focus_lost_to_own_menu() && blur.doc.renaming.get().is_empty();
@@ -424,8 +271,7 @@ impl Editor {
                         blur.objects.current().set(None);
                     }
                 })
-                .context_menu(move |at, ctx| menu.menu(at, ctx))
-                .context_menu_on_release(),
+                .context_menu(move |at, ctx| menu.menu(at, ctx)),
         );
         self.widget.set(Some(id));
         id
@@ -440,7 +286,7 @@ impl Editor {
             .items(&self.doc.renaming, move |&key| {
                 let doc = editor.doc.clone();
                 AnchorItem::new(NameField::new(editor.clone(), key), move |size| {
-                    let seen = doc.see(key, Vec2::new(size.width, size.height));
+                    let seen = doc.see(key, size);
                     seen.map_or(Anchor::Hidden, |seen| {
                         Anchor::At(Point::new(seen.at.x, seen.at.y + seen.radius))
                     })

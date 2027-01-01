@@ -5,9 +5,10 @@
 //!
 //! Run with `cargo run -p cad-view`.
 //!
-//! - The part, a flange, is drawn by the application's own wgpu renderer
-//!   (`render.rs`) into a [`GpuView`]: 4 samples, a reversed depth, the
-//!   theme's colors.
+//! - The part, a flange, is drawn into a [`GpuView`] by the application's own
+//!   renderer (`render.rs`), with the camera, the lines, the lit mesh and the
+//!   grid of `teksilo::gpu::kit`: 4 samples, a reversed depth, the theme's
+//!   colors.
 //! - Drag to orbit, drag with the middle or the right button to pan, turn the
 //!   wheel or pinch to zoom at the pointer. A mouse drag does not stop at the
 //!   edge of the screen, and Escape ends it. With the view focused: arrows
@@ -26,37 +27,33 @@
 //! blinking in a field and the part is not drawn again
 //! (`TEKSILO_IDLE_TRACE=1` shows the wakes).
 
-mod camera;
 mod part;
 mod render;
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use glam::{Vec2, Vec3};
 use teksilo::core::accesskit::{self, Live, Role};
-use teksilo::core::event::{EventResponse, PointerButton, ScrollDelta, WidgetEvent};
-use teksilo::core::gesture::{DragPhase, PinchPhase};
+use teksilo::core::event::{EventResponse, WidgetEvent};
 use teksilo::core::widget_builder::ContextMenuTrigger;
-use teksilo::core::{LongPressRole, TouchAction};
+use teksilo::gpu::kit::{Flight, Orbit, OrbitInput, Palette};
 use teksilo::gpu::{GpuDepth, GpuStatus, GpuView, GpuViewHandle};
 use teksilo::prelude::*;
 use teksilo::tokens::Alignment;
 use teksilo::widgets::{
     Anchor, AnchorItem, AnchorLayer, AnchorOutside, Button, Center, Checkbox, Divider, Expand,
-    FixedSize, MenuItem, MenuList, Padding, Panel, RadioButton, RadioGroup, SpinBox, TextWidget,
-    VStack, Wrap, ZStack,
+    FixedSize, MaxSize, MenuItem, MenuList, Padding, Panel, RadioButton, RadioGroup, SpinBox,
+    TextWidget, VStack, Wrap, ZStack,
 };
 
-use camera::Camera;
 use part::{Dimension, Feature, Mesh, Part};
-use render::PartRenderer;
+use render::{PartRenderer, styled};
 
 /// What the window shows and edits. `Clone` shares it.
 #[derive(Clone)]
 pub struct Document {
     dimensions: [Signal<f64>; Dimension::ALL.len()],
-    camera: Signal<Camera>,
+    camera: Signal<Orbit>,
     /// An index into [`Feature::ALL`], as a radio group holds it.
     selected: Signal<usize>,
     hovered: Signal<Option<Feature>>,
@@ -72,7 +69,7 @@ impl Document {
     fn new() -> Self {
         Self {
             dimensions: Dimension::ALL.map(|d| Signal::new(d.initial())),
-            camera: Signal::new(Camera::isometric()),
+            camera: Signal::new(isometric()),
             selected: Signal::new(0),
             hovered: Signal::new(None),
             show_edges: Signal::new(true),
@@ -99,28 +96,13 @@ impl Document {
         f(&cached.as_ref().expect("just made").1)
     }
 
-    fn feature_at(&self, at: Vec2, size: Vec2) -> Option<Feature> {
+    fn feature_at(&self, at: Point, size: Size) -> Option<Feature> {
         self.pick(at, size).map(|(feature, _)| feature)
     }
 
-    fn pick(&self, at: Vec2, size: Vec2) -> Option<(Feature, Vec3)> {
-        let (from, dir) = self.camera.get().ray(at, size);
-        self.with_mesh(|mesh| mesh.pick(from, dir))
-    }
-
-    /// Come nearer to what is under `at`, or go away from it.
-    fn zoom(&self, factor: f32, at: Vec2, size: Vec2) {
-        let camera = self.camera.get();
-        let point = self
-            .pick(at, size)
-            .map_or_else(|| camera.facing_target(at, size), |(_, point)| point);
-        self.move_camera(|camera| camera.zoom(factor, point));
-    }
-
-    fn move_camera(&self, change: impl FnOnce(&mut Camera)) {
-        let mut camera = self.camera.get();
-        change(&mut camera);
-        self.camera.set(camera);
+    fn pick(&self, at: Point, size: Size) -> Option<(Feature, [f64; 3])> {
+        let ray = self.camera.get().ray(at, size);
+        self.with_mesh(|mesh| mesh.pick(&ray))
     }
 
     /// The features, for a screen reader and the keyboard. The key of one is its
@@ -128,7 +110,7 @@ impl Document {
     fn objects(&self) -> AccessObjects {
         let doc = self.clone();
         let mut objects = AccessObjects::new(move |view| {
-            let size = Vec2::new(view.width.max(1.0), view.height.max(1.0));
+            let size = Size::new(view.width, view.height);
             let features = Feature::ALL.map(|f| doc.object(f, size).within(FEATURES));
             // Orca says "not selected" only of what is in a list of choices.
             let list = AccessObject::new(FEATURES, Role::ListBox, "Features");
@@ -144,7 +126,7 @@ impl Document {
         objects.on_action(move |key, _click, _| doc.selected.set(key as usize))
     }
 
-    fn object(&self, feature: Feature, size: Vec2) -> AccessObject {
+    fn object(&self, feature: Feature, size: Size) -> AccessObject {
         let part = self.part();
         let value: Vec<String> = Dimension::ALL
             .into_iter()
@@ -162,20 +144,13 @@ impl Document {
     }
 
     /// The box around what the view shows of `feature`.
-    fn on_screen(&self, feature: Feature, size: Vec2) -> Option<Rect> {
+    fn on_screen(&self, feature: Feature, size: Size) -> Option<Rect> {
         let camera = self.camera.get();
-        let (min, max) = self.with_mesh(|mesh| {
-            mesh.vertices
-                .iter()
-                .filter(|v| v.feature == feature as u32)
-                .filter_map(|v| camera.project(v.position, size))
-                .fold((size, Vec2::ZERO), |(min, max), p| {
-                    let p = p.clamp(Vec2::ZERO, size);
-                    (min.min(p), max.max(p))
-                })
-        });
-        let extent = max - min;
-        (extent.min_element() > 0.0).then(|| Rect::new(min.x, min.y, extent.x, extent.y))
+        self.with_mesh(|mesh| {
+            let mut corners = mesh.vertices.iter();
+            let of_it = corners.by_ref().filter(|v| v.feature == feature as u32);
+            camera.on_screen(of_it.map(|v| v.position.as_dvec3()), size)
+        })
     }
 
     fn hover(&self, feature: Option<Feature>) {
@@ -185,58 +160,40 @@ impl Document {
     }
 }
 
-/// Turns the camera to a named view over a quarter of a second, or at once
-/// for a user who asked for less motion.
+fn isometric() -> Orbit {
+    Orbit::new([0.0; 3], 500.0).range(40.0..=4000.0)
+}
+
+/// Turns the camera to a named view.
 #[derive(Clone)]
 struct Views {
     document: Document,
     view: GpuViewHandle,
-    route: Rc<RefCell<(Camera, Camera)>>,
-    progress: Signal<f32>,
-    motion: teksilo::core::animation_builder::AnimationSpec,
+    flight: Flight,
 }
 
 impl Views {
-    fn new(document: Document, view: GpuViewHandle, ctx: &mut BuildContext) -> Self {
-        let here = document.camera.get();
-        let views = Self {
-            document,
-            view,
-            route: Rc::new(RefCell::new((here, here))),
-            progress: ctx.animated_signal(1.0),
-            motion: ctx.animate().normal().ease_in_out(),
-        };
-        let (camera, route) = (views.document.camera.clone(), views.route.clone());
-        ctx.effect(&views.progress, move |t| {
-            let (from, to) = *route.borrow();
-            camera.set(from.lerp(&to, *t));
-        });
-        views
-    }
-
     /// Look from `yaw` and `pitch`, or from where the camera is, at the whole
     /// part.
-    fn fit(&self, from: Option<(f32, f32)>) {
-        let here = self.document.camera.get();
-        let mut to = here;
+    fn fit(&self, from: Option<(f64, f64)>) {
+        let mut to = self.document.camera.get();
         if let Some((yaw, pitch)) = from {
             (to.yaw, to.pitch) = (yaw, pitch);
         }
-        let (centre, radius) = self.document.part().bounds();
+        let (center, radius) = self.document.part().bounds();
         // Room for the dimensions around the part.
-        to = to.fit(centre, radius * 1.25, size_of_view(&self.view));
-        *self.route.borrow_mut() = (here, to);
-        self.progress.set(0.0);
-        self.motion.to_or_snap(&self.progress, 1.0);
+        let radius = f64::from(radius) * 1.25;
+        self.flight
+            .to(to.fit(center.as_dvec3(), radius, self.view.size()));
     }
 
     fn named(&self, name: &str) {
-        use std::f32::consts::FRAC_PI_2;
+        use std::f64::consts::FRAC_PI_2;
         match name {
             "Front" => self.fit(Some((-FRAC_PI_2, 0.0))),
             "Top" => self.fit(Some((-FRAC_PI_2, FRAC_PI_2))),
             "Isometric" => {
-                let iso = Camera::isometric();
+                let iso = isometric();
                 self.fit(Some((iso.yaw, iso.pitch)));
             }
             _ => self.fit(None),
@@ -246,15 +203,6 @@ impl Views {
 
 const VIEWS: [&str; 4] = ["Fit", "Front", "Top", "Isometric"];
 
-fn vec(p: Point) -> Vec2 {
-    Vec2::new(p.x, p.y)
-}
-
-fn size_of_view(view: &GpuViewHandle) -> Vec2 {
-    let size = view.size();
-    Vec2::new(size.width.max(1.0), size.height.max(1.0))
-}
-
 /// The picture, and what the pointer and the keyboard do on it.
 fn part_view(
     view: GpuView,
@@ -263,59 +211,14 @@ fn part_view(
     views: &Views,
     objects: &AccessObjects,
 ) -> impl Widget {
-    let doc = document.clone();
-    let mut panning = false;
-    let drag_view = handle.clone();
-    let drag = move |phase: DragPhase, _: &mut EventContext| match phase {
-        DragPhase::Started { button, .. } => panning = button != PointerButton::Primary,
-        DragPhase::Moved { delta, .. } => doc.move_camera(|camera| {
-            if panning {
-                camera.pan(Vec2::new(delta.x, delta.y), size_of_view(&drag_view).y);
-            } else {
-                camera.orbit(delta.x, delta.y);
-            }
-        }),
-        _ => {}
-    };
-
-    let (doc, wheel_view) = (document.clone(), handle.clone());
-    let wheel = move |event: &WidgetEvent, ctx: &mut EventContext| {
-        let WidgetEvent::Scroll {
-            delta,
-            window_position,
-            ..
-        } = event
-        else {
-            return EventResponse::Ignored;
-        };
-        let lines = match delta {
-            ScrollDelta::Lines { y, .. } => *y,
-            ScrollDelta::Pixels { y, .. } => y / 40.0,
-        };
-        let size = size_of_view(&wheel_view);
-        // A wheel says no position, since it goes to what the pointer is over;
-        // a touch scroll says one. During a drag the pointer may be out of the view.
-        let inside = |p: &Point| Rect::new(0.0, 0.0, size.x, size.y).contains(*p);
-        let at = window_position
-            .or_else(|| ctx.tree_pointer_position())
-            .and_then(|p| ctx.to_local(p))
-            .filter(inside)
-            .map_or(size * 0.5, vec);
-        doc.zoom(1.15_f32.powf(-lines), at, size);
-        EventResponse::Handled
-    };
-
-    let (doc, pinch_view) = (document.clone(), handle.clone());
-    let pinch = move |phase: PinchPhase, _: &mut EventContext| {
-        if let PinchPhase::Changed { center, scale, .. } = phase {
-            let size = size_of_view(&pinch_view);
-            doc.zoom(scale, vec(center), size);
-        }
-    };
+    let (doc, entered) = (document.clone(), document.clone());
+    let input = OrbitInput::new(&document.camera, handle)
+        .zoom_to(move |at, size| doc.pick(at, size).map(|(_, point)| point))
+        .objects(objects, move || Some(entered.selected.get() as u64));
 
     let (doc, tap_view) = (document.clone(), handle.clone());
     let select = move |tap: &TapEvent, _: &mut EventContext| {
-        if let Some(feature) = doc.feature_at(vec(tap.position), size_of_view(&tap_view)) {
+        if let Some(feature) = doc.feature_at(tap.position, tap_view.size()) {
             doc.selected.set(feature as usize);
         }
     };
@@ -329,7 +232,7 @@ fn part_view(
             // A drag is not about what it passes over.
             && pointer.buttons.is_empty()
         {
-            doc.hover(doc.feature_at(vec(*position), size_of_view(&hover_view)));
+            doc.hover(doc.feature_at(*position, hover_view.size()));
         }
         EventResponse::Ignored
     };
@@ -340,46 +243,17 @@ fn part_view(
         }
     };
 
-    let (doc, key_view, key_views) = (document.clone(), handle.clone(), views.clone());
-    let camera_key = move |key: Key, modifiers: Modifiers| {
-        if modifiers.command() || modifiers.alt() {
-            return EventResponse::Ignored;
+    let (input_keys, key_views) = (input.clone(), views.clone());
+    let keys = move |event: &WidgetEvent, ctx: &mut EventContext| match event {
+        WidgetEvent::KeyDown {
+            key: Key::F,
+            modifiers: Modifiers::NONE,
+            ..
+        } => {
+            key_views.named("Fit");
+            EventResponse::Handled
         }
-        let size = size_of_view(&key_view);
-        let zoom = |factor| doc.zoom(factor, size * 0.5, size);
-        match key {
-            Key::ArrowLeft => doc.move_camera(|c| c.orbit(-15.0, 0.0)),
-            Key::ArrowRight => doc.move_camera(|c| c.orbit(15.0, 0.0)),
-            Key::ArrowUp => doc.move_camera(|c| c.orbit(0.0, -15.0)),
-            Key::ArrowDown => doc.move_camera(|c| c.orbit(0.0, 15.0)),
-            Key::Character('+' | '=') => zoom(1.15),
-            Key::Character('-') => zoom(1.0 / 1.15),
-            Key::F => key_views.named("Fit"),
-            _ => return EventResponse::Ignored,
-        }
-        EventResponse::Handled
-    };
-    let doc = document.clone();
-    let features = objects.clone();
-    let keys = move |event: &WidgetEvent, ctx: &mut EventContext| {
-        let WidgetEvent::KeyDown { key, modifiers, .. } = event else {
-            return EventResponse::Ignored;
-        };
-        let current = features.current();
-        match (key, current.get()) {
-            (Key::Enter, None) => current.set(Some(doc.selected.get() as u64)),
-            (Key::Escape, Some(_)) => current.set(None),
-            // Where the keyboard is in the part, the arrows travel in it.
-            (_, Some(_)) if features.handle_key(event, ctx) => {}
-            _ => return camera_key(*key, *modifiers),
-        }
-        EventResponse::Handled
-    };
-    let features = objects.clone();
-    let leave_part = move |gained: bool, ctx: &mut EventContext| {
-        if !gained && !ctx.focus_lost_to_own_menu() {
-            features.current().set(None);
-        }
+        _ => input_keys.key(event, ctx),
     };
 
     let (doc, menu_view, menu_views) = (document.clone(), handle.clone(), views.clone());
@@ -388,7 +262,7 @@ fn part_view(
         let feature = if ctx.context_menu_trigger() == Some(ContextMenuTrigger::Pointer) {
             // A menu is opened at a point of the window.
             ctx.to_local(at)
-                .and_then(|at| doc.feature_at(vec(at), size_of_view(&menu_view)))
+                .and_then(|at| doc.feature_at(at, menu_view.size()))
                 .map(|feature| feature as usize)
         } else {
             features.current().get().map(|key| key as usize)
@@ -408,25 +282,17 @@ fn part_view(
         ) as Box<dyn Widget>)
     };
 
-    // The objects make it take focus.
-    view.access_objects(objects)
+    input
+        .attach(view)
         .access_description(lit!(
             "Arrows turn the part. Enter goes into it, where arrows move from feature to \
              feature, Enter or Space selects and Escape comes back."
         ))
-        .touch_action(TouchAction::NONE)
-        .long_press_role(LongPressRole::ContextMenu)
-        .on_drag(drag)
-        .endless_drag()
-        .on_scroll(wheel)
-        .on_pinch(pinch)
         .on_tap(select)
         .on_pointer_event(hover)
         .on_hover(leave)
         .on_key(keys)
-        .on_focus(leave_part)
         .context_menu(menu)
-        .context_menu_on_release()
 }
 
 /// The dimensions of the selected feature, each a field on its line.
@@ -452,12 +318,8 @@ fn dimension_fields(document: &Document) -> AnchorLayer {
                     return Anchor::Hidden;
                 }
                 let anchor = doc.part().anchor(dimension);
-                match doc
-                    .camera
-                    .get()
-                    .project(anchor, Vec2::new(size.width, size.height))
-                {
-                    Some(p) => Anchor::At(Point::new(p.x, p.y)),
+                match doc.camera.get().project(anchor.as_dvec3(), size) {
+                    Some(at) => Anchor::At(at),
                     None => Anchor::Hidden,
                 }
             })
@@ -509,12 +371,18 @@ fn failure(view: &GpuViewHandle) -> impl Widget {
         .child(TextWidget::new(lit!("")).text(reason))
         .child(Button::new(lit!("Draw it again")).on_activate_fn(move |_| redraw.request()))
         .access_live(Live::Polite);
-    Center::new().child(Panel::new().child(FixedSize::new().width(380.0).child(content)))
+    // Over the panel in a small window. What is beside the message lets the
+    // pointer through to what is under it.
+    let message = Panel::new().child(MaxSize::width(380.0).child(content));
+    Center::new().child(message).event_pass_through(true)
 }
 
 /// The window's content.
 struct CadWindow {
     document: Document,
+    /// The view, for the tests.
+    #[cfg(test)]
+    view: Rc<std::cell::OnceCell<GpuViewHandle>>,
     root: Option<WidgetId>,
 }
 
@@ -522,6 +390,8 @@ impl CadWindow {
     fn new(document: Document) -> Self {
         Self {
             document,
+            #[cfg(test)]
+            view: Default::default(),
             root: None,
         }
     }
@@ -536,15 +406,19 @@ impl std::fmt::Debug for CadWindow {
 impl Widget for CadWindow {
     fn build(&mut self, ctx: &mut BuildContext) -> Vec<WidgetId> {
         let document = self.document.clone();
-        let theme = ctx.theme_signal();
+        let palette = Palette::signal(ctx).map(styled);
         let objects = document.objects();
         let current = objects.current();
-        let renderer = PartRenderer::new(document.clone(), theme.clone(), current.clone());
+        let renderer = PartRenderer {
+            document: document.clone(),
+            palette: palette.clone(),
+            current: current.clone(),
+        };
         let mut view = GpuView::new(renderer)
             .label(lit!("Flange, 3D view"))
             .depth(GpuDepth::Depth32Float)
             .samples(4)
-            .redraw_on(&theme)
+            .redraw_on(&palette)
             .redraw_on(&document.camera)
             .redraw_on(&document.selected)
             .redraw_on(&document.hovered)
@@ -555,18 +429,24 @@ impl Widget for CadWindow {
             view = view.redraw_on(dimension);
         }
         let handle = view.handle();
-        let views = Views::new(document.clone(), handle.clone(), ctx);
+        let views = Views {
+            document: document.clone(),
+            view: handle.clone(),
+            flight: Flight::new(&document.camera, ctx),
+        };
         let dark = ctx.signal(true);
 
-        // Hidden with the room it takes: shown, that room keeps the pointer
-        // from the picture.
-        let failure = ctx.add(Expand::new().child(failure(&handle)));
+        #[cfg(test)]
+        let _ = self.view.set(handle.clone());
+
+        let failure = Expand::new().child(failure(&handle));
+        let failure = ctx.add(failure.event_pass_through(true));
         let layers = ZStack::new()
             .alignment(Alignment::TOP_TRAILING)
             .child(part_view(view, &handle, &document, &views, &objects))
             .child(dimension_fields(&document))
-            .child(failure)
-            .child(Padding::uniform(16.0).child(panel(&document, &views, &dark)));
+            .child(Padding::uniform(16.0).child(panel(&document, &views, &dark)))
+            .child(failure);
         let failed = handle.status().map(|s| matches!(s, GpuStatus::Failed(_)));
         ctx.visible_when(failure, failed);
         // A stack is as large as its content. `Expand` gives it the window.
@@ -603,8 +483,12 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    use glam::DVec3;
+    use teksilo::core::event::{PointerButton, ScrollDelta};
+
     use super::*;
     use teksilo::core::WidgetTree;
+    use teksilo::core::accessibility::audit::logical_bounds;
 
     fn window() -> (WidgetTree, Document) {
         let document = Document::new();
@@ -616,17 +500,51 @@ mod tests {
         (tree, document)
     }
 
-    fn on_screen(document: &Document, point: Vec3) -> Point {
-        let at = document
-            .camera
-            .get()
-            .project(point, Vec2::new(1100.0, 720.0))
-            .expect("in front of the camera");
-        Point::new(at.x, at.y)
+    fn on_screen(document: &Document, point: DVec3) -> Point {
+        let camera = document.camera.get();
+        let at = camera.project(point, Size::new(1100.0, 720.0));
+        at.expect("in front of the camera")
+    }
+
+    /// In a window as narrow as the panel allows, the message that the part is
+    /// not drawn is over the panel, and its button works; beside it, the panel
+    /// works too.
+    #[test]
+    fn the_failure_is_read_in_a_narrow_window() {
+        let window = CadWindow::new(Document::new());
+        let view = window.view.clone();
+        let mut tree = WidgetTree::new();
+        tree.add(window);
+        let size = SizeProposal::exact(300.0, 480.0);
+        tree.layout(size);
+        let failed = GpuStatus::Failed("the driver stopped".into());
+        view.get().expect("built").status().set(failed);
+        tree.layout(size);
+        tree.render();
+        for name in ["Draw it again", "Grid"] {
+            let update = tree.sync_accessibility();
+            let (id, _) = update
+                .nodes
+                .iter()
+                .find(|(_, node)| node.label() == Some(name))
+                .expect(name);
+            let bounds = logical_bounds(&update)[id];
+            assert!(
+                bounds.x >= 0.0 && bounds.right() <= 300.0,
+                "{name}: {bounds:?}"
+            );
+            tree.pointer_down_button(bounds.center(), PointerButton::Primary);
+            tree.pointer_up_button(bounds.center(), PointerButton::Primary);
+            assert_eq!(
+                tree.sync_accessibility().focus,
+                *id,
+                "{name} is under something"
+            );
+        }
     }
 
     /// A point of the plate's top that nothing hides.
-    const ON_THE_PLATE: Vec3 = Vec3::new(60.0, 0.0, 14.0);
+    const ON_THE_PLATE: DVec3 = DVec3::new(60.0, 0.0, 14.0);
 
     #[test]
     fn a_wheel_zooms_at_the_pointer() {
@@ -652,11 +570,11 @@ mod tests {
     fn zooming_on_and_on_never_enters_the_part() {
         let (mut tree, document) = window();
         let start = document.camera.get();
-        let size = Vec2::new(1100.0, 720.0);
+        let size = Size::new(1100.0, 720.0);
         let mut hole = Vec::new();
         for y in (0..720).step_by(8) {
             for x in (0..1100).step_by(8) {
-                let at = Vec2::new(x as f32, y as f32);
+                let at = Point::new(x as f32, y as f32);
                 if document.feature_at(at, size) == Some(Feature::Holes) {
                     hole.push(at);
                 }
@@ -664,14 +582,17 @@ mod tests {
         }
         assert!(hole.len() > 4, "the holes show");
         let plate = on_screen(&document, ON_THE_PLATE);
-        for at in hole.into_iter().chain([Vec2::new(plate.x, plate.y)]) {
+        for at in hole.into_iter().chain([plate]) {
             document.camera.set(start);
             tree.render();
-            tree.dispatch_event(WidgetEvent::pointer_move(Point::new(at.x, at.y)));
+            tree.dispatch_event(WidgetEvent::pointer_move(at));
             for notch in 0..20 {
                 let (_, seen) = document.pick(at, size).expect("the part is there");
-                let eye = document.camera.get().eye();
-                assert!(eye.distance(seen) > 5.0, "{at} after {notch}: in the part");
+                let eye = DVec3::from(document.camera.get().eye());
+                assert!(
+                    eye.distance(seen.into()) > 5.0,
+                    "{at:?} after {notch}: in the part"
+                );
                 tree.dispatch_event(WidgetEvent::scroll(
                     ScrollDelta::Lines { x: 0.0, y: -3.0 },
                     Modifiers::NONE,
@@ -782,7 +703,7 @@ mod tests {
                 .expect("listed");
             assert_eq!(node.value(), Some(value));
             assert_eq!(node.is_selected(), Some(feature == document.selected()));
-            assert!(bounds[id].contains(on_screen(&document, Vec3::new(0.0, 0.0, 14.0))));
+            assert!(bounds[id].contains(on_screen(&document, DVec3::new(0.0, 0.0, 14.0))));
         }
     }
 }

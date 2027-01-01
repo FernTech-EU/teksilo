@@ -6,6 +6,7 @@
 use std::f32::consts::TAU;
 
 use glam::{Vec2, Vec3};
+use teksilo::gpu::kit::pick::{self, Ray};
 
 /// From a hole's centre to the two edges it is nearest.
 const INSET: f32 = 14.0;
@@ -183,8 +184,7 @@ impl Part {
     }
 }
 
-#[repr(C)]
-#[derive(Debug, Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
+#[derive(Debug, Clone, Copy)]
 pub struct Vertex {
     pub position: Vec3,
     pub normal: Vec3,
@@ -336,32 +336,25 @@ impl Mesh {
         self.outline(loop_, &[z0, z1]);
     }
 
+    /// The triangles, by their corners.
+    pub fn triangles(&self) -> impl Iterator<Item = [Vertex; 3]> {
+        self.vertices.as_chunks().0.iter().copied()
+    }
+
     /// The feature the ray meets first, and where.
-    pub fn pick(&self, from: Vec3, dir: Vec3) -> Option<(Feature, Vec3)> {
-        let mut nearest = (f32::INFINITY, None);
-        for t in self.vertices.as_chunks::<3>().0 {
-            let [a, b, c] = [t[0].position, t[1].position, t[2].position];
-            let (ab, ac) = (b - a, c - a);
-            let p = dir.cross(ac);
-            let det = ab.dot(p);
-            if det <= 1e-6 {
-                continue; // Parallel, or seen from behind.
-            }
-            let s = from - a;
-            let q = s.cross(ab);
-            let (u, v, at) = (s.dot(p) / det, dir.dot(q) / det, ac.dot(q) / det);
-            if u >= 0.0 && v >= 0.0 && u + v <= 1.0 && at > 0.0 && at < nearest.0 {
-                nearest = (at, Some(Feature::ALL[t[0].feature as usize]));
-            }
-        }
-        let (at, feature) = nearest;
-        feature.map(|feature| (feature, from + dir * at))
+    pub fn pick(&self, ray: &Ray) -> Option<(Feature, [f64; 3])> {
+        let corners = self.triangles().map(|t| t.map(|v| v.position));
+        let hit = pick::nearest_triangle(ray, corners)?;
+        let feature = self.vertices[hit.index * 3].feature;
+        Some((Feature::ALL[feature as usize], hit.point))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
+
+    use glam::DVec3;
 
     use super::*;
 
@@ -403,9 +396,12 @@ mod tests {
     fn a_ray_from_above_finds_each_feature() {
         let part = part(Dimension::initial);
         let mesh = Mesh::new(&part);
-        let from = |x: f32, y: f32| {
-            let (feature, at) = mesh.pick(Vec3::new(x, y, 500.0), -Vec3::Z)?;
-            assert_eq!((at.x, at.y), (x, y), "on the ray");
+        let from = |x: f64, y: f64| {
+            let (feature, at) = mesh.pick(&Ray {
+                from: [x, y, 500.0],
+                direction: [0.0, 0.0, -1.0],
+            })?;
+            assert_eq!((at[0], at[1]), (x, y), "on the ray");
             Some(feature)
         };
         assert_eq!(from(60.0, 0.0), Some(Feature::Plate));
@@ -413,10 +409,10 @@ mod tests {
         assert_eq!(from(0.0, 0.0), None, "through the bore");
         assert_eq!(from(200.0, 0.0), None);
         // The far wall of the bore, seen at a slant from the axis.
-        let slant = mesh.pick(
-            Vec3::new(0.0, 0.0, 100.0),
-            Vec3::new(0.2, 0.0, -1.0).normalize(),
-        );
+        let slant = mesh.pick(&Ray {
+            from: [0.0, 0.0, 100.0],
+            direction: DVec3::new(0.2, 0.0, -1.0).normalize().into(),
+        });
         assert_eq!(slant.map(|(feature, _)| feature), Some(Feature::Bore));
     }
 }

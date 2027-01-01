@@ -1265,7 +1265,6 @@ checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 name = "cad-view"
 version = "0.33.1"
 dependencies = [
- "bytemuck",
  "earcut",
  "glam",
  "teksilo",
@@ -3201,11 +3200,9 @@ version = "0.33.1"
 dependencies = [
  "bytemuck",
  "png",
- "pollster 1.0.1",
  "teksilo",
- "teksilo-render",
+ "teksilo-gpu-kit",
  "teksilo-scene",
- "teksilo-text",
 ]
 
 [[package]]
@@ -3774,9 +3771,6 @@ name = "glam"
 version = "0.34.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b93da4f759d49f7398a60c73c09a2a417115ca8056950037a3a7a8fa236ae73c"
-dependencies = [
- "bytemuck",
-]
 
 [[package]]
 name = "gleam"
@@ -6134,12 +6128,9 @@ dependencies = [
 name = "mind-map-3d"
 version = "0.33.1"
 dependencies = [
- "bytemuck",
  "glam",
- "pollster 1.0.1",
  "teksilo",
- "teksilo-render",
- "teksilo-text",
+ "teksilo-gpu-kit",
 ]
 
 [[package]]
@@ -13001,9 +12992,8 @@ name = "timeline"
 version = "0.33.1"
 dependencies = [
  "bytemuck",
- "pollster 1.0.1",
  "teksilo",
- "teksilo-render",
+ "teksilo-gpu-kit",
 ]
 
 [[package]]

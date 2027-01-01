@@ -8,14 +8,13 @@
 use std::cell::{Ref, RefCell};
 use std::rc::Rc;
 
-use glam::Vec2;
+use glam::DVec3;
 use teksilo::core::accesskit::{Action, Role};
 use teksilo::data::{KeyedSelectionModel, SelectionMode, TreeDataSlice, TreeRow};
+use teksilo::gpu::kit::{LabelSheet, Orbit};
 use teksilo::prelude::*;
 
-use crate::camera::Camera;
-use crate::graph::{Graph, ROOT};
-use crate::names::{Names, TEXT};
+use crate::graph::{Graph, ROOT, reach};
 
 /// How high the text of a name is at most, and at least for it to be shown, in
 /// logical points for a user who did not ask for larger text.
@@ -23,12 +22,6 @@ pub const READING: f32 = 13.0;
 pub const SMALLEST: f32 = 8.0;
 /// The text of a name, in radii of its node.
 pub const TEXT_PER_RADIUS: f32 = 1.5;
-/// Between a node and its name, and at the ends of a name, in logical points.
-pub const GAP: f32 = 4.0;
-/// How high the plate of a name is, in heights of its text.
-pub const LINE: f32 = 1.4;
-/// The radius of a node that is very far, in logical points.
-const DOT: f32 = 1.2;
 
 /// The key of the list the nodes are in, for a screen reader.
 const NODES: u64 = u64::MAX;
@@ -42,7 +35,7 @@ pub struct Document {
     /// The same nodes, as rows.
     pub outline: TreeDataSlice<u64, String>,
     pub selection: KeyedSelectionModel<u64>,
-    pub camera: Signal<Camera>,
+    pub camera: Signal<Orbit>,
     pub hovered: Signal<Option<u64>>,
     /// The node the keyboard is on, as the objects say.
     pub current: Signal<Option<u64>>,
@@ -50,14 +43,15 @@ pub struct Document {
     pub renaming: Signal<Vec<u64>>,
     /// What the user asked text to be multiplied by.
     pub text_scale: Signal<f32>,
-    pub names: Names,
+    /// The names, as the picture has them.
+    pub names: LabelSheet,
 }
 
 /// A node that is in the view.
 #[derive(Debug, Clone, Copy)]
 pub struct Seen {
     pub key: u64,
-    pub at: Vec2,
+    pub at: Point,
     /// On the screen.
     pub radius: f32,
     /// The nearer, the larger.
@@ -70,8 +64,8 @@ pub struct Seen {
 impl Seen {
     /// The node and its name.
     pub fn bounds(&self) -> Rect {
-        let Vec2 { x, y } = self.at - self.radius;
-        let node = Rect::new(x, y, self.radius * 2.0, self.radius * 2.0);
+        let (Point { x, y }, r) = (self.at, self.radius);
+        let node = Rect::new(x - r, y - r, r * 2.0, r * 2.0);
         self.name.map_or(node, |name| {
             let (left, right) = (node.x.min(name.x), node.right().max(name.right()));
             Rect::new(left, node.y, right - left, name.bottom() - node.y)
@@ -94,14 +88,11 @@ impl Document {
         });
         outline.reload();
         outline.expand(&ROOT);
-        let names = Names::new();
+        let names = LabelSheet::new();
         names.want(graph.borrow().nodes().map(|(_, node)| node.name.as_str()));
-        let camera = Camera::isometric().fit(
-            glam::Vec3::ZERO,
-            graph.borrow().radius(),
-            Vec2::new(840.0, 720.0),
-        );
-        Self {
+        // How near and how far the eye goes.
+        let camera = Orbit::new(DVec3::ZERO, 500.0).range(40.0..=10_000.0);
+        let doc = Self {
             graph,
             version: Signal::new(0),
             outline,
@@ -112,7 +103,9 @@ impl Document {
             renaming: Signal::new(Vec::new()),
             text_scale: Signal::new(1.0),
             names,
-        }
+        };
+        doc.camera.set(doc.whole(Size::new(840.0, 720.0)));
+        doc
     }
 
     pub fn graph(&self) -> Ref<'_, Graph> {
@@ -173,29 +166,45 @@ impl Document {
 
     // ── What the view shows ──
 
+    /// The camera before the whole map.
+    pub fn whole(&self, size: Size) -> Orbit {
+        let radius = self.graph().radius();
+        self.camera.get().fit(DVec3::ZERO, radius.into(), size)
+    }
+
+    /// The camera before a node, close enough to read what is under it.
+    pub fn before(&self, key: u64, size: Size) -> Orbit {
+        let graph = self.graph();
+        let Some(node) = graph.node(key).filter(|node| node.parent.is_some()) else {
+            return self.whole(size);
+        };
+        let radius = (reach(node.depth - 1) * 0.8).max(40.0);
+        let camera = self.camera.get();
+        let mut to = camera.fit(node.at.as_dvec3(), radius.into(), size);
+        let from = graph.clear_side(key, to.distance as f32).as_dvec3();
+        (to.yaw, to.pitch) = (from.y.atan2(from.x), from.z.asin());
+        to
+    }
+
     /// The nodes in a view of this size, in the order of the outline.
-    pub fn seen(&self, size: Vec2) -> Vec<Seen> {
+    pub fn seen(&self, size: Size) -> Vec<Seen> {
         let graph = self.graph();
         let seen = |key| self.see(key, size).filter(|seen| in_view(seen, size));
         graph.in_order().into_iter().filter_map(seen).collect()
     }
 
     /// Where a node is, in the view or beside it. `None` behind the camera.
-    pub fn see(&self, key: u64, size: Vec2) -> Option<Seen> {
+    pub fn see(&self, key: u64, size: Size) -> Option<Seen> {
         let graph = self.graph();
         let node = graph.node(key)?;
         let camera = self.camera.get();
-        let at = camera.project(node.at, size)?;
-        let nearness = camera.points_per_unit(node.at, size.y)?;
-        let radius = (node.radius() * nearness).max(DOT);
+        let at = camera.project(node.at.as_dvec3(), size)?;
+        let nearness = camera.points_per_unit(node.at.as_dvec3(), size)? as f32;
+        let radius = node.radius() * nearness;
         let scale = self.text_scale.get();
         let text = (radius * TEXT_PER_RADIUS).min(READING * scale);
-        let name = (text >= SMALLEST * scale).then(|| {
-            let place = self.names.place(&node.name).filter(|p| p.width > 0.0);
-            let width = place.map_or(0.0, |place| place.width * text / TEXT + 2.0 * GAP);
-            let top = at.y + radius + GAP;
-            Rect::new(at.x - width / 2.0, top, width, text * LINE)
-        });
+        let name =
+            (text >= SMALLEST * scale).then(|| self.names.under(at, radius, &node.name, text));
         Some(Seen {
             key,
             at,
@@ -207,12 +216,10 @@ impl Document {
 
     /// The nearest node at `at`, by itself or by its name. `reach` is how far
     /// beside it still counts.
-    pub fn pick(&self, at: Vec2, reach: f32, size: Vec2) -> Option<u64> {
+    pub fn pick(&self, at: Point, reach: f32, size: Size) -> Option<u64> {
         let on = |seen: &Seen| {
-            seen.at.distance(at) <= seen.radius + reach
-                || seen
-                    .name
-                    .is_some_and(|name| name.contains(Point::new(at.x, at.y)))
+            apart(seen.at, at) <= seen.radius + reach
+                || seen.name.is_some_and(|name| name.contains(at))
         };
         self.seen(size)
             .into_iter()
@@ -229,20 +236,19 @@ impl Document {
     pub fn objects(&self) -> AccessObjects {
         let doc = self.clone();
         AccessObjects::new(move |view| {
-            let size = Vec2::new(view.width.max(1.0), view.height.max(1.0));
             // Orca says "not selected" only of what is in a list of choices.
             let list = AccessObject::new(NODES, Role::ListBox, "Nodes");
-            std::iter::once(list).chain(doc.list(size)).collect()
+            std::iter::once(list).chain(doc.list(view)).collect()
         })
         .follow(&self.camera)
         .update_on(&self.version)
         // A new name has its bounds once it is drawn.
-        .update_on(&self.names.drawn)
+        .update_on(self.names.drawn())
         .update_on(&self.text_scale)
         .update_on(&self.selection.selection_signal())
     }
 
-    fn list(&self, size: Vec2) -> Vec<AccessObject> {
+    fn list(&self, size: Size) -> Vec<AccessObject> {
         let graph = self.graph();
         let current = self.current.get();
         let object = |key| {
@@ -271,9 +277,9 @@ impl Document {
             };
             // What shows of it, or the edge it is past.
             let all = seen.bounds();
-            let (left, top) = (all.x.clamp(0.0, size.x), all.y.clamp(0.0, size.y));
-            let right = all.right().clamp(0.0, size.x);
-            let bottom = all.bottom().clamp(0.0, size.y);
+            let (left, top) = (all.x.clamp(0.0, size.width), all.y.clamp(0.0, size.height));
+            let right = all.right().clamp(0.0, size.width);
+            let bottom = all.bottom().clamp(0.0, size.height);
             Some(object.bounds(Rect::new(left, top, right - left, bottom - top)))
         };
         graph.in_order().into_iter().filter_map(object).collect()
@@ -281,7 +287,15 @@ impl Document {
 }
 
 /// Whether some of the node or of its name shows.
-fn in_view(seen: &Seen, size: Vec2) -> bool {
+fn in_view(seen: &Seen, size: Size) -> bool {
     let all = seen.bounds();
-    all.x < size.x && all.y < size.y && all.right() > 0.0 && all.bottom() > 0.0
+    all.x < size.width && all.y < size.height && all.right() > 0.0 && all.bottom() > 0.0
+}
+
+pub fn apart(a: Point, b: Point) -> f32 {
+    (a.x - b.x).hypot(a.y - b.y)
+}
+
+pub fn middle(size: Size) -> Point {
+    Point::new(size.width * 0.5, size.height * 0.5)
 }

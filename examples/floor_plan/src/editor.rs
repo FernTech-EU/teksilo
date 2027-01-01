@@ -9,10 +9,11 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 use std::time::Duration;
 
-use teksilo::canvas::Transform2D;
+use teksilo::canvas::Vec2;
 use teksilo::core::accesskit::{Action, Role};
 use teksilo::core::event::{EventResponse, WidgetEvent};
 use teksilo::gpu::GpuView;
+use teksilo::gpu::kit::PanZoom;
 use teksilo::prelude::*;
 use teksilo::text_document::TextDocument;
 use teksilo::tokens::Easing;
@@ -39,83 +40,77 @@ pub struct Camera {
 
 const ZOOMS: std::ops::RangeInclusive<f32> = 0.005..=20.0;
 
+/// Two opposite corners, as the camera of the drawing takes them.
+pub fn corners(rect: Rect) -> [[f64; 2]; 2] {
+    [(rect.x, rect.y), (rect.right(), rect.bottom())].map(|(x, y)| [x.into(), y.into()])
+}
+
 impl Camera {
-    /// From the plan to a picture that shows what the view does, as large as it
-    /// fits in the middle of it.
-    pub fn to_picture(&self, width: f32, height: f32) -> Transform2D {
-        let view = self.size.get();
-        let (view_w, view_h) = (view.width.max(1.0), view.height.max(1.0));
-        let k = (width / view_w).min(height / view_h);
-        let zoom = self.zoom.get() * k;
-        Transform2D::rotate(self.rotation.get())
-            .then(&Transform2D::scale(zoom, zoom))
-            .then(&Transform2D::translate(
-                self.pan_x.get() * k + (width - view_w * k) / 2.0,
-                self.pan_y.get() * k + (height - view_h * k) / 2.0,
-            ))
+    /// What the drawing looks with.
+    pub fn get(&self) -> PanZoom {
+        let (farthest, closest) = (*ZOOMS.start(), *ZOOMS.end());
+        let mut camera = PanZoom::default().range(farthest.into()..=closest.into());
+        camera.pan = [&self.pan_x, &self.pan_y].map(|pan| pan.get().into());
+        camera.zoom = self.zoom.get().into();
+        camera.rotation = self.rotation.get().into();
+        camera
     }
 
-    /// From the plan to the view, in logical points.
-    pub fn to_view(&self) -> Transform2D {
+    fn set(&self, camera: PanZoom) {
+        let [pan_x, pan_y] = camera.pan;
+        for (signal, value) in [
+            (&self.pan_x, pan_x),
+            (&self.pan_y, pan_y),
+            (&self.zoom, camera.zoom),
+            (&self.rotation, camera.rotation),
+        ] {
+            // The second one is for now; the first one ends what the wheel may
+            // have begun.
+            signal.animate_to(value as f32, Duration::ZERO, Easing::Linear);
+            signal.set(value as f32);
+        }
+    }
+
+    fn middle(&self) -> Point {
         let Size { width, height } = self.size.get();
-        self.to_picture(width, height)
+        Point::new(width / 2.0, height / 2.0)
     }
 
     /// The part of the plan the view shows.
     pub fn shown(&self) -> Rect {
-        let Size { width, height } = self.size.get();
-        let view = Rect::new(0.0, 0.0, width, height);
-        let back = self.to_view().inverse();
-        back.map_or(Rect::ZERO, |back| back.apply_rect(view))
-    }
-
-    fn jump(&self, pan: Point, zoom: f32, rotation: f32) {
-        for (signal, value) in [
-            (&self.pan_x, pan.x),
-            (&self.pan_y, pan.y),
-            (&self.zoom, zoom),
-            (&self.rotation, rotation),
-        ] {
-            // The second one is for now; the first one ends what the wheel may
-            // have begun.
-            signal.animate_to(value, Duration::ZERO, Easing::Linear);
-            signal.set(value);
-        }
+        let [[left, top], [right, bottom]] = self.get().shown(self.size.get());
+        let [x, y, width, height] = [left, top, right - left, bottom - top].map(|v| v as f32);
+        Rect::new(x, y, width, height)
     }
 
     /// Show a part of the plan, with a little around it.
     pub fn look_at(&self, area: Rect) {
-        let Size { width, height } = self.size.get();
-        let zoom = (width / area.width).min(height / area.height) * 0.94;
-        let zoom = zoom.clamp(*ZOOMS.start(), *ZOOMS.end());
-        let pan = Point::new(
-            width / 2.0 - (area.x + area.width / 2.0) * zoom,
-            height / 2.0 - (area.y + area.height / 2.0) * zoom,
-        );
-        self.jump(pan, zoom, 0.0);
+        let [from, to] = corners(area);
+        let mut camera = self.get();
+        camera.rotation = 0.0;
+        camera = camera.fit(from, to, self.size.get());
+        camera.zoom(0.94, self.middle());
+        self.set(camera);
     }
 
     /// Zoom around the middle of the view.
-    pub fn zoom_by(&self, factor: f32) {
-        let zoom = self.zoom.get();
-        let to = (zoom * factor).clamp(*ZOOMS.start(), *ZOOMS.end());
-        let Size { width, height } = self.size.get();
-        let pan = |pan: f32, size: f32| size / 2.0 - (size / 2.0 - pan) * to / zoom;
-        let to_pan = Point::new(pan(self.pan_x.get(), width), pan(self.pan_y.get(), height));
-        self.jump(to_pan, to, self.rotation.get());
+    pub fn zoom_by(&self, factor: f64) {
+        let mut camera = self.get();
+        camera.zoom(factor, self.middle());
+        self.set(camera);
     }
 
     /// Go a quarter of the view that way.
     fn go(&self, towards: Key) {
         let Size { width, height } = self.size.get();
-        let (x, y) = match towards {
-            Key::ArrowLeft => (width / 4.0, 0.0),
-            Key::ArrowRight => (-width / 4.0, 0.0),
-            Key::ArrowUp => (0.0, height / 4.0),
-            _ => (0.0, -height / 4.0),
-        };
-        let pan = Point::new(self.pan_x.get() + x, self.pan_y.get() + y);
-        self.jump(pan, self.zoom.get(), self.rotation.get());
+        let mut camera = self.get();
+        camera.pan(match towards {
+            Key::ArrowLeft => Vec2::new(width / 4.0, 0.0),
+            Key::ArrowRight => Vec2::new(-width / 4.0, 0.0),
+            Key::ArrowUp => Vec2::new(0.0, height / 4.0),
+            _ => Vec2::new(0.0, -height / 4.0),
+        });
+        self.set(camera);
     }
 }
 
@@ -362,6 +357,15 @@ impl Editor {
             return true;
         }
         let from = self.current.get();
+        // Enter goes into the drawing, on its first object; from there it goes
+        // into a street, a house or a wall.
+        let first = WidgetEvent::KeyDown {
+            key: Key::Home,
+            modifiers: Modifiers::NONE,
+            text: None,
+        };
+        let enters = *key == Key::Enter && *modifiers == Modifiers::NONE && from.is_none();
+        let event = if enters { &first } else { event };
         if objects.handle_key(event, ctx) {
             // Nothing farther that way in the view.
             if arrow && from.is_some() && self.current.get() == from {
@@ -442,9 +446,10 @@ impl Editor {
     }
 
     fn list(&self) -> Vec<AccessObject> {
-        let (shown, to_view) = (self.camera.shown(), self.camera.to_view());
+        let (shown, camera) = (self.camera.shown(), self.camera.get());
         let object = |key: u64, role, name: String| {
-            AccessObject::new(key, role, name).bounds(to_view.apply_rect(self.rect_of(key)))
+            let [from, to] = corners(self.rect_of(key));
+            AccessObject::new(key, role, name).bounds(camera.on_screen(from, to))
         };
         let group = |key, name, enter: &str| {
             object(key, Role::ListItem, name)
@@ -659,7 +664,8 @@ impl Editor {
         );
         self.drawing.set(Some(drawing));
 
-        // What is under a click is in the coordinates of the scene's view.
+        // The scene's own view is given the clicks from the corner of the
+        // window, which its transform counts.
         let to_view = view.view_transform_signal();
         let to_plan = move |at| to_view.get().inverse().map(|back| back.apply_point(at));
         let (taps, tapped_at) = (self.clone(), to_plan.clone());

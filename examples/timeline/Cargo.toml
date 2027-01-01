@@ -9,9 +9,9 @@ authors.workspace = true
 publish = false
 
 [dependencies]
-teksilo = { workspace = true, features = ["automation", "gpu-view"] }
+teksilo = { workspace = true, features = ["automation", "gpu-kit"] }
 bytemuck = { workspace = true }
 
 [dev-dependencies]
-teksilo-render = { workspace = true }
-pollster = { workspace = true }
+# A window without a screen.
+teksilo-gpu-kit = { workspace = true, features = ["testing"] }

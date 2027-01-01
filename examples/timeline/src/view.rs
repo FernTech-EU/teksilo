@@ -7,18 +7,18 @@ use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use teksilo::core::PanAxes;
-use teksilo::core::event::{EventResponse, PointerButton, ScrollDelta, WidgetEvent};
-use teksilo::core::gesture::{DragPhase, PinchPhase};
+use teksilo::core::event::{EventResponse, PointerButton, WidgetEvent};
+use teksilo::core::gesture::DragPhase;
 use teksilo::core::widget_builder::ContextMenuTrigger;
-use teksilo::gpu::GpuView;
+use teksilo::gpu::kit::{PanZoomInput, Plane};
+use teksilo::gpu::{GpuView, GpuViewHandle};
 use teksilo::prelude::*;
 use teksilo::tokens::DragActivation;
 use teksilo::widgets::{
     Anchor, AnchorItem, AnchorLayer, AnchorPlacement, FixedSize, MenuItem, MenuList, TextInput,
 };
 
-use crate::axes::{Axes, clock};
+use crate::axes::{self, Axes, clock};
 use crate::document::{Document, Part};
 use crate::model::{Clip, Edit, TRACKS};
 
@@ -28,9 +28,8 @@ const COARSE_REACH: f32 = 16.0;
 
 /// What a drag does, from its press to its release.
 enum Drag {
-    /// Of the view: this sample and this distance from the first track stay
-    /// under the pointer.
-    Pan { sample: f64, y: f64 },
+    /// Of the view.
+    Pan,
     /// Of the selection, by this part of this clip, pressed at this sample and
     /// on this track.
     Clips {
@@ -39,11 +38,10 @@ enum Drag {
         sample: f64,
         track: i32,
     },
-    /// From this sample and this distance from the first track, `before` having
+    /// From this sample and this position among the tracks, `before` having
     /// been selected, which it may add to.
     Select {
-        sample: f64,
-        y: f64,
+        from: [f64; 2],
         before: BTreeSet<u64>,
         adds: bool,
     },
@@ -54,6 +52,8 @@ enum Drag {
 pub struct Editor {
     pub doc: Document,
     pub objects: AccessObjects,
+    /// The wheel, two fingers, and what of a drag or a key scrolls.
+    input: PanZoomInput<Axes>,
     drag: Rc<RefCell<Option<Drag>>>,
     /// The modifiers of the press a drag began with.
     pressed_with: Rc<Cell<Modifiers>>,
@@ -62,9 +62,8 @@ pub struct Editor {
 }
 
 impl Editor {
-    pub fn new(doc: Document) -> Self {
+    pub fn new(doc: Document, objects: AccessObjects, view: &GpuViewHandle) -> Self {
         let zoom_on = doc.clone();
-        let objects = doc.objects();
         let current = objects.current();
         // Zoomed out, an object is a whole track: going into it zooms in.
         let objects = objects.on_action(move |key, _click, _| {
@@ -75,6 +74,7 @@ impl Editor {
             }
         });
         Self {
+            input: PanZoomInput::new(&doc.axes, view),
             doc,
             objects,
             drag: Rc::default(),
@@ -121,11 +121,18 @@ impl Editor {
     }
 
     fn dragged(&self, phase: DragPhase, ctx: &mut EventContext) {
+        let pans = match &phase {
+            DragPhase::Started { button, .. } => *button != PointerButton::Primary,
+            _ => matches!(*self.drag.borrow(), Some(Drag::Pan)),
+        };
+        if pans {
+            let goes_on = matches!(phase, DragPhase::Started { .. } | DragPhase::Moved { .. });
+            *self.drag.borrow_mut() = goes_on.then_some(Drag::Pan);
+            return self.input.drag(phase);
+        }
         match phase {
-            DragPhase::Started {
-                position, button, ..
-            } => {
-                let drag = self.grab(position, button, Self::reach(ctx));
+            DragPhase::Started { position, .. } => {
+                let drag = self.grab(position, Self::reach(ctx));
                 *self.drag.borrow_mut() = Some(drag);
             }
             DragPhase::Moved { position, .. } => self.drag_to(position),
@@ -140,12 +147,8 @@ impl Editor {
         }
     }
 
-    fn grab(&self, at: Point, button: PointerButton, reach: f32) -> Drag {
-        let axes = self.doc.axes.get();
-        let (sample, y) = (axes.sample(at.x), f64::from(at.y) + axes.top);
-        if button != PointerButton::Primary {
-            return Drag::Pan { sample, y };
-        }
+    fn grab(&self, at: Point, reach: f32) -> Drag {
+        let from = self.doc.axes.get().point(at);
         let adds = self.pressed_with.get().command() || self.pressed_with.get().shift();
         match self.doc.hit(at, reach) {
             Some((held, part)) => {
@@ -160,13 +163,12 @@ impl Editor {
                 Drag::Clips {
                     part,
                     held,
-                    sample,
-                    track: axes.track(at.y),
+                    sample: from[0],
+                    track: from[1].floor() as i32,
                 }
             }
             None => Drag::Select {
-                sample,
-                y,
+                from,
                 before: self.doc.selected.get(),
                 adds,
             },
@@ -176,12 +178,8 @@ impl Editor {
     fn drag_to(&self, at: Point) {
         let doc = &self.doc;
         let axes = doc.axes.get();
+        let [to, on] = axes.point(at);
         match &*self.drag.borrow() {
-            Some(Drag::Pan { sample, y }) => doc.look(Axes {
-                start: sample - f64::from(at.x) * axes.per_point,
-                top: y - f64::from(at.y),
-                ..axes
-            }),
             Some(Drag::Clips {
                 part,
                 held,
@@ -190,7 +188,7 @@ impl Editor {
             }) => {
                 let keys = doc.selected.get();
                 // Whole samples, which an `f64` adds and compares exactly.
-                let by = (axes.sample(at.x) - sample).round();
+                let by = (to - sample).round();
                 let stuck = |edge: i64| doc.stuck(edge as f64 + by, &keys) - edge as f64;
                 let nearest = |a: f64, b: f64| {
                     if (a - by).abs() <= (b - by).abs() {
@@ -216,7 +214,7 @@ impl Editor {
                         };
                         Edit::Move {
                             by: to as i64,
-                            tracks: axes.track(at.y) - track,
+                            tracks: on.floor() as i32 - track,
                         }
                     }
                 };
@@ -232,13 +230,8 @@ impl Editor {
                     doc.dragged.set(Some(Rc::new(clips)));
                 }
             }
-            Some(Drag::Select {
-                sample,
-                y,
-                before,
-                adds,
-            }) => {
-                let (x, y) = (axes.x(*sample), (y - axes.top) as f32);
+            Some(Drag::Select { from, before, adds }) => {
+                let [x, y] = [0, 1].map(|n| axes[n].at(from[n]));
                 let area = Rect::new(x.min(at.x), y.min(at.y), (x - at.x).abs(), (y - at.y).abs());
                 doc.marquee.set(Some(area));
                 let mut selected = doc.touching(area);
@@ -247,7 +240,7 @@ impl Editor {
                 }
                 doc.select(selected);
             }
-            None => {}
+            Some(Drag::Pan) | None => {}
         }
     }
 
@@ -287,37 +280,6 @@ impl Editor {
         self.doc.select(selected);
     }
 
-    fn scrolled(&self, event: &WidgetEvent, ctx: &mut EventContext) -> EventResponse {
-        let WidgetEvent::Scroll {
-            delta,
-            modifiers,
-            window_position,
-            ..
-        } = event
-        else {
-            return EventResponse::Ignored;
-        };
-        let (mut x, mut y) = match delta {
-            ScrollDelta::Lines { x, y } => (x * 40.0, y * 40.0),
-            ScrollDelta::Pixels { x, y } => (*x, *y),
-        };
-        if modifiers.ctrl() {
-            // A wheel says no position, since it goes to what the pointer is
-            // over.
-            let at = window_position
-                .or_else(|| ctx.tree_pointer_position())
-                .and_then(|p| ctx.to_local(p));
-            let x = at.map_or(self.doc.size.get().width / 2.0, |at| at.x);
-            self.doc.zoom(1.15_f64.powf(f64::from(-y / 40.0)), x);
-            return EventResponse::Handled;
-        }
-        if modifiers.shift() && x == 0.0 {
-            (x, y) = (y, 0.0);
-        }
-        self.doc.pan(-x, -y);
-        EventResponse::Handled
-    }
-
     // ── The keyboard ──
 
     /// The clips a command is about: the selection when the keyboard is in it or
@@ -352,7 +314,7 @@ impl Editor {
         let about = self.current_clip();
         let clip = about.as_ref().unwrap_or(&clips[0]);
         self.doc.reveal(clip);
-        let step = self.doc.axes.get().grid();
+        let step = axes::grid(&self.doc.axes.get()[0]);
         let said = match edit {
             Edit::Move { by: 0, .. } => format!("On {}", TRACKS[clip.track]),
             Edit::Move { .. } | Edit::Start { .. } => {
@@ -375,7 +337,7 @@ impl Editor {
     /// An arrow with Alt: a step of the grid, or a track. With Shift too, it
     /// trims: left and right move the end, up and down the start.
     fn edit_of(&self, key: Key, trims: bool) -> Option<Edit> {
-        let step = self.doc.axes.get().grid();
+        let step = axes::grid(&self.doc.axes.get()[0]);
         Some(match (key, trims) {
             (Key::ArrowLeft, false) => Edit::Move {
                 by: -step,
@@ -407,20 +369,9 @@ impl Editor {
             self.edit(edit, ctx);
             return EventResponse::Handled;
         }
-        // What the hand does with the right button, and with Shift and a click.
-        if *modifiers == Modifiers::COMMAND {
-            let size = self.doc.size.get();
-            let (x, y) = match key {
-                Key::ArrowLeft => (size.width / 8.0, 0.0),
-                Key::ArrowRight => (-size.width / 8.0, 0.0),
-                Key::ArrowUp => (0.0, self.doc.axes.get().lane as f32),
-                Key::ArrowDown => (0.0, -self.doc.axes.get().lane as f32),
-                _ => (0.0, 0.0),
-            };
-            if (x, y) != (0.0, 0.0) {
-                self.doc.pan(x, y);
-                return EventResponse::Handled;
-            }
+        // What the hand does with the right button.
+        if *modifiers == Modifiers::COMMAND && self.input.key(event) == EventResponse::Handled {
+            return EventResponse::Handled;
         }
         if *modifiers == Modifiers::CTRL
             && *key == Key::Space
@@ -448,6 +399,15 @@ impl Editor {
             }
             return EventResponse::Handled;
         }
+        // Enter goes into the clips, on the first one, as it goes into a part
+        // or a track; from there it selects.
+        let first = WidgetEvent::KeyDown {
+            key: Key::Home,
+            modifiers: Modifiers::NONE,
+            text: None,
+        };
+        let enters = *key == Key::Enter && *modifiers == Modifiers::NONE && current.get().is_none();
+        let event = if enters { &first } else { event };
         if self.objects.handle_key(event, ctx) {
             return EventResponse::Handled;
         }
@@ -537,10 +497,11 @@ impl Editor {
     /// The picture with all of the above.
     pub fn attach(&self, view: GpuView, ctx: &mut BuildContext) -> WidgetId {
         let on = || self.clone();
-        let (pointer, drag, tap, scroll) = (on(), on(), on(), on());
-        let (pinch, key, menu) = (on(), on(), on());
+        let (pointer, drag, tap, key, menu) = (on(), on(), on(), on(), on());
         let id = ctx.add(
-            view.access_objects(&self.objects)
+            self.input
+                .attach(view)
+                .access_objects(&self.objects)
                 .access_description(lit!(format!(
                     "Arrows go from clip to clip. Enter or Space selects one, Ctrl and Space \
                      adds it. Alt with an arrow moves it, Alt and Shift with an arrow trims it, \
@@ -551,21 +512,13 @@ impl Editor {
                         "Ctrl"
                     }
                 )))
-                .scroll_container(PanAxes::BOTH)
                 .context_menu(move |at, ctx| menu.menu(at, ctx))
-                .context_menu_on_release()
                 .on_pointer_event(move |event, ctx| {
                     pointer.pointer(event, ctx);
                     EventResponse::Ignored
                 })
                 .on_drag(move |phase, ctx| drag.dragged(phase, ctx))
                 .on_tap(move |event, ctx| tap.tapped(event, ctx))
-                .on_scroll(move |event, ctx| scroll.scrolled(event, ctx))
-                .on_pinch(move |phase, _| {
-                    if let PinchPhase::Changed { center, scale, .. } = phase {
-                        pinch.doc.zoom(f64::from(scale), center.x);
-                    }
-                })
                 .on_key(move |event, ctx| key.key(event, ctx)),
         );
         self.view.set(Some(id));
@@ -690,7 +643,7 @@ impl Document {
     pub fn open_track(&self, track: usize) -> Option<u64> {
         let mut first: Option<Clip> = None;
         self.each_shown(|clip| {
-            let at = self.axes.get().start;
+            let at = self.axes.get()[0].start;
             if clip.track == track
                 && clip.end() as f64 > at
                 && first.as_ref().is_none_or(|f| clip.start < f.start)
@@ -699,20 +652,17 @@ impl Document {
             }
         });
         let first = first?;
-        let axes = self.axes.get();
-        let mut per_point = axes.per_point.min(crate::model::RATE / 5.0);
+        let [mut time, tracks] = self.axes.get();
+        time.per_point = time.per_point.min(crate::model::RATE / 5.0);
         loop {
-            self.look(Axes {
-                start: first.start as f64,
-                per_point,
-                ..axes
-            });
+            time.start = first.start as f64;
+            self.look([time, tracks]);
             self.reveal(&first);
             // A very large window shows too many of them yet.
             if !self.crowded() {
                 return Some(first.key);
             }
-            per_point /= 2.0;
+            time.per_point /= 2.0;
         }
     }
 }

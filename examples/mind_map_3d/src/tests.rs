@@ -4,22 +4,20 @@
 //! The window used by hand, with the keyboard and by a screen reader, and what
 //! it costs. Those that draw return early without an adapter.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
-use glam::Vec2;
-use teksilo::core::WidgetTree;
+use glam::DVec3;
+use teksilo::canvas::Vec2;
 use teksilo::core::accessibility::audit::logical_bounds;
 use teksilo::core::accesskit::{Node, NodeId, Role, TreeUpdate};
 use teksilo::core::event::{PointerButton, ScrollDelta, WidgetEvent};
 use teksilo::core::window::NoopWindowOps;
-use teksilo::gpu::wgpu;
+use teksilo::gpu::GpuStatus;
+use teksilo::gpu::kit::testing;
 use teksilo::prelude::*;
-use teksilo_render::Renderer;
-use teksilo_render::test_support::{read_texture_rgba, require_test_renderer};
-use teksilo_text::SharedTypesetter;
 
 use crate::MapWindow;
-use crate::document::{Document, Seen};
+use crate::document::{Document, Seen, apart, middle};
 use crate::editor::Editor;
 use crate::graph::ROOT;
 
@@ -31,59 +29,82 @@ const NEEDS: u64 = 2;
 const SURVEY: u64 = 3;
 
 struct Window {
-    tree: WidgetTree,
+    on: testing::Window,
     doc: Document,
     editor: Editor,
-    typesetter: SharedTypesetter,
     /// The widget of the picture.
     map: WidgetId,
 }
 
 impl Window {
     fn open() -> Self {
+        let on = |window| testing::Window::without_gpu(window, intui::light(), SIZE);
+        Self::with(|window| Some(on(window))).unwrap()
+    }
+
+    /// One that draws, `None` without an adapter.
+    fn drawn() -> Option<Self> {
+        Self::with(|window| testing::Window::with_gpu(window, intui::light(), SIZE))
+    }
+
+    fn with(open: impl FnOnce(MapWindow) -> Option<testing::Window>) -> Option<Self> {
         let window = MapWindow::new(Document::new());
         let (doc, editor) = (window.doc.clone(), window.editor.clone());
-        let typesetter = SharedTypesetter::new_with_default_font();
-        let mut tree = WidgetTree::new()
-            .with_theme(intui::light())
-            .with_text_backend(typesetter.as_text_backend());
-        tree.add(window);
-        // The simulated clock from the start, never the real one.
-        tree.advance_time(Duration::from_millis(1));
-        tree.layout(SizeProposal::exact(SIZE.0 as f32, SIZE.1 as f32));
+        let on = open(window)?;
         let editor = editor.get().expect("the window is built");
         let map = editor.widget().expect("the picture is mounted");
-        let mut window = Self {
-            tree,
+        Some(Self {
+            on,
             doc,
             editor,
-            typesetter,
             map,
-        };
-        window.frame();
-        window
+        })
     }
 
     fn frame(&mut self) -> TreeUpdate {
-        let size = SizeProposal::exact(SIZE.0 as f32, SIZE.1 as f32);
-        self.tree.layout(size);
-        self.tree.render();
-        self.tree.sync_accessibility()
+        self.on.frame()
     }
 
     /// Until the camera is where it goes and the objects are listed again.
     fn settle(&mut self) -> TreeUpdate {
-        for _ in 0..3 {
-            self.frame();
-            self.tree.run_mount_actions(&mut NoopWindowOps);
-            self.tree.advance_time(Duration::from_millis(600));
-        }
-        self.frame()
+        self.on.settle()
     }
 
-    fn size(&self) -> Vec2 {
-        let size = self.editor.view.size();
-        Vec2::new(size.width, size.height)
+    /// Until the full picture is drawn, which the real clock says.
+    fn rest(&mut self) {
+        self.settle();
+        std::thread::sleep(Duration::from_millis(170));
+        for _ in 0..3 {
+            self.frame();
+        }
+    }
+
+    /// How many pixels there are where these names are, of the text and of the
+    /// plates: the light theme has dark on white, and nothing else is white.
+    fn names(&mut self, keys: &[u64]) -> (usize, usize) {
+        let pixels = self.on.pixels();
+        let (mut ink, mut paper) = (0, 0);
+        for &key in keys {
+            let name = self.see(key).name.expect("large enough");
+            for [r, g, b] in self.colors(&pixels, name) {
+                ink += usize::from(r.max(g).max(b) < 130);
+                paper += usize::from(r.min(g).min(b) > 250);
+            }
+        }
+        (ink, paper)
+    }
+
+    /// Those of a part of the picture.
+    fn colors(&self, pixels: &testing::Pixels, part: Rect) -> Vec<[u8; 3]> {
+        let from = self.at(part.origin());
+        let rows = 0..part.height as u32;
+        rows.flat_map(|y| (0..part.width as u32).map(move |x| (x, y)))
+            .map(|(x, y)| pixels.at(from.x as u32 + x, from.y as u32 + y))
+            .collect()
+    }
+
+    fn size(&self) -> Size {
+        self.editor.view.size()
     }
 
     /// Where a node is in the picture.
@@ -92,25 +113,25 @@ impl Window {
     }
 
     /// A point of the picture, in the window.
-    fn at(&self, at: Vec2) -> Point {
-        let map = self.tree.bounds(self.map);
+    fn at(&self, at: Point) -> Point {
+        let map = self.on.tree.bounds(self.map);
         Point::new(at.x + map.x, at.y + map.y)
     }
 
     fn press(&mut self, key: Key) {
-        self.tree.press_key(key, Modifiers::NONE);
+        self.on.tree.press_key(key, Modifiers::NONE);
         self.frame();
     }
 
     fn click(&mut self, at: Point, times: usize) {
         // Not the next one of the last click.
-        self.tree.advance_time(Duration::from_secs(1));
+        self.on.tree.advance_time(Duration::from_secs(1));
         for _ in 0..times {
-            self.tree.pointer_down_button(at, PointerButton::Primary);
-            self.tree.pointer_up_button(at, PointerButton::Primary);
+            self.on.tree.pointer_down_button(at, PointerButton::Primary);
+            self.on.tree.pointer_up_button(at, PointerButton::Primary);
         }
         self.frame();
-        self.tree.assert_no_leaked_pointer_state();
+        self.on.tree.assert_no_leaked_pointer_state();
     }
 
     /// The name of what a screen reader is on in the picture.
@@ -136,6 +157,37 @@ fn named<'a>(update: &'a TreeUpdate, role: Role, name: &str) -> &'a (NodeId, Nod
     node.unwrap_or_else(|| panic!("no {role:?} {name}"))
 }
 
+/// In a window of 640 by 480, the message that the map is not drawn is whole
+/// and over the panel, and its button works.
+#[test]
+fn the_failure_is_read_in_a_small_window() {
+    let mut w = Window::open();
+    let failed = GpuStatus::Failed("the driver stopped".into());
+    w.editor.view.status().set(failed);
+    w.on.tree.layout(SizeProposal::exact(640.0, 480.0));
+    w.on.tree.render();
+    let map = w.on.tree.bounds(w.map);
+    let update = w.on.tree.sync_accessibility();
+    let (button, _) = named(&update, Role::Button, "Draw it again");
+    let bounds = logical_bounds(&update);
+    let message = |(id, n): &(NodeId, Node)| {
+        let text = n.label().or(n.value())?;
+        text.starts_with("The map is not drawn").then_some(*id)
+    };
+    let text = update.nodes.iter().find_map(message).expect("the message");
+    for (name, id) in [("the message", text), ("its button", *button)] {
+        let it = bounds[&id];
+        assert!(
+            it.x >= map.x && it.right() <= map.right(),
+            "{name} at {it:?} is out of the map at {map:?}"
+        );
+    }
+    let at = bounds[button].center();
+    w.on.tree.pointer_down_button(at, PointerButton::Primary);
+    w.on.tree.pointer_up_button(at, PointerButton::Primary);
+    assert_eq!(w.on.tree.sync_accessibility().focus, *button);
+}
+
 // ── By hand ──
 
 #[test]
@@ -146,10 +198,10 @@ fn a_click_selects_a_node_by_itself_or_by_its_name() {
     let water = w.see(WATER);
     w.click(w.at(water.at), 1);
     assert_eq!(w.doc.selected(), Some(WATER));
-    w.click(w.at(Vec2::new(2.0, 2.0)), 1);
+    w.click(w.at(Point::new(2.0, 2.0)), 1);
     assert_eq!(w.doc.selected(), None, "there is nothing there");
     let name = water.name.expect("it is large enough to be read");
-    let end = Vec2::new(name.right() - 1.0, name.bottom() - 1.0);
+    let end = Point::new(name.right() - 1.0, name.bottom() - 1.0);
     w.click(w.at(end), 1);
     assert_eq!(w.doc.selected(), Some(WATER));
 }
@@ -161,10 +213,10 @@ fn a_node_that_is_gone_to_is_the_one_in_the_middle() {
     let keys: Vec<u64> = w.doc.graph().nodes().map(|(key, _)| key).collect();
     for key in keys {
         w.editor.go_to(key);
-        w.tree.advance_time(Duration::from_secs(1));
+        w.on.tree.advance_time(Duration::from_secs(1));
         let size = w.size();
-        assert!(w.see(key).at.distance(size * 0.5) < 1.0);
-        let picked = w.doc.pick(size * 0.5, 0.0, size);
+        assert!(apart(w.see(key).at, middle(size)) < 1.0);
+        let picked = w.doc.pick(middle(size), 0.0, size);
         assert_eq!(picked, Some(key), "before {:?}", w.doc.name(key));
         assert!(w.see(key).name.is_some(), "its name can be read");
     }
@@ -174,30 +226,30 @@ fn a_node_that_is_gone_to_is_the_one_in_the_middle() {
 fn the_user_takes_the_camera_from_where_it_was_going() {
     let mut w = Window::open();
     w.editor.go_to(SURVEY);
-    w.tree.advance_time(Duration::from_millis(100));
-    let from = w.at(Vec2::new(300.0, 300.0));
-    w.tree.pointer_move(from);
-    w.tree.pointer_down_button(from, PointerButton::Primary);
-    w.tree.pointer_move(Point::new(from.x + 20.0, from.y));
-    w.tree.pointer_move(Point::new(from.x + 40.0, from.y));
+    w.on.tree.advance_time(Duration::from_millis(100));
+    let from = w.at(Point::new(300.0, 300.0));
+    w.on.tree.pointer_move(from);
+    w.on.tree.pointer_down_button(from, PointerButton::Primary);
+    w.on.tree.pointer_move(Point::new(from.x + 20.0, from.y));
+    w.on.tree.pointer_move(Point::new(from.x + 40.0, from.y));
     let taken = w.doc.camera.get();
-    w.tree.advance_time(Duration::from_secs(1));
+    w.on.tree.advance_time(Duration::from_secs(1));
     assert!(w.doc.camera.get() == taken, "it goes no further");
-    w.tree.pointer_up_button(from, PointerButton::Primary);
-    w.tree.assert_no_leaked_pointer_state();
+    w.on.tree.pointer_up_button(from, PointerButton::Primary);
+    w.on.tree.assert_no_leaked_pointer_state();
 
     // With the wheel too, and a node that is gone to takes it from the other.
     w.editor.go_to(SURVEY);
-    w.tree.advance_time(Duration::from_millis(100));
+    w.on.tree.advance_time(Duration::from_millis(100));
     w.press(Key::Character('+'));
     let taken = w.doc.camera.get();
-    w.tree.advance_time(Duration::from_secs(1));
+    w.on.tree.advance_time(Duration::from_secs(1));
     assert!(w.doc.camera.get() == taken);
     w.editor.go_to(SURVEY);
-    w.tree.advance_time(Duration::from_millis(100));
+    w.on.tree.advance_time(Duration::from_millis(100));
     w.editor.go_to(WATER);
-    w.tree.advance_time(Duration::from_secs(1));
-    assert!(w.see(WATER).at.distance(w.size() * 0.5) < 1.0);
+    w.on.tree.advance_time(Duration::from_secs(1));
+    assert!(apart(w.see(WATER).at, middle(w.size())) < 1.0);
 }
 
 /// The pointer is hidden, and its position far from the view.
@@ -207,25 +259,26 @@ fn the_wheel_zooms_at_the_middle_during_a_drag_that_left_the_view() {
     w.editor.go_to(WATER);
     w.settle();
     w.doc.hover(Some(WATER));
-    let from = w.at(w.size() * 0.5);
+    let from = w.at(middle(w.size()));
     let wheel = |w: &mut Window| {
         let lines = ScrollDelta::Lines { x: 0.0, y: -1.0 };
-        w.tree
+        w.on.tree
             .dispatch_event(WidgetEvent::scroll(lines, Modifiers::NONE));
     };
-    w.tree.pointer_move(from);
-    w.tree.pointer_down_button(from, PointerButton::Secondary);
-    w.tree.pointer_move(Point::new(from.x + 20.0, from.y));
-    w.tree.pointer_move(Point::new(from.x + 5000.0, from.y));
+    w.on.tree.pointer_move(from);
+    w.on.tree
+        .pointer_down_button(from, PointerButton::Secondary);
+    w.on.tree.pointer_move(Point::new(from.x + 20.0, from.y));
+    w.on.tree.pointer_move(Point::new(from.x + 5000.0, from.y));
     let before = w.doc.camera.get();
     wheel(&mut w);
     let after = w.doc.camera.get();
     assert!(after.distance < before.distance);
     let size = w.size();
-    let middle = before.facing_target(size * 0.5, size);
-    let kept = after.project(middle, size).expect("before the camera");
-    assert!(kept.distance(size * 0.5) < 0.5, "{kept}");
-    w.tree.pointer_up_button(from, PointerButton::Secondary);
+    let point = before.facing_target(middle(size), size);
+    let kept = after.project(point, size).expect("before the camera");
+    assert!(apart(kept, middle(size)) < 0.5, "{kept:?}");
+    w.on.tree.pointer_up_button(from, PointerButton::Secondary);
 }
 
 #[test]
@@ -234,29 +287,46 @@ fn the_wheel_zooms_at_the_node_under_the_pointer() {
     w.editor.go_to(WATER);
     w.settle();
     let before = w.see(WATER);
-    w.tree.pointer_move(w.at(before.at));
-    w.tree.dispatch_event(WidgetEvent::scroll(
+    w.on.tree.pointer_move(w.at(before.at));
+    w.on.tree.dispatch_event(WidgetEvent::scroll(
         ScrollDelta::Lines { x: 0.0, y: -3.0 },
         Modifiers::NONE,
     ));
     let after = w.see(WATER);
     assert!(after.radius > before.radius);
-    assert!(after.at.distance(before.at) < 0.5);
+    assert!(apart(after.at, before.at) < 0.5);
+}
+
+/// Two fingers zoom at the node between them.
+#[test]
+fn a_pinch_zooms_at_the_node_between_the_fingers() {
+    let mut w = Window::open();
+    w.editor.go_to(WATER);
+    w.settle();
+    let before = w.see(WATER);
+    let Point { x, y } = w.at(before.at);
+    let at = |dx: f32| Point::new(x + dx, y);
+    w.on.tree.pinch(at(-40.0), at(40.0), at(-80.0), at(80.0), 8);
+    w.frame();
+    let after = w.see(WATER);
+    assert!(after.radius > before.radius * 1.5, "{before:?} {after:?}");
+    assert!(apart(after.at, before.at) < 2.0);
+    w.on.tree.assert_no_leaked_pointer_state();
 }
 
 /// The camera is never held by a change of the map.
 #[test]
 fn nodes_come_and_go_while_the_camera_moves() {
     let mut w = Window::open();
-    let from = w.at(Vec2::new(300.0, 300.0));
-    w.tree.pointer_move(from);
-    w.tree.pointer_down_button(from, PointerButton::Primary);
+    let from = w.at(Point::new(300.0, 300.0));
+    w.on.tree.pointer_move(from);
+    w.on.tree.pointer_down_button(from, PointerButton::Primary);
     // Far enough to be a drag.
-    w.tree.pointer_move(Point::new(from.x - 9.0, from.y));
+    w.on.tree.pointer_move(Point::new(from.x - 9.0, from.y));
     let mut last = w.doc.camera.get();
     let mut added = Vec::new();
     for step in 1..=20 {
-        w.tree
+        w.on.tree
             .pointer_move(Point::new(from.x + step as f32 * 9.0, from.y));
         let camera = w.doc.camera.get();
         assert!(camera != last, "step {step}");
@@ -268,8 +338,8 @@ fn nodes_come_and_go_while_the_camera_moves() {
         }
         w.frame();
     }
-    w.tree.pointer_up_button(from, PointerButton::Primary);
-    w.tree.assert_no_leaked_pointer_state();
+    w.on.tree.pointer_up_button(from, PointerButton::Primary);
+    w.on.tree.assert_no_leaked_pointer_state();
     assert_eq!(w.doc.graph().len(), 1000 + added.len());
     assert!(w.doc.camera.get() == last);
 }
@@ -282,43 +352,43 @@ fn a_node_is_renamed_where_it_is() {
     w.editor.go_to(WATER);
     w.settle();
     let mut camera = w.doc.camera.get();
-    camera.pan(Vec2::new(-200.0, 100.0), w.size().y);
+    camera.pan(Vec2::new(-200.0, 100.0), w.size());
     w.doc.camera.set(camera);
     w.frame();
     w.click(w.at(w.see(WATER).at), 2);
-    w.tree.run_mount_actions(&mut NoopWindowOps);
+    w.on.tree.run_mount_actions(&mut NoopWindowOps);
     // It is there and has the focus from the start, and goes with its node.
-    let field = w.tree.focused().expect("the field has the focus");
+    let field = w.on.tree.focused().expect("the field has the focus");
     assert_ne!(field, w.map);
     let mut places = Vec::new();
     for _ in 0..4 {
-        let bounds = w.tree.bounds(field);
+        let bounds = w.on.tree.bounds(field);
         let node = w.see(WATER);
-        let under = w.at(Vec2::new(node.at.x, node.at.y + node.radius));
+        let under = w.at(Point::new(node.at.x, node.at.y + node.radius));
         let middle = bounds.x + bounds.width / 2.0;
         assert!((middle - under.x).abs() < 4.0, "{bounds:?} {under:?}");
         assert!(bounds.y >= under.y && bounds.y < under.y + 12.0);
         places.push((bounds.x, bounds.y));
-        w.tree.advance_time(Duration::from_millis(100));
+        w.on.tree.advance_time(Duration::from_millis(100));
         w.frame();
     }
     places.dedup();
     assert!(places.len() > 2, "the camera comes");
 
     // What was there is selected: it is typed over.
-    w.tree.type_text(field, "Rain");
+    w.on.tree.type_text(field, "Rain");
     w.press(Key::Enter);
     w.settle();
     assert_eq!(w.doc.name(WATER).as_deref(), Some("Rain"));
     assert!(w.doc.renaming.get().is_empty());
-    assert_eq!(w.tree.focused(), Some(w.map));
+    assert_eq!(w.on.tree.focused(), Some(w.map));
 }
 
 #[test]
 fn a_node_that_is_added_and_refused_goes_and_its_name_is_kept_by_leaving() {
     let mut w = Window::open();
     w.doc.selection.select(NEEDS);
-    w.tree.focus(w.map);
+    w.on.tree.focus(w.map);
     w.press(Key::N);
     w.settle();
     assert_eq!(w.doc.graph().len(), 1001);
@@ -326,14 +396,14 @@ fn a_node_that_is_added_and_refused_goes_and_its_name_is_kept_by_leaving() {
     w.settle();
     assert_eq!(w.doc.graph().len(), 1000);
     assert_eq!(w.doc.selected(), Some(NEEDS), "where it was added");
-    assert_eq!(w.tree.focused(), Some(w.map));
+    assert_eq!(w.on.tree.focused(), Some(w.map));
 
     w.press(Key::N);
     w.settle();
-    let field = w.tree.focused().unwrap();
-    w.tree.type_text(field, "Wells");
+    let field = w.on.tree.focused().unwrap();
+    w.on.tree.type_text(field, "Wells");
     // A click in the picture takes the focus from the field.
-    w.click(w.at(Vec2::new(2.0, 2.0)), 1);
+    w.click(w.at(Point::new(2.0, 2.0)), 1);
     w.settle();
     let wells = w.key_of("Wells").expect("kept");
     assert_eq!(w.doc.graph().node(wells).unwrap().parent, Some(NEEDS));
@@ -342,8 +412,8 @@ fn a_node_that_is_added_and_refused_goes_and_its_name_is_kept_by_leaving() {
     w.press(Key::N);
     w.settle();
     assert_eq!(w.doc.graph().len(), 1002);
-    let field = w.tree.focused().unwrap();
-    w.tree.type_text(field, " ");
+    let field = w.on.tree.focused().unwrap();
+    w.on.tree.type_text(field, " ");
     w.press(Key::Enter);
     w.settle();
     assert_eq!(w.doc.graph().len(), 1001);
@@ -375,13 +445,13 @@ fn removing_the_node_being_renamed_gives_the_focus_to_the_map() {
     let mut w = Window::open();
     w.editor.rename(SURVEY);
     w.settle();
-    assert_ne!(w.tree.focused(), Some(w.map));
+    assert_ne!(w.on.tree.focused(), Some(w.map));
     let editor = w.editor.clone();
-    w.tree
+    w.on.tree
         .run_with_event_context(&mut NoopWindowOps, |ctx| editor.remove(SURVEY, ctx));
     w.settle();
     assert!(w.doc.renaming.get().is_empty());
-    assert_eq!(w.tree.focused(), Some(w.map));
+    assert_eq!(w.on.tree.focused(), Some(w.map));
 }
 
 // ── The outline ──
@@ -416,7 +486,7 @@ fn the_outline_opens_on_what_is_selected_in_the_picture() {
 fn enter_goes_into_the_map_and_escape_gives_the_camera_back() {
     let mut w = Window::open();
     w.settle();
-    w.tree.focus(w.map);
+    w.on.tree.focus(w.map);
     assert_eq!(w.read(), None, "the arrows have the camera");
     let camera = w.doc.camera.get();
     w.press(Key::ArrowLeft);
@@ -484,22 +554,22 @@ fn the_node_the_keyboard_is_on_stays_whatever_the_camera_does() {
     let mut w = Window::open();
     w.editor.go_to(SURVEY);
     w.settle();
-    w.tree.focus(w.map);
+    w.on.tree.focus(w.map);
     w.press(Key::Enter);
     let near = w.doc.camera.get();
     let mut far = near;
     far.distance *= 20.0;
     let mut away = near;
-    away.pan(Vec2::new(5000.0, 0.0), w.size().y);
+    away.pan(Vec2::new(5000.0, 0.0), w.size());
     for camera in [far, away] {
         w.doc.camera.set(camera);
         let update = w.settle();
         assert_eq!(w.read().as_deref(), Some("Survey"));
         let shown = w.see(SURVEY);
-        assert!(shown.name.is_none() || shown.at.x > w.size().x);
+        assert!(shown.name.is_none() || shown.at.x > w.size().width);
         let (id, _) = named(&update, Role::ListBoxOption, "Survey");
         let bounds = logical_bounds(&update)[id];
-        let map = w.tree.bounds(w.map);
+        let map = w.on.tree.bounds(w.map);
         assert!(bounds.x >= map.x && bounds.right() <= map.right() + 0.1);
     }
     w.press(Key::Escape);
@@ -516,14 +586,14 @@ fn a_name_that_hangs_into_the_view_is_picked_and_read() {
     let mut camera = w.doc.camera.get();
     // Until the node is just above the top.
     let up = -(water.at.y + water.radius + 1.0);
-    camera.pan(Vec2::new(0.0, up), w.size().y);
+    camera.pan(Vec2::new(0.0, up), w.size());
     w.doc.camera.set(camera);
     let update = w.settle();
     let water = w.see(WATER);
     assert!(water.at.y + water.radius < 0.0, "{water:?}");
     let name = water.name.expect("it can be read");
     assert!(name.y > 0.0);
-    let on = Vec2::new(name.x + 2.0, name.bottom() - 2.0);
+    let on = Point::new(name.x + 2.0, name.bottom() - 2.0);
     assert_eq!(w.doc.pick(on, 0.0, w.size()), Some(WATER));
     named(&update, Role::ListBoxOption, "Water");
 }
@@ -533,7 +603,7 @@ fn delete_removes_a_node_and_stays_in_the_map() {
     let mut w = Window::open();
     w.editor.go_to(SURVEY);
     w.settle();
-    w.tree.focus(w.map);
+    w.on.tree.focus(w.map);
     w.press(Key::Enter);
     assert_eq!(w.read().as_deref(), Some("Survey"));
     w.press(Key::Delete);
@@ -544,209 +614,106 @@ fn delete_removes_a_node_and_stays_in_the_map() {
 
 // ── What is drawn ──
 
-struct Drawn {
-    window: Window,
-    renderer: Renderer,
-    atlas: u64,
-    texture: wgpu::Texture,
-    device: wgpu::Device,
-    queue: wgpu::Queue,
-}
-
-impl Drawn {
-    fn open() -> Option<Self> {
-        let (renderer, device, queue) = pollster::block_on(require_test_renderer("mind map"))?;
-        let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: None,
-            size: wgpu::Extent3d {
-                width: SIZE.0,
-                height: SIZE.1,
-                depth_or_array_layers: 1,
-            },
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::Rgba8UnormSrgb,
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
-            view_formats: &[],
-            texture_binding_view_dimension: None,
-        });
-        let mut drawn = Self {
-            window: Window::open(),
-            renderer,
-            atlas: 0,
-            texture,
-            device,
-            queue,
-        };
-        drawn.rest();
-        Some(drawn)
-    }
-
-    /// One frame. Returns the time of the window's thread in it.
-    fn frame(&mut self) -> Duration {
-        let (width, height) = SIZE;
-        let began = Instant::now();
-        let tree = &mut self.window.tree;
-        tree.layout(SizeProposal::exact(width as f32, height as f32));
-        let frame = tree.render();
-        let atlas = self.window.typesetter.bridge().borrow_mut();
-        let atlas = { atlas }.atlas_info(self.atlas);
-        if !atlas.pixels.is_empty() {
-            self.renderer
-                .upload_atlas(atlas.width, atlas.height, &atlas.pixels);
-            self.atlas = atlas.version;
-        }
-        let target = self.texture.create_view(&Default::default());
-        self.renderer
-            .render(&frame, &target, 1.0, width, height, [0.0; 4]);
-        tree.refresh_accessibility();
-        let took = began.elapsed();
-        self.device
-            .poll(wgpu::PollType::wait_indefinitely())
-            .unwrap();
-        took
-    }
-
-    /// Until the camera is there and the full picture is drawn.
-    fn rest(&mut self) {
-        self.window.tree.advance_time(Duration::from_secs(1));
-        self.frame();
-        std::thread::sleep(Duration::from_millis(170));
-        for _ in 0..4 {
-            self.frame();
-        }
-    }
-
-    fn pixels(&mut self) -> Pixels {
-        self.frame();
-        let rgba = read_texture_rgba(&self.device, &self.queue, &self.texture, SIZE.0, SIZE.1);
-        Pixels(rgba)
-    }
-
-    /// How many pixels there are where these names are, of the text and of the
-    /// plates: the light theme has dark on white, and nothing else is white.
-    fn names(&mut self, keys: &[u64]) -> (usize, usize) {
-        let pixels = self.pixels();
-        let (mut ink, mut paper) = (0, 0);
-        for &key in keys {
-            let name = self.window.see(key).name.expect("large enough");
-            let from = self.window.at(Vec2::new(name.x, name.y));
-            for y in 0..name.height as u32 {
-                for x in 0..name.width as u32 {
-                    let [r, g, b] = pixels.at(from.x as u32 + x, from.y as u32 + y);
-                    ink += usize::from(r.max(g).max(b) < 130);
-                    paper += usize::from(r.min(g).min(b) > 250);
-                }
-            }
-        }
-        (ink, paper)
-    }
-}
-
-struct Pixels(Vec<u8>);
-
-impl Pixels {
-    fn at(&self, x: u32, y: u32) -> [u8; 3] {
-        let at = (y * SIZE.0 + x) as usize * 4;
-        [self.0[at], self.0[at + 1], self.0[at + 2]]
-    }
-}
-
 /// The text is in the picture: it has the depth of its node.
 #[test]
 fn a_nearer_node_hides_a_name() {
-    let Some(mut drawn) = Drawn::open() else {
+    let Some(mut w) = Window::drawn() else {
         return;
     };
-    drawn.window.editor.go_to(WATER);
-    drawn.window.doc.selection.clear();
-    drawn.rest();
-    let (ink, paper) = drawn.names(&[WATER]);
+    w.editor.go_to(WATER);
+    w.doc.selection.clear();
+    w.rest();
+    let (ink, paper) = w.names(&[WATER]);
     assert!(ink > 20 && paper > 200, "the name is drawn: {ink} {paper}");
 
     // From the other side, the root is before it.
-    let mut camera = drawn.window.doc.camera.get();
-    let out = camera.target.normalize();
+    let mut camera = w.doc.camera.get();
+    let out = DVec3::from(camera.target).normalize();
     camera.yaw = (-out.y).atan2(-out.x);
     camera.pitch = -out.z.asin();
-    drawn.window.doc.camera.set(camera);
-    drawn.rest();
-    let water = drawn.window.see(WATER);
-    let root = drawn.window.see(ROOT);
-    assert!(root.at.distance(water.at) < 1.0, "one behind the other");
-    let name = water.name.expect("large enough").bottom();
-    assert!(name < root.at.y + root.radius, "all of it is behind");
-    assert_eq!(drawn.names(&[WATER]), (0, 0));
+    w.doc.camera.set(camera);
+    w.rest();
+    let water = w.see(WATER);
+    let root = w.see(ROOT);
+    assert!(apart(root.at, water.at) < 1.0, "one behind the other");
+    let name = water.name.expect("large enough");
+    assert!(
+        name.bottom() < root.at.y + root.radius,
+        "all of it is behind"
+    );
+    let pixels = w.on.pixels();
+    let with = w.colors(&pixels, name);
+    w.doc.rename(WATER, String::new());
+    w.rest();
+    let pixels = w.on.pixels();
+    assert!(with == w.colors(&pixels, name), "nothing of it shows");
 }
 
 #[test]
 fn the_picture_is_lighter_while_the_camera_moves() {
-    let Some(mut drawn) = Drawn::open() else {
+    let Some(mut w) = Window::drawn() else {
         return;
     };
-    let doc = drawn.window.doc.clone();
-    let size = drawn.window.size();
+    let doc = w.doc.clone();
+    let size = w.size();
     // One that is read at rest, and not by much.
     let seen = doc.seen(size);
     let small = seen.iter().filter_map(|seen| {
         let name = seen.name?;
-        let alone = doc.pick(Vec2::new(name.x + 3.0, name.y + 3.0), 0.0, size) == Some(seen.key);
+        let alone = doc.pick(Point::new(name.x + 3.0, name.y + 3.0), 0.0, size) == Some(seen.key);
         (alone && name.height < 12.5).then_some(seen.key)
     });
     let small: Vec<u64> = small.collect();
-    let (_, full) = drawn.names(&small);
+    let (_, full) = w.names(&small);
     assert!(full > 1000, "{full} in {} names", small.len());
 
-    let renders = drawn.window.editor.view.renders();
+    let renders = w.editor.view.renders();
     let mut camera = doc.camera.get();
-    camera.orbit(0.02, 0.0);
+    camera.orbit(Vec2::new(0.02, 0.0));
     doc.camera.set(camera);
-    let (_, moving) = drawn.names(&small);
+    let (_, moving) = w.names(&small);
     assert!(moving * 4 < full, "{moving} of {full}");
-    drawn.rest();
-    let (_, still) = drawn.names(&small);
+    w.rest();
+    let (_, still) = w.names(&small);
     assert!(still * 10 > full * 9, "{still} of {full}");
-    let renders = drawn.window.editor.view.renders() - renders;
+    let renders = w.editor.view.renders() - renders;
     assert_eq!(renders, 2, "one while it moved, one once it was still");
     for _ in 0..5 {
-        drawn.frame();
+        w.frame();
     }
-    let after = drawn.window.editor.view.renders();
-    drawn.rest();
-    assert_eq!(drawn.window.editor.view.renders(), after, "nothing at rest");
+    let after = w.editor.view.renders();
+    w.rest();
+    assert_eq!(w.editor.view.renders(), after, "nothing at rest");
 }
 
 /// A new name is on the sheet by itself, though the map has more names than the
 /// sheet has cells.
 #[test]
 fn every_name_that_shows_is_on_the_sheet() {
-    let Some(mut drawn) = Drawn::open() else {
+    let Some(mut w) = Window::drawn() else {
         return;
     };
-    let doc = drawn.window.doc.clone();
+    let doc = w.doc.clone();
     let keys: Vec<u64> = doc.graph().nodes().map(|(key, _)| key).collect();
     for key in keys {
         doc.rename(key, format!("No. {key}"));
     }
     for key in [ROOT, WATER, SURVEY, 500, 999] {
-        drawn.window.editor.go_to(key);
-        drawn.rest();
-        let shown = doc.seen(drawn.window.size());
+        w.editor.go_to(key);
+        w.rest();
+        let shown = doc.seen(w.size());
         let shown: Vec<_> = shown.iter().filter(|seen| seen.name.is_some()).collect();
-        let places = shown.iter().filter_map(|seen| {
-            let name = doc.name(seen.key)?;
-            doc.names.place(&name)
-        });
-        let places = places.filter(|place| place.width > 0.0).count();
-        assert_eq!(places, shown.len().min(crate::names::CELLS));
-        assert!(doc.names.place(&format!("No. {key}")).is_some());
+        // Without width, it is not there.
+        let drawn = |seen: &&Seen| seen.name.is_some_and(|name| name.width > 0.0);
+        let missing = shown.iter().filter(|seen| !drawn(seen)).count();
+        assert_eq!(missing, 0, "of {}", shown.len());
+        assert!(shown.iter().any(|seen| seen.key == key));
 
         // The reader has the bounds of the names as they are once drawn.
-        let update = drawn.window.tree.sync_accessibility();
+        let update = w.on.tree.sync_accessibility();
         let (id, _) = named(&update, Role::ListBoxOption, &format!("No. {key}"));
         let read = logical_bounds(&update)[id];
-        let name = drawn.window.see(key).bounds();
+        let name = w.see(key).bounds();
         assert!(
             name.width > 8.0 && (read.width - name.width).abs() < 0.1,
             "{key}: {read:?} {name:?}"
@@ -758,15 +725,15 @@ fn every_name_that_shows_is_on_the_sheet() {
 #[test]
 #[ignore = "a measure, for a release build on a real GPU"]
 fn what_a_step_of_the_camera_and_a_new_node_cost_the_window() {
-    let Some(mut drawn) = Drawn::open() else {
+    let Some(mut w) = Window::drawn() else {
         return;
     };
-    let doc = drawn.window.doc.clone();
+    let doc = w.doc.clone();
     let mut measure = |what: &str, step: &dyn Fn()| {
         let mut times: Vec<Duration> = (0..200)
             .map(|_| {
                 step();
-                drawn.frame()
+                w.on.timed_frame()
             })
             .collect();
         times.sort();
@@ -775,7 +742,7 @@ fn what_a_step_of_the_camera_and_a_new_node_cost_the_window() {
     };
     let orbit = measure("a step of the camera", &|| {
         let mut camera = doc.camera.get();
-        camera.orbit(1.0, 0.0);
+        camera.orbit(Vec2::new(1.0, 0.0));
         doc.camera.set(camera);
     });
     let add = measure("a new node", &|| {
