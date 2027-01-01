@@ -15,11 +15,10 @@ use teksilo_render::test_support::{read_texture_rgba, require_test_renderer};
 
 const SIDE: u32 = 64;
 const LINES: wgpu::Features = wgpu::Features::POLYGON_MODE_LINE;
-/// No GPU has all three: the first is a desktop's, the others a phone's or an
-/// Apple one's.
-const TOO_MUCH: wgpu::Features = wgpu::Features::TEXTURE_COMPRESSION_BC
-    .union(wgpu::Features::TEXTURE_COMPRESSION_ASTC_HDR)
-    .union(wgpu::Features::TEXTURE_FORMAT_NV12);
+/// No GPU has both, whatever the machine: wgpu gives the first on Metal and
+/// Direct3D 12 alone, the second on Vulkan alone.
+const TOO_MUCH: wgpu::Features =
+    wgpu::Features::EXTERNAL_TEXTURE.union(wgpu::Features::PIPELINE_CACHE);
 
 /// A triangle, as a wireframe, that refuses a GPU without `needs`.
 struct Wireframe {
