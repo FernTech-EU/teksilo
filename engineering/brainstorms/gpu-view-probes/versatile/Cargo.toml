@@ -4,6 +4,7 @@
 [package]
 name = "gpu-view-versatile-probe"
 version = "0.0.0"
+publish = false
 edition = "2024"
 [workspace]
 [dependencies]

@@ -242,7 +242,7 @@ tempfile = { workspace = true }
 [package.metadata.docs.rs]
 # Everything except the WebView engine backends, which need
 # WebKitGTK / Servo system libraries docs.rs does not have.
-features = ["automation", "async", "single-instance", "terminal", "theme-fluent",
+features = ["automation", "async", "gpu-kit", "single-instance", "terminal", "theme-fluent",
             "theme-kde", "theme-macos", "theme-material3", "web-view-headless"]
 
 # The workspace has ONE changelog, at the repository root, so these run from

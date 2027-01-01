@@ -10,10 +10,7 @@ categories = ["gui", "rendering"]
 edition.workspace = true
 version.workspace = true
 license.workspace = true
-# Not before the whole of engineering/brainstorms/gpu-kit.md is done. Until
-# then `teksilo`, which names this crate behind `gpu-kit`, cannot be published
-# either.
-publish = false
+publish.workspace = true
 authors.workspace = true
 repository.workspace = true
 homepage.workspace = true
@@ -41,3 +38,7 @@ glam = "0.34"
 [[test]]
 name = "it"
 path = "tests/it/main.rs"
+
+# So that docs.rs shows `testing`.
+[package.metadata.docs.rs]
+all-features = true

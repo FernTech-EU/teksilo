@@ -4,13 +4,14 @@
 [package]
 name = "gpu-view-probe"
 version = "0.0.0"
+publish = false
 edition = "2024"
 [workspace]
 [dependencies]
-teksilo-core = { path = "/home/cyril/kepler/worktrees/teksilo-brainstorm-wgpu-rendering-widget-fb6e9332/crates/teksilo-core" }
-teksilo-canvas = { path = "/home/cyril/kepler/worktrees/teksilo-brainstorm-wgpu-rendering-widget-fb6e9332/crates/teksilo-canvas" }
-teksilo-widgets = { path = "/home/cyril/kepler/worktrees/teksilo-brainstorm-wgpu-rendering-widget-fb6e9332/crates/teksilo-widgets" }
-teksilo-scene = { path = "/home/cyril/kepler/worktrees/teksilo-brainstorm-wgpu-rendering-widget-fb6e9332/crates/teksilo-scene" }
-teksilo-text = { path = "/home/cyril/kepler/worktrees/teksilo-brainstorm-wgpu-rendering-widget-fb6e9332/crates/teksilo-text" }
-teksilo-i18n = { path = "/home/cyril/kepler/worktrees/teksilo-brainstorm-wgpu-rendering-widget-fb6e9332/crates/teksilo-i18n" }
-teksilo-tokens = { path = "/home/cyril/kepler/worktrees/teksilo-brainstorm-wgpu-rendering-widget-fb6e9332/crates/teksilo-tokens" }
+teksilo-core = { path = "../../../../crates/teksilo-core" }
+teksilo-canvas = { path = "../../../../crates/teksilo-canvas" }
+teksilo-widgets = { path = "../../../../crates/teksilo-widgets" }
+teksilo-scene = { path = "../../../../crates/teksilo-scene" }
+teksilo-text = { path = "../../../../crates/teksilo-text" }
+teksilo-i18n = { path = "../../../../crates/teksilo-i18n" }
+teksilo-tokens = { path = "../../../../crates/teksilo-tokens" }

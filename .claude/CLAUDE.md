@@ -737,8 +737,8 @@ teksilo-gpu-kit         What most views in a `GpuView` need (umbrella feature `g
                      `testing` feature (a window without a screen, with pixels and timed frames). No scene, no object store, no
                      hidden subscription: the application lists its `redraw_on`. `sync(version, fill)` lists a
                      unit's items again only when the version changes, in `f32` from the list's own origin; the
-                     picture uses an infinite reversed depth. No math crate is named. `publish = false` until the
-                     plan's last step: engineering/brainstorms/gpu-kit.md.
+                     picture uses an infinite reversed depth. No math crate is named. Design and
+                     decisions: engineering/brainstorms/gpu-kit.md.
 teksilo-terminal        Embeddable terminal-emulator (`Terminal` / Console) widget. Teksilo owns the
                      *view* (grid render, keyboard→byte encoding, mouse reporting, selection,
                      `Role::Terminal` a11y, theming, lifecycle); the PTY + VT model are delegated to

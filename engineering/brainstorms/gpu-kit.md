@@ -4,7 +4,7 @@
 # A library above `GpuView`: cameras, lines, meshes, picking
 
 - **Status: approved by Cyril on 2027-01-01** (section 11 has the answers). The four steps of 8.4
-  are done (section 14), and so is the batching fix of 5.3; the crate is not published. Written the same day on `0d864e5f1` (v0.33.1 and the
+  are done (section 14), and so is the batching fix of 5.3; the crate is published from the next release on. Written the same day on `0d864e5f1` (v0.33.1 and the
   unreleased `GpuView`). It follows [gpu-view.md](gpu-view.md) and
   [gpu-view-versatile.md](gpu-view-versatile.md), and section 2 says how it stands against what the
   second one refused.
@@ -782,7 +782,8 @@ section 4.3, and the GitHub API for repository states (archived flag, last push)
   - New names: `Camera` and `Sight` (a camera of the application's own), `Pass`, `Shader`, `Look`,
     `Paint`, `Marks`, `List`, `Shared`, `MeshList`, `MeshBuffer`, `linear`, `STYLES`,
     `Palette::signal`, `pick::{Ray, Hit, nearest_triangle}`, `testing::{Window, Pixels}`.
-- **While it is not published**, neither can `teksilo` be: it names the kit behind a feature.
+- **It was not published before the four steps were done** (decision 12), and `teksilo`, which names
+  the kit behind a feature, could not be either. Both can be now.
 
 ### Step 2, 2027-01-01
 
