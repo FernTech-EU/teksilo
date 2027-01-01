@@ -1134,7 +1134,7 @@ pub struct SceneView {
     adopt_scene_size: bool,
     /// Drag-on-canvas behavior. Default `RubberBand` (item drag →
     /// move; empty area → marquee). `ScrollHandDrag` makes the
-    /// canvas pan unconditionally on left-mouse drag; `NoDrag`
+    /// canvas pan on left-mouse drag; `NoDrag`
     /// disables the on-drag handler entirely.
     /// Drag mode (rubber-band marquee, scroll-hand pan, or no-drag).
     /// Reactive: gesture handlers read this per event, so mutating

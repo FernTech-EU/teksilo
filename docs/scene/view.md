@@ -764,8 +764,9 @@ Configure how left-mouse drag-on-canvas behaves. Default
 `DragMode::RubberBand` — drag-on-an-item
 moves it (when `IS_DRAGGABLE`), drag-on-empty-space creates
 a marquee. `DragMode::ScrollHandDrag` makes left-drag
-pan the view unconditionally; `DragMode::NoDrag` disables
-the on-drag handler entirely.
+pan the view, except from the handles and the frame that
+`transform_controller` draws;
+`DragMode::NoDrag` disables the on-drag handler entirely.
 
 Accepts a static `DragMode` — which sets the current value on the
 view's internal signal — or a `Signal<DragMode>` (via

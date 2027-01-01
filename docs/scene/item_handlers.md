@@ -110,8 +110,10 @@ does in empty space.
 * `DragMode::NoDrag` — nothing happens. Useful for embedded
   read-only diagrams.
 * `DragMode::ScrollHandDrag` — left-click-drag pans the view.
-  Item-level on-drag handlers are bypassed; the canvas grabs
-  the gesture unconditionally.
+  Item-level on-drag handlers are bypassed, and so is dragging an
+  item by its body. The handles and the frame that
+  `SceneView::transform_controller`
+  draws around the selection keep their drag.
 * `DragMode::RubberBand` (default) — drag-on-empty-space
   creates a marquee that selects items inside on release.
   Drag-on-an-item dispatches to that item's drag handler if
@@ -124,7 +126,7 @@ pub enum DragMode { /* variants */ }
 ### Variants
 
 - **`NoDrag`** — Empty-space drag is a no-op; useful for read-only embedded diagrams.
-- **`ScrollHandDrag`** — Left-click-drag pans the viewport; item-level drag handlers are bypassed.
+- **`ScrollHandDrag`** — Left-click-drag pans the viewport; item-level drag handlers are bypassed, the handles of the selection are not.
 - **`RubberBand`** — Empty-space drag draws a selection marquee; item drag dispatches to the item's drag handler (respecting `IS_DRAGGABLE`). This is the default.
 
 <a id="sceneitemhandlerset"></a>

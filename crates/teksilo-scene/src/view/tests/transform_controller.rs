@@ -388,6 +388,44 @@ fn dragging_a_corner_reflows_the_item_rather_than_scaling_it() {
     assert!((local.width - 150.0).abs() < 1e-2, "{local:?}");
 }
 
+/// The hand pans from anywhere but the chrome: a handle is painted and shows its
+/// resize cursor in that mode too, so a press on it is a resize.
+#[test]
+fn the_hand_leaves_the_handles_their_drag() {
+    let (model, a, _b, selection) = two_square_scene();
+    selection.replace([a]);
+    let mut tree = WidgetTree::new();
+    let view_id = tree.add(
+        SceneView::with_model(model.clone())
+            .selection_model(selection)
+            .drag_mode(crate::DragMode::ScrollHandDrag)
+            .transform_controller(TransformConfig::new()),
+    );
+    tree.layout(SizeProposal::exact(600.0, 400.0));
+    let pad = TransformConfig::new().padding_px;
+
+    let corner = Point::new(90.0 + pad, 90.0 + pad);
+    down(&mut tree, corner);
+    moved(&mut tree, Point::new(corner.x + 10.0, corner.y + 10.0));
+    moved(&mut tree, Point::new(corner.x + 20.0, corner.y + 30.0));
+    up(&mut tree, Point::new(corner.x + 20.0, corner.y + 30.0));
+    assert!(flush(&mut tree, view_id), "a resize must post a commit");
+    let resized = model.scene_rect(a).unwrap();
+    assert!((resized.width - 60.0).abs() < 1e-3, "{resized:?}");
+    assert!((resized.height - 70.0).abs() < 1e-3, "{resized:?}");
+    assert_eq!(view_handle(&tree, view_id).pan(), Vec2::ZERO);
+
+    // The body is the hand's, and the gesture before left nothing behind.
+    tree.layout(SizeProposal::exact(600.0, 400.0));
+    down(&mut tree, Point::new(70.0, 70.0));
+    moved(&mut tree, Point::new(80.0, 70.0));
+    moved(&mut tree, Point::new(100.0, 70.0));
+    up(&mut tree, Point::new(100.0, 70.0));
+    assert!(!flush(&mut tree, view_id), "the hand moves no item");
+    assert_eq!(model.scene_rect(a).unwrap(), resized);
+    assert!(view_handle(&tree, view_id).pan().x >= 20.0);
+}
+
 #[test]
 fn the_rotate_puck_turns_a_single_item_about_its_centre() {
     let model = SceneModel::new();

@@ -1342,12 +1342,31 @@ impl SceneView {
             if drag_mode_inner == crate::item_handlers::DragMode::NoDrag {
                 return;
             }
-            // ScrollHandDrag mode bypasses item / marquee logic
-            // entirely — drag pans the view by the cursor
-            // delta in scene coords. Marquee and drag-to-move
-            // are inactive in this mode.
-            if drag_mode_inner == crate::item_handlers::DragMode::ScrollHandDrag {
+            // ScrollHandDrag mode bypasses item / marquee logic: drag pans the
+            // view by the cursor delta. Marquee and drag-to-move are inactive
+            // in this mode. The transform controller's chrome is not: it is
+            // painted over the items and shows its own cursor, so the hand
+            // leaves it what was pressed on it, until that gesture ends.
+            let transforming = transform_for_drag.as_ref().is_some_and(|d| d.is_active());
+            if drag_mode_inner == crate::item_handlers::DragMode::ScrollHandDrag && !transforming {
                 use teksilo_core::gesture::DragPhase;
+                if let DragPhase::Started {
+                    position, button, ..
+                } = phase
+                    && matches!(button, teksilo_core::event::PointerButton::Primary)
+                    && let Some(d) = transform_for_drag.as_ref()
+                    && let Some(inv) = view_xform_signal.get().inverse()
+                    && let Some(handle) = d.hit_handle(inv.apply_point(position), slop)
+                {
+                    d.begin(
+                        handle,
+                        inv.apply_point(position),
+                        Some(position),
+                        crate::transform_session::TransformSource::Pointer,
+                        ctx,
+                    );
+                    return;
+                }
                 if let DragPhase::Moved { delta, .. } = phase {
                     // `delta` is in screen coords. Apply the scene's
                     // pan-axes policy live (orthogonal axis held at the

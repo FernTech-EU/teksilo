@@ -133,6 +133,9 @@ by crate for clarity, not because crates version independently.
 
 - `DragMode::ScrollHandDrag` pans a `SceneView` that selects nothing. It did
   nothing until a selection mode was set.
+- In that mode the handles and the frame of `SceneView::transform_controller`
+  can be dragged. They were painted, with their cursor, and a press on them
+  panned the view.
 
 #### Charts
 
