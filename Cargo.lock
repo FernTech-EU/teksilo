@@ -7686,6 +7686,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "point-cloud"
+version = "0.33.1"
+dependencies = [
+ "teksilo",
+ "teksilo-gpu-kit",
+]
+
+[[package]]
 name = "polling"
 version = "3.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2027 FernTech
+
+[package]
+name = "point-cloud"
+edition.workspace = true
+version.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+teksilo = { workspace = true, features = ["automation", "gpu-kit"] }
+
+[dev-dependencies]
+# A window without a screen.
+teksilo-gpu-kit = { workspace = true, features = ["testing"] }

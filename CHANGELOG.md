@@ -88,6 +88,9 @@ by crate for clarity, not because crates version independently.
 - `cargo run -p mind-map-3d`: a thousand nodes in depth beside their outline,
   with their names in the picture. Nodes are added, renamed where they are,
   removed and read one by one while the camera turns.
+- `cargo run -p point-cloud --release`: a scan of five million points, which
+  comes in tiles from a thread, and distances measured between them by pointer or
+  keyboard.
 
 ### Changed
 
