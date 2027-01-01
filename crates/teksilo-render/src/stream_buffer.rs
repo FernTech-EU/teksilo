@@ -32,6 +32,9 @@ pub struct StreamBuffer {
     write_offset: Cell<u64>,
     usage: wgpu::BufferUsages,
     label: &'static str,
+    /// How many batches were written since the last reset: one draw call each.
+    #[cfg(test)]
+    pub(crate) batches: Cell<u32>,
 }
 
 impl StreamBuffer {
@@ -42,6 +45,8 @@ impl StreamBuffer {
             write_offset: Cell::new(0),
             usage,
             label,
+            #[cfg(test)]
+            batches: Cell::new(0),
         }
     }
 
@@ -51,6 +56,8 @@ impl StreamBuffer {
     /// are orphaned and overwritten in place.
     pub fn reset(&self) {
         self.write_offset.set(0);
+        #[cfg(test)]
+        self.batches.set(0);
     }
 
     /// Grow the underlying buffer if `required_bytes` exceeds the current
@@ -99,6 +106,8 @@ impl StreamBuffer {
         }
         queue.write_buffer(buf, offset, data);
         self.write_offset.set(offset + len);
+        #[cfg(test)]
+        self.batches.set(self.batches.get() + 1);
         Some((buf, offset, len))
     }
 }

@@ -99,6 +99,12 @@ by crate for clarity, not because crates version independently.
   stay frozen and keep a processor core busy. In a debug build,
   `TEKSILO_LOSE_GPU=<seconds>` loses it on purpose.
 
+#### Rendering
+
+- **A `SceneView` full of rectangles and shapes is drawn many times faster**: 10 000
+  items take the renderer 1.6 ms a frame instead of 52 ms on a laptop's integrated
+  GPU. So is anything painted under many transforms.
+
 #### Core
 
 - **Menus, lists, popovers and tooltips open beside their widget in a panned

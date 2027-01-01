@@ -891,6 +891,14 @@ impl Renderer {
             // Accumulate vertices per pipeline, flush on state/pipeline changes.
             // This produces one GPU buffer + one draw call per contiguous batch
             // instead of two buffers per quad.
+            //
+            // At most one batch holds anything: a command that adds to one
+            // flushes the others first, which is what keeps the painter's
+            // order. So a rect after a rect, or a shape after a shape, needs
+            // no flush. Nor does a change of transform: the transform is in
+            // the vertices already, applied on the CPU as they are pushed. A
+            // scene puts a transform around each of its items, so a flush
+            // there would be a draw call per item.
             let mut rect_batch: Vec<RectVertex> = Vec::new();
             let mut sdf_batch: Vec<SdfVertex> = Vec::new();
             let mut quad_batch: Vec<QuadVertex> = Vec::new();
@@ -1154,26 +1162,28 @@ impl Renderer {
                         }
                         match cmd {
                             teksilo_canvas::DrawCommand::Decoration(idx) => {
-                                flush_all!(
-                                    pass,
-                                    &self.queue,
-                                    self.streams,
-                                    &self.rect_pipeline,
-                                    &self.sdf_pipeline,
-                                    &self.quad_pipeline,
-                                    &self.path_gradient_pipeline,
-                                    &self.shadow_pipeline,
-                                    rect_batch,
-                                    sdf_batch,
-                                    quad_batch,
-                                    path_gradient_batch,
-                                    shadow_batch,
-                                    self.atlas_texture,
-                                    self.path_atlas_texture,
-                                    quad_source,
-                                    index_binding
-                                );
-                                quad_source = None;
+                                if rect_batch.is_empty() {
+                                    flush_all!(
+                                        pass,
+                                        &self.queue,
+                                        self.streams,
+                                        &self.rect_pipeline,
+                                        &self.sdf_pipeline,
+                                        &self.quad_pipeline,
+                                        &self.path_gradient_pipeline,
+                                        &self.shadow_pipeline,
+                                        rect_batch,
+                                        sdf_batch,
+                                        quad_batch,
+                                        path_gradient_batch,
+                                        shadow_batch,
+                                        self.atlas_texture,
+                                        self.path_atlas_texture,
+                                        quad_source,
+                                        index_binding
+                                    );
+                                    quad_source = None;
+                                }
                                 let Some(rect) = frame.decorations.get(*idx) else {
                                     continue;
                                 };
@@ -1270,26 +1280,28 @@ impl Renderer {
                                 }
                             }
                             teksilo_canvas::DrawCommand::Shape(idx) => {
-                                flush_all!(
-                                    pass,
-                                    &self.queue,
-                                    self.streams,
-                                    &self.rect_pipeline,
-                                    &self.sdf_pipeline,
-                                    &self.quad_pipeline,
-                                    &self.path_gradient_pipeline,
-                                    &self.shadow_pipeline,
-                                    rect_batch,
-                                    sdf_batch,
-                                    quad_batch,
-                                    path_gradient_batch,
-                                    shadow_batch,
-                                    self.atlas_texture,
-                                    self.path_atlas_texture,
-                                    quad_source,
-                                    index_binding
-                                );
-                                quad_source = None;
+                                if sdf_batch.is_empty() {
+                                    flush_all!(
+                                        pass,
+                                        &self.queue,
+                                        self.streams,
+                                        &self.rect_pipeline,
+                                        &self.sdf_pipeline,
+                                        &self.quad_pipeline,
+                                        &self.path_gradient_pipeline,
+                                        &self.shadow_pipeline,
+                                        rect_batch,
+                                        sdf_batch,
+                                        quad_batch,
+                                        path_gradient_batch,
+                                        shadow_batch,
+                                        self.atlas_texture,
+                                        self.path_atlas_texture,
+                                        quad_source,
+                                        index_binding
+                                    );
+                                    quad_source = None;
+                                }
                                 let Some(shape) = frame.shapes.get(*idx) else {
                                     continue;
                                 };
@@ -1914,26 +1926,6 @@ impl Renderer {
                                     .unwrap_or(teksilo_canvas::BlendMode::Normal);
                             }
                             teksilo_canvas::DrawCommand::SetTransform(t) => {
-                                flush_all!(
-                                    pass,
-                                    &self.queue,
-                                    self.streams,
-                                    &self.rect_pipeline,
-                                    &self.sdf_pipeline,
-                                    &self.quad_pipeline,
-                                    &self.path_gradient_pipeline,
-                                    &self.shadow_pipeline,
-                                    rect_batch,
-                                    sdf_batch,
-                                    quad_batch,
-                                    path_gradient_batch,
-                                    shadow_batch,
-                                    self.atlas_texture,
-                                    self.path_atlas_texture,
-                                    quad_source,
-                                    index_binding
-                                );
-                                quad_source = None;
                                 // Widgets author transforms in logical pixels, but
                                 // vertices arrive pre-multiplied by scale_factor (HiDPI
                                 // device pixels). Scale the translation column so the
@@ -1962,26 +1954,6 @@ impl Renderer {
                                 current_transform = device_t.then(&stack_top);
                             }
                             teksilo_canvas::DrawCommand::PushTransform(t) => {
-                                flush_all!(
-                                    pass,
-                                    &self.queue,
-                                    self.streams,
-                                    &self.rect_pipeline,
-                                    &self.sdf_pipeline,
-                                    &self.quad_pipeline,
-                                    &self.path_gradient_pipeline,
-                                    &self.shadow_pipeline,
-                                    rect_batch,
-                                    sdf_batch,
-                                    quad_batch,
-                                    path_gradient_batch,
-                                    shadow_batch,
-                                    self.atlas_texture,
-                                    self.path_atlas_texture,
-                                    quad_source,
-                                    index_binding
-                                );
-                                quad_source = None;
                                 // See SetTransform: scale the translation column to
                                 // device pixels before composing.
                                 let device_t = Transform2D {
@@ -2003,26 +1975,6 @@ impl Renderer {
                                 current_transform = new_top;
                             }
                             teksilo_canvas::DrawCommand::PopTransform => {
-                                flush_all!(
-                                    pass,
-                                    &self.queue,
-                                    self.streams,
-                                    &self.rect_pipeline,
-                                    &self.sdf_pipeline,
-                                    &self.quad_pipeline,
-                                    &self.path_gradient_pipeline,
-                                    &self.shadow_pipeline,
-                                    rect_batch,
-                                    sdf_batch,
-                                    quad_batch,
-                                    path_gradient_batch,
-                                    shadow_batch,
-                                    self.atlas_texture,
-                                    self.path_atlas_texture,
-                                    quad_source,
-                                    index_binding
-                                );
-                                quad_source = None;
                                 if transform_stack.len() > 1 {
                                     transform_stack.pop();
                                 }
@@ -4485,7 +4437,7 @@ mod tests {
         frame: &RenderFrame,
         scale: f32,
         (w, h): (u32, u32),
-    ) -> impl Fn(u32, u32) -> [u8; 4] {
+    ) -> impl Fn(u32, u32) -> [u8; 4] + use<> {
         let texture = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("teksilo_render_clip_target"),
             size: wgpu::Extent3d {
@@ -4518,6 +4470,116 @@ mod tests {
             kind: teksilo_canvas::DecorationKind::WidgetBackground,
         });
         frame.draw_order.push(DrawCommand::Decoration(idx));
+    }
+
+    /// A solid square, sharp or rounded, 10 logical px on a side at the
+    /// origin of the transform it is drawn under.
+    fn push_square(frame: &mut RenderFrame, rounded: bool, color: [f32; 4]) {
+        let square = [0.0, 0.0, 10.0, 10.0];
+        if rounded {
+            frame
+                .draw_order
+                .push(DrawCommand::Shape(frame.shapes.len()));
+            frame.shapes.push(ShapeQuad {
+                screen: square,
+                color,
+                shape: ShapeKind::RoundedRect,
+                stroke_width: 0.0,
+                stroke_space: teksilo_canvas::StrokeSpace::Logical,
+                corner_radii: [1.0; 4],
+                paint_data: PaintData::Solid,
+            });
+        } else {
+            let idx = frame.decorations.len();
+            frame.draw_order.push(DrawCommand::Decoration(idx));
+            frame.decorations.push(teksilo_canvas::DecorationRect {
+                rect: square,
+                color,
+                kind: teksilo_canvas::DecorationKind::WidgetBackground,
+            });
+        }
+    }
+
+    const RED: [f32; 4] = [1.0, 0.0, 0.0, 1.0];
+    const GREEN: [f32; 4] = [0.0, 1.0, 0.0, 1.0];
+
+    /// What a scene paints: each item under a transform of its own. Items of
+    /// one kind are one draw call, however many.
+    #[test]
+    fn items_under_transforms_of_their_own_are_drawn_together() {
+        let Some((mut renderer, device, queue)) = pollster::block_on(
+            crate::test_support::require_test_renderer("teksilo_render_batching_device"),
+        ) else {
+            return; // no GPU adapter (headless CI): skip.
+        };
+        let mut frame = RenderFrame::new();
+        for rounded in [false, true] {
+            for i in 0..50 {
+                let to = Transform2D::translate(i as f32 * 12.0, if rounded { 20.0 } else { 0.0 });
+                if i % 2 == 0 {
+                    frame.draw_order.push(DrawCommand::PushTransform(to));
+                    push_square(&mut frame, rounded, RED);
+                    frame.draw_order.push(DrawCommand::PopTransform);
+                } else {
+                    frame.draw_order.push(DrawCommand::SetTransform(to));
+                    push_square(&mut frame, rounded, GREEN);
+                    let back = DrawCommand::SetTransform(Transform2D::IDENTITY);
+                    frame.draw_order.push(back);
+                }
+            }
+        }
+        let px = render_scaled(&mut renderer, &device, &queue, &frame, 1.0, (600, 32));
+        for i in 0..50 {
+            let expected = if i % 2 == 0 {
+                [255, 0, 0, 255]
+            } else {
+                [0, 255, 0, 255]
+            };
+            for y in [5, 25] {
+                assert_eq!(px(i * 12 + 5, y), expected, "item {i} at y {y}");
+                assert_eq!(px(i * 12 + 11, y)[3], 0, "after item {i} at y {y}");
+            }
+        }
+        assert_eq!(renderer.streams.rect.batches.get(), 1);
+        assert_eq!(renderer.streams.sdf.batches.get(), 1);
+    }
+
+    /// Drawn together does not mean out of order: where they overlap, what
+    /// comes later is on top, whatever its kind.
+    #[test]
+    fn batched_items_keep_the_painters_order() {
+        let Some((mut renderer, device, queue)) = pollster::block_on(
+            crate::test_support::require_test_renderer("teksilo_render_batch_order_device"),
+        ) else {
+            return; // no GPU adapter (headless CI): skip.
+        };
+        // At each place, every order of two kinds: the second must show.
+        let orders = [(false, false), (false, true), (true, false), (true, true)];
+        let mut frame = RenderFrame::new();
+        for (i, (under, over)) in orders.into_iter().enumerate() {
+            let at = i as f32 * 20.0;
+            for (rounded, color, x) in [(under, RED, at), (over, GREEN, at + 5.0)] {
+                let to = Transform2D::translate(x, 0.0);
+                frame.draw_order.push(DrawCommand::PushTransform(to));
+                push_square(&mut frame, rounded, color);
+                frame.draw_order.push(DrawCommand::PopTransform);
+            }
+        }
+        let px = render_scaled(&mut renderer, &device, &queue, &frame, 1.5, (120, 16));
+        for (i, order) in orders.iter().enumerate() {
+            let at = i as u32 * 30;
+            assert_eq!(
+                px(at + 3, 7),
+                [255, 0, 0, 255],
+                "{order:?}: the first alone"
+            );
+            assert_eq!(px(at + 11, 7), [0, 255, 0, 255], "{order:?}: both");
+            assert_eq!(
+                px(at + 19, 7),
+                [0, 255, 0, 255],
+                "{order:?}: the second alone"
+            );
+        }
     }
 
     #[test]
