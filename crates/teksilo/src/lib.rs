@@ -114,7 +114,13 @@ pub use teksilo_webview as web_view;
 /// [`GpuView`](teksilo_gpu::GpuView), a widget an application draws with
 /// wgpu, and the wgpu it draws with. Behind the `gpu-view` feature.
 #[cfg(feature = "gpu-view")]
-pub use teksilo_gpu as gpu;
+pub mod gpu {
+    pub use teksilo_gpu::*;
+    /// Cameras, lines, meshes and picking for a
+    /// [`GpuView`]. Behind the `gpu-kit` feature.
+    #[cfg(feature = "gpu-kit")]
+    pub use teksilo_gpu_kit as kit;
+}
 
 /// What an application asks of the GPU (extension trait on
 /// `TeksiloAppBuilder`).

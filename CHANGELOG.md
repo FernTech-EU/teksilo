@@ -42,6 +42,22 @@ by crate for clarity, not because crates version independently.
   a texture, for labels that the model hides or that lean with it.
   `TeksiloAppBuilder::gpu_request` asks for optional GPU features and larger limits,
   given where the GPU has them. See `docs/gpu-view.md`.
+- **A kit for `GpuView`**, `teksilo::gpu::kit`, behind the `gpu-kit` feature: new
+  crate `teksilo-gpu-kit`. `Orbit` is a camera that turns around a point, and
+  `OrbitInput` gives it the mouse, the fingers, the pen and the keys. `Lines`
+  have any width and round ends, `Mesh` is lit, `Grid` follows the camera. A
+  `Palette` names 16 looks in the theme's colors, so that a theme, high contrast
+  and an unfocused window change the picture without sending the model again.
+  `Points` are discs or lit balls, and `Labels` are text that a nearer object
+  hides; `Look::in_front` shows any of them through what hides it. `Motion` says
+  when the camera moves, for a lighter picture meanwhile.
+  In two dimensions, `PanZoom` is the camera of a plan, two `Axis` are the one of
+  a timeline, with a unit for each direction, and `PanZoomInput` moves both.
+  `Rects` are rectangles with round corners, and `IdPick` asks the GPU what is
+  under the pointer.
+  The units are drawn in the application's own renderer, between its own
+  shaders. See `docs/gpu-view.md`, "The kit".
+- `GpuTarget::new`, for a renderer drawn without a view, as in a test.
 
 #### Core
 

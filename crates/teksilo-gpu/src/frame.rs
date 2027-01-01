@@ -74,6 +74,23 @@ pub struct GpuTarget {
     pub samples: u32,
 }
 
+impl GpuTarget {
+    /// For pipelines that draw somewhere else than in a view: in a texture of
+    /// the application's own, or in a test. A view gives its own in
+    /// [`GpuSetup::target`].
+    pub fn new(
+        color: wgpu::TextureFormat,
+        depth: Option<wgpu::TextureFormat>,
+        samples: u32,
+    ) -> Self {
+        Self {
+            color,
+            depth,
+            samples,
+        }
+    }
+}
+
 /// What [`GpuRenderer::setup`] is given.
 #[derive(Debug)]
 #[non_exhaustive]

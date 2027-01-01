@@ -16,5 +16,5 @@ description = "Compiles the programs the guides in docs/ mark with <!-- compile-
 publish = false
 
 [dev-dependencies]
-# `gpu-view` for `docs/gpu-view.md`, which says to turn it on.
-teksilo = { workspace = true, features = ["gpu-view"] }
+# `gpu-kit`, which brings `gpu-view`, for `docs/gpu-view.md`, which says to turn it on.
+teksilo = { workspace = true, features = ["gpu-kit"] }

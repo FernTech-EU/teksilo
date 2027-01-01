@@ -11726,6 +11726,7 @@ dependencies = [
  "teksilo-core",
  "teksilo-data",
  "teksilo-gpu",
+ "teksilo-gpu-kit",
  "teksilo-i18n",
  "teksilo-inspector",
  "teksilo-macros",
@@ -11966,6 +11967,22 @@ dependencies = [
  "teksilo-text",
  "teksilo-tokens",
  "wgpu",
+]
+
+[[package]]
+name = "teksilo-gpu-kit"
+version = "0.33.1"
+dependencies = [
+ "bytemuck",
+ "glam",
+ "pollster 1.0.1",
+ "teksilo-canvas",
+ "teksilo-core",
+ "teksilo-gpu",
+ "teksilo-gpu-kit",
+ "teksilo-render",
+ "teksilo-text",
+ "teksilo-tokens",
 ]
 
 [[package]]

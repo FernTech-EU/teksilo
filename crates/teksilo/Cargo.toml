@@ -109,6 +109,9 @@ terminal = ["dep:teksilo-terminal", "teksilo-terminal/alacritty"]
 # `GpuView`, a widget an application draws with wgpu (a 3D or CAD view). Off by
 # default. Re-exports the wgpu Teksilo renders with as `teksilo::gpu::wgpu`.
 gpu-view = ["dep:teksilo-gpu"]
+# What most applications draw with in a `GpuView`: cameras and the input that
+# moves them, lines, meshes, picking. Off by default. `teksilo::gpu::kit`.
+gpu-kit = ["gpu-view", "dep:teksilo-gpu-kit"]
 
 # Debug-only automation bridge. Adds `install_automation_bridge_in_debug()`
 # (re-exported here as `TeksiloAppBuilderAutomationExt`, mirroring `toast` /
@@ -222,6 +225,7 @@ teksilo-inspector = { workspace = true, optional = true }
 teksilo-webview = { workspace = true, optional = true }
 teksilo-terminal = { workspace = true, optional = true }
 teksilo-gpu = { workspace = true, optional = true }
+teksilo-gpu-kit = { workspace = true, optional = true }
 teksilo-automation = { workspace = true, optional = true }
 teksilo-resources = { workspace = true }
 teksilo-theme-material3 = { workspace = true, optional = true }

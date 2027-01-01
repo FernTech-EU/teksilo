@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2027 FernTech
+
+[package]
+name = "teksilo-gpu-kit"
+description = "Cameras, lines, meshes, picking and input for an application that draws in Teksilo's GpuView."
+documentation = "https://docs.rs/teksilo-gpu-kit"
+keywords = ["gui", "wgpu", "3d", "camera", "cad"]
+categories = ["gui", "rendering"]
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+# Not before the whole of engineering/brainstorms/gpu-kit.md is done. Until
+# then `teksilo`, which names this crate behind `gpu-kit`, cannot be published
+# either.
+publish = false
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[features]
+# `testing`: a window without a screen, for an application's own tests.
+testing = ["dep:teksilo-render", "dep:teksilo-text", "dep:pollster"]
+
+[dependencies]
+teksilo-canvas = { workspace = true }
+teksilo-core = { workspace = true }
+teksilo-gpu = { workspace = true }
+teksilo-tokens = { workspace = true }
+bytemuck = { workspace = true }
+teksilo-render = { workspace = true, optional = true }
+teksilo-text = { workspace = true, optional = true }
+pollster = { workspace = true, optional = true }
+
+[dev-dependencies]
+teksilo-gpu-kit = { path = ".", features = ["testing"] }
+# Only to show that an application's own vectors go in, and to check the
+# camera against another implementation.
+glam = "0.34"
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

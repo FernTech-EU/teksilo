@@ -23,7 +23,8 @@ to a new wgpu moves your renderer with it.
 ## Is it what you need?
 
 `GpuView` has no model, no camera and no objects: it is a target and a moment to
-draw. What the picture shows, where a click lands and what can be edited stay in
+draw. Cameras for 3D and 2D, lines, rectangles and lit meshes are in
+[the kit](#the-kit), and your model stays yours with it. What the picture shows, where a click lands and what can be edited stay in
 your application, or in another widget beside it or over it. A 2D document
 starts with [`teksilo-scene`](teksilo-scene.md), not here.
 
@@ -33,9 +34,10 @@ starts with [`teksilo-scene`](teksilo-scene.md), not here.
 | A 2D plan, up to a few thousand objects | `teksilo-scene` alone | | `SceneCard` |
 | A 2D plan, beyond | `teksilo-scene` for what is edited, and for every click | A `GpuView` [under a transparent scene](teksilo-scene.md#a-drawing-under-the-scene) | `SceneCard`, `AnchorLayer` |
 | A node graph in 2D | `teksilo-scene` and its magnets | | `SceneCard` |
-| A timeline | Your tracks and clips | One `GpuView`: the clips and their sound | The names of the tracks beside it, an `AnchorLayer` for the clip being renamed, the playhead and the ruler as siblings |
+| A timeline, a Gantt chart | Your tracks and clips | One `GpuView`: the clips and their sound, on two `Axis` of [the kit](#in-two-dimensions) | The names of the tracks beside it, an `AnchorLayer` for the clip being renamed, the playhead and the ruler as siblings |
 | A 3D model, a CAD part | Your model | One `GpuView` with depth | `AnchorLayer` for the dimensions |
-| A graph or a mind map in 3D | Your graph | One `GpuView` with depth, the names on a `GpuCanvas` | `AnchorLayer` for the node being renamed, a `TreeView` beside it as the outline |
+| A scan, millions of points | Your points, in tiles | One `GpuView` with depth, a `Points` of [the kit](#the-kit) for each tile | A list of what is measured beside it |
+| A graph or a mind map in 3D | Your graph | One `GpuView` with depth, the names as `Labels` of [the kit](#the-kit) | `AnchorLayer` for the node being renamed, a `TreeView` beside it as the outline |
 | A map | Its markers, in `teksilo-scene` or an `AnchorLayer` | A `GpuView` for the tiles | |
 | A large plot, a spectrogram | Your samples | A `GpuView`, its axes painted by a sibling | |
 | A picture made elsewhere: a video, a VM | | [`LiveImage`](live-image.md), not `GpuView` | |
@@ -43,7 +45,34 @@ starts with [`teksilo-scene`](teksilo-scene.md), not here.
 A timeline is not a scene because a scene has one zoom for both axes, in 32-bit
 floats. A timeline zooms time alone, and an hour of sound has ten times more
 samples than an `f32` can count. Keep such an axis in `f64`, or in integers, and give the
-shader positions relative to what is in view.
+shader positions relative to what is in view: the kit's `Axis` and `Rects` do.
+
+### By how much there is to draw
+
+Start with the tool that gives the most and go down when a measure says so. A
+scene gives each object its selection, its drag, its handles and its place in
+front of a screen reader. Under it, you write those for your objects, and below
+the kit, the shaders too.
+
+| Tool | You write | What one picture takes, once the camera moves |
+| --- | --- | --- |
+| `teksilo-scene` | The items | 1 000 visible items: 0.5 ms. 10 000: 6 ms. 100 000: 50 ms, too many |
+| The kit in a `GpuView` | What is listed, what a click does, what is read | 100 000 short lines: 3.5 ms. 1 000 000 lit triangles: 2.6 ms. 5 000 000 points of two pixels: 15 ms |
+| Shaders of your own on the kit's `View` | The above, and WGSL | 100 000 walls with doors, windows, hatches and lengths: under 1 ms of the window's thread |
+| `GpuView` alone | All of it | What your passes take |
+
+These are for the integrated GPU of a laptop (Radeon 890M), in a release build,
+with 4 samples. A picture at rest takes nothing with any of them. What they teach
+holds elsewhere:
+
+- **Lines cost by the pixels they cover.** 10 000 lines across the whole view take
+  10 ms, as much as 400 000 short ones.
+- **Points cost by their corners.** Up to three pixels wide they have four. A
+  wide one, one with a ring and a ball have 32, and take about eight times more.
+- **Giving the items to the GPU costs more than drawing them**: a million of
+  them takes the thread of the window 40 to 90 ms. Above about 200 000, cut them
+  in tiles and give one a picture, as `point-cloud` does, or fill the list on a
+  thread: `LineList`, `MeshList` and `PointList` are plain data.
 
 ## A renderer
 
@@ -291,6 +320,306 @@ let sheet: wgpu::TextureView = frame.canvas(&self.labels);
   shrink it on the screen.
 - A screen reader reads nothing of it: see [Accessibility](#accessibility).
 
+## The kit
+
+Most views need the same things: a camera that follows the pointer, the fingers
+and the keys, edges wider than one pixel, lit faces, the theme's colors.
+`teksilo::gpu::kit` has them, behind the feature `gpu-kit`:
+
+```toml
+teksilo = { version = "*", features = ["gpu-kit"] }
+```
+
+It is not an engine: there is no scene and no object to give it. Your renderer
+keeps the units it uses in its `Resources` and draws them in its own pass.
+
+<!-- compile-check -->
+```rust
+use std::error::Error;
+
+use teksilo::gpu::kit::{
+    Grid, LineList, Lines, Look, Mesh, MeshList, Orbit, OrbitInput, Palette, Style, View,
+};
+use teksilo::gpu::{GpuDepth, GpuFrame, GpuRenderer, GpuSetup, GpuView, Next};
+use teksilo::prelude::*;
+
+const FACE: Style = Style(0);
+const EDGE: Style = Style(1);
+const GROUND: Style = Style(2);
+
+const CORNERS: [[f32; 3]; 4] = [
+    [0.0, 0.0, 60.0],
+    [-40.0, -40.0, 0.0],
+    [40.0, -40.0, 0.0],
+    [0.0, 40.0, 0.0],
+];
+/// Counterclockwise, seen from outside.
+const FACES: [[usize; 3]; 4] = [[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2]];
+
+struct Pyramid {
+    camera: Signal<Orbit>,
+    palette: Signal<Palette>,
+}
+
+struct Resources {
+    view: View,
+    faces: Mesh,
+    edges: Lines,
+    grid: Grid,
+}
+
+impl GpuRenderer for Pyramid {
+    type Resources = Resources;
+
+    fn setup(&mut self, gpu: &GpuSetup<'_>) -> Result<Resources, Box<dyn Error>> {
+        let view = View::new(gpu.device, gpu.target);
+        Ok(Resources {
+            faces: Mesh::new(&view),
+            edges: Lines::new(&view),
+            grid: Grid::new(&view),
+            view,
+        })
+    }
+
+    fn render(&mut self, resources: &mut Resources, frame: &mut GpuFrame<'_>) -> Next {
+        // The first argument is the version of what is listed: the closure runs
+        // again when it changes, and never here.
+        resources.faces.sync((), |list: &mut MeshList| {
+            for face in FACES {
+                list.triangle(face.map(|corner| CORNERS[corner]), FACE);
+            }
+        });
+        resources.edges.sync((), |list: &mut LineList| {
+            for [a, b, c] in FACES {
+                list.polyline([a, b, c, a].map(|corner| CORNERS[corner]), EDGE);
+            }
+        });
+        let camera = self.camera.get();
+        resources.grid.sync(&camera, GROUND);
+
+        let mut pass = resources.view.begin(frame, &camera, &self.palette.get());
+        resources.faces.draw(&mut pass);
+        resources.grid.draw(&mut pass);
+        resources.edges.draw(&mut pass);
+        Next::Idle
+    }
+}
+
+#[derive(Debug)]
+struct Root;
+
+impl Widget for Root {
+    fn build(&mut self, ctx: &mut BuildContext) -> Vec<WidgetId> {
+        let camera = ctx.signal(Orbit::new([0.0, 0.0, 20.0], 300.0));
+        let palette = Palette::signal(ctx).map(|palette| {
+            palette
+                .clone()
+                .style(FACE, Look::new(SurfaceRole::Accent))
+                .style(EDGE, Look::new(TextRole::Primary).width(1.5).lifted())
+                .style(GROUND, Look::new(BorderRole::Divider))
+        });
+        let view = GpuView::new(Pyramid {
+            camera: camera.clone(),
+            palette: palette.clone(),
+        })
+        .label(lit!("Pyramid"))
+        .depth(GpuDepth::Depth32Float)
+        .samples(4)
+        .redraw_on(&camera)
+        .redraw_on(&palette);
+        let input = OrbitInput::new(&camera, &view.handle());
+        vec![ctx.add(input.attach(view))]
+    }
+
+    fn layout_response(&self, proposal: SizeProposal, _ctx: &LayoutContext) -> LayoutResponse {
+        proposal.resolve(600.0, 400.0).into()
+    }
+}
+
+fn main() {
+    TeksiloAppBuilder::new()
+        .theme(intui::dark())
+        .initial_window(
+            WindowConfig::new()
+                .title("Pyramid")
+                .size(600, 400)
+                .root(|tree, _state| tree.add(Root)),
+        )
+        .run();
+}
+```
+
+- **A style, not a color.** An item names one of 16 styles; the `Palette` says
+  what each looks like. A change of theme, the system's high contrast and a
+  window that loses the focus then change the picture and send no item again.
+  `Style(0).color(color)` gives one item a color of its own, and
+  `Style(0).key(7)` a key, which `mark` shows as selected, hovered or current.
+- **The camera is a value in a signal.** Use the same one to draw, to pick
+  (`Orbit::ray` and `kit::pick`), to place an `AnchorLayer` (`Orbit::project`)
+  and to list what a screen reader reads (`Orbit::on_screen`). `Flight` moves it
+  smoothly, or at once where the user asked for less motion.
+- **The input is yours to change.** `OrbitInput::attach` sets the view's drag,
+  wheel, pinch, key and focus handlers. `zoom_to` brings the eye to the face
+  under the pointer and never through it, and `objects` lets the keyboard go
+  from one `AccessObject` to the next.
+- **Points and text.** `Points` are discs, or lit balls where their size is in
+  the units of the model (`Look::in_model_units`). `Labels` are text that a
+  nearer object hides, on a plate if you want one (`Look::on`), in a size that
+  follows the user's text scale or the zoom. Their text is on a `LabelSheet`,
+  whose canvas you give to the view; `LabelSheet::under` says where a label is,
+  for the picking and the screen reader:
+
+  ```rust,ignore
+  let sheet = LabelSheet::new();
+  // In `setup`. Nothing is drawn smaller than 8, nor grows past 13.
+  let names = Labels::new(&view, &sheet).sizes(8.0..=13.0);
+  // In `render`.
+  names.sync(frame, version, |list| {
+      for node in &nodes {
+          list.under(node.at, node.radius, &node.name, NAME);
+      }
+  });
+  // In `build`.
+  GpuView::new(renderer).canvas(sheet.canvas())
+  ```
+- **In front of the rest.** `Look::in_front` shows an item through what hides it,
+  such as a measure through a wall; `Look::lifted` only puts an edge before the
+  face it is on.
+- **Picking.** `pick::nearest_triangle` takes a list of faces, and
+  `Orbit::ray` is the ray for anything else. Keep your points in tiles with a
+  box each: the nearest of five millions is then found in a millisecond.
+- **A lighter picture while the camera moves.** `Motion::moving(camera)` says
+  whether it does, and gives the `Next` that brings the full picture 150 ms
+  after; `Labels::lighter` then leaves the smallest texts out. Do it only where
+  the items are close to one another on the screen: where they are apart, those
+  left out are seen to go and come back at each step. What saves time there is
+  not to draw the units that are out of the view.
+- **Large coordinates.** The world and the camera are in `f64`, and what the GPU
+  gets is an `f32` from the origin of its list. Give a list an origin near what
+  it holds, and a survey in meters from the equator does not tremble.
+- **A shader of your own** goes between two units: `View::pipeline` makes it
+  with the view's target, and `View::WGSL` gives it the camera and the light.
+- **The same items in two views** are sent once, with a `LineBuffer`, a
+  `MeshBuffer` or a `PointBuffer`.
+- **In your tests**, the feature `testing` of the crate `teksilo-gpu-kit` opens a
+  window without a screen, reads its pixels and times its frames.
+
+### In two dimensions
+
+`View::flat` draws without depth: what comes later covers what came before. Two
+cameras look straight at a plane, `x` to the right and `y` down:
+
+- `PanZoom` has one zoom for both directions, and can turn: a plan, a map, a
+  drawing. Over a [`SceneView`](teksilo-scene.md#a-drawing-under-the-scene), make
+  one from the scene's four signals at each picture, and `PanZoom::framed` shows
+  the same on a sheet of paper.
+- `[Axis; 2]` has a unit for each direction: time and tracks, dates and rows. An
+  `Axis` has limits, and zooms only if you say how near with `closest`.
+
+`PanZoomInput` moves either of them, or a camera of your own that is a `Plane`.
+This one is a Gantt chart of 2000 tasks:
+
+<!-- compile-check -->
+```rust
+use std::error::Error;
+
+use teksilo::gpu::kit::{
+    Axis, Look, Palette, PanZoomInput, RectList, Rects, Style, View,
+};
+use teksilo::gpu::{GpuFrame, GpuRenderer, GpuSetup, GpuView, Next};
+use teksilo::prelude::*;
+
+const TASK: Style = Style(0);
+/// In days and in rows.
+const DAYS: f64 = 3650.0;
+const ROWS: u32 = 2000;
+
+struct Gantt {
+    camera: Signal<[Axis; 2]>,
+    palette: Signal<Palette>,
+}
+
+struct Resources {
+    view: View,
+    tasks: Rects,
+}
+
+impl GpuRenderer for Gantt {
+    type Resources = Resources;
+
+    fn setup(&mut self, gpu: &GpuSetup<'_>) -> Result<Resources, Box<dyn Error>> {
+        let view = View::flat(gpu.device, gpu.target);
+        let tasks = Rects::new(&view);
+        Ok(Resources { view, tasks })
+    }
+
+    fn render(&mut self, resources: &mut Resources, frame: &mut GpuFrame<'_>) -> Next {
+        let Resources { view, tasks } = resources;
+        tasks.sync((), |list: &mut RectList| {
+            for row in 0..ROWS {
+                let (start, top) = ((row * 7 % 3600) as f32, row as f32);
+                list.rect([start, top + 0.1], [start + 40.0, top + 0.9], TASK);
+            }
+        });
+        let mut pass = view.begin(frame, &self.camera.get(), &self.palette.get());
+        tasks.draw(&mut pass);
+        Next::Idle
+    }
+}
+
+#[derive(Debug)]
+struct Root;
+
+impl Widget for Root {
+    fn build(&mut self, ctx: &mut BuildContext) -> Vec<WidgetId> {
+        // Half a day in a logical point, down to a hundredth; rows of 24 points.
+        let days = Axis::new(0.0..=DAYS, 0.5).closest(0.01);
+        let rows = Axis::new(0.0..=f64::from(ROWS), 1.0 / 24.0);
+        let camera = ctx.signal([days, rows]);
+        let palette = Palette::signal(ctx).map(|palette| {
+            let task = Look::new(SurfaceRole::Accent).rounded(4.0);
+            palette.clone().style(TASK, task)
+        });
+        let view = GpuView::new(Gantt {
+            camera: camera.clone(),
+            palette: palette.clone(),
+        })
+        .label(lit!("Tasks"))
+        .redraw_on(&camera)
+        .redraw_on(&palette);
+        let input = PanZoomInput::new(&camera, &view.handle());
+        vec![ctx.add(input.attach(view))]
+    }
+
+    fn layout_response(&self, proposal: SizeProposal, _ctx: &LayoutContext) -> LayoutResponse {
+        proposal.resolve(600.0, 400.0).into()
+    }
+}
+
+fn main() {
+    TeksiloAppBuilder::new()
+        .theme(intui::light())
+        .initial_window(
+            WindowConfig::new()
+                .title("Tasks")
+                .size(600, 400)
+                .root(|tree, _state| tree.add(Root)),
+        )
+        .run();
+}
+```
+
+- **`Rects`** have round corners, get lighter where they are thinner than a
+  pixel, and show what is selected and what the keyboard is on with a frame.
+  `Rects::write` lists them again at each picture, for a list that depends on
+  the camera; `sync` is for the others.
+- **`IdPick`** asks the GPU what is under the pointer, for shapes that only your
+  shader knows. That shader gives the number of each object in the place of its
+  color, and the answer comes some frames later.
+- **A hatch, or any shape with holes**: `Shader::stencil` and `Shader::writes`
+  give a pipeline of your own what it needs, in a view whose depth has a stencil.
+  `floor-plan` fills its rooms so.
+
 ## When it draws
 
 A `GpuView` is idle until asked. The renderer runs when the picture is first
@@ -370,7 +699,8 @@ fn pick(
 - A pick is a picture: put the position in a signal the view has in `redraw_on`,
   ask from `render`, and draw the ids only then. Where the application can find the
   object in its own model, as `cad-view` and `timeline` do, that is simpler and
-  the answer is there at once. `floor-plan` asks the GPU.
+  the answer is there at once. `floor-plan` asks the GPU, with `IdPick` of
+  [the kit](#in-two-dimensions).
 
 ## An image of the picture
 
@@ -743,7 +1073,8 @@ opened.
 ### A lighter picture while the camera moves
 
 Draw fewer details while the camera moves, and all of them 150 ms after it
-stops. The view wakes once for that and is idle again.
+stops. The view wakes once for that and is idle again. Leave out only what
+nobody sees go: the smallest texts, or a part of points that cover one another.
 
 ```rust
 use std::time::{Duration, Instant};
@@ -804,17 +1135,22 @@ return `next`.
 ## Examples
 
 - `cargo run -p cad-view`: a part to orbit, pick and edit, with dimensions that
-  are real fields standing on the part and features a screen reader reads.
+  are real fields standing on the part and features a screen reader reads. Drawn
+  with [the kit](#the-kit).
 - `cargo run -p timeline`: an hour of sound on 24 tracks. Time and tracks are
-  two axes of the application's own; the clips are dragged, trimmed, renamed
+  two `Axis` of the kit, and the waveforms a shader of its own; the clips are dragged, trimmed, renamed
   and read one by one; the playhead moves without drawing the picture
   again, until the view has to follow it.
 - `cargo run -p floor-plan`: over 100 000 walls with their hatches, names and
   lengths, under a scene. A wall that is clicked leaves the drawing for the
   scene, where it is moved and resized, and goes back after; notes are real
-  editors; the plan is exported in A1 at 300 dots per inch.
+  editors; the plan is exported in A1 at 300 dots per inch. Its own shaders, on
+  the kit's view.
 - `cargo run -p mind-map-3d`: a thousand nodes in depth, beside their outline.
   The names are in the picture, where a nearer node hides them. A node is
   renamed in a real field that follows it, nodes come and go while the camera
-  moves, and a screen reader goes from one to the next. Its camera is
-  `cad-view`'s file, to copy.
+  moves, and a screen reader goes from one to the next. Drawn with the kit.
+- `cargo run -p point-cloud --release`: a scan of five million points that comes
+  in tiles from a thread, in the meters of a national grid. Distances are
+  measured between its points with the pointer or the keyboard, and listed beside
+  it. Drawn with the kit alone.
