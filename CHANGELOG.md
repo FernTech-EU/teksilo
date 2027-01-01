@@ -63,6 +63,9 @@ by crate for clarity, not because crates version independently.
   through fields that stand on it, by pointer, keyboard or screen reader.
 - `cargo run -p timeline`: an hour of sound on 24 tracks, drawn with one
   `GpuView`. Clips are moved, trimmed, renamed and read one by one.
+- `cargo run -p floor-plan`: over 100 000 walls drawn by a `GpuView` under a
+  `SceneView` that holds the walls being changed and the notes. The plan is
+  exported in A1 at 300 dots per inch.
 
 ### Changed
 
@@ -136,6 +139,8 @@ by crate for clarity, not because crates version independently.
 - In that mode the handles and the frame of `SceneView::transform_controller`
   can be dragged. They were painted, with their cursor, and a press on them
   panned the view.
+- A screen reader hears that Alt with an arrow moved the selected items. It was
+  silent.
 
 #### Charts
 

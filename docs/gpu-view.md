@@ -366,7 +366,7 @@ fn pick(
 - A pick is a picture: put the position in a signal the view has in `redraw_on`,
   ask from `render`, and draw the ids only then. Where the application can find the
   object in its own model, as `cad-view` and `timeline` do, that is simpler and
-  the answer is there at once.
+  the answer is there at once. `floor-plan` asks the GPU.
 
 ## An image of the picture
 
@@ -799,3 +799,7 @@ return `next`.
   two axes of the application's own; the clips are dragged, trimmed, renamed
   and read one by one; the playhead moves without drawing the picture
   again, until the view has to follow it.
+- `cargo run -p floor-plan`: over 100 000 walls with their hatches, names and
+  lengths, under a scene. A wall that is clicked leaves the drawing for the
+  scene, where it is moved and resized, and goes back after; notes are real
+  editors; the plan is exported in A1 at 300 dots per inch.

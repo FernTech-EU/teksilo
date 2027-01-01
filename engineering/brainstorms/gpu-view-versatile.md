@@ -3,7 +3,7 @@
 
 # Making `GpuView` versatile: the plan
 
-- **Status: plan approved by Cyril; steps 1 to 6 are done.** Written 2026-12-31 on `59de65dd2`
+- **Status: plan approved by Cyril; steps 1 to 7 are done.** Written 2026-12-31 on `59de65dd2`
   (v0.33.1 and the unreleased `GpuView`). It follows [gpu-view.md](gpu-view.md), and corrects it where
   section 10 says so.
 - **Question.** `cad-view` shows that a 3D part works. What is missing for a timeline, a 2D
@@ -551,6 +551,14 @@ Written after lot A, on purpose before the interface is frozen: it uses everythi
   on the paper.
 - Hatches with the stencil (A3), wireframe on request (B1), export of a sheet at 300 dpi (B3).
 - Budgets: 2 ms per pan frame; an A1 sheet in less than half a second, with one hitch below 100 ms.
+- **Done.** Measured in a release build on a Radeon 890M, 111 720 walls: 0.25 ms of UI thread per pan frame at
+  the median, 0.31 ms at the 95th percentile; the A1 sheet after 159 to 165 ms, in one hitch of 89 to 97 ms over
+  four runs, close to its limit. Three points differ from the above. The text of the sheet is at least three times
+  its size on the screen, not four, which is its full size on the paper. A drag in hand mode pans even from an
+  item, so the press itself chooses the mode: a picked wall moves by its body. And a reader is not given 100 000
+  walls: it travels in the streets, Enter goes into one and then into a house, Escape comes back. Writing it
+  found three bugs, corrected apart: the hand took the drag of a handle, the Alt and arrow step of a scene was not
+  announced, and the up and down arrows of `AccessObjects` could go to and fro within a row.
 
 ### D3. `cargo run -p mind-map-3d`
 

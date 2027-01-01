@@ -3196,6 +3196,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "98de4bbd547a563b716d8dfa9aad1cb19bfab00f4fa09a6a4ed21dbcf44ce9c4"
 
 [[package]]
+name = "floor-plan"
+version = "0.33.1"
+dependencies = [
+ "bytemuck",
+ "png",
+ "pollster 1.0.1",
+ "teksilo",
+ "teksilo-render",
+ "teksilo-scene",
+ "teksilo-text",
+]
+
+[[package]]
 name = "fluent-bundle"
 version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

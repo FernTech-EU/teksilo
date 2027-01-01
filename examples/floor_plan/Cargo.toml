@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2027 FernTech
+
+[package]
+name = "floor-plan"
+edition.workspace = true
+version.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+teksilo = { workspace = true, features = ["async", "automation", "gpu-view"] }
+teksilo-scene = { workspace = true }
+bytemuck = { workspace = true }
+png = { workspace = true }
+
+[dev-dependencies]
+teksilo-render = { workspace = true }
+teksilo-text = { workspace = true }
+pollster = { workspace = true }

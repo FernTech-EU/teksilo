@@ -100,6 +100,12 @@ Expand::new().child(ZStack::new().child(walls).child(scene))
   nothing, so the view under it hears nothing and needs no handler. Pick in the
   drawing from the scene's `on_tap`, through the same camera.
 - A scene without a background lets the drawing show through.
+- In `DragMode::ScrollHandDrag` a drag pans even when it starts on an item. To
+  move the item instead, give `drag_mode` a signal and set it when the button
+  goes down, from what is under the pointer.
+
+`cargo run -p floor-plan` is the whole of it: 100 000 walls in the drawing, and
+in the scene the few that are being changed.
 
 ## Editing after mount
 
