@@ -291,7 +291,9 @@ Not framework code. This is the shape that works, assembled from the three
 implementations worth copying.
 
 **perfect-freehand's geometry.** A closed **outline polygon**, not a centre-line:
-spline points offset perpendicular to the local tangent by a per-point radius.
+points offset by a per-point radius, perpendicular to the segment before and to
+the one after, with the outside of a turn rounded between the two. (One offset
+perpendicular to the mean of the two thins a stroke at a sharp turn.)
 Variable width is not expressible as a constant-width stroked path, which is
 exactly why Fabric.js cannot do pressure, and why this is a `fill_path` and never
 a `stroke_path`.

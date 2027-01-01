@@ -204,6 +204,9 @@ by crate for clarity, not because crates version independently.
 
 - The shortcuts of `multi-window` and `shortcuts-demo`, and Ctrl+Q in
   `widget-catalog`, work before anything has the focus.
+- A stroke of `scene-ink` keeps its width where it turns sharply, while it is
+  being drawn and once it is dry. Released outside the page or the window, it ends
+  there.
 
 ## [0.33.1] - 2026-12-31
 

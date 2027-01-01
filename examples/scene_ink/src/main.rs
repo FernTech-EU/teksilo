@@ -105,10 +105,13 @@ impl Brush {
 /// visible — a point-erase aimed at the crossing would miss it too.
 const INK_FILL: FillRule = FillRule::Winding;
 
-/// The closed outline polygon for a run of points.
+/// The closed outline polygon for a run of points, no two in a row at one place.
 ///
-/// Walk the spine offsetting each point perpendicular to the local tangent by
-/// its own radius, up one side and back down the other.
+/// Walk the spine offsetting each point by its own radius, perpendicular to the
+/// segment before it and to the one after it, up one side and back down the
+/// other. Where the stroke turns, the outside is rounded between the two. One
+/// offset perpendicular to the *mean* of the two would be shorter, and thins the
+/// stroke at a sharp turn, to nothing at a U-turn: a quick hand makes those.
 ///
 /// **Half of the shape, not all of it.** This function and [`INK_FILL`] are
 /// what wet and dry must share; either one differing changes the picture the
@@ -131,34 +134,61 @@ fn outline(points: &[InkPoint], brush: &Brush) -> Path {
         return path;
     }
 
-    let normal_at = |i: usize| -> (f32, f32) {
-        let prev = points[i.saturating_sub(1)].at;
-        let next = points[(i + 1).min(points.len() - 1)].at;
-        let (dx, dy) = (next.x - prev.x, next.y - prev.y);
-        let len = dx.hypot(dy);
-        if len < 1e-4 {
-            (0.0, 1.0)
-        } else {
+    // The direction across each segment.
+    let across: Vec<(f32, f32)> = points
+        .windows(2)
+        .map(|pair| {
+            let (dx, dy) = (pair[1].at.x - pair[0].at.x, pair[1].at.y - pair[0].at.y);
+            let len = dx.hypot(dy);
             (-dy / len, dx / len)
+        })
+        .collect();
+
+    // One side of the ribbon at a point: `side` is 1.0 or -1.0, `from` and `to`
+    // the segments met before and after on that side.
+    let turn = |path: &mut Path, i: usize, side: f32, from: usize, to: usize| {
+        let InkPoint { at, pressure } = points[i];
+        let r = brush.radius(pressure).max(0.4) * side;
+        let (a, b) = (across[from], across[to]);
+        let mut corner = |n: (f32, f32)| {
+            let edge = Point::new(at.x + n.0 * r, at.y + n.1 * r);
+            if path.is_empty() {
+                path.move_to(edge);
+            } else {
+                path.line_to(edge);
+            }
+        };
+        corner(a);
+        if from == to {
+            return;
         }
+        // The angle is measured from the earlier segment to the later one on
+        // both sides, so the two agree on which is the outside of a U-turn.
+        let (first, last) = (across[from.min(to)], across[from.max(to)]);
+        let angle =
+            (first.0 * last.1 - first.1 * last.0).atan2(first.0 * last.0 + first.1 * last.1);
+        if angle * side > 0.0 {
+            // The inside: by the point itself, so each segment keeps its whole
+            // width however short the next one is.
+            corner((0.0, 0.0));
+        } else {
+            let angle = if from < to { angle } else { -angle };
+            let steps = (angle.abs() / std::f32::consts::FRAC_PI_6).ceil() as u32;
+            for step in 1..steps {
+                let (sin, cos) = (angle * step as f32 / steps as f32).sin_cos();
+                corner((a.0 * cos - a.1 * sin, a.0 * sin + a.1 * cos));
+            }
+        }
+        corner(b);
     };
 
-    // Up one side…
-    for (i, point) in points.iter().enumerate() {
-        let (nx, ny) = normal_at(i);
-        let r = brush.radius(point.pressure).max(0.4);
-        let side = Point::new(point.at.x + nx * r, point.at.y + ny * r);
-        if i == 0 {
-            path.move_to(side);
-        } else {
-            path.line_to(side);
-        }
+    // Up one side, and back down the other, which closes the outline.
+    let end = points.len() - 1;
+    for i in 0..=end {
+        turn(&mut path, i, 1.0, i.saturating_sub(1), i.min(end - 1));
     }
-    // …and back down the other, which closes the outline.
-    for (i, point) in points.iter().enumerate().rev() {
-        let (nx, ny) = normal_at(i);
-        let r = brush.radius(point.pressure).max(0.4);
-        path.line_to(Point::new(point.at.x - nx * r, point.at.y - ny * r));
+    for i in (0..=end).rev() {
+        turn(&mut path, i, -1.0, i.min(end - 1), i.saturating_sub(1));
     }
     path.close();
     path
@@ -212,15 +242,23 @@ impl WetStroke {
             },
             None => raw,
         };
-        self.all.push(p);
-        self.tail.push(p);
+        // A pen held still only presses harder: a segment of no length has no
+        // direction to give the outline.
+        for points in [&mut self.all, &mut self.tail] {
+            match points.last_mut() {
+                Some(last) if (p.at.x - last.at.x).hypot(p.at.y - last.at.y) < 1e-3 => {
+                    last.pressure = last.pressure.max(p.pressure);
+                }
+                _ => points.push(p),
+            }
+        }
         if self.tail.len() > CHUNK {
             self.chunks.push(outline(&self.tail, &BRUSH));
-            // The new tail starts on the old one's last point, so the chunks
-            // overlap by a segment and the seam has no gap.
-            let last = *self.tail.last().expect("just pushed");
-            self.tail.clear();
-            self.tail.push(last);
+            // The new tail starts on the old one's last segment. An outline
+            // ends square to its last segment, so with a point in common and
+            // no more, a stroke that turns there would show a notch on the
+            // outside of the turn.
+            self.tail.drain(..self.tail.len() - 2);
         }
     }
 
@@ -389,6 +427,9 @@ fn attach_ink(
         match event {
             WidgetEvent::PointerDown { position, .. } => {
                 drawing_pointer.set(Some(ctx.pointer().id));
+                // The release belongs to the stroke wherever it happens, over
+                // the title or outside the window.
+                ctx.capture_pointer();
                 pointer_wet.borrow_mut().begin(InkPoint {
                     at: to_scene(*position),
                     pressure: ctx.pointer().effective_pressure(),
@@ -551,6 +592,125 @@ mod tests {
             .into_iter()
             .find(|(_, c)| *c == colour.to_array())
             .map(|(i, _)| i)
+    }
+
+    /// A stroke whose samples are all turns of their own, from none to a U-turn
+    /// and back over itself, with its pressure going up and down.
+    fn turning_stroke() -> Vec<InkPoint> {
+        let mut at = Point::new(0.0, 0.0);
+        let mut heading = 0.0_f32;
+        (0..CHUNK * 3)
+            .map(|i| {
+                let sample = InkPoint {
+                    at,
+                    pressure: 0.5 + 0.5 * (i as f32 * 0.7).sin(),
+                };
+                // Sideways on the whole, so that few parts hide another.
+                heading = if i.is_multiple_of(2) {
+                    std::f32::consts::PI * (i as f32 / (CHUNK * 3) as f32)
+                } else {
+                    0.0
+                };
+                let length = 14.0 + (i % 5) as f32 * 9.0;
+                at = Point::new(
+                    at.x + heading.cos() * length,
+                    at.y + heading.sin() * length + 0.5,
+                );
+                sample
+            })
+            .collect()
+    }
+
+    /// Whether `p` is in the ink the samples stand for, their radius scaled by
+    /// `scale`: the distance to a segment against the radius there. The two ends
+    /// of the stroke are square.
+    fn in_ink(samples: &[InkPoint], p: Point, scale: f32) -> bool {
+        samples.windows(2).enumerate().any(|(i, pair)| {
+            let (a, b) = (pair[0].at, pair[1].at);
+            let (dx, dy) = (b.x - a.x, b.y - a.y);
+            let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy);
+            if (i == 0 && t < 0.0) || (i == samples.len() - 2 && t > 1.0) {
+                return false;
+            }
+            let t = t.clamp(0.0, 1.0);
+            let pressure = pair[0].pressure + (pair[1].pressure - pair[0].pressure) * t;
+            (p.x - a.x - dx * t).hypot(p.y - a.y - dy * t) < BRUSH.radius(pressure) * scale
+        })
+    }
+
+    /// A stroke has the width its pressure says all along, at a U-turn and at the
+    /// seam of two chunks too, and is the same while it is written as once dried.
+    #[test]
+    fn a_stroke_keeps_its_width_at_every_turn() {
+        let mut wet = WetStroke::default();
+        let samples = turning_stroke();
+        wet.begin(samples[0]);
+        for sample in &samples[1..] {
+            wet.extend(*sample);
+        }
+        assert!(wet.chunks.len() >= 2, "there are seams");
+        let held = [&wet.chunks[..], &[outline(&wet.tail, &BRUSH)]].concat();
+        let spine = wet.finish();
+        let sharpest = spine
+            .windows(3)
+            .map(|p| {
+                let (a, b) = (
+                    (p[1].at.x - p[0].at.x, p[1].at.y - p[0].at.y),
+                    (p[2].at.x - p[1].at.x, p[2].at.y - p[1].at.y),
+                );
+                (a.0 * b.0 + a.1 * b.1) / (a.0.hypot(a.1) * b.0.hypot(b.1))
+            })
+            .fold(1.0, f32::min);
+        assert!(sharpest < -0.9, "it turns back on itself: {sharpest}");
+
+        let held: Vec<_> = held.iter().map(polygon).collect();
+        let dry = polygon(&outline(&spine, &BRUSH));
+        let (mut inside, mut outside) = (0, 0);
+        // Round each sample and each middle of two, where a width shows.
+        for pair in spine[1..spine.len() - 1].windows(2) {
+            let middle = Point::new(
+                (pair[0].at.x + pair[1].at.x) / 2.0,
+                (pair[0].at.y + pair[1].at.y) / 2.0,
+            );
+            for centre in [pair[0].at, middle] {
+                for ring in [0.3, 0.6, 0.9, 1.2, 1.8] {
+                    for step in 0..24 {
+                        let (sin, cos) = (step as f32 / 24.0 * std::f32::consts::TAU).sin_cos();
+                        let reach = ring * BRUSH.radius(1.0);
+                        let p = Point::new(centre.x + cos * reach, centre.y + sin * reach);
+                        let wet = held.iter().any(|poly| winding_number(poly, p) != 0);
+                        let dried = winding_number(&dry, p) != 0;
+                        if in_ink(&spine, p, 0.93) {
+                            inside += 1;
+                            assert!(wet && dried, "no ink at {p:?}: {wet} held, {dried} dried");
+                        } else if !in_ink(&spine, p, 1.07) {
+                            outside += 1;
+                            assert!(!wet && !dried, "ink at {p:?}: {wet} held, {dried} dried");
+                        }
+                    }
+                }
+            }
+        }
+        assert!(
+            inside > 1000 && outside > 1000,
+            "{inside} in, {outside} out"
+        );
+    }
+
+    /// Where its segments are shorter than it is wide, no part of the outline
+    /// goes round the other way: over another part, that would take its ink away.
+    #[test]
+    fn a_turn_between_short_segments_takes_no_ink_away() {
+        let samples = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0)].map(|(x, y)| InkPoint {
+            at: Point::new(x, y),
+            pressure: 1.0,
+        });
+        let poly = polygon(&outline(&samples, &BRUSH));
+        let at = |x: i32, y: i32| Point::new(x as f32 * 0.31, y as f32 * 0.31);
+        let points = (-30..30).flat_map(|x| (-30..30).map(move |y| at(x, y)));
+        let windings = points.map(|p| winding_number(&poly, p));
+        let (least, most) = windings.fold((0, 0), |(a, b), w| (a.min(w), b.max(w)));
+        assert!((least == 0) != (most == 0), "from {least} to {most}");
     }
 
     /// The position of the one rasterized path in the frame — the dried stroke.
@@ -783,6 +943,44 @@ mod tests {
         assert!(!wet.borrow().drawing);
         assert!(wet.borrow().all.is_empty());
         assert!(strokes.borrow().is_empty());
+    }
+
+    /// A stroke released over the title, or outside the window, ends there: it
+    /// is kept once, and the moves that follow draw nothing.
+    #[test]
+    fn a_stroke_released_outside_the_page_is_kept_and_ends() {
+        for release in [Point::new(150.0, 10.0), Point::new(-30.0, 500.0)] {
+            let model = SceneModel::new();
+            let wet: Rc<RefCell<WetStroke>> = Rc::default();
+            let strokes: Rc<RefCell<Vec<ItemId>>> = Rc::default();
+            let view = attach_ink(
+                SceneView::with_model(model.clone()),
+                model,
+                wet.clone(),
+                strokes.clone(),
+            );
+            let mut tree = WidgetTree::new();
+            tree.add(
+                VStack::new()
+                    .child(teksilo::widgets::MinSize::new(400.0, 50.0))
+                    .child(Expand::new().child(view)),
+            );
+            tree.layout(SizeProposal::exact(400.0, 300.0));
+            tree.pointer_down_button(
+                Point::new(100.0, 200.0),
+                teksilo::core::PointerButton::Primary,
+            );
+            tree.pointer_move(Point::new(150.0, 180.0));
+            tree.pointer_move(release);
+            assert!(wet.borrow().drawing);
+            tree.pointer_up_button(release, teksilo::core::PointerButton::Primary);
+            assert!(!wet.borrow().drawing, "released at {release:?}");
+            assert_eq!(strokes.borrow().len(), 1);
+
+            tree.pointer_move(Point::new(200.0, 200.0));
+            assert!(wet.borrow().all.is_empty());
+            assert_eq!(strokes.borrow().len(), 1);
+        }
     }
 
     /// The polygon [`outline`] built, read back out of a rendered frame.
