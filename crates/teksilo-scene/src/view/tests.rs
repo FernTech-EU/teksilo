@@ -4793,6 +4793,45 @@ fn scroll_hand_drag_honors_pan_axes_horizontal() {
     );
 }
 
+/// The hand needs no selection: with the default mode it pans, and a view whose
+/// mode changes while it is shown follows.
+#[test]
+fn the_hand_pans_a_view_that_selects_nothing() {
+    use std::rc::Rc;
+    use teksilo_canvas::Point;
+    use teksilo_core::event::PointerButton;
+    use teksilo_core::widget_builder::WidgetBuilder;
+    use teksilo_widgets::primitives::ZStack;
+    let mode = Signal::new(crate::DragMode::RubberBand);
+    let mut tree = WidgetTree::new();
+    let view_id = tree.add(SceneView::new(Scene::new()).drag_mode(mode.clone()));
+    let taken = Rc::new(std::cell::Cell::new(0));
+    tree.add({
+        let taken = taken.clone();
+        ZStack::new()
+            .child(view_id)
+            .on_drag(move |_, _| taken.set(taken.get() + 1))
+    });
+    let drag = |tree: &mut WidgetTree| {
+        tree.layout(SizeProposal::exact(400.0, 300.0));
+        tree.pointer_down_button(Point::new(100.0, 100.0), PointerButton::Primary);
+        for x in [110.0, 130.0] {
+            tree.pointer_move(Point::new(x, 100.0));
+        }
+        tree.pointer_up_button(Point::new(130.0, 100.0), PointerButton::Primary);
+        view_handle(tree, view_id).pan().x
+    };
+    assert_eq!(drag(&mut tree), 0.0, "nothing to select, nothing to pan");
+    assert!(taken.take() > 0, "the drag is the parent's");
+    mode.set(crate::DragMode::ScrollHandDrag);
+    let panned = drag(&mut tree);
+    assert!(panned >= 20.0, "the hand moved the view by {panned}");
+    assert_eq!(taken.take(), 0);
+    mode.set(crate::DragMode::NoDrag);
+    assert_eq!(drag(&mut tree), panned, "the hand is put away");
+    assert!(taken.take() > 0);
+}
+
 #[test]
 fn scroll_hand_drag_blocked_when_pan_axes_none() {
     let mut scene = Scene::new();

@@ -121,6 +121,11 @@ by crate for clarity, not because crates version independently.
 - A card of a `SceneView` stays while a menu or a popover opened on it has the
   focus, even when the view is panned away from it.
 
+#### Scene
+
+- `DragMode::ScrollHandDrag` pans a `SceneView` that selects nothing. It did
+  nothing until a selection mode was set.
+
 #### Charts
 
 - The tooltip and the highlighted mark of a `BarChart`, `LineChart` or

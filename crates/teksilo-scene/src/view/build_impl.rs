@@ -795,14 +795,20 @@ impl SceneView {
             });
         }
 
-        // The on_drag handler drives both marquee / drag-to-move selection
-        // AND magnetism (item-drag snap + port-drag wires), so register it
-        // when either selection is enabled or magnetism is configured.
-        if !matches!(
+        // The on_drag handler drives marquee / drag-to-move selection,
+        // magnetism (item-drag snap + port-drag wires) and the hand. A view
+        // that uses none of them must not register it: it would take the
+        // drag from an ancestor and do nothing with it. The mode is live, so
+        // where it alone decides, a change of it builds the view again.
+        let drags_items = !matches!(
             self.selection.mode(),
             crate::selection::SceneSelectionMode::None
-        ) || self.magnetism.is_some()
-        {
+        ) || self.magnetism.is_some();
+        if !drags_items {
+            self.drag_mode
+                .bind_to(self_id, ctx.binding_registry(), BindingLevel::Rebuild);
+        }
+        if drags_items || self.drag_mode.get() == crate::item_handlers::DragMode::ScrollHandDrag {
             handlers = self.register_drag_handlers(handlers, input_tokens);
         }
 

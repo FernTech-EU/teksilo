@@ -63,6 +63,44 @@ positions. Each view of a shared model can have its own camera and selection.
 For selection, item flags, drag modes, and magnet connections, use the
 [scene API reference](scene/index.md).
 
+## A drawing under the scene
+
+A plan may have a hundred thousand walls to show and twenty objects to edit. Put
+the objects in the scene, and the walls in a [`GpuView`](gpu-view.md) under it,
+with the same camera:
+
+```rust
+// Animated, because the scene glides to what it brings into view.
+let (pan_x, pan_y) = (ctx.animated_signal(0.0), ctx.animated_signal(0.0));
+let (zoom, rotation) = (ctx.animated_signal(1.0), ctx.animated_signal(0.0));
+
+let walls = GpuView::new(Walls {
+    pan: (pan_x.clone(), pan_y.clone()),
+    zoom: zoom.clone(),
+    rotation: rotation.clone(),
+})
+.label(tr!(walls()))
+.redraw_on(&pan_x)
+.redraw_on(&pan_y)
+.redraw_on(&zoom)
+.redraw_on(&rotation);
+let scene = SceneView::with_model(objects)
+    .view_state(pan_x, pan_y, zoom, rotation)
+    .drag_mode(DragMode::ScrollHandDrag)
+    .on_tap(move |tap, _ctx| pick_wall(tap.position));
+
+Expand::new().child(ZStack::new().child(walls).child(scene))
+```
+
+- A point of the scene is in the view, from its top left corner, at the point
+  times `zoom`, turned by `rotation` (radians, clockwise), plus `pan`: the
+  drawing applies the same to its own points. Two fingers turn a scene, so leave
+  none of the three out.
+- **The scene takes the pointer, always.** It lies on top, even where it shows
+  nothing, so the view under it hears nothing and needs no handler. Pick in the
+  drawing from the scene's `on_tap`, through the same camera.
+- A scene without a background lets the drawing show through.
+
 ## Editing after mount
 
 For a shared `SceneModel`, keep a cloned model handle in application state and
