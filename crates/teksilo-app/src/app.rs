@@ -5915,13 +5915,15 @@ impl ApplicationHandler<AppEvent> for TeksiloAppHandler {
         // is: with no window of it focused, it would take the focus from
         // whatever the user went to.
         self.wm.drop_owed_raises_if_inactive();
-        // Before the sweep below, which delivers what it may leave.
-        teksilo_render::gpu_reclaim::gpu_turn(Instant::now());
+        // Before the sweep below, which delivers what it may leave. An answer
+        // it gives is the application's code, like a handler: the windows that
+        // show a signal it wrote are found by the same `post_event`.
+        let answered = teksilo_render::gpu_reclaim::gpu_turn(Instant::now());
         // What the tick above, the pen input or a timed gesture left (an
         // intent for the other side, a request) is drained by a
         // `post_event`, which nothing else brings to an application with no
         // window, or to input that arrived outside a window event.
-        if self.wm.owes_turn_work() {
+        if answered || self.wm.owes_turn_work() {
             self.post_event(event_loop);
         }
         // Once the turn's handlers have run: a native menu row greys out when

@@ -2,7 +2,8 @@
 // SPDX-FileCopyrightText: 2026 FernTech
 
 //! What a view keeps on the GPU: its picture, and for two seconds the depth
-//! and the samples it was drawn with, which the views of one size share.
+//! and the samples it was drawn with, which the views of one size share. An
+//! exported picture leaves nothing. What was asked of a lost GPU is answered.
 //!
 //! A binary of its own, with one test: what is kept belongs to the process,
 //! and the test loses its device.
@@ -15,9 +16,11 @@ use std::time::{Duration, Instant};
 use teksilo_canvas::{RenderFrame, SizeProposal};
 use teksilo_core::WidgetTree;
 use teksilo_gpu::{
-    GpuDepth, GpuFrame, GpuRenderer, GpuSetup, GpuStatus, GpuView, GpuViewHandle, Next, wgpu,
+    GpuDepth, GpuExport, GpuFrame, GpuRenderer, GpuSetup, GpuStatus, GpuView, GpuViewHandle, Next,
+    wgpu,
 };
-use teksilo_render::gpu_reclaim::{gpu_turn, next_gpu_turn, pending_reclaims};
+use teksilo_render::gpu_content::device_lost;
+use teksilo_render::gpu_reclaim::{gpu_turn, next_gpu_turn, pending_reclaims, release_lost};
 use teksilo_render::gpu_scratch::{KEPT_FOR, kept_scratches};
 use teksilo_render::test_support::{read_texture_rgba, require_test_renderer};
 use teksilo_render::{DeviceHealth, Renderer};
@@ -28,6 +31,8 @@ const MIB: u64 = 1 << 20;
 
 struct Green {
     broken: Rc<Cell<bool>>,
+    /// Goes with each answer that was asked for, and is told when one comes.
+    answers: Rc<Cell<u32>>,
 }
 
 impl GpuRenderer for Green {
@@ -40,6 +45,14 @@ impl GpuRenderer for Green {
     fn render(&mut self, _: &mut (), frame: &mut GpuFrame<'_>) -> Next {
         frame.begin(wgpu::Color::GREEN);
         assert!(!self.broken.get(), "the model is broken");
+        let values = frame.device().create_buffer(&wgpu::BufferDescriptor {
+            label: None,
+            size: 4,
+            usage: wgpu::BufferUsages::COPY_SRC,
+            mapped_at_creation: false,
+        });
+        let answers = self.answers.clone();
+        frame.read_back(&values, 0..4, move |_| answers.set(answers.get() + 1));
         Next::Idle
     }
 }
@@ -52,13 +65,15 @@ struct Window {
     queue: wgpu::Queue,
     view: GpuViewHandle,
     broken: Rc<Cell<bool>>,
+    answers: Rc<Cell<u32>>,
 }
 
 impl Window {
     fn open(device: &wgpu::Device, queue: &wgpu::Queue, health: &DeviceHealth) -> Self {
-        let broken = Rc::new(Cell::new(false));
+        let (broken, answers) = (Rc::new(Cell::new(false)), Rc::new(Cell::new(0)));
         let view = GpuView::new(Green {
             broken: broken.clone(),
+            answers: answers.clone(),
         })
         .label("Green")
         .depth(GpuDepth::Depth32Float)
@@ -79,6 +94,7 @@ impl Window {
             queue,
             view: handle,
             broken,
+            answers,
         }
     }
 
@@ -224,11 +240,59 @@ fn at_rest_a_view_keeps_its_picture_only() {
     assert_eq!(pending_reclaims(), 1);
     rest(Instant::now());
 
-    // On a lost device nothing is kept, for however short a time.
-    others[0].frame(FULL_HD);
-    assert_eq!(kept_scratches(), 2);
+    // An export leaves nothing, and its tiles are of 2048 pixels at most.
+    let export = |w: &Window| {
+        let image = Rc::new(Cell::new(None));
+        let given = image.clone();
+        let asked = GpuExport::new(4096, 2048);
+        w.view.export(asked, move |i| given.set(Some(i)));
+        image
+    };
+    let image = export(w);
+    if let Some(shared) = memory(&device, "gpu_scratch") {
+        assert!((80 * MIB..160 * MIB).contains(&shared), "{shared} bytes");
+    }
+    rest(Instant::now() + KEPT_FOR);
+    let green = image.take().unwrap().unwrap();
+    assert!(
+        green
+            .rgba
+            .as_chunks()
+            .0
+            .iter()
+            .all(|p| *p == [0, 255, 0, 255])
+    );
+    for name in ["gpu_view_export", "gpu_scratch", "gpu_view_read_back"] {
+        let left = memory(&device, name);
+        assert!(matches!(left, None | Some(0)), "{left:?} bytes of {name}");
+    }
+
+    // On a lost device nothing is kept, for however short a time: an answer to a
+    // renderer never comes, and there is no image.
+    let w = &mut others[0];
+    w.unread_frame(FULL_HD);
+    let on_its_way = export(w);
+    let heard = w.answers.get();
+    assert_eq!(Rc::strong_count(&w.answers), 3, "one answer is on its way");
+    assert_eq!(kept_scratches(), 4);
     health.report_lost("the test says so");
-    gpu_turn(Instant::now());
+    let too_late = export(w);
+    release_lost(Instant::now());
     assert_eq!(kept_scratches(), 0);
+    assert_eq!(Rc::strong_count(&w.answers), 2);
+    for image in [&on_its_way, &too_late] {
+        assert!(image.take().is_none(), "no answer while GPUs are let go of");
+    }
+    assert!(next_gpu_turn(Instant::now()).is_some());
+    gpu_turn(Instant::now());
+    for image in [&on_its_way, &too_late] {
+        assert!(image.take().unwrap().unwrap_err().contains("lost"));
+    }
+    assert_eq!(w.answers.get(), heard);
     assert_eq!(next_gpu_turn(Instant::now()), None);
+
+    device_lost(&w.device);
+    let again = export(w);
+    gpu_turn(Instant::now());
+    assert!(again.take().unwrap().unwrap_err().contains("no picture"));
 }

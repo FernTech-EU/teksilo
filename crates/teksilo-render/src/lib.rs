@@ -4,6 +4,8 @@
 pub(crate) mod blur;
 pub mod device_health;
 pub(crate) mod fullscreen;
+#[doc(hidden)]
+pub mod gpu_answers;
 pub mod gpu_content;
 pub mod gpu_reclaim;
 #[doc(hidden)]

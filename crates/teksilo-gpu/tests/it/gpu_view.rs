@@ -25,8 +25,8 @@ use teksilo_gpu::{
 use teksilo_render::Renderer;
 use teksilo_render::test_support::{read_texture_rgba, require_test_renderer};
 
-const W: u32 = 80;
-const H: u32 = 60;
+pub const W: u32 = 80;
+pub const H: u32 = 60;
 
 /// Two full-screen triangles crossing in depth: red nearer on the left, blue
 /// on the right.
@@ -49,20 +49,20 @@ struct V { @builtin(position) p: vec4f, @location(0) c: vec3f }
 }
 @fragment fn f(i: V) -> @location(0) vec4f { return vec4f(i.c, 1.0); }";
 
-type Draw = Box<dyn Fn(&mut GpuFrame<'_>, GpuTarget)>;
+pub type Draw = Box<dyn Fn(&mut GpuFrame<'_>, GpuTarget)>;
 
 #[derive(Default)]
-struct Script {
+pub struct Script {
     /// Drawn after the crossed triangles.
-    then: RefCell<Option<Draw>>,
+    pub then: RefCell<Option<Draw>>,
     refuse: Cell<bool>,
     shader: Cell<&'static str>,
-    next: RefCell<Vec<Next>>,
-    setups: Cell<u32>,
+    pub next: RefCell<Vec<Next>>,
+    pub setups: Cell<u32>,
     /// How many sets of resources are alive.
     held: Cell<u32>,
-    sizes: RefCell<Vec<(u32, u32)>>,
-    panic: Cell<bool>,
+    pub sizes: RefCell<Vec<(u32, u32)>>,
+    pub panic: Cell<bool>,
 }
 
 struct Crossed {
@@ -132,7 +132,7 @@ impl GpuRenderer for Crossed {
     }
 }
 
-fn pipeline(
+pub fn pipeline(
     device: &wgpu::Device,
     shader: &str,
     color: wgpu::ColorTargetState,
@@ -248,16 +248,16 @@ pub struct Window {
     renderer: Renderer,
     pub device: wgpu::Device,
     queue: wgpu::Queue,
-    waker: Arc<CountingWaker>,
-    script: Rc<Script>,
+    pub waker: Arc<CountingWaker>,
+    pub script: Rc<Script>,
     /// The first view.
     pub view: GpuViewHandle,
-    shown: Signal<bool>,
-    blink: Signal<bool>,
+    pub shown: Signal<bool>,
+    pub blink: Signal<bool>,
 }
 
 impl Window {
-    fn open(configure: impl FnOnce(GpuView) -> GpuView) -> Option<Self> {
+    pub fn open(configure: impl FnOnce(GpuView) -> GpuView) -> Option<Self> {
         let script = Rc::new(Script::default());
         script.shader.set(CROSSED);
         let view = configure(

@@ -34,7 +34,10 @@ by crate for clarity, not because crates version independently.
   only when something it shows has changed. At rest a view keeps its picture on
   the GPU, without the depth and the samples. Menus, panels and `AnchorLayer` widgets
   go over it as over any widget, and an error in the renderer is the view's
-  alone; a renderer can also refuse a GPU that lacks what it needs. See
+  alone; a renderer can also refuse a GPU that lacks what it needs.
+  `GpuFrame::read_back` gives the UI thread bytes from the GPU, such as the object
+  under the pointer, while the window rests. `GpuViewHandle::export` draws the
+  picture at any size into an image, in tiles, for a printer or a thumbnail. See
   `docs/gpu-view.md`.
 
 #### Core

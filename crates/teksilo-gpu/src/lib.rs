@@ -47,11 +47,13 @@
 //! # let _ = view;
 //! ```
 
+mod export;
 mod frame;
 mod host;
 mod redraw;
 mod view;
 
+pub use export::{GpuExport, GpuImage};
 pub use frame::{GpuDepth, GpuFrame, GpuRenderer, GpuSetup, GpuTarget, Next};
 pub use redraw::GpuRedraw;
 pub use view::{GpuStatus, GpuView, GpuViewHandle};

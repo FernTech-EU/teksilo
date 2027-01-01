@@ -202,7 +202,8 @@ after it:
   to draw over what `begin` drew, without depth: a grid, labels, a selection.
   Its `texture()` can be copied to and from.
 - `frame.viewport()` is what to give `set_viewport` in such a pass. `begin` has
-  already set it in its own.
+  already set it in its own. On the screen a pass without it draws the same; in
+  an [exported image](#an-image-of-the-picture) it does not.
 
 ## When it draws
 
@@ -228,6 +229,111 @@ The renderer shares the UI thread and the window's one GPU queue. A render that
 takes 40 ms on the CPU holds the interface for 40 ms, and one that takes 40 ms on
 the GPU delays the window's frame by as much. Prepare meshes on another thread,
 upload them in pieces, and see the [recipes](#recipes).
+
+## An answer from the GPU
+
+A compute pass counts, a texture of ids knows which object is under the pointer,
+and the processor needs the result. wgpu tells when a buffer can be read only
+while something looks at its device, which a window at rest does not do.
+`frame.read_back` takes care of it: the event loop looks, without drawing, and
+the answer comes a few milliseconds after the GPU has done its work.
+
+<!-- compile-check -->
+```rust
+use teksilo::core::Signal;
+use teksilo::gpu::{GpuFrame, wgpu};
+
+/// Ask which object is at `at`, in pixels of the picture. `ids` is a texture of
+/// `R32Uint` the renderer has just drawn, 0 where there is nothing, with the
+/// `COPY_SRC` usage. `texel` is a buffer of 4 bytes, `COPY_DST | COPY_SRC`.
+fn pick(
+    frame: &mut GpuFrame<'_>,
+    ids: &wgpu::Texture,
+    texel: &wgpu::Buffer,
+    at: (u32, u32),
+    picked: &Signal<Option<u32>>,
+) {
+    frame.encoder().copy_texture_to_buffer(
+        wgpu::TexelCopyTextureInfo {
+            origin: wgpu::Origin3d { x: at.0, y: at.1, z: 0 },
+            ..ids.as_image_copy()
+        },
+        wgpu::TexelCopyBufferInfo {
+            buffer: texel,
+            layout: Default::default(),
+        },
+        wgpu::Extent3d::default(),
+    );
+    let picked = picked.clone();
+    frame.read_back(texel, 0..4, move |bytes| {
+        let id = u32::from_ne_bytes(bytes.try_into().expect("four bytes"));
+        picked.set((id != 0).then_some(id));
+    });
+}
+```
+
+- The answer runs on the UI thread and is given the bytes, nothing else. Write a
+  signal: every widget that shows it is drawn again. The view itself is too, if
+  the signal is in its `redraw_on`.
+- The bytes are those of the moment `read_back` is called, in the order of the
+  encoder. Each call has a copy of its own, so the next picture may write the
+  same buffer. Answers come in the order they were asked for.
+- **An answer may never come**: the view went away, the GPU was lost, the picture
+  failed. Do not make anything wait for one.
+- A pick is a picture: put the position in a signal the view has in `redraw_on`,
+  ask from `render`, and draw the ids only then. Where the application can find the
+  object in its own model, as `cad-view` and `timeline` do, that is simpler and
+  the answer is there at once.
+
+## An image of the picture
+
+`handle.export` draws the picture at another size, for a printer, a thumbnail or
+the clipboard:
+
+```rust
+// A sheet of A3 at 300 dots per inch.
+handle.export(GpuExport::new(3508, 4961).scale(3.125), |image| match image {
+    Ok(image) => save(image.width, image.height, image.rgba),
+    Err(reason) => say(reason),
+});
+```
+
+The renderer is the one of the screen, with the same resources. The size is in
+pixels; `scale` is what `frame.scale()` answers, for the width of lines, and 3.125
+makes a point 1/96 inch at 300 dpi. The bytes are sRGB, red first, premultiplied by
+alpha when the view is transparent.
+
+- **It is the view's picture and nothing that lies over it**: no sibling, no
+  widget of an `AnchorLayer`, no scene. What has to be on the paper is drawn by the
+  renderer.
+- **It is the picture of the moment.** All of it is drawn before `export`
+  returns, and the image is given later, so what the user does next is not in it.
+  To leave something out, such as the selection, set a flag the renderer reads
+  before the call and take it back after.
+- **It takes one hitch.** An A0 sheet with depth, 4 samples and 100 000
+  triangles held the interface for 50 ms on an integrated GPU, and was ready after
+  one second. A renderer whose picture takes 100 ms holds it for that time for
+  each tile of 2048 by 2048 pixels.
+- It fails, with the reason, for a side larger than a texture of the GPU (16 384
+  pixels on most), where memory is short, before the first picture, and when the
+  renderer does. The view keeps its picture.
+
+**A large image is drawn in tiles**, and `render` runs once for each. A renderer that
+only uses `frame.begin` and `frame.size()` has nothing to do. For the others:
+
+- A pass of its own sets `frame.viewport()`, which is then larger than
+  `color_view` and begins before it.
+- In a shader `@builtin(position)` counts from the corner of the tile, as do
+  `set_scissor_rect` and a copy to or from `color_view().texture()`. The tile's
+  corner in the picture is `(-viewport[0], -viewport[1])`.
+- An intermediate texture of the size of the picture, for a glow or a shadow on the
+  screen, is as large as the image. A filter that reads beyond its pixel
+  has no neighbor past the edge of a tile.
+- `render` must not move an animation by counting its calls: read the time.
+- `read_back` asks nothing in an export.
+- A renderer that only copies what a thread has drawn
+  ([below](#a-picture-made-on-a-thread)) copies the same picture into every tile.
+  Draw it at the size of the sheet in the thread, and read it back there.
 
 ## The memory it takes
 

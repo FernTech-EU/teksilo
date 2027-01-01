@@ -54,8 +54,8 @@ fn pending() -> MutexGuard<'static, Vec<Pending>> {
     PENDING.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// How long the event loop sleeps at most while dropped textures wait for the
-/// GPU to be done with them.
+/// How long the event loop sleeps at most while something waits for the GPU:
+/// dropped textures, or an answer.
 #[doc(hidden)]
 pub const POLL_INTERVAL: Duration = Duration::from_millis(8);
 
@@ -119,11 +119,28 @@ pub fn poll_gpu_reclaim() -> bool {
 }
 
 /// What the GPU needs of a turn of the event loop at `now`, without drawing:
-/// let go of the textures no picture has used for a while, and get the
-/// dropped ones freed. Costs two locks when there is nothing to do.
-// Used by teksilo-app (every turn) and teksilo-platform (a lost device).
+/// give what was read back from it, let go of the textures no picture has used
+/// for a while, and get the dropped ones freed. Costs two locks when there is
+/// nothing to do. On the UI thread.
+///
+/// `true` when it gave an answer: the application's code has run and may have
+/// written signals, so the windows that show them need a look.
+// Used by teksilo-app, every turn.
 #[doc(hidden)]
-pub fn gpu_turn(now: Instant) {
+pub fn gpu_turn(now: Instant) -> bool {
+    let answered = crate::gpu_answers::deliver();
+    crate::gpu_scratch::drop_unused(now);
+    poll_gpu_reclaim();
+    answered
+}
+
+/// What is left of lost devices, let go of before another is opened. Nothing of
+/// the application runs: an answer that can no longer come is told so by the
+/// next [`gpu_turn`].
+// Used by teksilo-platform (a window lets go of its lost GPU).
+#[doc(hidden)]
+pub fn release_lost(now: Instant) {
+    crate::gpu_answers::release_lost();
     crate::gpu_scratch::drop_unused(now);
     poll_gpu_reclaim();
 }
@@ -133,7 +150,7 @@ pub fn gpu_turn(now: Instant) {
 // Used by teksilo-app.
 #[doc(hidden)]
 pub fn next_gpu_turn(now: Instant) -> Option<Instant> {
-    if pending().is_empty() {
+    if pending().is_empty() && !crate::gpu_answers::waiting() {
         crate::gpu_scratch::next_drop()
     } else {
         Some(now + POLL_INTERVAL)

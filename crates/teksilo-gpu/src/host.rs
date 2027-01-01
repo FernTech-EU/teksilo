@@ -12,10 +12,12 @@ use std::time::{Duration, Instant};
 
 use teksilo_canvas::Size;
 use teksilo_core::Signal;
+use teksilo_render::gpu_answers::{Kind, answer};
 use teksilo_render::gpu_reclaim::flag_device;
 use teksilo_render::gpu_scratch::{Scratch, ScratchKey};
 use teksilo_render::{DeviceHealth, GpuContentSource, GpuPicture, GpuPictureRequest};
 
+use crate::frame::ReadBack;
 use crate::redraw::GpuRedraw;
 use crate::{GpuFrame, GpuRenderer, GpuSetup, GpuStatus, GpuTarget, Next};
 
@@ -26,7 +28,7 @@ pub(crate) const COLOR: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrg
 const SUSPECT_WITHIN: Duration = Duration::from_secs(60);
 
 /// A renderer with what it made on the device, its type erased.
-trait Runner {
+pub(crate) trait Runner {
     fn setup(&mut self, gpu: &GpuSetup<'_>) -> Result<(), String>;
     fn render(&mut self, frame: &mut GpuFrame<'_>) -> Next;
     fn release(&mut self);
@@ -57,8 +59,16 @@ impl<R: GpuRenderer> Runner for Mounted<R> {
     }
 }
 
+/// The GPU of a window, as the view needs it between two frames.
+#[derive(Clone)]
+pub(crate) struct Gpu {
+    pub(crate) device: wgpu::Device,
+    pub(crate) queue: wgpu::Queue,
+    pub(crate) health: DeviceHealth,
+}
+
 pub(crate) struct Host {
-    runner: RefCell<Box<dyn Runner>>,
+    pub(crate) runner: RefCell<Box<dyn Runner>>,
     pub(crate) name: RefCell<String>,
     pub(crate) target: Cell<GpuTarget>,
     pub(crate) opaque: Cell<bool>,
@@ -70,30 +80,32 @@ pub(crate) struct Host {
     /// When [`Next::At`] asked to run again, and the window's timer.
     pub(crate) due: Cell<Option<Instant>>,
     pub(crate) wake_at: RefCell<Option<Rc<Cell<Option<Instant>>>>>,
-    /// The device the resources and the picture are on.
-    device: RefCell<Option<wgpu::Device>>,
+    /// What the resources and the picture are on.
+    pub(crate) gpu: RefCell<Option<Gpu>>,
     /// Whether the renderer is set up on it.
-    set_up: Cell<bool>,
+    pub(crate) set_up: Cell<bool>,
     /// Whether it refused to be: another size would change nothing to that.
     refused: Cell<bool>,
     /// The size and scale last drawn or tried: a renderer that fails is not
     /// run again until something changes.
     tried: Cell<Option<((u32, u32), f32)>>,
-    picture: RefCell<Option<Picture>>,
+    pub(crate) picture: RefCell<Option<Picture>>,
     /// When the last device was lost under the renderer.
     lost_at: Cell<Option<Instant>>,
+    /// Goes with the view: nobody reads an answer that comes after it.
+    alive: Rc<()>,
 }
 
 /// The picture, and what it was drawn for. The other textures it needs are
 /// taken for the time of its drawing only.
-struct Picture {
+pub(crate) struct Picture {
     size: (u32, u32),
     target: GpuTarget,
-    color: wgpu::TextureView,
+    pub(crate) color: wgpu::TextureView,
 }
 
 impl Picture {
-    fn new(device: &wgpu::Device, size: (u32, u32), target: GpuTarget) -> Self {
+    pub(crate) fn new(device: &wgpu::Device, size: (u32, u32), target: GpuTarget) -> Self {
         use wgpu::TextureUsages as Usage;
         let texture = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("gpu_view_color"),
@@ -121,7 +133,7 @@ impl Picture {
     }
 
     /// The multisampled and the depth textures it is drawn with.
-    fn scratches(&self) -> [Option<ScratchKey>; 2] {
+    pub(crate) fn scratches(&self) -> [Option<ScratchKey>; 2] {
         let GpuTarget {
             color,
             depth,
@@ -162,12 +174,13 @@ impl Host {
             size: Cell::new(Size::ZERO),
             due: Cell::new(None),
             wake_at: RefCell::new(None),
-            device: RefCell::new(None),
+            gpu: RefCell::new(None),
             set_up: Cell::new(false),
             refused: Cell::new(false),
             tried: Cell::new(None),
             picture: RefCell::new(None),
             lost_at: Cell::new(None),
+            alive: Rc::new(()),
         }
     }
 
@@ -181,6 +194,34 @@ impl Host {
             Some(due) => self.wake(due),
             None => {}
         }
+    }
+
+    fn is_on(&self, device: &wgpu::Device) -> bool {
+        self.gpu
+            .borrow()
+            .as_ref()
+            .is_some_and(|gpu| gpu.device == *device)
+    }
+
+    /// Have the renderer make its resources, if it has none.
+    pub(crate) fn set_up(
+        &self,
+        runner: &mut dyn Runner,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+    ) -> Result<(), String> {
+        if self.set_up.get() {
+            return Ok(());
+        }
+        let set_up = runner.setup(&GpuSetup {
+            device,
+            queue,
+            target: self.target.get(),
+        });
+        self.refused.set(set_up.is_err());
+        set_up?;
+        self.set_up.set(true);
+        Ok(())
     }
 
     fn wake(&self, at: Instant) {
@@ -198,9 +239,13 @@ impl Host {
             scale,
         } = *request;
         let target = self.target.get();
-        if self.device.borrow().as_ref() != Some(device) {
+        if !self.is_on(device) {
             *self.picture.borrow_mut() = None;
-            *self.device.borrow_mut() = Some(device.clone());
+            *self.gpu.borrow_mut() = Some(Gpu {
+                device: device.clone(),
+                queue: queue.clone(),
+                health: health.clone(),
+            });
             self.set_up.set(false);
         }
         self.tried.set(Some((size, scale)));
@@ -210,16 +255,7 @@ impl Host {
         let submission = Cell::new(None);
         let drawn = contained(device, || {
             let mut runner = self.runner.borrow_mut();
-            if !self.set_up.get() {
-                let set_up = runner.setup(&GpuSetup {
-                    device,
-                    queue,
-                    target,
-                });
-                self.refused.set(set_up.is_err());
-                set_up?;
-                self.set_up.set(true);
-            }
+            self.set_up(&mut **runner, device, queue)?;
             // Kept aside until the picture is drawn: when it fails, the last
             // good one stays.
             let held = self.picture.borrow();
@@ -242,6 +278,7 @@ impl Host {
                 label: Some("gpu_view"),
             });
             self.renders.set(self.renders.get() + 1);
+            let mut read_backs = Vec::new();
             let next = runner.render(&mut GpuFrame {
                 device,
                 queue,
@@ -250,22 +287,32 @@ impl Host {
                 multisampled: multisampled.as_ref().map(Scratch::view),
                 depth: depth.as_ref().map(Scratch::view),
                 size,
+                origin: (0, 0),
                 scale,
+                read_backs: Some(&mut read_backs),
             });
             // Its own submission: an invalid one never reaches the window's.
             submission.set(queue.submit([encoder.finish()]));
             drop(held);
-            Ok((fresh, scratches, next))
+            Ok((fresh, scratches, read_backs, next))
         });
 
         match drawn {
-            Ok((fresh, scratches, next)) => {
+            Ok((fresh, scratches, read_backs, next)) => {
                 let submission = submission.take();
                 for scratch in scratches.into_iter().flatten() {
                     scratch.keep(submission.clone());
                 }
                 if let Some(fresh) = fresh {
                     *self.picture.borrow_mut() = Some(fresh);
+                }
+                for ReadBack { copy, answer: told } in read_backs {
+                    let alive = Rc::downgrade(&self.alive);
+                    answer(health, device, copy, Kind::Bytes, move |bytes| {
+                        if let (Some(_), Some(bytes)) = (alive.upgrade(), bytes) {
+                            told(bytes);
+                        }
+                    });
                 }
                 self.set_status(GpuStatus::Ready);
                 match next {
@@ -307,7 +354,7 @@ impl GpuContentSource for Host {
     fn picture(&self, request: &GpuPictureRequest<'_>) -> Option<GpuPicture> {
         let asked = self.redraw.take();
         let moved = !self.refused.get() && self.tried.get() != Some((request.size, request.scale));
-        let elsewhere = matches!(&*self.device.borrow(), Some(d) if d != request.device);
+        let elsewhere = self.gpu.borrow().is_some() && !self.is_on(request.device);
         if asked || moved || elsewhere {
             self.render(request);
         }
@@ -318,10 +365,10 @@ impl GpuContentSource for Host {
     }
 
     fn device_lost(&self, device: &wgpu::Device) {
-        if self.device.borrow().as_ref() != Some(device) {
+        if !self.is_on(device) {
             return;
         }
-        *self.device.borrow_mut() = None;
+        *self.gpu.borrow_mut() = None;
         *self.picture.borrow_mut() = None;
         self.set_up.set(false);
         self.runner.borrow_mut().release();
@@ -350,7 +397,10 @@ impl GpuContentSource for Host {
 /// internal error on the device, or a panic, comes back as a message, as the
 /// one it returns does. A program built with `panic = "abort"` still ends on a
 /// panic.
-fn contained<R>(device: &wgpu::Device, f: impl FnOnce() -> Result<R, String>) -> Result<R, String> {
+pub(crate) fn contained<R>(
+    device: &wgpu::Device,
+    f: impl FnOnce() -> Result<R, String>,
+) -> Result<R, String> {
     let scopes = [
         wgpu::ErrorFilter::Validation,
         wgpu::ErrorFilter::OutOfMemory,

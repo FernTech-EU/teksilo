@@ -695,7 +695,11 @@ teksilo-gpu             `GpuView`, a widget an application draws with wgpu (umbr
                      textures of the widget's size, only when a redraw was asked for (`redraw_on(&signal)`,
                      `GpuRedraw` from any thread, `Next`) or the size changed. Depth and samples come from a
                      pool the views share (`teksilo-render`'s `gpu_scratch`), dropped two seconds after the
-                     last picture by the event loop's `gpu_turn`, which draws no frame. `Canvas::draw_gpu_content`
+                     last picture by the event loop's `gpu_turn`, which draws no frame. The same turn gives what
+                     was asked of the GPU (`teksilo-render`'s `gpu_answers`: `GpuFrame::read_back`, and the tiles
+                     of `GpuViewHandle::export`, all drawn within one call and read back one per turn) and, when it
+                     gave something, the loop runs `post_event` so the windows showing a signal it wrote draw.
+                     `Canvas::draw_gpu_content`
                      carries an opaque `GpuContent` (teksilo-canvas); `teksilo-render`'s `gpu_content`
                      asks its `GpuContentSource` for the picture before the window's pass and draws it as a
                      quad (premultiplied unless opaque). Overlaid widgets are siblings in a `ZStack`;

@@ -3,7 +3,7 @@
 
 # Making `GpuView` versatile: the plan
 
-- **Status: plan approved by Cyril; steps 1 to 4 are done.** Written 2026-12-31 on `59de65dd2`
+- **Status: plan approved by Cyril; steps 1 to 5 are done.** Written 2026-12-31 on `59de65dd2`
   (v0.33.1 and the unreleased `GpuView`). It follows [gpu-view.md](gpu-view.md), and corrects it where
   section 10 says so.
 - **Question.** `cad-view` shows that a 3D part works. What is missing for a timeline, a 2D
@@ -365,6 +365,11 @@ frame.read_back(&ids, 0..4, move |bytes| hovered.set(id_from(bytes)));   // &wgp
 - **Proof**, in the probe's window: an answer in less than 30 ms for a 17 ms job, where today there is none in
   5 s; the renderer ran once; one window frame after the answer, and the loop asleep (`TEKSILO_IDLE_TRACE`).
   A test picks an object by reading one texel of an id texture.
+- **Done.** In a real window the answer came 6 to 14 ms after the picture was recorded, 24 to 41 ms for a heavier
+  compute pass; the renderer ran once per question, the window drew two frames, the picture's and the answer's,
+  then the loop slept. That second frame needed a change this plan had not seen: the loop looked for the windows whose
+  signals changed only after an event, or when it owed something else. `gpu_turn` now says that it gave an
+  answer, and the loop looks then too.
 
 ### B3. An image at any size
 
@@ -410,6 +415,12 @@ handle.export(GpuExport::new(7016, 9933).scale(4.0), |image: Result<GpuImage, St
 - **Proof:** an export at the screen's size equals the screen; 5000x3000 in tiles equals the same in one
   piece; a camera signal written right after `export` returns changes nothing in the image; an export during an
   orbit does not change the orbit's pictures.
+- **Done.** With 100 000 triangles, depth and 4 samples, in a real window, the three sheets asked for together: drawn in
+  19, 29 and 50 ms (A3, A1, A0), ready after 0.18, 0.50 and 0.99 s. That is later than in the table: at most one
+  tile is read back per turn, and a turn is 8 ms. It was kept, since a turn that copies one tile is
+  never long. The pixels of an opaque view are given an alpha of 255, whatever the renderer wrote. `GpuImage` is
+  `width`, `height` and `rgba`, and `#[non_exhaustive]`. One more thing for the guide: a scissor counts from
+  the tile's corner, as `@builtin(position)` does.
 
 ### B4. Teksilo's text, icons and shapes inside the picture
 

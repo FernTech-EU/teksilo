@@ -1055,9 +1055,9 @@ impl PlatformWindow {
         let shared = process_gpu().take_lost();
         if had_one || shared.is_some() {
             drop(shared);
-            // The textures an earlier frame dropped hold it too, and those
-            // kept for the next picture.
-            teksilo_render::gpu_reclaim::gpu_turn(std::time::Instant::now());
+            // The textures an earlier frame dropped hold it too, those kept for
+            // the next picture, and the bytes on their way back.
+            teksilo_render::gpu_reclaim::release_lost(std::time::Instant::now());
         }
         had_one
     }

@@ -31,7 +31,7 @@
 //!
 //! # What it decides, and what it cannot
 //!
-//! Forty-four claims, and they do not all carry the same weight. Verified by
+//! Forty-five claims, and they do not all carry the same weight. Verified by
 //! mutation — each of these reverts a production line and reddens this test:
 //!
 //! - **(a)** the pointer arm in `handle_window_event_inner` is reached at all;
@@ -93,6 +93,9 @@
 //!   polls the textures it held free without drawing a frame, waking within
 //!   the poll interval while they wait; and it wakes to drop a texture kept
 //!   for a view's next picture two seconds after the last one;
+//! - **(av)** an answer of the GPU, which the loop gives outside any window
+//!   event, brings the redraw of the window that shows the signal it wrote, and
+//!   while it is on its way the loop wakes to look for it;
 //! - **(s)** a producer committing through the end of the loop does not panic;
 //! - **(t)** with the `automation` feature, the bridge's `live_image_stats`
 //!   carries the window's textures and wakes, and its screenshot records the
@@ -2316,6 +2319,81 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
             }
             let kept = kept_at.elapsed();
             assert!(kept >= KEPT_FOR, "dropped after {kept:?}");
+        }
+
+        // -- (av) an answer of the GPU shows by itself
+        //
+        // `GpuFrame::read_back` and an exported picture answer from the GPU
+        // turn of `about_to_wait`, where the application writes signals with
+        // no window event around: nothing else brings a `post_event`, whose
+        // sweep finds the windows that show them. Ignoring what `gpu_turn`
+        // says leaves the redraw unasked. Leaving what waits out of
+        // `next_gpu_turn` lets the loop sleep on it.
+        {
+            let read = teksilo_core::signal::Signal::new(0_u32);
+            let shown = read.clone();
+            let id = app.wm.create_window(
+                WindowConfig::new()
+                    .title("teksilo loop test: an answer")
+                    .size(200, 120)
+                    .root(move |tree, _state| {
+                        tree.add(
+                            teksilo_widgets::TextWidget::new(teksilo_i18n::lit!(""))
+                                .text(shown.map(|read| read.to_string())),
+                        )
+                    }),
+                event_loop,
+            );
+            let window = app.wm.winit_id_for_teksilo(id).expect("open");
+            app.window_event(event_loop, window, WindowEvent::RedrawRequested);
+            app.about_to_wait(event_loop);
+            let managed = app.wm.get_by_winit_mut(window).expect("open");
+            managed.redraw.delivered();
+            app.about_to_wait(event_loop);
+            assert!(
+                !app.wm.windows_map()[&window].redraw.awaits_redraw(),
+                "sanity: the window is at rest"
+            );
+            let renderer = app.wm.windows_map()[&window].platform_window.renderer();
+            let renderer = renderer.expect("it has a GPU");
+            let bytes = renderer.device().create_buffer(&wgpu::BufferDescriptor {
+                label: None,
+                size: 4,
+                usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            });
+            renderer
+                .queue()
+                .write_buffer(&bytes, 0, &7_u32.to_ne_bytes());
+            renderer.queue().submit([]);
+            use teksilo_render::gpu_answers::{Kind, answer};
+            let health = renderer.device_health();
+            answer(health, renderer.device(), bytes, Kind::Bytes, {
+                let read = read.clone();
+                move |bytes| {
+                    let bytes = bytes.expect("the GPU is there").try_into();
+                    read.set(u32::from_ne_bytes(bytes.expect("four bytes")));
+                }
+            });
+            app.update_control_flow(event_loop);
+            let soon = Instant::now() + POLL_INTERVAL;
+            assert!(
+                matches!(event_loop.control_flow(), ControlFlow::WaitUntil(t) if t <= soon),
+                "the loop looks for the answer: {:?}",
+                event_loop.control_flow()
+            );
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while read.get() == 0 {
+                assert!(Instant::now() < deadline, "the loop never gave the answer");
+                app.about_to_wait(event_loop);
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            assert_eq!(read.get(), 7);
+            assert!(
+                app.wm.windows_map()[&window].redraw.awaits_redraw(),
+                "and the window that shows what it wrote draws"
+            );
+            app.wm.close_window(id);
         }
 
         // -- (s) the loop ending while a producer commits: see after the loop

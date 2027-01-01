@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 FernTech
 
 use std::error::Error;
+use std::ops::Range;
 use std::time::Instant;
 
 /// What an application draws in a [`GpuView`](crate::GpuView). It runs on the
@@ -84,6 +85,14 @@ pub struct GpuSetup<'a> {
     pub target: GpuTarget,
 }
 
+type Told = Box<dyn FnOnce(&[u8])>;
+
+/// Bytes on their way back from the GPU, and who waits for them.
+pub(crate) struct ReadBack {
+    pub(crate) copy: wgpu::Buffer,
+    pub(crate) answer: Told,
+}
+
 /// One picture being drawn.
 pub struct GpuFrame<'a> {
     pub(crate) device: &'a wgpu::Device,
@@ -92,8 +101,13 @@ pub struct GpuFrame<'a> {
     pub(crate) color: &'a wgpu::TextureView,
     pub(crate) multisampled: Option<&'a wgpu::TextureView>,
     pub(crate) depth: Option<&'a wgpu::TextureView>,
+    /// Of the whole picture.
     pub(crate) size: (u32, u32),
+    /// Where `color` is in it, when it is one tile of an export.
+    pub(crate) origin: (u32, u32),
     pub(crate) scale: f32,
+    /// What the renderer asks to be told, `None` in an export.
+    pub(crate) read_backs: Option<&'a mut Vec<ReadBack>>,
 }
 
 impl<'a> GpuFrame<'a> {
@@ -132,9 +146,50 @@ impl<'a> GpuFrame<'a> {
 
     /// The viewport (x, y, width, height) that places the whole picture on
     /// [`color_view`](Self::color_view). [`begin`](Self::begin) sets it; give it
-    /// to `set_viewport` in a pass of the renderer's own.
+    /// to `set_viewport` in a pass of the renderer's own. In an
+    /// [export](crate::GpuViewHandle::export) the view may be one tile of the
+    /// picture, and the viewport is larger than it.
     pub fn viewport(&self) -> [f32; 4] {
-        [0.0, 0.0, self.size.0 as f32, self.size.1 as f32]
+        let (x, y) = self.origin;
+        let (width, height) = self.size;
+        [-(x as f32), -(y as f32), width as f32, height as f32]
+    }
+
+    /// Give `answer` the bytes of a part of `buffer`, as they are at this point
+    /// of the [`encoder`](Self::encoder): what a compute pass found, or the texel
+    /// under the pointer once `copy_texture_to_buffer` has put it there.
+    ///
+    /// The answer comes on the UI thread a few milliseconds after the GPU has done
+    /// its work, without a frame being drawn for it. It may write a signal. A view's
+    /// answers come in the order it asked for them. **It may never come**, and is then
+    /// dropped: when the view goes away, when the GPU is lost, when this picture
+    /// fails. In an export nothing is read back.
+    ///
+    /// The buffer has the `COPY_SRC` usage, and the two ends of the range are
+    /// multiples of 4. A mistake is a failure of the view.
+    pub fn read_back(
+        &mut self,
+        buffer: &wgpu::Buffer,
+        range: Range<wgpu::BufferAddress>,
+        answer: impl FnOnce(&[u8]) + 'static,
+    ) {
+        let Some(read_backs) = self.read_backs.as_deref_mut() else {
+            return;
+        };
+        assert!(range.start < range.end, "nothing to read back in {range:?}");
+        let size = range.end - range.start;
+        let copy = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("gpu_view_read_back"),
+            size,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        self.encoder
+            .copy_buffer_to_buffer(buffer, range.start, &copy, 0, size);
+        read_backs.push(ReadBack {
+            copy,
+            answer: Box::new(answer),
+        });
     }
 
     /// The encoder, for passes of the renderer's own.

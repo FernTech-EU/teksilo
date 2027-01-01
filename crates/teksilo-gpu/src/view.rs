@@ -15,7 +15,7 @@ use teksilo_core::{
 
 use crate::host::Host;
 use crate::redraw::GpuRedraw;
-use crate::{GpuDepth, GpuRenderer, GpuTarget};
+use crate::{GpuDepth, GpuExport, GpuImage, GpuRenderer, GpuTarget};
 
 /// Whether a [`GpuView`] has a picture to show.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -169,7 +169,31 @@ impl GpuViewHandle {
         self.host.size.get()
     }
 
-    /// How many times the renderer ran.
+    /// Draw the picture at another size into an image: for a printer, a
+    /// thumbnail or the clipboard. The renderer and its resources are those of
+    /// the screen; what lies over the view is not in the image. A view that was
+    /// hidden since its last picture exports too.
+    ///
+    /// The picture is drawn before this returns, as things are now, in tiles
+    /// where it is large: the renderer runs once for each, and
+    /// [`GpuFrame::viewport`](crate::GpuFrame::viewport) says where the tile is.
+    /// What it returns is ignored, and it does not count in
+    /// [`renders`](Self::renders). `answer` comes later, once, on the UI thread, as
+    /// long as the event loop runs.
+    ///
+    /// An `Err` says why there is no image: the view has no picture yet, or
+    /// none since the GPU was lost, a side is larger than a texture of this GPU,
+    /// there is not enough memory, the renderer failed, the GPU was lost on the
+    /// way, or it was called from inside the renderer. The view keeps its picture.
+    pub fn export(
+        &self,
+        export: GpuExport,
+        answer: impl FnOnce(Result<GpuImage, String>) + 'static,
+    ) {
+        self.host.export(export, Box::new(answer));
+    }
+
+    /// How many times the renderer ran for the screen.
     pub fn renders(&self) -> u64 {
         self.host.renders.get()
     }

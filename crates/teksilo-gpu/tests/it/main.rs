@@ -7,4 +7,5 @@ pub use teksilo_core as core;
 pub use teksilo_gpu as gpu;
 
 mod gpu_view;
+mod read_back;
 mod recipes;
