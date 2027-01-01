@@ -148,7 +148,6 @@ use teksilo_core::binding::BindingLevel;
 use teksilo_core::event::{EventResponse, Key, PointerButton, WidgetEvent};
 use teksilo_core::focus::FocusOrigin;
 use teksilo_core::gesture::{DragPhase, TapStreak};
-use teksilo_core::pointer::PointerId;
 use teksilo_core::pointer::touch_action::TouchAction;
 use teksilo_core::signal::{Prop, Signal};
 use teksilo_core::styles::{
@@ -851,14 +850,9 @@ impl Widget for Slider {
             // off the press is the drag's capture, not this.
             .touch_action(TouchAction::NONE);
 
-        // The pointer driving the drag, so a cancel can be told apart from one
-        // aimed at some other contact.
-        let drag_pointer: Rc<Cell<Option<PointerId>>> = Rc::new(Cell::new(None));
-
         // Thumb drag — routed through the typed gesture API.
         {
             let dragging = dragging.clone();
-            let drag_pointer = drag_pointer.clone();
             let set_value = set_value_from_position.clone();
             let value_before = value.clone();
             let report = report.clone();
@@ -870,13 +864,12 @@ impl Widget for Slider {
                     DragPhase::Started {
                         position,
                         button: PointerButton::Primary,
-                        pointer,
+                        ..
                     } => {
                         // A drag between two clicks makes them two clicks, not
                         // a double-click: the tap streak's own rule.
                         taps.set(TapStreak::EMPTY);
                         dragging.set(true);
-                        drag_pointer.set(Some(pointer.id));
                         if follows_pointer {
                             // `Started` carries the press position; the
                             // pointer is already past the slop from it.
@@ -898,42 +891,16 @@ impl Widget for Slider {
                         set_value(position.x, position.y, ctx.is_rtl());
                         report(before, ctx);
                     }
-                    // `Cancelled` keeps the gesture contract (one of the two
-                    // follows every `Started`), though the tree today revokes a
-                    // press as a `PointerCancel`, handled below.
+                    // `Cancelled`: a modal opened, or the window lost the
+                    // focus. Left set, `dragging` would keep the pressed look
+                    // and the readout on for good.
                     DragPhase::Ended { .. } | DragPhase::Cancelled { .. } => {
                         dragging.set(false);
-                        drag_pointer.set(None);
                         if drag_at.get().is_some() {
                             drag_at.set(None);
                         }
                     }
                     _ => return,
-                }
-                sync_readout(ctx);
-            });
-        }
-
-        // A cancelled press is over too, with no `Ended` to say so (a modal
-        // opening, the window losing focus). Left set, `dragging` kept the
-        // pressed look, and now a readout, on for good.
-        //
-        // Only the dragging pointer's cancel ends the drag. The node hears
-        // cancels for other contacts too — a second finger that landed on it
-        // and was then taken away — and clearing the drag for one of those
-        // froze the thumb under the finger still moving it.
-        {
-            let dragging = dragging.clone();
-            let sync_readout = sync_readout.clone();
-            let drag_at = drag_at.clone();
-            handlers = handlers.on_pointer_cancel(move |pointer, _reason, ctx| {
-                if drag_pointer.get() != Some(pointer.id) {
-                    return;
-                }
-                drag_pointer.set(None);
-                dragging.set(false);
-                if drag_at.get().is_some() {
-                    drag_at.set(None);
                 }
                 sync_readout(ctx);
             });
@@ -3554,13 +3521,9 @@ mod tests {
         );
     }
 
-    /// The `on_pointer_cancel` path, and only that one: the tree takes a
-    /// revoked press back by cancelling the recognizers silently and then
-    /// delivering a `PointerCancel` for the pointer, so `on_drag` never hears a
-    /// `Cancelled` here. With the dragging pointer's cancel ignored this fails;
-    /// with the `DragPhase::Cancelled` arm removed it passes. Its twin,
-    /// `another_contacts_cancel_leaves_a_live_drag_running`, holds the same
-    /// handler to the dragging pointer alone.
+    /// A drag that is taken away ends, as a released one does. Its twin,
+    /// `another_contacts_cancel_leaves_a_live_drag_running`, holds the slider
+    /// to the dragging pointer's cancel alone.
     #[test]
     fn a_cancelled_touch_drag_leaves_no_readout() {
         // A contact never hovers, so the drag alone held the readout up.

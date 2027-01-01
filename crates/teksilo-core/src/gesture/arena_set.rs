@@ -328,8 +328,7 @@ impl GestureArenaSet {
         self.live.len()
     }
 
-    /// Whether `id` is currently being followed. Test-facing.
-    #[cfg(test)]
+    /// Whether `id` is currently being followed.
     pub(crate) fn is_following(&self, id: PointerId) -> bool {
         self.live.iter().any(|(p, _)| *p == id)
     }

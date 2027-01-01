@@ -111,6 +111,11 @@ by crate for clarity, not because crates version independently.
 - A tooltip no longer covers the list, popover or menu its own control has
   open, and a click that gives a control focus no longer brings its rich
   tooltip up.
+- **A drag that is interrupted reports `DragPhase::Cancelled` to `on_drag`**, as
+  documented: when a dialog opens, the window loses the focus or the system
+  takes the touch. It reported nothing, and what was dragged stayed as it
+  was. A drag that `start_drag` turned into a drag and drop reports nothing more
+  to `on_drag`, even when Escape ends it with the button still down.
 
 #### Widgets
 
@@ -135,6 +140,9 @@ by crate for clarity, not because crates version independently.
   field was disabled meanwhile. A second finger on the eye no longer hides it.
 - `TextWidget::on_link_hover` reports the end of the hover when the pointer goes
   from a link straight out of the text, and the cursor is an arrow again.
+- When a drag is interrupted, a `SceneCard` goes back to its place, the selection
+  rectangle of a `GridView` disappears, and the thumb of a `ScrollBar` and the
+  cursors of a `ColorPicker` are let go.
 - A card of a `SceneView` stays while a menu or a popover opened on it has the
   focus, even when the view is panned away from it.
 

@@ -191,7 +191,7 @@ impl Widget for HueStrip {
                 DragPhase::Moved { position, .. } if dragging.get() => {
                     apply(position.x, position.y);
                 }
-                DragPhase::Ended { .. } => {
+                DragPhase::Ended { .. } | DragPhase::Cancelled { .. } => {
                     dragging.set(false);
                 }
                 _ => {}

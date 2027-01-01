@@ -203,6 +203,30 @@ fn a_header_drag_moves_the_card_in_one_model_write() {
     );
 }
 
+/// A drag that the window's focus loss takes away puts the card back where the
+/// document still has it, and the pointer no longer moves it.
+#[test]
+fn a_cancelled_header_drag_puts_the_card_back() {
+    let mut b = Board::new();
+    let from = b.header_point();
+    let title = b.tree.find_by_label("Title").expect("the title");
+    let at = |b: &Board| b.tree.local_to_window(title, Point::ZERO);
+    let rest = at(&b);
+    b.press(from);
+    for step in [40.0, 80.0] {
+        b.tree
+            .pointer_move(Point::new(from.x + step, from.y + step));
+    }
+    assert_eq!(at(&b), Point::new(rest.x + 80.0, rest.y + 80.0));
+
+    b.tree.set_window_active(false);
+    b.tree.set_window_active(true);
+    b.release(Point::new(from.x + 80.0, from.y + 80.0));
+    assert_eq!(at(&b), rest);
+    assert_eq!(b.model.scene_rect(b.item), Some(CARD));
+    assert!(b.moves().is_empty());
+}
+
 /// **The slop, and the zoom.** The first few units of a drag are spent
 /// crossing the recognizer's slop and are reported as a `Started` at the press
 /// position, with no delta. A card that summed the recogniser's deltas would

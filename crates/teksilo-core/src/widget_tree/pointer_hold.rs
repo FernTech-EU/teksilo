@@ -341,8 +341,15 @@ mod tests {
             self.press(ops);
             self.drag(20.0, 0.0, ops);
         }
-        fn cancelled(&self, reason: CancelReason) -> bool {
-            *self.cancels.borrow() == [reason]
+        /// The press was taken back once, and the drag was told so, once and
+        /// last.
+        fn cancelled(&self, expected: CancelReason) -> bool {
+            let phases = self.phases.borrow();
+            let told = |p: &DragPhase| matches!(p, DragPhase::Cancelled { .. });
+            *self.cancels.borrow() == [expected]
+                && phases.iter().filter(|p| told(p)).count() == 1
+                && matches!(phases.last(),
+                    Some(DragPhase::Cancelled { reason, .. }) if *reason == expected)
         }
     }
 

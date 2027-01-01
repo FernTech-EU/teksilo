@@ -1625,10 +1625,9 @@ impl std::fmt::Debug for SceneView {
 ///
 /// A [`PointerCancel`](teksilo_core::event::WidgetEvent::PointerCancel) is
 /// terminal — no `PointerUp` follows and nothing may activate — and it reaches
-/// a `SceneView` twice: once as `DragPhase::Cancelled` (the recognizer's own
-/// unwind, emitted only for a raw pointer cancel, since arbitration loss resets
-/// an arena silently) and once as the node's `on_pointer_cancel`. Both hand
-/// over to this, so there is one list of what a cancel drops rather than two
+/// a `SceneView` twice: once as `DragPhase::Cancelled` (when the press had
+/// become a drag) and once as the node's `on_pointer_cancel`. Both hand over to
+/// this, so there is one list of what a cancel drops rather than two
 /// lookalike ones that can drift.
 ///
 /// Clearing twice is a no-op, which is what makes the double delivery safe.

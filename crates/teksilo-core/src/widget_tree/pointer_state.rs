@@ -1061,12 +1061,83 @@ impl WidgetTree {
 
     /// Take a member out of the running and revoke whatever its recognizers had
     /// accumulated for this contact.
-    pub(super) fn cancel_member_arena(&mut self, id: WidgetId, pointer: crate::pointer::PointerId) {
-        if let Some(node) = self.arena.get_mut(id)
-            && let Some(set) = node.handlers.gesture_arena.as_mut()
-        {
-            set.cancel(pointer);
+    ///
+    /// Answers with the [`DragCancelled`](crate::gesture::GestureEvent::DragCancelled)
+    /// of a drag that was running, for the caller to hand to
+    /// [`deliver_cancelled_drag`](Self::deliver_cancelled_drag): by then the
+    /// recognizers have forgotten it, so nobody else can tell the widget.
+    #[must_use = "a running drag must be told it is cancelled"]
+    pub(super) fn cancel_member_arena(
+        &mut self,
+        id: WidgetId,
+        pointer: crate::pointer::PointerId,
+        reason: crate::pointer::CancelReason,
+    ) -> Option<crate::gesture::GestureEvent> {
+        let held = self.pointers.get(pointer).map(|e| (e.info, e.position));
+        let cancel = held.map(|(info, at)| {
+            let event = crate::gesture::RawPointerEvent::Cancel {
+                position: self.arena.local_frame(id).to_local(at),
+                pointer: info,
+                reason,
+                time: info.time,
+            };
+            (event, self.recognizer_context(id))
+        });
+        let set = self.arena.get_mut(id)?.handlers.gesture_arena.as_mut()?;
+        let told = cancel.and_then(|(event, cx)| set.process(&event, &cx));
+        set.cancel(pointer);
+        told
+    }
+
+    /// Cancel every arena still following `pointer`, as
+    /// [`cancel_member_arena`](Self::cancel_member_arena) does for one.
+    pub(super) fn cancel_arenas_following(
+        &mut self,
+        pointer: crate::pointer::PointerId,
+        reason: crate::pointer::CancelReason,
+    ) -> Vec<(WidgetId, crate::gesture::GestureEvent)> {
+        let following: Vec<WidgetId> = self
+            .gesture_owners
+            .iter()
+            .copied()
+            .filter(|&id| {
+                self.arena
+                    .get(id)
+                    .and_then(|node| node.handlers.gesture_arena.as_ref())
+                    .is_some_and(|set| set.is_following(pointer))
+            })
+            .collect();
+        following
+            .into_iter()
+            .filter_map(|id| Some((id, self.cancel_member_arena(id, pointer, reason)?)))
+            .collect()
+    }
+
+    /// Tell `id` that the drag it was running is over and was not released.
+    ///
+    /// A disabled or parked widget is told too: it has an interaction to undo,
+    /// and nothing else will ever reach it about this one.
+    pub(super) fn deliver_cancelled_drag(
+        &mut self,
+        id: WidgetId,
+        cancelled: crate::gesture::GestureEvent,
+        ops: &mut dyn crate::window::WindowOps,
+    ) {
+        if self.arena.get(id).is_none() {
+            return;
         }
+        let frame = self.arena.local_frame(id);
+        let mut ctx = self
+            .make_event_context(&mut *ops)
+            .with_dispatch_node(id)
+            .with_content_language(self.content_language(id))
+            .with_dispatch_target(id)
+            .with_local_frame(frame);
+        if let Some(node) = self.arena.get_mut(id) {
+            Self::dispatch_recognized_gesture(node, cancelled, &mut ctx);
+        }
+        self.collect_from_ctx(ctx, id);
+        self.arena.mark_needs_paint(id);
     }
 
     /// Re-check every member against the arena, once per sample.

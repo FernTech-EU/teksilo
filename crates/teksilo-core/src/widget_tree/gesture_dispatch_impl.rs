@@ -474,9 +474,10 @@ impl WidgetTree {
                 pointer,
                 reason,
             } => {
-                // Same shape as `DragEnded`: the handler is told, then the
-                // implicit capture the drag took is given back. A handler that
-                // committed as it went unwinds here.
+                // A handler that committed as it went unwinds here. Unlike
+                // `DragEnded` this releases nothing: whoever cancelled the drag
+                // has already settled the capture, and a drag that lost the
+                // press to another widget must not take it from the winner.
                 let phase = DragPhase::Cancelled {
                     position,
                     pointer,
@@ -488,7 +489,6 @@ impl WidgetTree {
                 if let Some(h) = node.handlers.on_drag.as_mut() {
                     h(phase, ctx);
                 }
-                ctx.release_pointer();
             }
             GestureEvent::Swipe {
                 direction,

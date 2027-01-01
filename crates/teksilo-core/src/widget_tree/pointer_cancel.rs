@@ -203,7 +203,8 @@ impl WidgetTree {
     /// capture and the pointer itself alone.
     ///
     /// The member's recognizers are cancelled for this contact and the member
-    /// widget is told with a [`WidgetEvent::PointerCancel`]. Unlike
+    /// widget is told with a [`WidgetEvent::PointerCancel`], after the
+    /// `DragPhase::Cancelled` of a drag it was running. Unlike
     /// [`cancel_pointer`](Self::cancel_pointer) this is delivered **now**
     /// rather than queued: it is raised from the arbitration itself, which
     /// already runs at a point where the sequence is consistent, and a member
@@ -225,7 +226,7 @@ impl WidgetTree {
             Gestures,
             "member {member:?} of {pointer:?} revoked: {reason:?}"
         );
-        self.cancel_member_arena(member, pointer);
+        let cancelled_drag = self.cancel_member_arena(member, pointer, reason);
         if self.arena.get(member).is_none() {
             return;
         }
@@ -237,6 +238,9 @@ impl WidgetTree {
         let Some((info, at)) = self.pointers.get(pointer).map(|e| (e.info, e.position)) else {
             return;
         };
+        if let Some(cancelled) = cancelled_drag {
+            self.deliver_cancelled_drag(member, cancelled, &mut *ops);
+        }
         let event = Self::pointer_cancel_event(info, at, reason);
         self.dispatch_to_widget_direct(member, &event, ops);
     }
@@ -343,28 +347,12 @@ impl WidgetTree {
         recipient: Option<WidgetId>,
         ops: &mut dyn crate::window::WindowOps,
     ) {
-        // 1. Every competitor's recognizer state, before anything else can
-        //    recognize on the way out.
-        let members: Vec<WidgetId> = self
-            .pointers
-            .get(pointer)
-            .and_then(|e| e.sequence.as_ref())
-            .map(|s| s.members().iter().map(|m| m.id).collect())
-            .unwrap_or_default();
-        for member in members {
-            self.cancel_member_arena(member, pointer);
-        }
-        // The captor's own arena is not necessarily a member (a plain tap owner
-        // never enrols), and it is the node most likely to be holding
-        // recognizer state for this contact.
+        // 1. Every recognizer that saw the press, before anything else can
+        //    recognize on the way out: the competitors, the captor (a plain tap
+        //    owner never enrols), and a node whose capture was taken by an
+        //    ancestor. A drag one of them was running is told at step 7.
+        let cancelled_drags = self.cancel_arenas_following(pointer, reason);
         let captor = self.pointers.get(pointer).and_then(|e| e.captured_by);
-        if let Some(captor) = captor {
-            self.cancel_member_arena(captor, pointer);
-        }
-        // …and anything else that saw the press but is neither: an ancestor
-        // that took the capture off the node whose arena is still following the
-        // contact. See `release_arenas_following`.
-        self.release_arenas_following(pointer);
 
         // 2. The arbitration. Whoever it decided for is about to be told the
         //    press it won has been taken away.
@@ -436,9 +424,14 @@ impl WidgetTree {
             self.cancelled_pointers.push(pointer);
         }
 
-        // 7. The event, last, to a tree that has already let go — built from the
+        // 7. What was taken away, last, to a tree that has already let go: the
+        //    drag first, as a release would end it, then the pointer. The event
+        //    is built from the
         //    identity the caller captured, since step 6 may have taken the
         //    entry away.
+        for (widget, cancelled) in cancelled_drags {
+            self.deliver_cancelled_drag(widget, cancelled, &mut *ops);
+        }
         if let Some(recipient) = recipient {
             let event = Self::pointer_cancel_event(info, at, reason);
             self.dispatch_to_widget_direct(recipient, &event, ops);
@@ -543,6 +536,7 @@ impl WidgetTree {
 mod tests {
     use super::*;
     use crate::event::{EventResponse, Modifiers, PointerButton, WidgetEvent};
+    use crate::gesture::DragPhase;
     use crate::pointer::{
         BackendDeviceKey, EventTime, PointerIdAllocator, PointerInfo, PointerPhase, PointerSample,
     };
@@ -1557,44 +1551,248 @@ mod tests {
         tree.assert_no_leaked_pointer_state();
     }
 
-    /// A drag mid-flight is exactly the case the funnel exists for. Its phases
-    /// must not report an `Ended` — that is the `Up` story — and the widget
-    /// must hear about the revocation instead.
-    #[test]
-    fn a_cancelled_drag_reports_no_ended_phase() {
-        let phases = Rc::new(RefCell::new(Vec::new()));
-        let cancels = Rc::new(std::cell::Cell::new(0_u32));
+    /// What one widget was told about its drag, in order.
+    #[derive(Debug, Clone, Copy, PartialEq)]
+    enum Told {
+        Started,
+        Moved,
+        Ended,
+        Cancelled(Point, PointerId, CancelReason),
+        PointerCancel(CancelReason),
+    }
 
+    type Story = Rc<RefCell<Vec<Told>>>;
+
+    /// A widget that drags and writes down what it hears.
+    fn dragged(story: &Story) -> impl Widget + use<> {
+        let (drag, cancel) = (story.clone(), story.clone());
+        FillWidget::new()
+            .on_drag(move |phase, _ctx| {
+                drag.borrow_mut().push(match phase {
+                    DragPhase::Started { .. } => Told::Started,
+                    DragPhase::Moved { .. } => Told::Moved,
+                    DragPhase::Ended { .. } => Told::Ended,
+                    DragPhase::Cancelled {
+                        position,
+                        pointer,
+                        reason,
+                    } => Told::Cancelled(position, pointer.id, reason),
+                });
+            })
+            .on_pointer_cancel(move |_pointer, reason, _ctx| {
+                cancel.borrow_mut().push(Told::PointerCancel(reason));
+            })
+    }
+
+    /// The widget dragged on, 30 dp from the left of the window.
+    fn tree_with_dragged(story: &Story) -> (WidgetTree, WidgetId) {
         let mut tree = WidgetTree::new();
-        {
-            let p = phases.clone();
-            let c = cancels.clone();
-            tree.add(
-                FillWidget::new()
-                    .on_drag(move |phase, _ctx| {
-                        p.borrow_mut().push(std::mem::discriminant(&phase));
-                    })
-                    .on_pointer_cancel(move |_p, _reason, _ctx| c.set(c.get() + 1)),
-            );
-        }
+        let id = tree.add(dragged(story));
+        tree.add(Inset(id));
         tree.layout(SizeProposal::exact(400.0, 100.0));
+        (tree, id)
+    }
 
-        press(&mut tree, Point::new(20.0, 50.0));
-        for step in 1..=3 {
-            moved(&mut tree, Point::new(20.0 + step as f32 * 10.0, 50.0));
+    #[derive(Debug)]
+    struct Inset(WidgetId);
+
+    impl Widget for Inset {
+        fn build(&mut self, _ctx: &mut crate::BuildContext) -> Vec<WidgetId> {
+            vec![self.0]
         }
-        let before = phases.borrow().len();
-        assert!(before >= 2, "the drag started and moved");
+        fn layout_response(
+            &self,
+            proposal: SizeProposal,
+            _ctx: &crate::widget::LayoutContext,
+        ) -> crate::widget::LayoutResponse {
+            proposal.resolve(0.0, 0.0).into()
+        }
+        fn place_children(
+            &self,
+            bounds: teksilo_canvas::Rect,
+            _proposal: SizeProposal,
+            children: &mut [crate::widget::WidgetPlacement],
+            _ctx: &crate::widget::LayoutContext,
+        ) {
+            children[0].origin = Point::new(bounds.x + 30.0, bounds.y);
+            children[0].size = teksilo_canvas::Size::new(bounds.width - 30.0, bounds.height);
+        }
+        fn children(&self) -> Vec<WidgetId> {
+            vec![self.0]
+        }
+    }
 
+    /// A drag that is taken away says so, once, where the pointer was and as
+    /// `on_pointer_cancel` does; it reports no `Ended`, which is the story of
+    /// a release.
+    #[test]
+    fn a_cancelled_drag_is_told_cancelled_and_not_ended() {
+        for kind in ["mouse", "touch"] {
+            let story = Story::default();
+            let (mut tree, _id) = tree_with_dragged(&story);
+            let contact = new_contact();
+            let send = |tree: &mut WidgetTree, phase, x: f32| {
+                let at = Point::new(x, 50.0);
+                match (kind, phase) {
+                    ("touch", phase) => tree.dispatch_pointer(touch(contact, phase, at)),
+                    (_, PointerPhase::Down) => press(tree, at),
+                    (_, PointerPhase::Move) => moved(tree, at),
+                    _ => release(tree, at),
+                }
+            };
+            send(&mut tree, PointerPhase::Down, 50.0);
+            send(&mut tree, PointerPhase::Move, 80.0);
+            send(&mut tree, PointerPhase::Move, 90.0);
+            assert_eq!(*story.borrow(), [Told::Started, Told::Moved], "{kind}");
+
+            tree.set_window_active(false);
+            send(&mut tree, PointerPhase::Up, 90.0);
+
+            let pointer = if kind == "touch" {
+                contact
+            } else {
+                PointerId::MOUSE
+            };
+            let reason = CancelReason::WindowDeactivated;
+            assert_eq!(
+                story.borrow()[2..],
+                [
+                    Told::Cancelled(Point::new(60.0, 50.0), pointer, reason),
+                    Told::PointerCancel(reason)
+                ],
+                "{kind}"
+            );
+            tree.assert_no_leaked_pointer_state();
+        }
+    }
+
+    /// A press that has not become a drag has no drag to cancel.
+    #[test]
+    fn a_cancelled_press_that_never_dragged_hears_no_drag_phase() {
+        let story = Story::default();
+        let (mut tree, _id) = tree_with_dragged(&story);
+        press(&mut tree, Point::new(50.0, 50.0));
+        moved(&mut tree, Point::new(52.0, 50.0));
         tree.set_window_active(false);
-
-        assert_eq!(cancels.get(), 1, "the dragging widget is told");
         assert_eq!(
-            phases.borrow().len(),
-            before,
-            "and no further drag phase — least of all an Ended — is reported"
+            *story.borrow(),
+            [Told::PointerCancel(CancelReason::WindowDeactivated)]
+        );
+    }
+
+    /// A widget that is disabled or hidden while it is dragged still unwinds.
+    #[test]
+    fn a_dragged_widget_hears_cancelled_disabled_or_parked() {
+        for parked in [false, true] {
+            let story = Story::default();
+            let (mut tree, id) = tree_with_dragged(&story);
+            press(&mut tree, Point::new(50.0, 50.0));
+            moved(&mut tree, Point::new(80.0, 50.0));
+            if parked {
+                let _ = tree.arena.set_dormant(id);
+                moved(&mut tree, Point::new(90.0, 50.0));
+            } else {
+                tree.enabled_when(id, false);
+                tree.set_window_active(false);
+            }
+            let cancelled = story
+                .borrow()
+                .iter()
+                .filter(|told| matches!(told, Told::Cancelled(..)))
+                .count();
+            assert_eq!(cancelled, 1, "parked: {parked}: {:?}", story.borrow());
+            tree.assert_no_leaked_pointer_state();
+        }
+    }
+
+    /// Who took the pointer off a dragged widget keeps nothing of it, and the
+    /// widget still hears that its drag is over.
+    #[test]
+    fn a_drag_whose_capture_was_taken_is_told_cancelled() {
+        let story = Story::default();
+        let (mut tree, id) = tree_with_dragged(&story);
+        let other = tree.add(FillWidget::new());
+        press(&mut tree, Point::new(50.0, 50.0));
+        moved(&mut tree, Point::new(80.0, 50.0));
+        tree.set_pointer_capture(PointerId::MOUSE, Some(other));
+        if let Some(entry) = tree.pointers.get_mut(PointerId::MOUSE) {
+            entry.sequence = None;
+        }
+        tree.set_window_active(false);
+        assert!(
+            matches!(story.borrow()[..], [Told::Started, Told::Cancelled(..)]),
+            "{id:?}: {:?}",
+            story.borrow()
         );
         tree.assert_no_leaked_pointer_state();
+    }
+
+    /// One competitor that loses the press hears that its drag is over, and the
+    /// widget that holds the pointer keeps it.
+    #[test]
+    fn a_revoked_members_drag_is_told_and_the_capture_stays() {
+        let story = Story::default();
+        let (mut tree, id) = tree_with_dragged(&story);
+        let holder = tree.add(FillWidget::new());
+        press(&mut tree, Point::new(50.0, 50.0));
+        moved(&mut tree, Point::new(80.0, 50.0));
+        tree.set_pointer_capture(PointerId::MOUSE, Some(holder));
+        let reason = CancelReason::PeerClaimed;
+        let mut noop = crate::window::NoopWindowOps;
+        tree.revoke_sequence_member(PointerId::MOUSE, id, reason, &mut noop);
+        assert_eq!(
+            *story.borrow(),
+            [
+                Told::Started,
+                Told::Cancelled(Point::new(50.0, 50.0), PointerId::MOUSE, reason),
+                Told::PointerCancel(reason)
+            ]
+        );
+        assert_eq!(tree.captured_by(PointerId::MOUSE), Some(holder));
+        release(&mut tree, Point::new(80.0, 50.0));
+        tree.assert_no_leaked_pointer_state();
+    }
+
+    /// A drag that became a drag and drop is that from then on: how it ends is
+    /// told to `on_drag_ended` alone, and the button still down after Escape
+    /// drags nothing.
+    #[test]
+    fn a_drag_and_drop_takes_the_drag_over() {
+        for escape in [false, true] {
+            let heard = Rc::new(RefCell::new(Vec::new()));
+            let (phases, ends) = (heard.clone(), heard.clone());
+            let mut tree = WidgetTree::new();
+            let slot = Rc::new(std::cell::Cell::new(None));
+            let source = slot.clone();
+            let id = tree.add(
+                FillWidget::new()
+                    .on_drag(move |phase, ctx| {
+                        let started = matches!(phase, DragPhase::Started { .. });
+                        phases
+                            .borrow_mut()
+                            .push(if started { "started" } else { "another phase" });
+                        if started {
+                            let source = source.get().expect("the id is known");
+                            ctx.start_drag(source, crate::drag_payload::DragPayload::typed(1_u8));
+                        }
+                    })
+                    .on_drag_ended(move |_outcome, _ctx| ends.borrow_mut().push("drag ended")),
+            );
+            slot.set(Some(id));
+            tree.layout(SizeProposal::exact(400.0, 100.0));
+            press(&mut tree, Point::new(50.0, 50.0));
+            moved(&mut tree, Point::new(80.0, 50.0));
+            assert!(tree.active_drag.is_some());
+            if escape {
+                tree.press_key(crate::event::Key::Escape, Modifiers::NONE);
+                moved(&mut tree, Point::new(120.0, 50.0));
+                release(&mut tree, Point::new(120.0, 50.0));
+            } else {
+                tree.set_window_active(false);
+            }
+            assert_eq!(*heard.borrow(), ["started", "drag ended"], "{escape}");
+            tree.assert_no_leaked_pointer_state();
+        }
     }
 
     /// A cancelled hovering pointer stops reading as held.

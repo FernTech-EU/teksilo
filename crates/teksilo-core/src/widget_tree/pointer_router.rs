@@ -4296,6 +4296,11 @@ impl WidgetTree {
                 preview_overlay_id,
             });
             self.set_current_pointer_capture(Some(source_widget));
+            // The drag gesture this grew out of is over: the session takes the
+            // pointer's samples, and `on_drag_ended` tells the source how it
+            // ends. Left following, the gesture would resume when Escape ends
+            // the session with the button still down.
+            self.release_arenas_following(self.current_pointer_id());
             // Grabbing-hand cursor while the drag is in flight. Reset on
             // drop / cancel / source-destroyed below.
             self.current_cursor = crate::widget::CursorIcon::Grabbing;

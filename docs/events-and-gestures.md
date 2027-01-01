@@ -213,7 +213,7 @@ Under the hood, the builder wraps the widget in a `WidgetWithHandlers<W>` that c
 | `on_key_preview` | A `KeyDown` / `KeyUp` / IME event whose focused target is a strict descendant, preview pass only | same |
 | `on_scroll` | Scroll event hits the widget | same |
 | `on_pointer_event` | Low-level pointer escape hatch (any `Pointer*` variant) | same |
-| `on_drag` | Gesture-based drag, `Started`, `Moved*`, then `Ended` or `Cancelled` | `FnMut(DragPhase, &mut EventContext)` |
+| `on_drag` | Gesture-based drag, `Started`, `Moved*`, then `Ended` or `Cancelled`; nothing more after `start_drag` | `FnMut(DragPhase, &mut EventContext)` |
 | `on_swipe` | One-shot swipe with direction + velocity | `FnMut(SwipeDirection, f32, &mut EventContext)` |
 | `on_pinch` | Two contacts spreading or twisting, **or** the OS trackpad magnify / rotate stream, one ingress for both (§4) | `FnMut(PinchPhase, &mut EventContext)` |
 | `on_pointer_cancel` | The interaction was revoked rather than completed, terminal, no `PointerUp` follows | `FnMut(&PointerInfo, CancelReason, &mut EventContext)` |
@@ -578,7 +578,9 @@ above.
   cancelled, the contact stops being followed, and the node's streak is broken. This is
   what the system-level revocations raise: the window lost focus, a modal opened over the
   interaction, the OS took the pointer (`CancelReason::{WindowDeactivated, ModalOpened,
-  Platform, …}`).
+  Platform, …}`). A drag that was running ends with `DragPhase::Cancelled`, and the
+  widget's `.on_pointer_cancel(..)` follows, also for a press that had not become a
+  drag.
 - **`cancel_taps(pointer)`**, kills only the *tap family* (tap, double tap, triple tap,
   long press) and leaves everything else running. A drag the same press started keeps
   reporting.
@@ -588,10 +590,11 @@ a control must abort its **activation** without aborting the **drag** the same p
 driving. Recognizers declare which family they are in via
 `GestureRecognizer::tap_family`.
 
-A `RawPointerEvent::Cancel` fed through the set does the same for the recognizers that
-care: a running drag emits `DragCancelled` (so its handler can unwind) rather than a
-`DragEnded` at wherever the pointer happened to be, and `DragPhase`/`PinchPhase` gained a
-matching `Cancelled` arm. Both enums are now `#[non_exhaustive]`.
+`Cancelled` stands in the place of `Ended`, at the last position the pointer reported:
+a handler that waits for `Ended` to commit has nothing to undo, and one that commits as
+it goes undoes it there. A drag whose handler called
+`start_drag` is a drag and drop from then on: `on_drag` hears no further phase, and
+`.on_drag_ended(..)` tells how it ends. Both enums are `#[non_exhaustive]`.
 
 ### 4.1.5 Multi-contact policy
 
@@ -911,7 +914,7 @@ back, since the user aims with it.
 Everything that ends the drag gives the pointer back where the button went down: the
 release, a cancel, the window losing the focus, the node leaving the tree, a
 menu or a dialog opening. Escape also cancels a drag on such a node, held or
-not. As for any press, a cancel is told to `.on_pointer_cancel(..)`.
+not. As for any drag, `on_drag` is then told `DragPhase::Cancelled`.
 
 It is an ordinary drag for a finger, a pen and a synthetic pointer, which have
 nothing to hold, and where the system refuses. Each system holds the pointer its

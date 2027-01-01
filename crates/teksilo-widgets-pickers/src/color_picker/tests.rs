@@ -1131,3 +1131,44 @@ fn a_picker_built_disabled_enables_every_part_once_enabled() {
     tree.layout(SizeProposal::exact(640.0, 640.0));
     assert_eq!(disabled_nodes_under(&tree, id), vec![]);
 }
+
+/// A drag the window's focus loss takes away lets each of the three go.
+#[test]
+fn a_cancelled_drag_lets_the_canvas_and_the_strips_go() {
+    use teksilo_canvas::Point;
+    use teksilo_core::event::PointerButton;
+
+    type Build = fn(Rc<std::cell::Cell<bool>>) -> Box<dyn teksilo_core::widget::Widget>;
+    let surfaces: [Build; 3] = [
+        |dragging| Box::new(HueStrip::new(Signal::new(0.0), Rc::new(|_| {}), dragging)),
+        |dragging| {
+            Box::new(AlphaStrip::new(
+                Signal::new(Color::RED),
+                Signal::new(0.5),
+                Rc::new(|_| {}),
+                dragging,
+            ))
+        },
+        |dragging| {
+            let (hue, sat, val) = (Signal::new(0.0), Signal::new(0.5), Signal::new(0.5));
+            Box::new(HsvCanvas::new(
+                hue,
+                sat,
+                val,
+                Rc::new(|_, _, _| {}),
+                dragging,
+            ))
+        },
+    ];
+    for (index, build) in surfaces.into_iter().enumerate() {
+        let dragging = Rc::new(std::cell::Cell::new(false));
+        let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
+        tree.add_boxed(build(dragging.clone()));
+        tree.layout(SizeProposal::exact(200.0, 200.0));
+        tree.pointer_down_button(Point::new(10.0, 10.0), PointerButton::Primary);
+        tree.pointer_move(Point::new(18.0, 18.0));
+        assert!(dragging.get(), "surface {index} is dragged");
+        tree.set_window_active(false);
+        assert!(!dragging.get(), "surface {index} was let go");
+    }
+}

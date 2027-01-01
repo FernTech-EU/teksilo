@@ -576,7 +576,7 @@ impl Widget for ScrollBar {
                             set_scroll(drag_start_scroll.get() + scroll_delta);
                         }
                     }
-                    DragPhase::Ended { .. } => {
+                    DragPhase::Ended { .. } | DragPhase::Cancelled { .. } => {
                         dragging.set(false);
                     }
                     _ => {}
@@ -1549,6 +1549,31 @@ mod tests {
             pos_before,
             pos_after,
         );
+    }
+
+    /// A drag the window's focus loss takes away lets the thumb go too: the
+    /// pressed look goes, and the thumb no longer follows the pointer.
+    #[test]
+    fn a_cancelled_thumb_drag_does_not_stick() {
+        let (bar, position, ..) = make_scrollbar();
+        let dragging = bar.dragging.clone();
+        let mut tree = WidgetTree::new();
+        tree.add(bar);
+        tree.layout(SizeProposal::exact(12.0, 400.0));
+        tree.render();
+        tree.pointer_move(Point::new(6.0, 10.0));
+        tree.pointer_down_button(Point::new(6.0, 10.0), PointerButton::Primary);
+        for y in [40.0, 60.0] {
+            tree.pointer_move(Point::new(6.0, y));
+        }
+        assert!(dragging.get());
+        let reached = position.get();
+        assert!(reached > 0.0);
+
+        tree.set_window_active(false);
+        assert!(!dragging.get());
+        tree.pointer_move(Point::new(6.0, 120.0));
+        assert_eq!(position.get(), reached);
     }
 }
 

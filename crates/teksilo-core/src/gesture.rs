@@ -316,6 +316,11 @@ pub enum SwipeDirection {
 /// handler only ever receives `Started` once, followed by zero or more
 /// `Moved`, then exactly one `Ended` — or one `Cancelled` in its place.
 ///
+/// The exception is a drag that the handler turned into a drag and drop with
+/// [`EventContext::start_drag`](crate::widget::EventContext::start_drag): the
+/// session takes the pointer over, no further phase follows, and the source's
+/// `on_drag_ended` tells how it ends.
+///
 /// `#[non_exhaustive]`: [`Cancelled`](Self::Cancelled) joined the enum with the
 /// cancel funnel, and a phase carrying velocity is anticipated for the fling
 /// work, so a `match` on it needs a `_` arm.
@@ -336,8 +341,9 @@ pub enum DragPhase {
         position: Point,
         pointer: PointerInfo,
     },
-    /// The drag was revoked. Exactly one of `Ended` or `Cancelled` follows a
-    /// `Started`; a handler that committed nothing until `Ended` has nothing
+    /// The drag was revoked, for instance because a modal opened, the window
+    /// lost the focus or the system took the contact; `reason` says which. A
+    /// handler that committed nothing until `Ended` has nothing
     /// to undo, and one that mutated as it went must roll back here.
     Cancelled {
         position: Point,

@@ -102,6 +102,33 @@ fn a_mouse_drag_on_the_grid_background_still_marquees() {
     );
 }
 
+/// A band the window's focus loss takes away goes, and selects nothing.
+#[test]
+fn a_cancelled_marquee_goes_and_selects_nothing() {
+    let sel = SelectionModel::new(SelectionMode::Multi);
+    let (mut tree, _id) = tree_with(multi_grid(&sel));
+    let drawn = |tree: &mut WidgetTree| {
+        tree.layout(SizeProposal::exact(VIEWPORT, VIEWPORT));
+        let frame = tree.render();
+        frame.decorations.len() + frame.shapes.len()
+    };
+    let to = Point::new(10.0, 200.0);
+    tree.pointer_move(to);
+    let rest = drawn(&mut tree);
+
+    let from = Point::new(BACKGROUND_X, 300.0);
+    tree.pointer_down_button(from, teksilo_core::event::PointerButton::Primary);
+    tree.pointer_move(Point::new(BACKGROUND_X, 290.0));
+    tree.pointer_move(to);
+    assert!(drawn(&mut tree) > rest, "the band is drawn");
+
+    tree.set_window_active(false);
+    tree.set_window_active(true);
+    tree.pointer_up_button(to, teksilo_core::event::PointerButton::Primary);
+    assert_eq!(drawn(&mut tree), rest);
+    assert_eq!(sel.count(), 0);
+}
+
 // ---------------------------------------------------------------------------
 // the finger half
 // ---------------------------------------------------------------------------

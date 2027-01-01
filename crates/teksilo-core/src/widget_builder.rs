@@ -766,8 +766,10 @@ impl HandlerSet {
     }
 
     /// Set the on_drag handler (gesture-based drag). The closure receives
-    /// a [`DragPhase`] — `Started`, then zero or more `Moved`, then
-    /// `Ended`.
+    /// a [`DragPhase`]: `Started`, then zero or more `Moved`, then `Ended`, or
+    /// `Cancelled` when the drag is taken away. A drag that
+    /// [`start_drag`](EventContext::start_drag) turned into a drag and drop
+    /// reports nothing more here; `on_drag_ended` tells how it ends.
     pub fn on_drag(mut self, f: impl FnMut(DragPhase, &mut EventContext) + 'static) -> Self {
         self.handlers.on_drag = Some(Box::new(f));
         self
@@ -1081,8 +1083,8 @@ impl HandlerSet {
     /// Everything that ends a drag gives the pointer back: the release, a
     /// cancel, the window losing the focus, the widget leaving the tree, a
     /// menu or a dialog opening. So does Escape, which cancels a drag on
-    /// such a widget, held or not. A cancelled drag is told to
-    /// [`on_pointer_cancel`](Self::on_pointer_cancel), as any press is.
+    /// such a widget, held or not. A cancelled drag ends with
+    /// [`DragPhase::Cancelled`], as any drag does.
     ///
     /// Where the system refuses to hold the pointer, and for a finger or a
     /// pen, which have nothing to hold, it is an ordinary drag.

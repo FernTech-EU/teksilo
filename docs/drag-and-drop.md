@@ -88,6 +88,7 @@ Three cursor / capture invariants the framework guarantees for the source:
 - `current_cursor` switches to `CursorIcon::Grabbing` at drag start and resets to `Default` on drop / cancel / source-destroyed.
 - Pointer capture is installed on the `source` widget passed to `start_drag` when the session starts. The source keeps receiving `PointerMove` / `PointerUp` even when the cursor leaves its bounds.
 - `Escape` cancels: the preview overlay is dismissed, the session cleared and capture released, then `on_drag_leave` fires on the current target and the source's `on_drag_ended` receives `DropOutcome::Cancelled`.
+- `on_drag` hears no phase after the one that called `start_drag`, not even when Escape ends the session with the button still down.
 - The session records **which pointer** is carrying the drag, once, at
   `start_drag`. Most of a drag then runs where there is no sample to ask, the
   per-layout tick (§4.2) and an OS drag's phases, delivered from a platform
