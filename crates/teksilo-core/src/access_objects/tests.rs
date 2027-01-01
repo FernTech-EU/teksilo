@@ -814,6 +814,22 @@ fn an_arrow_goes_aside_rather_than_nowhere() {
     assert_eq!(objects.current().get(), Some(2));
 }
 
+/// Two fences of one line, where a camera at 0.8 puts them: an `f32` loses some
+/// of the half of their height once it is added to their place.
+#[test]
+fn an_arrow_does_not_leave_a_row_for_another_object_of_it() {
+    let fence =
+        |key, x: f32| at(key, 0.0, 0.0).bounds(Rect::new(x, 557.600_04, 318.4, 2.399_963_4));
+    let (mut tree, _, objects, _) = travelling(vec![fence(1, 40.8), fence(2, 360.8)]);
+    objects.current().set(Some(1));
+    for key in [Key::ArrowDown, Key::ArrowUp] {
+        press(&mut tree, key);
+        assert_eq!(objects.current().get(), Some(1), "{key:?}");
+    }
+    press(&mut tree, Key::ArrowRight);
+    assert_eq!(objects.current().get(), Some(2));
+}
+
 /// An arrow never goes the other way, and from any object they reach all the
 /// others but in a few pictures (11 in 4000 of this kind). The page keys are
 /// there for those.

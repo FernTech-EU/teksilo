@@ -775,6 +775,10 @@ enum Towards {
     Down,
 }
 
+/// Two middles this near, in points, are on one line: a camera gives the objects
+/// of a row places that differ by what an `f32` rounds.
+const SAME: f32 = 0.01;
+
 /// How an object lies from the current one, in one direction.
 struct Step {
     /// Level with it: one would meet it by going straight.
@@ -799,10 +803,13 @@ impl Step {
             Towards::Up | Towards::Down => (turned(from), turned(to)),
         };
         let sign = if forward { 1.0 } else { -1.0 };
-        let along = sign * (b.x + b.width / 2.0 - a.x - a.width / 2.0);
-        let across = (b.y + b.height / 2.0 - a.y - a.height / 2.0).abs();
+        let middle = |r: Rect| (r.x + r.width / 2.0, r.y + r.height / 2.0);
+        let (from, to) = (middle(a), middle(b));
+        let along = sign * (to.0 - from.0);
+        let across = (to.1 - from.1).abs();
         let level = a.y < b.y + b.height && b.y < a.y + a.height;
-        let ahead = along > 0.0 || (along == 0.0 && across == 0.0 && later == forward);
+        let here = along.abs() <= SAME && across <= SAME;
+        let ahead = along > SAME || (here && later == forward);
         if !ahead {
             return None;
         }
