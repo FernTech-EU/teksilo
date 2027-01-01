@@ -300,6 +300,8 @@ pub struct TableView<T: 'static> {
     /// Anchor for the row with an open cell editor, so the editor follows its
     /// row instead of its index. See `reconcile_editing_row`.
     editing_anchor: Rc<RefCell<Option<crate::data_views::RowAnchor>>>,
+    /// See [`EditorFocus`](crate::data_views::EditorFocus).
+    editor_focus: crate::data_views::EditorFocus,
 
     // Configuration
     columns: Vec<Column<T>>,
@@ -670,6 +672,7 @@ impl<T: 'static> TableView<T> {
             dnd,
             anchor_fn,
             editing_anchor: Rc::new(RefCell::new(None)),
+            editor_focus: Default::default(),
             columns: Vec::new(),
             row_height: None,
             height_source: HeightSource::Uniform,

@@ -111,6 +111,7 @@ pub(crate) struct BodyPane<T: 'static> {
     /// Anchor slot for the row with an open cell editor (Rc-shared with the
     /// owning `TableView`, so it survives this pane being rebuilt).
     pub(crate) editing_anchor: Rc<RefCell<Option<crate::data_views::RowAnchor>>>,
+    pub(crate) editor_focus: crate::data_views::EditorFocus,
     /// Stable, kind-tagged id of the owning `TableView` instance — stamped
     /// into the `RowDragData` payload so the source can tell a same-view
     /// reorder from a foreign drop.
@@ -238,6 +239,7 @@ impl<T: 'static> Widget for BodyPane<T> {
         // after measurement.
         let version = self.version.clone();
         version.bind_to(ctx.self_id(), ctx.binding_registry(), BindingLevel::Rebuild);
+        self.editor_focus.watch(ctx, &version);
         // A handle's reveal request re-places this pane, which applies it.
         self.reveal.bind(ctx);
 
@@ -379,6 +381,7 @@ impl<T: 'static> Widget for BodyPane<T> {
                     let with_item_fn = with_item_fn.clone();
                     let scope = self.drag_anchor;
                     let typed_keys = self.typed_keys.clone();
+                    let editor_focus = self.editor_focus.clone();
                     Rc::new(move |ctx: &mut BuildContext, f: CellFlags| {
                         let cell_ctx = CellContext {
                             row_index: row_idx,
@@ -420,6 +423,7 @@ impl<T: 'static> Widget for BodyPane<T> {
                         // yank the caret back to the field's start mid-edit.
                         if is_editing {
                             ctx.focus_into(inner_id);
+                            editor_focus.opened(ctx, inner_id);
                             if !typed_keys.borrow().is_empty() {
                                 ctx.type_over_after_mount(inner_id, typed_keys.clone());
                             }
@@ -929,6 +933,7 @@ impl<T: 'static> Widget for BodyPane<T> {
         ctx.end_view_focus();
 
         *self.cell_map.borrow_mut() = cell_entries;
+        self.editor_focus.give_back(ctx, self.drag_anchor);
 
         // Publish the realized (index -> row wrapper id) map for the view.
         *self.row_map.borrow_mut() = self.row_entries.clone();

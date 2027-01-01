@@ -691,6 +691,10 @@ Escape ends the edit (the framework's keyboard handler reads
 `editing_cell_signal` and clears it before falling back to the focus
 clear behaviour).
 
+When an editor that has the keyboard closes, the table takes it back, so that
+F2 or an arrow works at once. That is so whatever closed it: Escape, `end_edit`,
+or the removal of its row. Focus that had already gone elsewhere stays there.
+
 ---
 
 ## Keyboard

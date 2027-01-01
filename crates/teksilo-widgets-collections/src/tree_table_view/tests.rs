@@ -5170,6 +5170,85 @@ fn opening_a_cell_editor_moves_the_keyboard_into_it() {
     );
 }
 
+/// The editor closes and the keys are the table's again, whatever closed it.
+/// The "Filter" button of the header, the next thing that takes the focus,
+/// does not get it.
+#[test]
+fn a_closed_cell_editor_gives_the_keyboard_back_to_the_table() {
+    use teksilo_core::event::{Key, Modifiers};
+    let rows = Rc::new(RefCell::new(vec![(1_u64, "one"), (2, "two"), (3, "three")]));
+    let slice = teksilo_data::TreeDataSlice::<u64, &'static str>::new();
+    let listed = rows.clone();
+    slice.set_source(move || {
+        let listed = listed.borrow();
+        let row = |&(k, n): &(u64, &'static str)| teksilo_data::TreeRow::new(k, n, 0);
+        listed.iter().map(row).collect()
+    });
+    slice.reload();
+    let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
+    let id = tree.add(
+        TreeTableView::from_source(slice.clone())
+            .add_column(editable_name_col().filterable(true))
+            .add_column(Column::new("more", lit!("More"), |_, _: &CellContext| {
+                use teksilo_core::WidgetBuilder;
+                Box::new(crate::primitives::TextWidget::new(lit!("more")).focusable(true))
+            }))
+            .row_height(20.0),
+    );
+    let layout = |tree: &mut WidgetTree| tree.layout(SizeProposal::exact(400.0, 200.0));
+    let edited = |tree: &WidgetTree| {
+        let any = tree.widget_as_any(id).unwrap();
+        let table = any.downcast_ref::<TreeTableView<&'static str>>().unwrap();
+        table.editing_cell_signal().get()
+    };
+    layout(&mut tree);
+    tree.focus(id);
+    tree.press_key(Key::ArrowDown, Modifiers::NONE);
+    tree.press_key(Key::ArrowDown, Modifiers::NONE);
+    for _ in 0..2 {
+        tree.press_key(Key::F2, Modifiers::NONE);
+        layout(&mut tree);
+        assert_eq!(edited(&tree), Some((1, 0)));
+        assert_ne!(tree.focused(), Some(id), "the editor has the keyboard");
+
+        tree.press_key(Key::Escape, Modifiers::NONE);
+        layout(&mut tree);
+        assert_eq!(edited(&tree), None);
+        assert_eq!(tree.focused(), Some(id));
+    }
+
+    // The rows scroll until the editor is not built any more. The buttons of
+    // the rows that come do not get the keyboard.
+    rows.borrow_mut().extend((4..100).map(|k| (k, "more")));
+    slice.reload();
+    layout(&mut tree);
+    let view = |tree: &WidgetTree, act: fn(&TreeTableView<&'static str>)| {
+        let any = tree.widget_as_any(id).unwrap();
+        act(any.downcast_ref().unwrap());
+    };
+    tree.press_key(Key::F2, Modifiers::NONE);
+    layout(&mut tree);
+    assert_ne!(tree.focused(), Some(id), "the editor has the keyboard");
+    view(&tree, |table| table.scroll_to_row(90));
+    layout(&mut tree);
+    layout(&mut tree);
+    assert_eq!(tree.focused(), Some(id));
+    view(&tree, |table| table.end_edit());
+    view(&tree, |table| table.scroll_to_row(0));
+    layout(&mut tree);
+
+    // The edited row goes, then all of them.
+    for left in [vec![(1, "one"), (3, "three")], Vec::new()] {
+        tree.press_key(Key::F2, Modifiers::NONE);
+        layout(&mut tree);
+        assert_ne!(tree.focused(), Some(id), "the editor has the keyboard");
+        *rows.borrow_mut() = left;
+        slice.reload();
+        layout(&mut tree);
+        assert_eq!(tree.focused(), Some(id));
+    }
+}
+
 /// ...and it still holds it after the pane rebuilds under it.
 ///
 /// A table rebuilds its rows constantly — selection, filtering, scroll, the

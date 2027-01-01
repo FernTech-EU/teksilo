@@ -9119,3 +9119,198 @@ fn a_key_kept_for_a_cell_without_an_editor_goes_nowhere() {
     tree.press_key(Key::Character('y'), Modifiers::NONE);
     assert_eq!(heard.get(), before + 1, "not kept");
 }
+
+/// Where the keyboard goes when a cell's editor closes. The name column has a
+/// filter, whose button in the header is the next thing that takes the focus.
+mod focus_after_an_edit {
+    use super::*;
+
+    struct Built {
+        tree: WidgetTree,
+        table: WidgetId,
+        model: ListModel<Row>,
+        /// A field beside the table.
+        field: WidgetId,
+    }
+
+    /// The editor of the name on the second row is open, and has the keyboard.
+    fn editing() -> Built {
+        use teksilo_core::WidgetBuilder;
+        let name = Column::<Row>::new("name", lit!("Name"), |row, cx: &CellContext| {
+            if cx.is_editing {
+                Box::new(crate::text_input::TextInput::new(Signal::new(
+                    row.name.clone(),
+                )))
+            } else {
+                Box::new(TextWidget::new(lit!(row.name.clone())))
+            }
+        })
+        .width(ColumnWidth::Flex(1.0))
+        .filterable(true)
+        .editable(true);
+        let more = Column::<Row>::new("more", lit!("More"), |_, _: &CellContext| {
+            Box::new(TextWidget::new(lit!("more")).focusable(true))
+        })
+        .width(ColumnWidth::Fixed(60.0));
+        let model = rows(5);
+        let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
+        let table = tree.add(
+            // A projection: its rows have an identity the editor follows.
+            TableView::from_source(teksilo_data::SortFilterListModel::new(model.clone()))
+                .add_column(name)
+                .add_column(more)
+                .row_height(20.0),
+        );
+        let field = tree.add(TextWidget::new(lit!("beside")).focusable(true));
+        tree.add(
+            crate::primitives::VStack::new()
+                .child(field)
+                .child(crate::primitives::Expand::new().child(table)),
+        );
+        frame(&mut tree);
+        tree.focus(table);
+        tree.press_key(Key::ArrowDown, Modifiers::NONE);
+        tree.press_key(Key::ArrowDown, Modifiers::NONE);
+        tree.press_key(Key::F2, Modifiers::NONE);
+        frame(&mut tree);
+        let b = Built {
+            tree,
+            table,
+            model,
+            field,
+        };
+        assert!(in_editor(&b), "the editor has the keyboard");
+        b
+    }
+
+    fn view(b: &Built) -> &TableView<Row> {
+        let any = b.tree.widget_as_any(b.table).unwrap();
+        any.downcast_ref().unwrap()
+    }
+
+    fn cell(b: &Built, row: usize, col: usize) -> WidgetId {
+        realized_cell(&b.tree, b.table, (row, col)).expect("a cell on screen")
+    }
+
+    fn in_editor(b: &Built) -> bool {
+        let Some((row, col)) = edited_cell(&b.tree, b.table) else {
+            return false;
+        };
+        let cell = cell(b, row, col);
+        b.tree
+            .focused()
+            .is_some_and(|at| b.tree.is_descendant_of(at, cell))
+    }
+
+    /// Escape closes the editor and the keys are the table's again: F2 opens
+    /// the same cell.
+    #[test]
+    fn escape_gives_the_keyboard_back_to_the_table() {
+        let mut b = editing();
+        b.tree.press_key(Key::Escape, Modifiers::NONE);
+        frame(&mut b.tree);
+        assert_eq!(edited_cell(&b.tree, b.table), None);
+        assert_eq!(b.tree.focused(), Some(b.table));
+
+        b.tree.press_key(Key::F2, Modifiers::NONE);
+        frame(&mut b.tree);
+        assert_eq!(edited_cell(&b.tree, b.table), Some((1, 0)));
+        assert!(in_editor(&b), "and again");
+        b.tree.press_key(Key::Escape, Modifiers::NONE);
+        frame(&mut b.tree);
+        assert_eq!(b.tree.focused(), Some(b.table));
+    }
+
+    /// An application that ends the edit itself, as on Enter.
+    #[test]
+    fn the_end_of_an_edit_gives_the_keyboard_back_to_the_table() {
+        let mut b = editing();
+        view(&b).end_edit();
+        frame(&mut b.tree);
+        assert_eq!(b.tree.focused(), Some(b.table));
+    }
+
+    /// The row being edited goes away, alone or with all the others.
+    #[test]
+    fn the_keyboard_goes_to_the_table_when_the_edited_row_goes() {
+        let mut b = editing();
+        b.model.remove(1);
+        frame(&mut b.tree);
+        assert_eq!(edited_cell(&b.tree, b.table), None);
+        assert_eq!(b.tree.focused(), Some(b.table));
+
+        let mut b = editing();
+        b.model.clear();
+        frame(&mut b.tree);
+        assert_eq!(b.tree.focused(), Some(b.table));
+    }
+
+    /// The editor goes on, in a table built again around it.
+    #[test]
+    fn an_editor_keeps_the_keyboard_while_the_table_changes() {
+        let mut b = editing();
+        b.model.remove(0);
+        frame(&mut b.tree);
+        assert_eq!(edited_cell(&b.tree, b.table), Some((0, 0)));
+        assert!(in_editor(&b));
+    }
+
+    /// The user is elsewhere when the edit ends: the table takes nothing.
+    #[test]
+    fn an_edit_that_ends_takes_the_keyboard_from_no_one() {
+        let mut b = editing();
+        b.tree.focus(b.field);
+        view(&b).end_edit();
+        frame(&mut b.tree);
+        assert_eq!(b.tree.focused(), Some(b.field));
+
+        // Before the table is built again.
+        let mut b = editing();
+        view(&b).end_edit();
+        b.tree.focus(b.field);
+        frame(&mut b.tree);
+        assert_eq!(b.tree.focused(), Some(b.field));
+
+        // In a cell of the table that is not edited.
+        let mut b = editing();
+        let other = cell(&b, 2, 1);
+        let button = b.tree.focusables_in_tab_order(other)[0];
+        b.tree.focus(button);
+        view(&b).end_edit();
+        frame(&mut b.tree);
+        assert!(b.tree.focused().is_some());
+        assert_ne!(b.tree.focused(), Some(b.table));
+    }
+
+    /// The table had the keyboard back once. It does not take it again when
+    /// it is built again and nothing has the focus.
+    #[test]
+    fn an_edit_gives_the_keyboard_back_only_once() {
+        let mut b = editing();
+        b.tree.press_key(Key::Escape, Modifiers::NONE);
+        frame(&mut b.tree);
+        b.tree.clear_focus();
+        b.model.remove(0);
+        frame(&mut b.tree);
+        assert_eq!(b.tree.focused(), None);
+    }
+
+    /// The rows scroll until the editor is not built any more. The buttons of
+    /// the rows that come do not get the keyboard.
+    #[test]
+    fn an_editor_scrolled_away_leaves_the_keyboard_to_the_table() {
+        let mut b = editing();
+        for i in 5..100 {
+            b.model.push(Row {
+                id: i,
+                name: format!("row {i}"),
+            });
+        }
+        frame(&mut b.tree);
+        assert!(in_editor(&b));
+        view(&b).scroll_to_row(90);
+        frame(&mut b.tree);
+        assert!(realized_cell(&b.tree, b.table, (1, 0)).is_none());
+        assert_eq!(b.tree.focused(), Some(b.table));
+    }
+}

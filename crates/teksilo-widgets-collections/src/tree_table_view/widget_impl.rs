@@ -18,6 +18,7 @@ impl<T: 'static> Widget for TreeTableView<T> {
 
         let version = ctx.signal(0_u64);
         version.bind_to(ctx.self_id(), ctx.binding_registry(), BindingLevel::Rebuild);
+        self.editor_focus.watch(ctx, &version);
 
         self.scroll_y.bind_to(
             ctx.self_id(),
@@ -951,6 +952,7 @@ impl<T: 'static> Widget for TreeTableView<T> {
             let pane = body_pane::TreeBodyPane::<T> {
                 source: self.source.clone(),
                 editing_anchor: self.editing_anchor.clone(),
+                editor_focus: self.editor_focus.clone(),
                 columns: self.columns.clone(),
                 display_indices: self.display_indices.clone(),
                 column_widths: self.column_widths.clone(),
@@ -1028,6 +1030,10 @@ impl<T: 'static> Widget for TreeTableView<T> {
                     self.off_grid_focus.clone(),
                 ),
             ));
+        }
+
+        if self.body_pane_id.is_none() {
+            self.editor_focus.give_back(ctx, self_id);
         }
 
         // Scrollbar.

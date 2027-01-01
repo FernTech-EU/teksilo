@@ -953,6 +953,67 @@ pub(crate) fn reconcile_editing_row(
     }
 }
 
+/// Gives the keyboard back to the view when the cell editor that has it goes.
+///
+/// The editor goes with a rebuild: the edit ended, its row was removed, or it
+/// was scrolled away. The tree then puts focus back at the position it had
+/// among the view's focusable widgets, and with the editor gone that position
+/// is another widget's: the "Filter" button of a header. Focus that was not in
+/// the editor is left to the tree.
+///
+/// Whether focus is in the editor is read when a rebuild is asked for. Once it
+/// runs, the editor is gone.
+#[derive(Clone, Default)]
+pub(crate) struct EditorFocus(Rc<EditorFocusState>);
+
+#[derive(Default)]
+struct EditorFocusState {
+    /// Whether focus is in the last editor opened: `false` once it is gone.
+    inside: std::cell::RefCell<Option<teksilo_core::signal::Signal<bool>>>,
+    /// Focus was in the editor when a rebuild was last asked for.
+    lost: std::cell::Cell<bool>,
+}
+
+impl EditorFocus {
+    /// Call in each build that `version` asks for again.
+    pub(crate) fn watch(
+        &self,
+        ctx: &mut teksilo_core::build_context::BuildContext,
+        version: &teksilo_core::signal::Signal<u64>,
+    ) {
+        let state = self.0.clone();
+        ctx.effect(version, move |_| {
+            // Never back to `false` here: the build that closes the editor of
+            // a removed row asks for another one, before `give_back`.
+            if state.inside.borrow().as_ref().is_some_and(|s| s.get()) {
+                state.lost.set(true);
+            }
+        });
+    }
+
+    /// The editor just built is `id`, and has been given the focus.
+    pub(crate) fn opened(
+        &self,
+        ctx: &mut teksilo_core::build_context::BuildContext,
+        id: teksilo_core::widget_id::WidgetId,
+    ) {
+        *self.0.inside.borrow_mut() = Some(ctx.begin_view_focus_for(id));
+        ctx.end_view_focus();
+    }
+
+    /// Call once the rows are built: focus goes to `view` when the editor took
+    /// it away and no new one has it.
+    pub(crate) fn give_back(
+        &self,
+        ctx: &mut teksilo_core::build_context::BuildContext,
+        view: teksilo_core::widget_id::WidgetId,
+    ) {
+        if self.0.lost.replace(false) && ctx.focused_signal().get().is_none() {
+            ctx.focus(view);
+        }
+    }
+}
+
 /// Tint for the "drop into this container" row highlight. Defined once so the
 /// `DropFeedback` handed to the framework and the widget's own paint cannot
 /// drift into two different colors on the same row.

@@ -376,6 +376,8 @@ pub struct TreeTableView<T: 'static> {
     /// Anchor for the row with an open cell editor, so the editor follows its
     /// row instead of its index. See `reconcile_editing_row`.
     editing_anchor: Rc<RefCell<Option<crate::data_views::RowAnchor>>>,
+    /// See [`EditorFocus`](crate::data_views::EditorFocus).
+    editor_focus: crate::data_views::EditorFocus,
 
     // Build state
     header_row_id: Option<WidgetId>,
@@ -656,6 +658,7 @@ impl<T: 'static> TreeTableView<T> {
             empty_view: None,
             laid_out: Rc::new(Cell::new(false)),
             editing_anchor: Rc::new(RefCell::new(None)),
+            editor_focus: Default::default(),
             header_row_id: None,
             body_pane_id: None,
             scrollbar_id: None,

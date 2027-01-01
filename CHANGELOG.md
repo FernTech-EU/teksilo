@@ -171,6 +171,9 @@ by crate for clarity, not because crates version independently.
 - **The character that opens a cell's editor is typed in it**, in place of the
   cell's text, in a `TableView` and a `TreeTableView` column with
   `EditTriggers::ANY_KEY`. It was lost, with those typed right after it.
+- **When the editor of a cell closes, a `TableView` and a `TreeTableView` have the
+  keyboard again.** With a filterable column, it went to the filter button in the
+  header, and F2 and the arrows did nothing.
 - `TextWidget::on_link_hover` reports the end of the hover when the pointer goes
   from a link straight out of the text, and the cursor is an arrow again.
 - When a drag is interrupted, a `SceneCard` goes back to its place, the selection

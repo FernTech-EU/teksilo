@@ -18,6 +18,7 @@ impl<T: 'static> Widget for TableView<T> {
         // Version signal — bumps drive a rebuild.
         let version = ctx.signal(0_u64);
         version.bind_to(ctx.self_id(), ctx.binding_registry(), BindingLevel::Rebuild);
+        self.editor_focus.watch(ctx, &version);
 
         // Scroll-y at Relayout: place_children re-runs without rebuild.
         self.scroll_y.bind_to(
@@ -870,6 +871,7 @@ impl<T: 'static> Widget for TableView<T> {
                 snapshot_out_fn: self.dnd.snapshot_out_fn.clone(),
                 anchor_fn: self.anchor_fn.clone(),
                 editing_anchor: self.editing_anchor.clone(),
+                editor_focus: self.editor_focus.clone(),
                 view_id: self.model_id,
                 drag_anchor: ctx.self_id(),
                 on_row_activate: self.on_row_activate.clone(),
@@ -903,6 +905,10 @@ impl<T: 'static> Widget for TableView<T> {
             ) {
                 ctx.apply_self_handlers(handlers);
             }
+        }
+
+        if self.body_pane_id.is_none() {
+            self.editor_focus.give_back(ctx, self_id);
         }
 
         // Scrollbar (single internal vertical bar).
