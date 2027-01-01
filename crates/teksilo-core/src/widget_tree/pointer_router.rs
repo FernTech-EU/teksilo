@@ -3001,8 +3001,16 @@ impl WidgetTree {
         // tells a widget that held focus that it no longer does, and one that
         // loses focus because it was disabled must still hear it (Qt sends
         // FocusOut to the widget it disables), or a button keeps its focused
-        // look and a text field never commits its edit.
-        if !self.arena.is_enabled(target) && !matches!(event, WidgetEvent::FocusLost) {
+        // look and a text field never commits its edit. A pinch taken away is
+        // no input either: one that started must be told to unwind.
+        let unwinds = matches!(
+            event,
+            WidgetEvent::FocusLost
+                | WidgetEvent::Gesture {
+                    gesture: GestureEvent::PinchCancelled { .. }
+                }
+        );
+        if !unwinds && !self.arena.is_enabled(target) {
             return false;
         }
 
@@ -3545,6 +3553,7 @@ impl WidgetTree {
                     GestureEvent::PinchStarted { .. }
                         | GestureEvent::PinchChanged { .. }
                         | GestureEvent::PinchEnded
+                        | GestureEvent::PinchCancelled { .. }
                         | GestureEvent::Swipe { .. }
                         | GestureEvent::DoubleTap { .. }
                         | GestureEvent::TripleTap { .. }
@@ -3552,7 +3561,10 @@ impl WidgetTree {
                     let has_handler = match gesture {
                         GestureEvent::PinchStarted { .. }
                         | GestureEvent::PinchChanged { .. }
-                        | GestureEvent::PinchEnded => node.any_handler(|h| h.on_pinch.is_some()),
+                        | GestureEvent::PinchEnded
+                        | GestureEvent::PinchCancelled { .. } => {
+                            node.any_handler(|h| h.on_pinch.is_some())
+                        }
                         GestureEvent::Swipe { .. } => node.any_handler(|h| h.on_swipe.is_some()),
                         GestureEvent::DoubleTap { .. } => {
                             node.any_handler(|h| h.on_double_tap.is_some())

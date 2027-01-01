@@ -592,7 +592,7 @@ driving. Recognizers declare which family they are in via
 
 `Cancelled` stands in the place of `Ended`, at the last position the pointer reported:
 a handler that waits for `Ended` to commit has nothing to undo, and one that commits as
-it goes undoes it there. A drag whose handler called
+it goes undoes it there. `PinchPhase` has the same arm. A drag whose handler called
 `start_drag` is a drag and drop from then on: `on_drag` hears no further phase, and
 `.on_drag_ended(..)` tells how it ends. Both enums are `#[non_exhaustive]`.
 

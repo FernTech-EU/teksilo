@@ -1795,6 +1795,49 @@ mod tests {
         }
     }
 
+    /// A pinch that is taken away says so, once, also to a widget that was
+    /// disabled meanwhile.
+    #[test]
+    fn a_cancelled_pinch_is_told_cancelled() {
+        for disabled in [false, true] {
+            cancel_a_pinch(disabled);
+        }
+    }
+
+    fn cancel_a_pinch(disabled: bool) {
+        use crate::gesture::PinchPhase;
+        let heard = Rc::new(RefCell::new(Vec::new()));
+        let log = heard.clone();
+        let mut tree = WidgetTree::new();
+        let id = tree.add(FillWidget::new().on_pinch(move |phase, _ctx| {
+            log.borrow_mut().push(match phase {
+                PinchPhase::Started { .. } => "started",
+                PinchPhase::Changed { .. } => "changed",
+                PinchPhase::Ended { .. } => "ended",
+                PinchPhase::Cancelled { .. } => "cancelled",
+            });
+        }));
+        tree.layout(SizeProposal::exact(400.0, 400.0));
+        let (a, b) = (new_contact(), new_contact());
+        tree.dispatch_pointer(touch(a, PointerPhase::Down, Point::new(150.0, 200.0)));
+        tree.dispatch_pointer(touch(b, PointerPhase::Down, Point::new(250.0, 200.0)));
+        for step in 1..=5 {
+            let d = step as f32 * 15.0;
+            tree.dispatch_pointer(touch(a, PointerPhase::Move, Point::new(150.0 - d, 200.0)));
+            tree.dispatch_pointer(touch(b, PointerPhase::Move, Point::new(250.0 + d, 200.0)));
+        }
+        assert_eq!(heard.borrow().first(), Some(&"started"));
+        if disabled {
+            tree.enabled_when(id, false);
+        }
+        tree.set_window_active(false);
+        let heard = heard.borrow();
+        assert_eq!(heard.last(), Some(&"cancelled"), "{heard:?}");
+        assert_eq!(heard.iter().filter(|h| **h == "cancelled").count(), 1);
+        assert!(!heard.contains(&"ended"), "{heard:?}");
+        tree.assert_no_leaked_pointer_state();
+    }
+
     /// A cancelled hovering pointer stops reading as held.
     ///
     /// A contact that is taken away leaves the table; a mouse or a pen does

@@ -116,6 +116,8 @@ by crate for clarity, not because crates version independently.
   takes the touch. It reported nothing, and what was dragged stayed as it
   was. A drag that `start_drag` turned into a drag and drop reports nothing more
   to `on_drag`, even when Escape ends it with the button still down.
+- In the same cases, a pinch of two fingers reports `PinchPhase::Cancelled` to
+  `on_pinch`.
 
 #### Widgets
 
