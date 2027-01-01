@@ -225,6 +225,9 @@ impl WidgetTree {
         event: WidgetEvent,
         ops: &mut dyn crate::window::WindowOps,
     ) {
+        // What was typed first goes first: an editor may be mounted, by a layout
+        // between two events, before the keys kept for it are given to it.
+        self.deliver_pending_typing(&mut *ops);
         // A legacy event names no pointer, so it is the mouse at the epoch —
         // which is exactly what it has always meant.
         let mut snapshot = crate::pointer::InputSnapshot::from_event(&event);

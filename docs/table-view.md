@@ -680,9 +680,9 @@ set**, not a closed enum: compose the flags you want with `|`.
 Set it per view with `TableView::edit_triggers` / `TreeTableView::edit_triggers`,
 or per column with `Column::edit_triggers`, which wins where a column sets one.
 Only cells of a `Column::editable` column ever open an editor, whatever the
-triggers say. Note that `ANY_KEY` does **not** deliver the opening keystroke
-into the editor (the editor does not exist until the next build), so it reads
-as "F2 with an extra key" and it shadows type-ahead on every editable column.
+triggers say. `ANY_KEY` opens the editor with its text replaced by the
+character typed, as in a spreadsheet, while `F2` opens it on the text as it is;
+`ANY_KEY` also shadows type-ahead on every editable column.
 
 `editing_cell_signal` is the source of truth for "which cell is in edit mode";
 `begin_edit` and `end_edit` give you imperative control.

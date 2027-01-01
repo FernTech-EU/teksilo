@@ -395,6 +395,8 @@ pub struct TableView<T: 'static> {
     /// Cell delegates inspect this through `CellContext::is_editing` to
     /// swap in an editor widget.
     editing_cell: Signal<Option<(usize, usize)>>,
+    /// See `KeyHandlerConfig::typed_keys`.
+    typed_keys: crate::table_view::keyboard::TypedKeys,
     edit_triggers: EditTriggers,
     /// User callback invoked when an edit trigger fires on the focused
     /// cell.
@@ -715,6 +717,7 @@ impl<T: 'static> TableView<T> {
             row_at_blur: Rc::new(Cell::new(None)),
             tab_traversal: TabTraversal::default(),
             editing_cell: Signal::new(None),
+            typed_keys: Default::default(),
             edit_triggers: EditTriggers::default(),
             on_cell_edit_request: None,
             on_cell_edit_dismissed: None,

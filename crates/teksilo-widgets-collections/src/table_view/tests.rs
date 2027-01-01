@@ -8979,3 +8979,143 @@ mod selection_rebuild_boundary {
         );
     }
 }
+
+/// A table whose name column opens a `TextInput` on the shared text when typed
+/// on, the cursor on its second row.
+fn typed_table() -> (WidgetTree, WidgetId, Signal<String>, Signal<bool>) {
+    let text = Signal::new("before".to_string());
+    let enter = Signal::new(false);
+    let (shared, submitted) = (text.clone(), enter.clone());
+    let name = Column::<Row>::new("name", lit!("Name"), move |_, cx: &CellContext| {
+        if cx.is_editing {
+            Box::new({
+                let submitted = submitted.clone();
+                crate::text_input::TextInput::new(shared.clone())
+                    .on_submit_fn(move |_| submitted.set(true))
+            })
+        } else {
+            Box::new(crate::primitives::TextWidget::new(lit!("shown")))
+        }
+    })
+    .width(ColumnWidth::Flex(1.0))
+    .editable(true);
+    let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
+    let table = tree.add(TableView::new(rows(5)).add_column(name).row_height(20.0));
+    frame(&mut tree);
+    tree.focus(table);
+    tree.press_key(Key::ArrowDown, Modifiers::NONE);
+    tree.press_key(Key::ArrowDown, Modifiers::NONE);
+    frame(&mut tree);
+    (tree, table, text, enter)
+}
+
+/// What the event loop does between two batches of events.
+fn frame(tree: &mut WidgetTree) {
+    for _ in 0..3 {
+        tree.request_frame();
+        tree.layout(SizeProposal::exact(400.0, 200.0));
+        tree.run_mount_actions(&mut teksilo_core::window::NoopWindowOps);
+    }
+}
+
+fn edited_cell(tree: &WidgetTree, table: WidgetId) -> Option<(usize, usize)> {
+    let any = tree.widget_as_any(table).unwrap();
+    any.downcast_ref::<TableView<Row>>()
+        .unwrap()
+        .editing_cell_signal()
+        .get()
+}
+
+/// The character that opens an editor replaces its text, as in a spreadsheet.
+#[test]
+fn the_key_that_opens_an_editor_is_typed_over_its_text() {
+    let (mut tree, table, text, _) = typed_table();
+    tree.type_text(table, "x");
+    frame(&mut tree);
+    assert_eq!(edited_cell(&tree, table), Some((1, 0)));
+    assert_eq!(text.get(), "x");
+
+    tree.type_text(table, "yz");
+    frame(&mut tree);
+    assert_eq!(text.get(), "xyz");
+}
+
+/// Keys that come before the editor is mounted reach it in order, the
+/// Enter among them included.
+#[test]
+fn keys_typed_before_the_editor_is_mounted_are_kept_for_it() {
+    let (mut tree, table, text, submitted) = typed_table();
+    tree.type_text(table, "x y");
+    tree.press_key(Key::Backspace, Modifiers::NONE);
+    tree.type_text(table, "z\n");
+    frame(&mut tree);
+    assert_eq!(text.get(), "x z");
+    assert!(submitted.get());
+}
+
+/// The event loop may lay a window out between two keys, and mounts the editor
+/// then: the keys still arrive in order.
+#[test]
+fn a_layout_between_two_keys_does_not_change_their_order() {
+    let (mut tree, table, text, _) = typed_table();
+    tree.type_text(table, "x");
+    tree.layout(SizeProposal::exact(400.0, 200.0));
+    tree.type_text(table, "yz");
+    frame(&mut tree);
+    assert_eq!(text.get(), "xyz");
+}
+
+/// Escape before the editor is mounted forgets the keys: the next edit opens
+/// on the text as it is.
+#[test]
+fn escape_forgets_the_keys_kept_for_an_editor() {
+    let (mut tree, table, text, _) = typed_table();
+    tree.type_text(table, "x");
+    tree.press_key(Key::Escape, Modifiers::NONE);
+    assert_eq!(edited_cell(&tree, table), None);
+    tree.press_key(Key::F2, Modifiers::NONE);
+    frame(&mut tree);
+    assert_eq!(edited_cell(&tree, table), Some((1, 0)));
+    assert_eq!(text.get(), "before");
+}
+
+/// A cell with nothing to type into drops the key: it goes to no other widget,
+/// and the table does not go on keeping the keys that follow.
+#[test]
+fn a_key_kept_for_a_cell_without_an_editor_goes_nowhere() {
+    use teksilo_core::WidgetBuilder;
+    let other = Signal::new("other".to_string());
+    let heard = std::rc::Rc::new(std::cell::Cell::new(0));
+    let (seen, asked) = (heard.clone(), std::rc::Rc::new(std::cell::Cell::new(0)));
+    let requests = asked.clone();
+    let mut tree = WidgetTree::new().with_theme(teksilo_core::presets::intui::light());
+    let table = TableView::new(rows(5))
+        .add_column(name_col().editable(true))
+        .row_height(20.0)
+        .on_cell_edit_request(move |_, _, _| requests.set(requests.get() + 1));
+    let field = crate::text_input::TextInput::new(other.clone());
+    tree.add(
+        crate::primitives::VStack::new()
+            .child(field)
+            .child(crate::primitives::Expand::new().child(table))
+            .on_key(move |event, _| {
+                if matches!(event, teksilo_core::event::WidgetEvent::KeyDown { .. }) {
+                    seen.set(seen.get() + 1);
+                }
+                teksilo_core::event::EventResponse::Ignored
+            }),
+    );
+    frame(&mut tree);
+    // The field, then the table.
+    tree.press_key(Key::Tab, Modifiers::NONE);
+    tree.press_key(Key::Tab, Modifiers::NONE);
+    tree.press_key(Key::ArrowDown, Modifiers::NONE);
+    let before = heard.get();
+    tree.press_key(Key::Character('x'), Modifiers::NONE);
+    frame(&mut tree);
+    assert_eq!(asked.get(), 1);
+    assert_eq!(heard.get(), before, "given to no one");
+    assert_eq!(other.get(), "other");
+    tree.press_key(Key::Character('y'), Modifiers::NONE);
+    assert_eq!(heard.get(), before + 1, "not kept");
+}

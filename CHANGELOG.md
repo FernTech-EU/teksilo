@@ -149,6 +149,9 @@ by crate for clarity, not because crates version independently.
   when the press ends. It stayed readable when the mouse or the finger was
   released outside the eye, when the system took the touch away, or when the
   field was disabled meanwhile. A second finger on the eye no longer hides it.
+- **The character that opens a cell's editor is typed in it**, in place of the
+  cell's text, in a `TableView` and a `TreeTableView` column with
+  `EditTriggers::ANY_KEY`. It was lost, with those typed right after it.
 - `TextWidget::on_link_hover` reports the end of the hover when the pointer goes
   from a link straight out of the text, and the cursor is an arrow again.
 - When a drag is interrupted, a `SceneCard` goes back to its place, the selection

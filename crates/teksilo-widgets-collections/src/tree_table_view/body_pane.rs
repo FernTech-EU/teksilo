@@ -95,6 +95,7 @@ pub(crate) struct TreeBodyPane<T: 'static> {
     pub(crate) scroll_y: Signal<f32>,
     pub(crate) viewport_height: Rc<Cell<f32>>,
     pub(crate) editing_cell: Signal<Option<(usize, usize)>>,
+    pub(crate) typed_keys: crate::table_view::keyboard::TypedKeys,
     pub(crate) focused_cell: Signal<Option<(usize, usize)>>,
 
     /// Enable per-row drag-to-reorder (the root owns the drop validation +
@@ -492,7 +493,11 @@ impl<T: 'static> Widget for TreeBodyPane<T> {
         // nodes read their `selected` state live (see `table_view::cell_body`).
         let v_for_edit = version.clone();
         let edit_counter = Rc::new(Cell::new(0_u64));
-        ctx.effect(&self.editing_cell, move |_| {
+        let typed_keys = self.typed_keys.clone();
+        ctx.effect(&self.editing_cell, move |cell| {
+            if cell.is_none() {
+                typed_keys.borrow_mut().clear();
+            }
             edit_counter.set(edit_counter.get() + 1);
             v_for_edit.set(edit_counter.get());
         });
@@ -634,6 +639,7 @@ impl<T: 'static> Widget for TreeBodyPane<T> {
                     let col_id = col.spec.id.clone();
                     let source = source.clone();
                     let scope = self.drag_anchor;
+                    let typed_keys = self.typed_keys.clone();
                     Rc::new(move |ctx: &mut BuildContext, f: CellFlags| {
                         let cell_ctx = CellContext {
                             row_index: flat_idx,
@@ -673,6 +679,9 @@ impl<T: 'static> Widget for TreeBodyPane<T> {
                         // still restores it.
                         if is_editing {
                             ctx.focus_into(inner_id);
+                            if !typed_keys.borrow().is_empty() {
+                                ctx.type_over_after_mount(inner_id, typed_keys.clone());
+                            }
                         }
                         Some(inner_id)
                     })

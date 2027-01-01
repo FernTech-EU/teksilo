@@ -27,6 +27,9 @@ use crate::common::row_metrics::SharedRowMetrics;
 use crate::common::type_ahead::TypeAheadState;
 use crate::data_views::RowSelection;
 
+/// Key presses kept for a cell editor that is not mounted yet.
+pub(crate) type TypedKeys = Rc<std::cell::RefCell<Vec<WidgetEvent>>>;
+
 /// Configuration captured from the table at build time and threaded
 /// into the on_key handler. Cheap to clone (signals + Rcs).
 #[derive(Clone)]
@@ -71,6 +74,9 @@ pub(crate) struct KeyHandlerConfig {
     pub row_metrics: SharedRowMetrics,
     pub tab_traversal: TabTraversal,
     pub editing_cell: Signal<Option<(usize, usize)>>,
+    /// The keys typed since one of them opened a cell's editor, until the
+    /// editor is mounted and takes them.
+    pub typed_keys: TypedKeys,
     /// `(row, col_id)` → invoke user's edit hook. The closure resolves
     /// `col_id` from a display position; we keep it generic over
     /// `&str` so the keyboard module doesn't need a `Column<T>`
@@ -305,6 +311,16 @@ pub(crate) fn build_key_handler(
         // advance keys stay here, since they are about the *edit*, not the
         // text. The ARIA grid pattern states the rule outright — everything
         // else "passes the key event to the focused widget".
+        //
+        // Until the editor a typed key opened is mounted, the keys that follow
+        // it are kept for it, Enter and Tab included: it gives those back.
+        if cfg.editing_cell.get().is_some()
+            && *key != Key::Escape
+            && !cfg.typed_keys.borrow().is_empty()
+        {
+            cfg.typed_keys.borrow_mut().push(event.clone());
+            return EventResponse::Handled;
+        }
         if cfg.editing_cell.get().is_some()
             && !matches!(key, Key::Escape | Key::Enter | Key::Tab | Key::F2)
         {
@@ -582,13 +598,15 @@ pub(crate) fn build_key_handler(
             {
                 if let Some(col_id) = (cfg.display_col_to_id)(col) {
                     cfg.editing_cell.set(Some((row, col)));
+                    // The editor does not exist before the next build: the
+                    // body pane gives it the key then, over the text it opens
+                    // with. It is only built for a cell in view.
+                    *cfg.typed_keys.borrow_mut() = vec![event.clone()];
+                    reveal_cell(&cfg, row, col, ctx);
                     if let Some(ref f) = cfg.on_cell_edit_request {
                         f(row, &col_id, ctx);
                     }
-                    // Don't claim Handled — the typed character should
-                    // propagate to the editor that the cell delegate
-                    // swaps in.
-                    return EventResponse::Ignored;
+                    return EventResponse::Handled;
                 }
                 return EventResponse::Ignored;
             }

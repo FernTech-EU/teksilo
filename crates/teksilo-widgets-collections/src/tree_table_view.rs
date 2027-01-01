@@ -355,6 +355,8 @@ pub struct TreeTableView<T: 'static> {
     /// to a widget without reaching into the pane. Mirrors `ListView::row_map`.
     row_map: Rc<RefCell<Vec<(usize, WidgetId)>>>,
     editing_cell: Signal<Option<(usize, usize)>>,
+    /// See `KeyHandlerConfig::typed_keys`.
+    typed_keys: crate::table_view::keyboard::TypedKeys,
     /// Type-ahead ("type to jump") label extractor — opt-in via
     /// [`type_ahead_label`](Self::type_ahead_label).
     #[allow(clippy::type_complexity)]
@@ -650,6 +652,7 @@ impl<T: 'static> TreeTableView<T> {
             off_grid_focus: Signal::new(false),
             row_at_blur: Rc::new(Cell::new(None)),
             editing_cell: Signal::new(None),
+            typed_keys: Default::default(),
             empty_view: None,
             laid_out: Rc::new(Cell::new(false)),
             editing_anchor: Rc::new(RefCell::new(None)),

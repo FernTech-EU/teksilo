@@ -671,6 +671,21 @@ impl<'a> BuildContext<'a> {
         self.tree.queue_mount_action(Box::new(f));
     }
 
+    /// Once this build is mounted, type `keys` over what the focused widget
+    /// holds: select all of its text, then give it each key. For an editor
+    /// that the first key itself opened, so did not exist when it was pressed.
+    /// The keys are dropped when focus is not inside `within` by then, and
+    /// `keys` is empty afterwards in both cases.
+    // Used by teksilo-widgets-collections (a cell's editor opened by typing)
+    #[doc(hidden)]
+    pub fn type_over_after_mount(
+        &mut self,
+        within: WidgetId,
+        keys: std::rc::Rc<std::cell::RefCell<Vec<crate::event::WidgetEvent>>>,
+    ) {
+        self.tree.queue_typing(within, keys);
+    }
+
     /// Observe a node's framework activation as a `Signal<bool>` — `true`
     /// while active, `false` while parked dormant by a `Switcher` /
     /// `visible_when` gate. Initialised to the node's current state and

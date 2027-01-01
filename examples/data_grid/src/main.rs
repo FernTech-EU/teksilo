@@ -242,8 +242,8 @@ fn main() {
                     .grid_lines(GridLines::Horizontal)
                     .selection_mode(TableSelectionMode::MultiRow)
                     .selection(selection.clone())
-                    // Press F2 (or start typing a letter) on the
-                    // focused name cell to swap in a TextInput.
+                    // F2 on the focused name cell opens a TextInput on
+                    // the name; a letter opens it with the letter instead.
                     .edit_triggers(EditTriggers::F2 | EditTriggers::ANY_KEY);
 
                 // Wire the proxy's sort + filter from the table's signals.

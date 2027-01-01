@@ -1300,10 +1300,10 @@ render normally; nothing reaches `on_cell_edit_request`.
 
 #### `pub const ANY_KEY: Self = Self(1 << 1);`
 
-Any printable character typed on the focused cell. Note that the
-keystroke that opens the editor is **not** delivered into it — the
-editor does not exist until the next build — so this reads as "F2 with
-an extra key", and it shadows type-ahead on every editable column.
+Any printable character typed on the focused cell. The editor opens
+with its text replaced by that character, as in a spreadsheet: once the
+editor is mounted, all of its text is selected and the key is given to
+it. Shadows type-ahead on every editable column.
 
 <a id="edittriggers-single_click"></a>
 

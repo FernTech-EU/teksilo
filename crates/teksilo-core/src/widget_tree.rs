@@ -947,6 +947,9 @@ pub struct WidgetTree {
     /// mounted. Used by widgets that own a native resource needing a window
     /// handle to initialise (a `WebView`'s engine subview).
     pub(crate) pending_mount_actions: Vec<Box<dyn FnOnce(&mut crate::widget::EventContext)>>,
+    /// Keys to give to an editor once it is mounted. See
+    /// [`BuildContext::type_over_after_mount`](crate::BuildContext::type_over_after_mount).
+    pending_typing: Vec<(WidgetId, Rc<RefCell<Vec<WidgetEvent>>>)>,
     /// Wall-clock time of the previous `layout()` call (for delta computation).
     pub(crate) last_frame_time: Option<std::time::Instant>,
     /// Set by [`EventContext::close_window`] during dispatch; drained
@@ -1341,6 +1344,7 @@ impl WidgetTree {
             deferred_announcements: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
             pending_wake_at: std::rc::Rc::new(std::cell::Cell::new(None)),
             pending_mount_actions: Vec::new(),
+            pending_typing: Vec::new(),
             last_frame_time: None,
             close_window_requested: false,
             force_close_requested: false,
@@ -1500,9 +1504,49 @@ impl WidgetTree {
         self.pending_mount_actions.push(action);
     }
 
+    /// See [`BuildContext::type_over_after_mount`](crate::BuildContext::type_over_after_mount).
+    pub(crate) fn queue_typing(&mut self, within: WidgetId, keys: Rc<RefCell<Vec<WidgetEvent>>>) {
+        self.pending_typing.push((within, keys));
+    }
+
+    /// Give the keys kept for an editor to the widget that has the focus, when
+    /// it is inside the subtree they were kept for; drop them otherwise.
+    pub(crate) fn deliver_pending_typing(&mut self, ops: &mut dyn crate::window::WindowOps) {
+        let pending = std::mem::take(&mut self.pending_typing);
+        if pending.is_empty() {
+            return;
+        }
+        let mut keys = Vec::new();
+        for (within, kept) in &pending {
+            let inside = self
+                .focused()
+                .is_some_and(|f| f == *within || self.is_descendant_of(f, *within));
+            if inside {
+                keys.append(&mut kept.borrow_mut());
+            }
+        }
+        // Before the keys go: one of them may open the next editor.
+        for (_, kept) in pending {
+            kept.borrow_mut().clear();
+        }
+        if keys.is_empty() {
+            return;
+        }
+        if let Some(surface) = self.text_surfaces.focused() {
+            surface.select_all();
+        }
+        // The release of each key belongs to the widget that had its press, as
+        // if it had not been given again.
+        let presses = self.key_presses.clone();
+        for key in keys {
+            self.dispatch_event_with_ops(key, &mut *ops);
+        }
+        self.key_presses = presses;
+    }
+
     /// Whether any post-mount actions are waiting to run.
     pub fn has_pending_mount_actions(&self) -> bool {
-        !self.pending_mount_actions.is_empty()
+        !self.pending_mount_actions.is_empty() || !self.pending_typing.is_empty()
     }
 
     /// Drain and run every queued post-mount action with a fresh
@@ -1512,15 +1556,15 @@ impl WidgetTree {
     /// `NoopWindowOps`. Actions enqueued *by* an action (rare) are left for the
     /// next drain rather than run re-entrantly.
     pub fn run_mount_actions(&mut self, ops: &mut dyn crate::window::WindowOps) {
-        if self.pending_mount_actions.is_empty() {
-            return;
+        if !self.pending_mount_actions.is_empty() {
+            let actions = std::mem::take(&mut self.pending_mount_actions);
+            self.run_with_event_context(ops, move |ctx| {
+                for action in actions {
+                    action(ctx);
+                }
+            });
         }
-        let actions = std::mem::take(&mut self.pending_mount_actions);
-        self.run_with_event_context(ops, move |ctx| {
-            for action in actions {
-                action(ctx);
-            }
-        });
+        self.deliver_pending_typing(ops);
     }
 
     /// Attach the [`WindowState`](crate::window::WindowState) for this
@@ -2314,7 +2358,7 @@ impl WidgetTree {
     /// mount action to run. A tree whose handlers run outside a window event
     /// tells the event loop this way that a drain is owed.
     pub fn has_pending_app_requests(&self) -> bool {
-        self.has_pending_dispatch_requests() || !self.pending_mount_actions.is_empty()
+        self.has_pending_dispatch_requests() || self.has_pending_mount_actions()
     }
 
     /// [`has_pending_app_requests`](Self::has_pending_app_requests) less the
