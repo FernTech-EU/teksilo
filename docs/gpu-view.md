@@ -189,15 +189,17 @@ fn main() {
   rectangle.
 - `setup` can refuse, where the GPU lacks something the renderer needs: return an
   error, and the view fails with its message. It is asked again at the next
-  request, or after a lost GPU, not at every frame nor at every size.
+  request, or after a lost GPU, not at every frame, nor for another size or a
+  sheet drawn again.
 - `.transparent()` blends the picture over what is behind the view. The color
   must then be premultiplied by its alpha.
 
 ### Passes of its own
 
 `frame.begin` opens the pass most renderers need, once per picture. For
-anything else, `frame.encoder()` takes passes of the renderer's own, before or
-after it:
+anything else, `frame.encoder()` takes passes of the renderer's own. Before it,
+they draw to textures of the renderer's, since `begin` clears the picture; after
+it, or without it, to the picture too:
 
 - `frame.color_view()` is the picture itself, with one sample per pixel. Load it
   to draw over what `begin` drew, without depth: a grid, labels, a selection.
@@ -794,8 +796,9 @@ return `next`.
   another thread or a buffer written from an event, is not the view's failure.
   A debug build panics with it; a release build writes it to the error output and
   goes on, where wgpu alone would end the program. This covers the whole device
-  once a `GpuView` was drawn on it. To do something else, give the device your
-  own handler from `setup`, with `on_uncaptured_error`.
+  once a `GpuView` was drawn on it, in place of a handler it had before. To do
+  something else, give the device your own from `setup`, with
+  `on_uncaptured_error`.
 
 ## Examples
 

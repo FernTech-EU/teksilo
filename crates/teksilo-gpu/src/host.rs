@@ -85,8 +85,9 @@ pub(crate) struct Host {
     pub(crate) gpu: RefCell<Option<Gpu>>,
     /// Whether the renderer is set up on it.
     pub(crate) set_up: Cell<bool>,
-    /// Whether it refused to be: another size would change nothing to that.
-    refused: Cell<bool>,
+    /// Whether only a request runs it again: it refused to be set up, or lost
+    /// one GPU after the other. Another size or sheet changes nothing to that.
+    waits: Cell<bool>,
     /// The size and scale last drawn or tried: a renderer that fails is not
     /// run again until something changes.
     tried: Cell<Option<((u32, u32), f32)>>,
@@ -181,7 +182,7 @@ impl Host {
             wake_at: RefCell::new(None),
             gpu: RefCell::new(None),
             set_up: Cell::new(false),
-            refused: Cell::new(false),
+            waits: Cell::new(false),
             tried: Cell::new(None),
             picture: RefCell::new(None),
             canvases: RefCell::default(),
@@ -220,13 +221,12 @@ impl Host {
         if self.set_up.get() {
             return Ok(());
         }
-        let set_up = runner.setup(&GpuSetup {
+        runner.setup(&GpuSetup {
             device,
             queue,
             target: self.target.get(),
-        });
-        self.refused.set(set_up.is_err());
-        set_up?;
+        })?;
+        self.waits.set(false);
         self.set_up.set(true);
         Ok(())
     }
@@ -257,13 +257,14 @@ impl Host {
         }
         self.tried.set(Some((size, scale)));
         self.due.set(None);
-        self.refused.set(false);
+        self.waits.set(false);
         let canvas_drawn = self.canvas_drawn.take();
 
         let submission = Cell::new(None);
         let drawn = contained(device, || {
             let mut runner = self.runner.borrow_mut();
-            self.set_up(&mut **runner, device, queue)?;
+            self.set_up(&mut **runner, device, queue)
+                .inspect_err(|_| self.waits.set(true))?;
             // Kept aside until the picture is drawn: when it fails, the last
             // good one stays.
             let held = self.picture.borrow();
@@ -390,10 +391,11 @@ impl GpuContentSource for Host {
             self.redraw.paint();
             return self.shown();
         }
-        let asked = self.redraw.take() || self.canvas_drawn.get();
-        let moved = !self.refused.get() && self.tried.get() != Some((request.size, request.scale));
+        let asked = self.redraw.take();
+        let changed =
+            self.canvas_drawn.get() || self.tried.get() != Some((request.size, request.scale));
         let elsewhere = self.gpu.borrow().is_some() && !self.is_on(request.device);
-        if asked || moved || elsewhere {
+        if asked || elsewhere || (changed && !self.waits.get()) {
             self.render(request);
         }
         self.shown()
@@ -434,6 +436,7 @@ impl GpuContentSource for Host {
             // Not run again by itself, or a renderer that loses every device
             // would leave the application without a window to draw.
             self.redraw.take();
+            self.waits.set(true);
             let reason = "the GPU was lost twice within a minute";
             eprintln!(
                 "teksilo-gpu: GpuView {:?} waits for a redraw request: {reason}",

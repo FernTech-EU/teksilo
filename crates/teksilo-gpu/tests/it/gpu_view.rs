@@ -20,8 +20,8 @@ use teksilo_core::{
     WidgetId, WidgetPlacement, WidgetTree,
 };
 use teksilo_gpu::{
-    GpuDepth, GpuFrame, GpuRenderer, GpuSetup, GpuStatus, GpuTarget, GpuView, GpuViewHandle, Next,
-    wgpu,
+    GpuCanvas, GpuDepth, GpuFrame, GpuRenderer, GpuSetup, GpuStatus, GpuTarget, GpuView,
+    GpuViewHandle, Next, wgpu,
 };
 use teksilo_render::Renderer;
 use teksilo_render::test_support::{read_texture_rgba, require_test_renderer};
@@ -57,7 +57,7 @@ pub type Draw = Box<dyn Fn(&mut GpuFrame<'_>, GpuTarget)>;
 pub struct Script {
     /// Drawn after the crossed triangles.
     pub then: RefCell<Option<Draw>>,
-    refuse: Cell<bool>,
+    pub refuse: Cell<bool>,
     shader: Cell<&'static str>,
     pub next: RefCell<Vec<Next>>,
     pub setups: Cell<u32>,
@@ -679,9 +679,52 @@ fn a_refused_setup_is_tried_again_after_a_lost_gpu() {
     };
     w.script.refuse.set(true);
     w.settle();
-    w.script.refuse.set(false);
     teksilo_render::gpu_content::device_lost(&w.device);
-    assert_eq!(pixel(&w.frame(), 2, 30), RED);
+    w.settle();
+    assert_eq!(w.script.setups.get(), 2, "the next GPU may do");
+    assert!(matches!(w.view.status().get(), GpuStatus::Failed(_)));
+    w.frame_at(120, 90);
+    assert_eq!(w.script.setups.get(), 2);
+}
+
+/// A sheet drawn again because the theme, the scale or the window's focus
+/// changed is not a request, nor is another size.
+#[test]
+fn a_view_that_waits_for_a_request_is_not_run_for_its_sheet_nor_its_size() {
+    let ink = Signal::new(0u32);
+    let sheet = GpuCanvas::new(8.0, 8.0, |_, _| {}).redraw_on(&ink);
+    let Some(mut w) = Window::open(|v| v.canvas(&sheet)) else {
+        return;
+    };
+    let change = |w: &mut Window| {
+        ink.set(ink.get() + 1);
+        w.settle();
+        w.frame_at(100 + ink.get(), 90);
+    };
+    w.script.refuse.set(true);
+    w.settle();
+    change(&mut w);
+    change(&mut w);
+    assert_eq!(w.script.setups.get(), 1);
+
+    w.script.refuse.set(false);
+    w.view.redraw().request();
+    w.settle();
+    assert_eq!(w.view.status().get(), GpuStatus::Ready);
+    let renders = w.view.renders();
+    change(&mut w);
+    assert!(w.view.renders() > renders, "it waits no longer");
+
+    teksilo_render::gpu_content::device_lost(&w.device);
+    w.settle();
+    teksilo_render::gpu_content::device_lost(&w.device);
+    let setups = w.script.setups.get();
+    change(&mut w);
+    assert_eq!(w.script.setups.get(), setups);
+    assert!(matches!(w.view.status().get(), GpuStatus::Failed(_)));
+    w.view.redraw().request();
+    w.settle();
+    assert_eq!(w.view.status().get(), GpuStatus::Ready);
 }
 
 #[test]

@@ -106,7 +106,7 @@ fn an_error_outside_a_render_ends_a_debug_build_only() {
     if pollster::block_on(require_test_renderer("uncaptured_errors")).is_none() {
         return;
     }
-    // The second device is what a window goes on with after a lost GPU.
+    // Each device has its own, as the next one does after a lost GPU.
     for _ in 0..2 {
         let mut window = Window::open();
         window.frame();

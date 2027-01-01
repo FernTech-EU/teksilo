@@ -506,6 +506,24 @@ fn an_export_that_cannot_be_says_why_and_the_view_keeps_its_picture() {
 }
 
 #[test]
+fn a_setup_that_refuses_an_export_is_asked_again_for_the_screen() {
+    let Some(mut w) = Window::open(|v| v) else {
+        return;
+    };
+    w.settle();
+    // An export that fails takes the resources with it.
+    w.script.panic.set(true);
+    exported(&w, GpuExport::new(W, H)).unwrap_err();
+    w.script.panic.set(false);
+    w.script.refuse.set(true);
+    let why = exported(&w, GpuExport::new(W, H)).unwrap_err();
+    assert!(why.contains("draws no triangles"), "{why}");
+
+    w.frame_at(120, 90);
+    assert!(matches!(w.view.status().get(), GpuStatus::Failed(_)));
+}
+
+#[test]
 fn a_renderer_that_exports_itself_is_refused() {
     let Some(mut w) = Window::open(|v| v) else {
         return;
