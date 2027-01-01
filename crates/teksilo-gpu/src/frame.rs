@@ -21,7 +21,7 @@ pub trait GpuRenderer: 'static {
     /// Return an error where this GPU cannot do what the renderer needs: the
     /// view shows [`GpuStatus::Failed`](crate::GpuStatus::Failed) with its
     /// message, and asks again only at the next redraw request, or on the next
-    /// GPU if this one is lost.
+    /// GPU if this one is lost for the first time within a minute.
     fn setup(&mut self, gpu: &GpuSetup<'_>) -> Result<Self::Resources, Box<dyn Error>>;
 
     /// Draw one picture. Called only when a redraw was asked for or the size

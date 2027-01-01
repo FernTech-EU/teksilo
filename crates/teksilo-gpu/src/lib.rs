@@ -13,7 +13,7 @@
 //! signal named with [`GpuView::redraw_on`], a [`GpuRedraw`] from any thread,
 //! or the renderer itself through the [`Next`] it returns. A caret blinking
 //! in a panel over the view redraws the window with the picture it already
-//! has.
+//! has. A view whose renderer refused the GPU waits for a request.
 //!
 //! Widgets that belong to the view (a floating panel, a label that follows a
 //! point of the model) are its siblings in a `ZStack`, not its children.

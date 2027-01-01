@@ -189,8 +189,8 @@ fn main() {
   rectangle.
 - `setup` can refuse, where the GPU lacks something the renderer needs: return an
   error, and the view fails with its message. It is asked again at the next
-  request, or after a lost GPU, not at every frame, nor for another size or a
-  sheet drawn again.
+  request, or on the next GPU if this one [is lost](#when-the-gpu-is-lost), not at
+  every frame, nor for another size or a sheet drawn again.
 - `.transparent()` blends the picture over what is behind the view. The color
   must then be premultiplied by its alpha.
 
@@ -294,7 +294,8 @@ let sheet: wgpu::TextureView = frame.canvas(&self.labels);
 ## When it draws
 
 A `GpuView` is idle until asked. The renderer runs when the picture is first
-shown, when its size or scale changes, and when something asks:
+shown, when its size or scale changes, and when something asks. After `setup`
+refused, or the GPU was lost twice within a minute, only a request runs it:
 
 | What asks | How |
 | --- | --- |

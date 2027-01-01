@@ -687,8 +687,7 @@ fn a_refused_setup_is_tried_again_after_a_lost_gpu() {
     assert_eq!(w.script.setups.get(), 2);
 }
 
-/// A sheet drawn again because the theme, the scale or the window's focus
-/// changed is not a request, nor is another size.
+/// A sheet that is drawn again is not a request, nor is another size.
 #[test]
 fn a_view_that_waits_for_a_request_is_not_run_for_its_sheet_nor_its_size() {
     let ink = Signal::new(0u32);

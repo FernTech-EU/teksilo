@@ -39,7 +39,7 @@ type Paint = Box<dyn Fn(&mut Canvas, &PaintContext<'_>)>;
 /// The closure runs when the sheet has to be drawn again: when a signal named
 /// with [`redraw_on`](Self::redraw_on) changes, and when the theme, the
 /// language, the size of text or the window's scale do. The renderer then runs
-/// once more. Moving the camera does neither. The closure is given the
+/// once more, unless the view failed and waits for a request. Moving the camera does neither. The closure is given the
 /// context a widget paints with. It draws no live image, no `GpuView` and no
 /// shader animation.
 ///

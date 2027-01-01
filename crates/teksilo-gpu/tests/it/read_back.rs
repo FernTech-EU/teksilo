@@ -519,8 +519,14 @@ fn a_setup_that_refuses_an_export_is_asked_again_for_the_screen() {
     let why = exported(&w, GpuExport::new(W, H)).unwrap_err();
     assert!(why.contains("draws no triangles"), "{why}");
 
+    let setups = w.script.setups.get();
     w.frame_at(120, 90);
+    assert_eq!(w.script.setups.get(), setups + 1);
     assert!(matches!(w.view.status().get(), GpuStatus::Failed(_)));
+    w.script.refuse.set(false);
+    w.view.redraw().request();
+    w.settle();
+    assert_eq!(w.view.status().get(), GpuStatus::Ready);
 }
 
 #[test]
