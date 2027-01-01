@@ -24,6 +24,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          # The SPDX hook dates each file by its first commit. In a shallow
+          # clone it takes the current year and reports the files of past years.
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v7
