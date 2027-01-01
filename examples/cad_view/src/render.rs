@@ -25,7 +25,8 @@ struct Globals {
     width: f32,
     selected: u32,
     hovered: u32,
-    _pad: [u32; 3],
+    current: u32,
+    _pad: [u32; 2],
 }
 
 /// What a line is, which decides its color and its width.
@@ -65,11 +66,17 @@ struct Geometry {
 pub struct PartRenderer {
     document: Document,
     theme: Signal<Theme>,
+    /// The feature the keyboard is on, by its key.
+    current: Signal<Option<u64>>,
 }
 
 impl PartRenderer {
-    pub fn new(document: Document, theme: Signal<Theme>) -> Self {
-        Self { document, theme }
+    pub fn new(document: Document, theme: Signal<Theme>, current: Signal<Option<u64>>) -> Self {
+        Self {
+            document,
+            theme,
+            current,
+        }
     }
 
     fn upload(&self, device: &wgpu::Device, of: (Part, Feature)) -> Geometry {
@@ -228,7 +235,11 @@ impl GpuRenderer for PartRenderer {
                 .hovered
                 .get()
                 .map_or(Feature::ALL.len() as u32, |f| f as u32),
-            _pad: [0; 3],
+            current: self
+                .current
+                .get()
+                .map_or(Feature::ALL.len() as u32, |key| key as u32),
+            _pad: [0; 2],
         };
         frame
             .queue()

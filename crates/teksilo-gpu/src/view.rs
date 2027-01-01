@@ -9,7 +9,8 @@ use teksilo_canvas::{Canvas, GpuContent, Rect, Size, SizeProposal};
 use teksilo_core::accessibility::AccessNodeBuilder;
 use teksilo_core::accesskit::Role;
 use teksilo_core::{
-    BuildContext, LayoutContext, LayoutResponse, PaintContext, Prop, Signal, Widget, WidgetId,
+    BindingLevel, BuildContext, LayoutContext, LayoutResponse, PaintContext, Prop, Signal, Widget,
+    WidgetId,
 };
 
 use crate::host::Host;
@@ -43,6 +44,7 @@ pub struct GpuView {
     host: Rc<Host>,
     content: GpuContent,
     label: Option<Prop<String>>,
+    a11y_hidden: bool,
     ideal: Size,
     redraw_on: Vec<Attach>,
 }
@@ -55,16 +57,27 @@ impl GpuView {
             content: teksilo_render::gpu_content::gpu_content(host.clone()),
             host,
             label: None,
+            a11y_hidden: false,
             ideal: Size::new(320.0, 240.0),
             redraw_on: Vec::new(),
         }
     }
 
-    /// What the view shows, for a screen reader. Required.
+    /// What the view shows, for a screen reader. Give it, or call
+    /// [`a11y_hidden`](Self::a11y_hidden): a debug build asserts one of them.
+    /// What is in the picture is listed with
+    /// [`access_objects`](teksilo_core::WidgetBuilder::access_objects).
     pub fn label(mut self, label: impl Into<Prop<String>>) -> Self {
         let label = label.into();
         *self.host.name.borrow_mut() = label.get();
         self.label = Some(label);
+        self
+    }
+
+    /// Hide a decorative view from assistive technology: what it shows is said
+    /// by text beside it.
+    pub fn a11y_hidden(mut self) -> Self {
+        self.a11y_hidden = true;
         self
     }
 
@@ -179,6 +192,9 @@ impl Widget for GpuView {
         }
 
         let id = ctx.self_id();
+        if let Some(label) = &self.label {
+            label.register_if_bound(id, ctx.binding_registry(), BindingLevel::AccessibilityOnly);
+        }
         let shown = ctx.activation_signal(id);
         self.host.redraw.set_shown(shown.get());
         let host = self.host.clone();
@@ -200,9 +216,13 @@ impl Widget for GpuView {
     }
 
     fn accessibility(&self, builder: &mut AccessNodeBuilder) {
+        if self.a11y_hidden {
+            builder.set_hidden();
+            return;
+        }
         debug_assert!(
             self.label.is_some(),
-            "GpuView has no label: call .label(..) with what it shows"
+            "GpuView has no label: call .label(..) with what it shows, or .a11y_hidden()"
         );
         builder.set_role(Role::Image);
         if let Some(label) = &self.label {

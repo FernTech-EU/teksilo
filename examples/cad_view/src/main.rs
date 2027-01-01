@@ -8,9 +8,12 @@
 //! - The part, a flange, is drawn by the application's own wgpu renderer
 //!   (`render.rs`) into a [`GpuView`]: 4 samples, a reversed depth, the
 //!   theme's colors.
-//! - Drag to orbit, drag with the middle button to pan, turn the wheel or
-//!   pinch to zoom at the pointer. With the view focused: arrows orbit, `+`
-//!   and `-` zoom, `F` fits the part.
+//! - Drag to orbit, drag with the middle or the right button to pan, turn the
+//!   wheel or pinch to zoom at the pointer. With the view focused: arrows
+//!   orbit, `+` and `-` zoom, `F` fits the part.
+//! - Enter goes into the part: the arrows then travel from one feature to the
+//!   next, Enter selects the one they are on and Escape comes back to the
+//!   camera. The features are [`AccessObjects`], so a screen reader reads them.
 //! - Click a face to select what it belongs to. The dimensions of the
 //!   selection stand on the part as real fields, held there by an
 //!   [`AnchorLayer`]: click one, type, press Enter, and the part follows.
@@ -30,9 +33,10 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use glam::{Vec2, Vec3};
-use teksilo::core::accesskit::Live;
+use teksilo::core::accesskit::{self, Live, Role};
 use teksilo::core::event::{EventResponse, PointerButton, ScrollDelta, WidgetEvent};
 use teksilo::core::gesture::{DragPhase, PinchPhase};
+use teksilo::core::widget_builder::ContextMenuTrigger;
 use teksilo::core::{LongPressRole, TouchAction};
 use teksilo::gpu::{GpuDepth, GpuStatus, GpuView, GpuViewHandle};
 use teksilo::prelude::*;
@@ -59,6 +63,9 @@ pub struct Document {
     show_grid: Signal<bool>,
     mesh: Rc<RefCell<Option<(Part, Mesh)>>>,
 }
+
+/// The key of the list the features are in.
+const FEATURES: u64 = u64::MAX;
 
 impl Document {
     fn new() -> Self {
@@ -113,6 +120,61 @@ impl Document {
         let mut camera = self.camera.get();
         change(&mut camera);
         self.camera.set(camera);
+    }
+
+    /// The features, for a screen reader and the keyboard. The key of one is its
+    /// index in [`Feature::ALL`].
+    fn objects(&self) -> AccessObjects {
+        let doc = self.clone();
+        let mut objects = AccessObjects::new(move |view| {
+            let size = Vec2::new(view.width.max(1.0), view.height.max(1.0));
+            let features = Feature::ALL.map(|f| doc.object(f, size).within(FEATURES));
+            // Orca says "not selected" only of what is in a list of choices.
+            let list = AccessObject::new(FEATURES, Role::ListBox, "Features");
+            std::iter::once(list).chain(features).collect()
+        })
+        .follow(&self.camera)
+        .update_on(&self.selected);
+        for value in &self.dimensions {
+            objects = objects.update_on(value);
+        }
+        let doc = self.clone();
+        // They offer nothing but a click.
+        objects.on_action(move |key, _click, _| doc.selected.set(key as usize))
+    }
+
+    fn object(&self, feature: Feature, size: Vec2) -> AccessObject {
+        let part = self.part();
+        let value: Vec<String> = Dimension::ALL
+            .into_iter()
+            .filter(|d| d.feature() == feature)
+            .map(|d| format!("{} {:.1} mm", d.name(), part.get(d)))
+            .collect();
+        let object = AccessObject::new(feature as u64, Role::ListBoxOption, feature.name())
+            .value(value.join(", "))
+            .selected(self.selected() == feature)
+            .action(accesskit::Action::Click);
+        match self.on_screen(feature, size) {
+            Some(bounds) => object.bounds(bounds),
+            None => object,
+        }
+    }
+
+    /// The box around what the view shows of `feature`.
+    fn on_screen(&self, feature: Feature, size: Vec2) -> Option<Rect> {
+        let camera = self.camera.get();
+        let (min, max) = self.with_mesh(|mesh| {
+            mesh.vertices
+                .iter()
+                .filter(|v| v.feature == feature as u32)
+                .filter_map(|v| camera.project(v.position, size))
+                .fold((size, Vec2::ZERO), |(min, max), p| {
+                    let p = p.clamp(Vec2::ZERO, size);
+                    (min.min(p), max.max(p))
+                })
+        });
+        let extent = max - min;
+        (extent.min_element() > 0.0).then(|| Rect::new(min.x, min.y, extent.x, extent.y))
     }
 
     fn hover(&self, feature: Option<Feature>) {
@@ -198,12 +260,13 @@ fn part_view(
     handle: &GpuViewHandle,
     document: &Document,
     views: &Views,
+    objects: &AccessObjects,
 ) -> impl Widget {
     let doc = document.clone();
     let mut panning = false;
     let drag_view = handle.clone();
     let drag = move |phase: DragPhase, _: &mut EventContext| match phase {
-        DragPhase::Started { button, .. } => panning = button == PointerButton::Middle,
+        DragPhase::Started { button, .. } => panning = button != PointerButton::Primary,
         DragPhase::Moved { delta, .. } => doc.move_camera(|camera| {
             if panning {
                 camera.pan(Vec2::new(delta.x, delta.y), size_of_view(&drag_view).y);
@@ -273,10 +336,7 @@ fn part_view(
     };
 
     let (doc, key_view, key_views) = (document.clone(), handle.clone(), views.clone());
-    let keys = move |event: &WidgetEvent, _: &mut EventContext| {
-        let WidgetEvent::KeyDown { key, modifiers, .. } = event else {
-            return EventResponse::Ignored;
-        };
+    let camera_key = move |key: Key, modifiers: Modifiers| {
         if modifiers.command() || modifiers.alt() {
             return EventResponse::Ignored;
         }
@@ -294,14 +354,42 @@ fn part_view(
         }
         EventResponse::Handled
     };
+    let doc = document.clone();
+    let features = objects.clone();
+    let keys = move |event: &WidgetEvent, ctx: &mut EventContext| {
+        let WidgetEvent::KeyDown { key, modifiers, .. } = event else {
+            return EventResponse::Ignored;
+        };
+        let current = features.current();
+        match (key, current.get()) {
+            (Key::Enter, None) => current.set(Some(doc.selected.get() as u64)),
+            (Key::Escape, Some(_)) => current.set(None),
+            // Where the keyboard is in the part, the arrows travel in it.
+            (_, Some(_)) if features.handle_key(event, ctx) => {}
+            _ => return camera_key(*key, *modifiers),
+        }
+        EventResponse::Handled
+    };
+    let features = objects.clone();
+    let leave_part = move |gained: bool, ctx: &mut EventContext| {
+        if !gained && !ctx.focus_lost_to_own_menu() {
+            features.current().set(None);
+        }
+    };
 
     let (doc, menu_view, menu_views) = (document.clone(), handle.clone(), views.clone());
+    let features = objects.clone();
     let menu = move |at: Point, ctx: &mut EventContext| {
-        // A menu is opened at a point of the window.
-        if let Some(at) = ctx.to_local(at)
-            && let Some(feature) = doc.feature_at(vec(at), size_of_view(&menu_view))
-        {
-            doc.selected.set(feature as usize);
+        let feature = if ctx.context_menu_trigger() == Some(ContextMenuTrigger::Pointer) {
+            // A menu is opened at a point of the window.
+            ctx.to_local(at)
+                .and_then(|at| doc.feature_at(vec(at), size_of_view(&menu_view)))
+                .map(|feature| feature as usize)
+        } else {
+            features.current().get().map(|key| key as usize)
+        };
+        if let Some(feature) = feature {
+            doc.selected.set(feature);
         }
         let mut menu = MenuList::new();
         for name in VIEWS {
@@ -315,7 +403,12 @@ fn part_view(
         ) as Box<dyn Widget>)
     };
 
-    view.focusable(true)
+    // The objects make it take focus.
+    view.access_objects(objects)
+        .access_description(lit!(
+            "Arrows turn the part. Enter goes into it, where arrows move from feature to \
+             feature, Enter or Space selects and Escape comes back."
+        ))
         .touch_action(TouchAction::NONE)
         .long_press_role(LongPressRole::ContextMenu)
         .on_drag(drag)
@@ -325,7 +418,9 @@ fn part_view(
         .on_pointer_event(hover)
         .on_hover(leave)
         .on_key(keys)
+        .on_focus(leave_part)
         .context_menu(menu)
+        .context_menu_on_release()
 }
 
 /// The dimensions of the selected feature, each a field on its line.
@@ -436,7 +531,10 @@ impl Widget for CadWindow {
     fn build(&mut self, ctx: &mut BuildContext) -> Vec<WidgetId> {
         let document = self.document.clone();
         let theme = ctx.theme_signal();
-        let mut view = GpuView::new(PartRenderer::new(document.clone(), theme.clone()))
+        let objects = document.objects();
+        let current = objects.current();
+        let renderer = PartRenderer::new(document.clone(), theme.clone(), current.clone());
+        let mut view = GpuView::new(renderer)
             .label(lit!("Flange, 3D view"))
             .depth(GpuDepth::Depth32Float)
             .samples(4)
@@ -444,6 +542,7 @@ impl Widget for CadWindow {
             .redraw_on(&document.camera)
             .redraw_on(&document.selected)
             .redraw_on(&document.hovered)
+            .redraw_on(&current)
             .redraw_on(&document.show_edges)
             .redraw_on(&document.show_grid);
         for dimension in &document.dimensions {
@@ -458,7 +557,7 @@ impl Widget for CadWindow {
         let failure = ctx.add(Expand::new().child(failure(&handle)));
         let layers = ZStack::new()
             .alignment(Alignment::TOP_TRAILING)
-            .child(part_view(view, &handle, &document, &views))
+            .child(part_view(view, &handle, &document, &views, &objects))
             .child(dimension_fields(&document))
             .child(failure)
             .child(Padding::uniform(16.0).child(panel(&document, &views, &dark)));
@@ -587,5 +686,97 @@ mod tests {
         // The panel, over the picture.
         tree.dispatch_event(WidgetEvent::pointer_move(Point::new(960.0, 40.0)));
         assert_eq!(document.hovered.get(), None);
+    }
+
+    #[test]
+    fn the_right_button_pans_and_its_click_opens_the_menu() {
+        let (mut tree, document) = window();
+        let at = on_screen(&document, ON_THE_PLATE);
+        let before = document.camera.get();
+        let right = PointerButton::Secondary;
+        tree.pointer_down_button(at, right);
+        for x in [20.0, 40.0] {
+            tree.pointer_move(Point::new(at.x + x, at.y));
+        }
+        tree.pointer_up_button(Point::new(at.x + 40.0, at.y), right);
+        let after = document.camera.get();
+        assert!(after.target != before.target, "it panned");
+        assert_eq!((after.yaw, after.pitch), (before.yaw, before.pitch));
+        assert!(tree.active_overlays().is_empty());
+
+        document.selected.set(Feature::Bore as usize);
+        let at = on_screen(&document, ON_THE_PLATE);
+        tree.pointer_down_button(at, right);
+        tree.pointer_up_button(at, right);
+        assert_eq!(tree.active_overlays().len(), 1);
+        assert_eq!(document.selected(), Feature::Plate);
+    }
+
+    #[test]
+    fn the_keyboard_goes_into_the_part_and_comes_back() {
+        let (mut tree, document) = window();
+        tree.sync_accessibility();
+        tree.press_key(Key::Tab, Modifiers::NONE);
+        let press = |tree: &mut WidgetTree, key| {
+            tree.press_key(key, Modifiers::NONE);
+            tree.layout(SizeProposal::exact(1100.0, 720.0));
+            read(tree)
+        };
+        assert_eq!(read(&mut tree), None, "the camera's");
+        let camera = document.camera.get();
+        press(&mut tree, Key::ArrowLeft);
+        assert!(document.camera.get() != camera);
+
+        let camera = document.camera.get();
+        let plate = press(&mut tree, Key::Enter);
+        assert_eq!(plate.as_deref(), Some("Plate"));
+        let mut met = vec!["Plate".to_string()];
+        for _ in 0..3 {
+            met.extend(press(&mut tree, Key::PageDown));
+        }
+        assert_eq!(met, ["Plate", "Boss", "Bore", "Holes"]);
+        press(&mut tree, Key::ArrowUp);
+        assert!(document.camera.get() == camera, "the arrows travel");
+        press(&mut tree, Key::End);
+        press(&mut tree, Key::Enter);
+        assert_eq!(document.selected(), Feature::Holes);
+        assert_eq!(press(&mut tree, Key::Escape), None);
+        press(&mut tree, Key::ArrowLeft);
+        assert!(document.camera.get() != camera, "and turn it again");
+
+        // Leaving by Tab leaves the part too.
+        press(&mut tree, Key::Enter);
+        assert_eq!(press(&mut tree, Key::Tab), None);
+    }
+
+    /// The name of the feature a screen reader is on in the view.
+    fn read(tree: &mut WidgetTree) -> Option<String> {
+        let update = tree.sync_accessibility();
+        let node = |id| &update.nodes.iter().find(|(n, _)| *n == id).unwrap().1;
+        let on = node(update.focus).active_descendant()?;
+        Some(node(on).label().unwrap().to_string())
+    }
+
+    #[test]
+    fn every_feature_is_read_with_its_dimensions_and_its_place() {
+        let (mut tree, document) = window();
+        let update = tree.sync_accessibility();
+        let bounds = teksilo::core::accessibility::audit::logical_bounds(&update);
+        for (feature, value) in [
+            (
+                Feature::Plate,
+                "Length 160.0 mm, Width 120.0 mm, Thickness 14.0 mm",
+            ),
+            (Feature::Holes, "Hole diameter 12.0 mm"),
+        ] {
+            let (id, node) = update
+                .nodes
+                .iter()
+                .find(|(_, n)| n.role() == Role::ListBoxOption && n.label() == Some(feature.name()))
+                .expect("listed");
+            assert_eq!(node.value(), Some(value));
+            assert_eq!(node.is_selected(), Some(feature == document.selected()));
+            assert!(bounds[id].contains(on_screen(&document, Vec3::new(0.0, 0.0, 14.0))));
+        }
     }
 }

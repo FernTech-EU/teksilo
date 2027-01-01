@@ -363,6 +363,10 @@ pub struct PointerSequence {
     /// most a handful of answering nodes, and the order it is written in is the
     /// order it is read back in.
     drag_activation_overrides: Vec<(WidgetId, DragActivation)>,
+    /// Where a secondary press landed whose context menu waits for its
+    /// release, for as long as the press may still be a click. See
+    /// [`HandlerSet::context_menu_on_release`](crate::widget_builder::HandlerSet::context_menu_on_release).
+    menu_target: Option<WidgetId>,
 }
 
 impl PointerSequence {
@@ -393,7 +397,33 @@ impl PointerSequence {
             terminating: false,
             taps_cancelled: false,
             drag_activation_overrides: Vec::new(),
+            menu_target: None,
         }
+    }
+
+    /// Have the release open the context menu of `target`, if the press ends
+    /// as a click.
+    pub(crate) fn open_menu_on_release(&mut self, target: WidgetId) {
+        self.menu_target = Some(target);
+    }
+
+    /// The press has moved as far as a drag: it is no longer a click, even if
+    /// it comes back.
+    pub(crate) fn drop_menu_past_slop(&mut self, profile: &GestureProfile) {
+        if self.travel() >= profile.drag_slop {
+            self.menu_target = None;
+        }
+    }
+
+    /// The node whose context menu this press opens if it is released now. A
+    /// gesture or a pan that won the press has used it; a widget that only
+    /// captured the pointer has not.
+    pub(crate) fn menu_on_release(&self) -> Option<WidgetId> {
+        let used = self.members.iter().any(|member| {
+            Some(member.id) == self.winner
+                && matches!(member.role, MemberRole::Gesture | MemberRole::Pan(_))
+        });
+        self.menu_target.filter(|_| !used)
     }
 
     /// Which pointer this sequence follows.

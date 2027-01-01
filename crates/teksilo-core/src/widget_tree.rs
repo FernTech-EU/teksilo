@@ -76,6 +76,7 @@ mod overlay_intent_tests;
 pub mod pan_arbiter;
 mod pointer_cancel;
 mod pointer_router;
+pub(crate) use pointer_router::is_context_menu_chord;
 mod pointer_state;
 mod query_impl;
 #[cfg(test)]
@@ -919,6 +920,10 @@ pub struct WidgetTree {
     /// `Rc<Cell>` so the shared `&self` paths can toggle it like
     /// `frame_tick_requested`.
     pub(crate) a11y_update_requested: std::rc::Rc<std::cell::Cell<bool>>,
+    /// The widgets that have [`AccessObjects`](crate::AccessObjects), asked at
+    /// each accessibility update whether theirs are due. Destroyed ones leave
+    /// it there.
+    access_object_owners: Vec<(WidgetId, crate::access_objects::AccessObjects)>,
     /// Messages queued through an [`AnnouncerHandle`](crate::announcer::AnnouncerHandle),
     /// handed to the announcers at the next accessibility update.
     pub(crate) deferred_announcements: crate::announcer::DeferredAnnouncements,
@@ -1327,6 +1332,7 @@ impl WidgetTree {
             frame_tick_armed_by_subscribers: false,
             in_focus_dispatch: std::rc::Rc::new(std::cell::Cell::new(false)),
             a11y_update_requested: std::rc::Rc::new(std::cell::Cell::new(false)),
+            access_object_owners: Vec::new(),
             deferred_announcements: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
             pending_wake_at: std::rc::Rc::new(std::cell::Cell::new(None)),
             pending_mount_actions: Vec::new(),
@@ -3964,6 +3970,7 @@ impl WidgetTree {
         // pull it out here and apply it via `self.visible_when` after.
         let visible_when = handler_set.visible_when.take();
         let content_language = handler_set.content_language.take();
+        let access_objects = handler_set.access_objects.take();
         // Same reason for the reactive access Props: the arena can't reach the
         // registry, so register them here before handing the set to the arena.
         if let Some(access) = handler_set.access.as_ref() {
@@ -3976,6 +3983,9 @@ impl WidgetTree {
         }
         if let Some(language) = content_language {
             self.install_content_language(id, language);
+        }
+        if let Some(objects) = access_objects {
+            self.install_access_objects(id, objects);
         }
     }
 
@@ -3994,6 +4004,7 @@ impl WidgetTree {
         // reach it).
         let visible_when = handler_set.visible_when.take();
         let content_language = handler_set.content_language.take();
+        let access_objects = handler_set.access_objects.take();
         if let Some(access) = handler_set.access.as_ref() {
             Self::register_access_prop_bindings(access, id, &self.binding_registry);
         }
@@ -4004,6 +4015,9 @@ impl WidgetTree {
         }
         if let Some(language) = content_language {
             self.install_content_language(id, language);
+        }
+        if let Some(objects) = access_objects {
+            self.install_access_objects(id, objects);
         }
     }
 
@@ -5339,6 +5353,9 @@ impl WidgetTree {
                     if let Some(language) = handler_set.content_language.take() {
                         self.install_content_language(id, language);
                     }
+                    if let Some(objects) = handler_set.access_objects.take() {
+                        self.install_access_objects(id, objects);
+                    }
                     if handler_set.focus_region.is_some() {
                         self.arena.focus_regions_seen = true;
                     }
@@ -5414,6 +5431,9 @@ impl WidgetTree {
                         }
                         if handler_set.context_menu_contribution.is_some() {
                             node.context_menu_contribution = handler_set.context_menu_contribution;
+                        }
+                        if let Some(on_release) = handler_set.context_menu_on_release {
+                            node.context_menu_on_release = on_release;
                         }
                         if let Some(sig) = handler_set.focus_within {
                             node.focus_within_signal = Some(sig);
@@ -5558,6 +5578,9 @@ impl WidgetTree {
                     if let Some(language) = handler_set.content_language.take() {
                         self.install_content_language(id, language);
                     }
+                    if let Some(objects) = handler_set.access_objects.take() {
+                        self.install_access_objects(id, objects);
+                    }
                     if handler_set.focus_region.is_some() {
                         self.arena.focus_regions_seen = true;
                     }
@@ -5625,6 +5648,9 @@ impl WidgetTree {
                         }
                         if handler_set.context_menu_contribution.is_some() {
                             node.context_menu_contribution = handler_set.context_menu_contribution;
+                        }
+                        if let Some(on_release) = handler_set.context_menu_on_release {
+                            node.context_menu_on_release = on_release;
                         }
                         if let Some(sig) = handler_set.focus_within {
                             node.focus_within_signal = Some(sig);
@@ -6434,6 +6460,29 @@ impl WidgetTree {
         );
         if self.arena.set_content_language(id, Some(language)) {
             self.content_language_changed(id);
+        }
+    }
+
+    /// Attach the objects of the picture `id` paints. See
+    /// [`AccessObjects`](crate::AccessObjects).
+    pub(crate) fn install_access_objects(
+        &mut self,
+        id: WidgetId,
+        objects: crate::access_objects::AccessObjects,
+    ) {
+        let shown = self.activation_signal(id);
+        objects.attach(
+            id,
+            shown,
+            self.pending_wake_at.clone(),
+            self.a11y_update_requested.clone(),
+            self.frame_tick_requested.clone(),
+        );
+        if let Some(node) = self.arena.get_mut(id) {
+            node.access_objects = Some(objects.clone());
+            self.access_object_owners.retain(|(owner, _)| *owner != id);
+            self.access_object_owners.push((id, objects));
+            self.a11y_dirty = true;
         }
     }
 

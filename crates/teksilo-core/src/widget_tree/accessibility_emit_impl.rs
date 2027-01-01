@@ -1214,6 +1214,15 @@ impl WidgetTree {
     /// and announce it through `KeyStroke`'s `Display`, or nothing when the id
     /// has no registered default.
     fn apply_access_overrides(&self, id: WidgetId, builder: &mut AccessNodeBuilder) {
+        // Before the application's own words, which have the last one.
+        if builder.owner_id() == Some(id)
+            && let Some(objects) = self
+                .arena
+                .get(id)
+                .and_then(|node| node.access_objects.as_ref())
+        {
+            objects.emit(builder, self.arena.bounds(id).size());
+        }
         let Some(ov) = self
             .arena
             .get(id)

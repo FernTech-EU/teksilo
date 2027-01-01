@@ -74,6 +74,7 @@ pub fn is_widget_builder_method(name: &str) -> bool {
             | "hit_transparent"
             | "context_menu"
             | "context_menu_contribution"
+            | "context_menu_on_release"
             | "focus_within"
             | "hover_within"
             | "visible_when"
@@ -88,6 +89,7 @@ pub fn is_widget_builder_method(name: &str) -> bool {
             // Accessibility
             | "on_access_action"
             | "on_access_action_request"
+            | "access_objects"
             | "access_action"
             | "access_remove_action"
             | "access_custom_action"

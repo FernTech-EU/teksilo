@@ -187,6 +187,7 @@ normally (`Inherit`). Otherwise the overrides stay where they were attached.
 | `.access_custom_action(lit!(label), handler)` | Explicitly untranslated label (`lit!` grep marker). |
 | `.access_shortcut_literal(s)` | Pre-formatted chord string (`"Ctrl+S"`). |
 | `.access_shortcut_id(id)` | Bind to a registered `Shortcut` id; tracks user rebinds. |
+| `.access_objects(&objects)` | List what a painted picture shows, each object a node of its own. See [The objects of a picture](#the-objects-of-a-picture-access_objects). |
 | `.access_customize(\|builder\| ...)` | Final escape hatch, runs last, full `&mut AccessNodeBuilder` access. |
 
 ---
@@ -519,11 +520,59 @@ Same escape-hatch model AccessKit itself uses internally. The closure runs every
 
 ---
 
+## The objects of a picture: `access_objects`
+
+A widget that paints a whole scene by itself, such as a [`GpuView`](gpu-view.md), a timeline or a plan, is one node: what it shows is not a widget, so a screen reader cannot say it. `AccessObjects` is the list of what is in the picture.
+
+```rust
+let objects = AccessObjects::new(move |view: Size| {
+        clips.visible(view).map(|clip| {
+            AccessObject::new(clip.key, Role::ListItem, clip.name)
+                .bounds(clip.rect)          // in the widget's own space
+                .value(clip.duration)
+                .selected(clip.selected)
+                .action(Action::Click)
+        }).collect()
+    })
+    .follow(&camera)                        // only moves them
+    .update_on(&clips_version)              // changes what they are
+    .on_action(move |key, _action, ctx| select_clip(key, ctx));
+
+Timeline::new().access_label(tr!(timeline())).access_objects(&objects)
+```
+
+**The widget.** It takes focus, unless it says `.focusable(false)`. Its role becomes `Role::Group` where it was an image or nothing; `.access_role(..)` still decides. Leave it a group when it can have focus with no current object: Orca takes focus on a `ListBox` for focus on the selected option. One `AccessObjects` is for one widget.
+
+**An object** has a key of your own, a role, a name, and what applies of a value, a description, bounds, a selection, an expansion, actions. `within(key)` puts it inside another object. Give the objects of one parent one role: a screen reader then says "3 of 12", which it cannot for a mix. List an object that is out of the view without bounds, or leave it out.
+
+**A list of choices.** Where objects can be selected, list one more with `Role::ListBox` and put them `within` it as `Role::ListBoxOption`, or use `Role::Tree` and `Role::TreeItem`: Orca says "not selected" of nothing else. The keys and the screen reader never stop on the list itself, whose name is read on the way in.
+
+VoiceOver selects an option as soon as it moves to it, by asking for its `Action::Click`. So let that action select and no more, and offer what opens or changes something another way.
+
+**The value** goes in front of the description on Linux and macOS, whose screen readers would not say it. VoiceOver reads it a moment after the name, as a hint. Give both and let the framework join them.
+
+**When it is read.** Each publication walks the accessibility tree of the window, so it does not follow a camera step by step: what is given to `follow` publishes once it has been still for 150 ms, and what is given to `update_on` at the next frame. A hidden widget publishes nothing. List what is visible, at most about a thousand objects; beyond, list groups ("Track 3, 140 clips"), and what is in one once it is expanded.
+
+**The keyboard.** `objects.current()` is a `Signal<Option<u64>>`: the object the keyboard and the screen reader are on, `None` for the widget itself. The renderer shows it, nothing else does. Call `objects.handle_key(event, ctx)` from the widget's `on_key` when the arrows are for the objects:
+
+| Key | Goes to, or does |
+|---|---|
+| Arrows | The nearest object in that direction of the screen, right to left interfaces included. They pass over an object without bounds, and one that holds others. |
+| Page Up, Page Down | The previous and the next in the order given: every object can be reached, but the lists of choices. |
+| Home, End | The first and the last. |
+| Enter, Space | `Action::Click` on the current object, where it has that action. |
+| Menu key, Shift+F10 | `Action::ShowContextMenu` on it, where it has that action. A widget with a `.context_menu(..)` opens that one instead, on the current object, and so it does for a screen reader. |
+
+A context menu factory reads `objects.current()` when `ctx.context_menu_trigger()` is not `Pointer`: its point is then the middle of that object.
+
+---
+
 ## Apply order: the full pipeline
 
 For each widget the AT walker visits, the sequence is:
 
 1. **`node.widget.accessibility(&mut builder)`**, inner widget emits role, name, value, actions, hidden/disabled, etc. The walker then adds `ShowContextMenu` (node has a context-menu factory) and `Focus` (node is focusable) if not already present.
+    If the widget has `access_objects`, they are put under its node here, before your overrides.
 2. **`overrides.apply(&mut builder)`** in this order:
     1. Scalars: `label`, `description`, `value`, `role` (replace if `Some`).
     2. State flags: `hidden`/`disabled` set or clear based on `Some(true)`/`Some(false)`.

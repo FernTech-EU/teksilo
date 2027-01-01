@@ -710,10 +710,12 @@ impl WidgetTree {
     /// number rather than each member tracking its own.
     pub(super) fn note_sequence_position(&mut self, position: teksilo_canvas::Point) {
         let pointer = self.current_pointer_id();
+        let profile = self.current_profile();
         if let Some(entry) = self.pointers.get_mut(pointer)
             && let Some(sequence) = entry.sequence.as_mut()
         {
             sequence.set_last_position(position);
+            sequence.drop_menu_past_slop(&profile);
         }
     }
 

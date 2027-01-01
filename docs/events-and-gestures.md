@@ -301,6 +301,7 @@ Plus a handful of flag-like attachments that don't take event-data closures:
 | `.clips_children_on(true)` | Scissor clipping to bounds (ScrollArea, MaxSize). The `WidgetBuilder` trait spells it `clips_children_on` because `Widget::clips_children` is already the `&self` query; `HandlerSet` and `WidgetWithHandlers` also accept `.clips_children(true)` |
 | `.context_menu(factory)` | Right-click overlay factory, see §3.1.4 |
 | `.context_menu_contribution(f)` | A section added to the menu opened at or below the node, see §3.1.4 |
+| `.context_menu_on_release()` | The menu waits for the secondary button to come up, so that it can also drag, see §3.1.4 |
 
 `.cursor(..)` is a **declaration**, and the tree applies it on the
 `PointerEnter` / `PointerLeave` pair alone, never on the moves in between. The
@@ -371,6 +372,14 @@ The factory is `Fn` (re-entrant) and called fresh on every right-click, the menu
 
 ```rust
 .context_menu(|_, _| if disabled.get() { None } else { Some(build_menu()) })
+```
+
+**A menu and a drag on one button.** A secondary press opens the menu at once, before any drag. With `.context_menu_on_release()` the press goes its ordinary way instead, `on_drag` included, and the menu opens where the button comes up, if the press was a click: one that moved as far as a drag (even if it came back), that a gesture or a tap handler took, or that was cancelled opens none. Going up from the pressed widget, the first node with a menu or a section of one decides for the ones above it. The menu key, a held finger and a screen reader open the menu as they always do.
+
+```rust
+view.on_drag(orbit_or_pan)          // `DragPhase::Started` has the button
+    .context_menu(menu)
+    .context_menu_on_release()
 ```
 
 **Contributions.** A node can add a *section* to the menu instead of a menu of its own, `.context_menu_contribution(|ctx| Some(section))`: a data view's row adds its Move rows this way. The walk up from the target asks each node's factory first; a node whose factory declines, or that has none, but carries a contribution claims the menu with that section alone (the closest claimer wins). Once a menu is claimed, the contributions on its owner and above it, up to and excluding the first focusable node above the owner (the data view, so a view nested in another view's row adds only its own section, and a contribution on the view itself is never merged into its rows' menus), are handed to the menu, innermost first, through `Widget::append_context_menu_section`. `MenuList` takes them: a section titled by its contributor becomes a submenu ("Move"), another goes in after a separator. A menu owned by a focusable control (a text field, a cell editor, a `ComboBox`, or a `SpinBox` / `DateEdit` / `TimeEdit` through the field its root stands for) gains no section: it is about that control, not about the row it sits in.

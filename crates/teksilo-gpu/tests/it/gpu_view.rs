@@ -746,3 +746,48 @@ fn a_renderer_copies_into_the_picture() {
     assert_eq!(pixel(&pixels, 12, 22), WHITE);
     assert_eq!(pixel(&pixels, 15, 22), RED);
 }
+
+/// Has nothing to draw.
+struct Nothing;
+
+impl GpuRenderer for Nothing {
+    type Resources = ();
+
+    fn setup(&mut self, _: &GpuSetup<'_>) -> Result<(), Box<dyn Error>> {
+        Ok(())
+    }
+
+    fn render(&mut self, _: &mut (), _: &mut GpuFrame<'_>) -> Next {
+        Next::Idle
+    }
+}
+
+#[test]
+fn a_label_that_changes_is_heard_and_a_decorative_view_has_none() {
+    let label = Signal::new("Day".to_string());
+    let mut tree = WidgetTree::new();
+    let id = tree.add(GpuView::new(Nothing).label(label.clone()));
+    tree.layout(SizeProposal::exact(40.0, 40.0));
+    let named = |tree: &mut WidgetTree| {
+        let id = teksilo_core::accessibility::widget_id_to_node_id(id);
+        let update = tree.sync_accessibility();
+        let (_, node) = update.nodes.iter().find(|(n, _)| *n == id).unwrap();
+        node.label().map(str::to_string)
+    };
+    assert_eq!(named(&mut tree).as_deref(), Some("Day"));
+    label.set("Night".into());
+    tree.layout(SizeProposal::exact(40.0, 40.0));
+    assert_eq!(named(&mut tree).as_deref(), Some("Night"));
+
+    let mut tree = WidgetTree::new();
+    let id = tree.add(GpuView::new(Nothing).a11y_hidden());
+    tree.layout(SizeProposal::exact(40.0, 40.0));
+    let id = teksilo_core::accessibility::widget_id_to_node_id(id);
+    let update = tree.sync_accessibility();
+    assert!(
+        update
+            .nodes
+            .iter()
+            .all(|(n, node)| *n != id || node.is_hidden())
+    );
+}

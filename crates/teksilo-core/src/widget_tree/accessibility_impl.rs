@@ -126,6 +126,8 @@ impl WidgetTree {
         }
         self.step_announcers();
 
+        self.a11y_dirty |= self.access_objects_are_due();
+
         if !self.a11y_dirty
             && let Some(cached) = &self.cached_a11y
         {
@@ -204,6 +206,7 @@ impl WidgetTree {
         self.arena.take_a11y_moved();
         self.arena.take_a11y_resized();
         self.a11y_walk_generation = self.a11y_walk_generation.saturating_add(1);
+        self.settle_access_objects();
         if content_changed {
             // Mirror of the shortcut-registry version signal; saturating so the
             // documented "monotonic" contract holds even past `u64::MAX`.
@@ -418,6 +421,46 @@ impl WidgetTree {
     /// cache.
     pub fn accessibility_tree_snapshot(&self) -> accesskit::TreeUpdate {
         self.build_accessibility_tree(false).0
+    }
+
+    /// Whether a widget's [`AccessObjects`](crate::AccessObjects) are to be
+    /// published now.
+    fn access_objects_are_due(&mut self) -> bool {
+        if self.access_object_owners.is_empty() {
+            return false;
+        }
+        let arena = &self.arena;
+        self.access_object_owners.retain(|(id, objects)| {
+            let there = arena
+                .get(*id)
+                .is_some_and(|node| node.access_objects.is_some());
+            if !there {
+                objects.detach(*id);
+            }
+            there
+        });
+        let mut due = false;
+        for (id, objects) in &self.access_object_owners {
+            due |= objects.due(
+                self.animation_clock(),
+                self.sim_time_frozen,
+                arena.is_active(*id),
+                arena.bounds(*id).size(),
+            );
+        }
+        due
+    }
+
+    /// Tell the [`AccessObjects`](crate::AccessObjects) that the tree was
+    /// walked.
+    fn settle_access_objects(&mut self) {
+        // Cloned out: one whose current object left tells the application so.
+        let walked: Vec<_> = self
+            .access_object_owners
+            .iter()
+            .map(|(_, objects)| objects.clone())
+            .collect();
+        walked.iter().for_each(|objects| objects.walked());
     }
 
     /// Advance both announcers one step: retire what is due, and ready the

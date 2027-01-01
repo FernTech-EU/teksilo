@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 FernTech
 
+pub mod access_objects;
 pub mod accessibility;
 pub mod action;
 pub mod animated_quad;
@@ -66,6 +67,7 @@ pub mod window_space;
 #[cfg(test)]
 pub(crate) mod test_widgets;
 
+pub use access_objects::{AccessObject, AccessObjects};
 pub use accessibility::{AccessNodeBuilder, AccessibilityInfo, Announcement};
 #[doc(hidden)]
 pub use action::ApplicationScope;

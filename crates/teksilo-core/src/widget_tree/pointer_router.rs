@@ -1260,7 +1260,10 @@ impl WidgetTree {
                 // exact test it has always had.
                 let pressing = self.current_input.pointer;
                 if let Some(target) = self.hit_test_for(*position, &pressing) {
+                    let menu_waits = *button == PointerButton::Secondary
+                        && self.context_menu_waits_for_release(target);
                     if *button == PointerButton::Secondary
+                        && !menu_waits
                         && self.show_context_menu_for(
                             target,
                             *position,
@@ -1276,6 +1279,12 @@ impl WidgetTree {
                     // `capture_pointer()` made there needs a sequence to enrol
                     // into.
                     self.begin_sequence(target, *position);
+                    if menu_waits
+                        && let Some(entry) = self.pointers.get_mut(pressed)
+                        && let Some(sequence) = entry.sequence.as_mut()
+                    {
+                        sequence.open_menu_on_release(target);
+                    }
                     // Straight after the sequence, so the frozen `TouchAction`
                     // and the enrolled pan members are already in hand — and so
                     // a press on a coasting list catches it before anything
@@ -1383,6 +1392,8 @@ impl WidgetTree {
                 // Whether this release completes a tap on a control that
                 // takes no focus is read from the sequence, so before it ends.
                 let taps_unfocusable = self.release_taps_unfocusable(*position, *button);
+                // So is whether it is a click that opens a context menu.
+                let menu_target = self.release_menu_target(*button);
                 self.end_sequence(&event, &mut *ops);
                 // A direct pointer's focus lands here, before the release is
                 // dispatched, so a handler activating on the `Up` runs with the
@@ -1408,6 +1419,14 @@ impl WidgetTree {
                 // handler reading `ctx.is_pressed()` still sees the press it is
                 // completing.
                 self.end_press(released);
+                if let Some(target) = menu_target.filter(|&id| self.arena.is_active(id)) {
+                    self.show_context_menu_for(
+                        target,
+                        *position,
+                        crate::widget_builder::ContextMenuTrigger::Pointer,
+                        &mut *ops,
+                    );
+                }
             }
             WidgetEvent::PointerCancel {
                 reason, pointer, ..
@@ -1683,7 +1702,9 @@ impl WidgetTree {
                                 // a data view's row, or the cell or delegate
                                 // inside it that carries the app's menu.
                                 let target = self.resolve_context_menu_target(id);
-                                let position = self.arena.window_bounds(target).center();
+                                let position = self
+                                    .access_object_center(id)
+                                    .unwrap_or_else(|| self.arena.window_bounds(target).center());
                                 self.show_context_menu_for(
                                     target,
                                     position,
@@ -1837,13 +1858,35 @@ impl WidgetTree {
         // The menu belongs where the thing it is about is. A keyboard user has
         // no pointer position, and the stale one is worse than useless: it
         // would put the menu over an unrelated part of the window.
-        let anchor = self.arena.window_bounds(target).center();
+        let anchor = self
+            .access_object_center(focused)
+            .unwrap_or_else(|| self.arena.window_bounds(target).center());
         self.show_context_menu_for(
             target,
             anchor,
             crate::widget_builder::ContextMenuTrigger::Keyboard,
             ops,
         )
+    }
+
+    /// Where a menu opens for the current object of the picture `id` paints, in
+    /// the window: the middle of what is seen of it. A screen reader that asked
+    /// for the menu of an object has made it the current one.
+    fn access_object_center(&self, id: WidgetId) -> Option<Point> {
+        let object = self
+            .arena
+            .get(id)?
+            .access_objects
+            .as_ref()?
+            .current_bounds()?;
+        let view = self.arena.bounds(id).size();
+        let middle =
+            |from: f32, to: f32, end: f32| (from.clamp(0.0, end) + to.clamp(0.0, end)) / 2.0;
+        let seen = Point::new(
+            middle(object.x, object.right(), view.width),
+            middle(object.y, object.bottom(), view.height),
+        );
+        Some(self.local_to_window(id, seen))
     }
 
     /// Follow [`context_menu_key_target`](crate::widget::Widget::context_menu_key_target)
@@ -2496,6 +2539,34 @@ impl WidgetTree {
                 self.collect_from_ctx(ctx, id);
             }
         }
+    }
+
+    /// Whether the context menu a secondary press at `target` asks for waits
+    /// for the release: the closest node with a menu, or a section of one,
+    /// says so. The factories are not asked which of them has a menu to give,
+    /// since that would run them for a press that may become a drag.
+    fn context_menu_waits_for_release(&self, target: WidgetId) -> bool {
+        let mut current = Some(target);
+        while let Some(node) = current.and_then(|id| self.arena.get(id)) {
+            if node.context_menu_factory.is_some() || node.context_menu_contribution.is_some() {
+                return node.context_menu_on_release;
+            }
+            current = node.parent;
+        }
+        false
+    }
+
+    /// Where the release being dispatched opens a context menu that waited for
+    /// it: `None` when the press became something else, a tap handler that
+    /// takes `button` included.
+    fn release_menu_target(&self, button: PointerButton) -> Option<WidgetId> {
+        let sequence = self.current_sequence()?;
+        let taken = sequence
+            .pressed_owner()
+            .is_some_and(|owner| self.tap_buttons(owner).contains(button));
+        sequence
+            .menu_on_release()
+            .filter(|_| button == PointerButton::Secondary && !taken)
     }
 
     /// Whether the release at `position` with `button` completes a tap on a
@@ -3431,6 +3502,15 @@ impl WidgetTree {
                             }
                         }
                     }
+                }
+
+                // An object of the picture this node paints, when the
+                // application's own handlers left it.
+                if user_handled != Some(EventResponse::Handled)
+                    && !override_handled
+                    && let Some(objects) = node.access_objects.clone()
+                {
+                    override_handled = objects.access_action(node_id, *target_node, *action, ctx);
                 }
 
                 ctx.current_source = saved_a11y_source;
@@ -4555,7 +4635,7 @@ impl WidgetTree {
 ///
 /// Modifiers are matched exactly. Shift+F10 with Ctrl held is a different
 /// gesture and must reach the application unchanged.
-fn is_context_menu_chord(key: Key, modifiers: Modifiers) -> bool {
+pub(crate) fn is_context_menu_chord(key: Key, modifiers: Modifiers) -> bool {
     match key {
         Key::ContextMenu => modifiers == Modifiers::NONE,
         Key::F10 => modifiers == Modifiers::SHIFT,

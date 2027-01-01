@@ -333,6 +333,9 @@ pub enum SyntheticKind {
     /// cells, emitted by the row. It carries the child rows' set size, so
     /// the row's cells do not read it as theirs. No visual counterpart.
     TreeChildRows = 22,
+    /// A thing a widget's picture shows, listed by the application in an
+    /// [`AccessObjects`](crate::AccessObjects). Keyed by the application's key.
+    PictureObject = 23,
 }
 
 /// A live-region announcement every platform adapter would have made.
@@ -1157,6 +1160,9 @@ impl AccessNodeBuilder {
             .map(|r| (r.x0, r.y0))
             .unwrap_or((0.0, 0.0));
         let local_bounds = std::mem::take(&mut self.child_local_bounds);
+        // The two lists are nearly always in one order, so each search goes on
+        // from the last child found: a picture has a thousand of them.
+        let mut next = 0;
         for (child_id, local) in &local_bounds {
             let absolute = accesskit::Rect {
                 x0: origin.0 + local.x as f64,
@@ -1164,15 +1170,35 @@ impl AccessNodeBuilder {
                 x1: origin.0 + (local.x + local.width) as f64,
                 y1: origin.1 + (local.y + local.height) as f64,
             };
-            for (id, node) in self.children_collected.iter_mut() {
-                if id == child_id {
-                    node.set_bounds(absolute);
-                    break;
-                }
+            let (before, after) = self.children_collected.split_at_mut(next);
+            if let Some((i, (_, node))) = after
+                .iter_mut()
+                .chain(before)
+                .enumerate()
+                .find(|(_, (id, _))| id == child_id)
+            {
+                node.set_bounds(absolute);
+                next = (next + i + 1) % self.children_collected.len();
             }
         }
 
         (node_id, self.inner, self.children_collected, local_bounds)
+    }
+
+    /// Add the node of an object of the picture
+    /// ([`SyntheticKind::PictureObject`]), with its bounds in the widget's own
+    /// space. The caller puts `id` among the children of the widget's node or
+    /// of another object.
+    pub(crate) fn push_picture_object(
+        &mut self,
+        id: NodeId,
+        node: Node,
+        bounds: Option<teksilo_canvas::Rect>,
+    ) {
+        self.children_collected.push((id, node));
+        if let Some(bounds) = bounds {
+            self.child_local_bounds.push((id, bounds));
+        }
     }
 
     /// Get a reference to the inner node for advanced use.

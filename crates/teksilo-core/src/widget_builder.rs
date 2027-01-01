@@ -495,6 +495,7 @@ pub struct HandlerSet {
     pub(crate) no_hit_slop: Option<bool>,
     pub(crate) context_menu_factory: Option<ContextMenuFactory>,
     pub(crate) context_menu_contribution: Option<ContextMenuContribution>,
+    pub(crate) context_menu_on_release: Option<bool>,
     /// User-bound signal that the framework writes whenever the
     /// focused widget is a strict descendant of this node. See
     /// [`HandlerSet::focus_within`].
@@ -519,6 +520,8 @@ pub struct HandlerSet {
     /// Subtree visibility / merge mode. Mirrored to
     /// `WidgetNode::access_subtree`.
     pub(crate) access_subtree: Option<AccessSubtreeMode>,
+    /// The objects of this node's picture. See [`HandlerSet::access_objects`].
+    pub(crate) access_objects: Option<crate::access_objects::AccessObjects>,
 }
 
 impl HandlerSet {
@@ -563,9 +566,11 @@ impl HandlerSet {
             no_hit_slop,
             context_menu_factory,
             context_menu_contribution,
+            context_menu_on_release,
             focus_within,
             hover_within,
             visible_when,
+            access_objects,
         );
         if self.access_subtree.is_none() {
             self.access_subtree = base.access_subtree.take();
@@ -612,11 +617,13 @@ impl HandlerSet {
             no_hit_slop: None,
             context_menu_factory: None,
             context_menu_contribution: None,
+            context_menu_on_release: None,
             focus_within: None,
             hover_within: None,
             visible_when: None,
             access: None,
             access_subtree: None,
+            access_objects: None,
         }
     }
 
@@ -1248,6 +1255,31 @@ impl HandlerSet {
         self
     }
 
+    /// Open this node's context menu when the secondary button is released
+    /// rather than when it is pressed, so that a drag with that button is a
+    /// drag: a view that pans or turns with it and has a menu too.
+    ///
+    /// A press that moves as far as a drag, that a gesture or a tap handler
+    /// takes, or that is cancelled, opens no menu. The menu opens where the
+    /// button was released. The closest node with a menu decides for the ones
+    /// above it. The menu key, a held finger and a screen reader open the menu
+    /// as they always do.
+    pub fn context_menu_on_release(mut self) -> Self {
+        self.context_menu_on_release = Some(true);
+        self
+    }
+
+    /// List what this widget's picture shows, for a screen reader and for the
+    /// keyboard. See [`AccessObjects`](crate::AccessObjects).
+    ///
+    /// The widget becomes focusable, unless it is given `focusable(false)`: a
+    /// screen reader hears which object is the current one only while the widget
+    /// has focus. A widget that is an image to a screen reader becomes a group.
+    pub fn access_objects(mut self, objects: &crate::access_objects::AccessObjects) -> Self {
+        self.access_objects = Some(objects.clone());
+        self
+    }
+
     /// Set the drag hover handler. Called when a drag payload hovers over this widget.
     /// Return `DropFeedback` to indicate acceptance and visual feedback.
     pub fn on_drag_hover(
@@ -1596,6 +1628,13 @@ impl<W: Widget> WidgetWithHandlers<W> {
         self
     }
 
+    /// List what this widget's picture shows. See
+    /// [`HandlerSet::access_objects`].
+    pub fn access_objects(mut self, objects: &crate::access_objects::AccessObjects) -> Self {
+        self.handler_set.access_objects = Some(objects.clone());
+        self
+    }
+
     // -- Framework-level properties --
 
     pub fn clips_children(mut self, clips: bool) -> Self {
@@ -1758,6 +1797,13 @@ impl<W: Widget> WidgetWithHandlers<W> {
         contribution: impl Fn(&mut EventContext) -> Option<Box<dyn Widget>> + 'static,
     ) -> Self {
         self.handler_set.context_menu_contribution = Some(Box::new(contribution));
+        self
+    }
+
+    /// Open the context menu at the release, so that the secondary button can
+    /// also drag. See [`HandlerSet::context_menu_on_release`].
+    pub fn context_menu_on_release(mut self) -> Self {
+        self.handler_set.context_menu_on_release = Some(true);
         self
     }
 
@@ -2589,6 +2635,30 @@ pub trait WidgetBuilder: Widget + Sized + 'static {
         WidgetWithHandlers::new(self).on_access_action(f)
     }
 
+    /// The same with the node the action is for and its payload. See
+    /// [`HandlerSet::on_access_action_request`].
+    fn on_access_action_request(
+        self,
+        f: impl FnMut(
+            accesskit::Action,
+            accesskit::NodeId,
+            Option<accesskit::ActionData>,
+            &mut EventContext,
+        ) -> EventResponse
+        + 'static,
+    ) -> WidgetWithHandlers<Self> {
+        WidgetWithHandlers::new(self).on_access_action_request(f)
+    }
+
+    /// List what this widget's picture shows, for a screen reader and for the
+    /// keyboard. See [`HandlerSet::access_objects`].
+    fn access_objects(
+        self,
+        objects: &crate::access_objects::AccessObjects,
+    ) -> WidgetWithHandlers<Self> {
+        WidgetWithHandlers::new(self).access_objects(objects)
+    }
+
     fn focusable(self, focusable: bool) -> WidgetWithHandlers<Self> {
         WidgetWithHandlers::new(self).focusable(focusable)
     }
@@ -2741,6 +2811,12 @@ pub trait WidgetBuilder: Widget + Sized + 'static {
         contribution: impl Fn(&mut EventContext) -> Option<Box<dyn Widget>> + 'static,
     ) -> WidgetWithHandlers<Self> {
         WidgetWithHandlers::new(self).context_menu_contribution(contribution)
+    }
+
+    /// Open the context menu at the release, so that the secondary button can
+    /// also drag. See [`HandlerSet::context_menu_on_release`].
+    fn context_menu_on_release(self) -> WidgetWithHandlers<Self> {
+        WidgetWithHandlers::new(self).context_menu_on_release()
     }
 
     /// Bind a `Signal<bool>` the framework writes when a strict

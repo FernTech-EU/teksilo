@@ -465,10 +465,13 @@ pub struct WidgetNode {
     /// rebuilds: the widget didn't register them and shouldn't decide
     /// when they go away.
     pub(crate) external_handlers: EventHandlers,
-    /// Focusable override set via HandlerSet. The only source of a node's
-    /// focusability — `WidgetTree::is_node_focusable` reads this field and
-    /// nothing else, so `None` means not focusable.
+    /// Focusable override set via HandlerSet. Where it is `None`, the node is
+    /// focusable only for having [`access_objects`](Self::access_objects): read
+    /// [`is_focusable`](Self::is_focusable).
     pub(crate) node_focusable: Option<bool>,
+    /// The objects of the picture this node paints. See
+    /// [`AccessObjects`](crate::AccessObjects).
+    pub(crate) access_objects: Option<crate::access_objects::AccessObjects>,
     /// Tab index override set via HandlerSet.
     pub(crate) node_tab_index: Option<i32>,
     /// Traversal-scope marker. When `Some(policy)`, `cycle_focus` treats this
@@ -509,6 +512,8 @@ pub struct WidgetNode {
     pub(crate) context_menu_factory: Option<crate::widget_builder::ContextMenuFactory>,
     /// See [`ContextMenuContribution`](crate::widget_builder::ContextMenuContribution).
     pub(crate) context_menu_contribution: Option<crate::widget_builder::ContextMenuContribution>,
+    /// See [`HandlerSet::context_menu_on_release`](crate::widget_builder::HandlerSet::context_menu_on_release).
+    pub(crate) context_menu_on_release: bool,
     /// Intent-bound actions attached by this widget during `build()`.
     /// Consulted during intent dispatch (source-widget → root walk).
     /// Cleared on rebuild in the same pass that clears handlers.
@@ -546,6 +551,12 @@ impl std::fmt::Debug for WidgetNode {
 }
 
 impl WidgetNode {
+    /// Whether it can take keyboard focus, whatever the order its builder's
+    /// methods were called in.
+    pub(crate) fn is_focusable(&self) -> bool {
+        self.node_focusable.unwrap_or(self.access_objects.is_some())
+    }
+
     /// Construct a fresh node wrapping `widget`, parented at `parent`
     /// (`None` for a root). All other fields take their insertion defaults;
     /// the caller wires up `children` / parent back-links afterward.
@@ -611,6 +622,7 @@ impl WidgetNode {
             handlers: EventHandlers::new(),
             external_handlers: EventHandlers::new(),
             node_focusable: None,
+            access_objects: None,
             node_tab_index: None,
             node_traversal_scope: None,
             node_cursor: None,
@@ -619,6 +631,7 @@ impl WidgetNode {
             detached: Vec::new(),
             context_menu_factory: None,
             context_menu_contribution: None,
+            context_menu_on_release: false,
             actions: Vec::new(),
             access_overrides: None,
             access_subtree: crate::widget_builder::AccessSubtreeMode::default(),
@@ -1878,7 +1891,7 @@ impl WidgetArena {
         };
         pointer_facing(&node.handlers)
             || pointer_facing(&node.external_handlers)
-            || node.node_focusable.unwrap_or(false)
+            || node.is_focusable()
     }
 
     /// Run the miss-only pass over `roots` and decide between it and `exact`.
@@ -2635,6 +2648,9 @@ impl WidgetArena {
             }
             if handler_set.context_menu_contribution.is_some() {
                 node.context_menu_contribution = handler_set.context_menu_contribution;
+            }
+            if let Some(on_release) = handler_set.context_menu_on_release {
+                node.context_menu_on_release = on_release;
             }
             if let Some(sig) = handler_set.focus_within {
                 node.focus_within_signal = Some(sig);

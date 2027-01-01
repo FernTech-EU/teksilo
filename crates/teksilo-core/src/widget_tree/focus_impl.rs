@@ -1325,7 +1325,7 @@ impl WidgetTree {
 
     /// Check if a node is focusable (set via HandlerSet `.focusable(true)` in build).
     pub(super) fn is_node_focusable(&self, node: &crate::arena::WidgetNode) -> bool {
-        node.node_focusable.unwrap_or(false)
+        node.is_focusable()
     }
 
     /// Find the nearest focusable widget at or above the given ID.

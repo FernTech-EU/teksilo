@@ -147,13 +147,52 @@ of points changes, `.items(&keys, ..)` keeps one widget per key. A context
 menu, a tooltip or a popover works as on any widget. For picking, divide the
 position a handler receives by `handle.size()` and cast a ray.
 
+`on_drag` says which button started the drag. To drag with the right one and
+have a context menu too, add `.context_menu_on_release()`: the menu then waits
+for the button to come up without having moved.
+
 ## Accessibility
 
-A view is one `Role::Image` node named by `.label(..)`, which is required. What
-is in the picture is unknown to a screen reader, and dragging is not available
-to everyone, so give what matters a widget too: a list of the parts, buttons for
-the views, fields for the dimensions. Make the view focusable and give it keys
-to orbit and zoom.
+A view is one `Role::Image` node named by `.label(..)`. A decorative one calls
+`.a11y_hidden()` instead. Make it focusable and give it keys to orbit and zoom,
+since dragging is not available to everyone, and buttons for the views and
+fields for the dimensions.
+
+What is in the picture is unknown to a screen reader until you list it, with
+[`access_objects`](accessibility-overrides.md#the-objects-of-a-picture-access_objects).
+It is for any widget that paints a picture:
+
+```rust
+let objects = AccessObjects::new(move |view: Size| {
+        let list = AccessObject::new(LIST, Role::ListBox, "Parts");
+        std::iter::once(list).chain(parts.iter().map(|part| {
+            let object = AccessObject::new(part.key, Role::ListBoxOption, part.name.as_str())
+                .within(LIST)
+                .value(part.size_in_words())
+                .selected(part.key == selected.get())
+                .action(Action::Click);
+            match part.on_screen(&camera.get(), view) {
+                Some(bounds) => object.bounds(bounds),
+                None => object,
+            }
+        })).collect()
+    })
+    .follow(&camera_signal)
+    .update_on(&selected_signal)
+    .on_action(move |key, _action, _ctx| select(key));
+
+let current = objects.current();
+GpuView::new(PartRenderer::new(current.clone()))
+    .label(tr!(part_view()))
+    .redraw_on(&current)
+    .access_objects(&objects)
+```
+
+`current()` is the object the keyboard is on, and nothing but your renderer can
+show it: draw it in a way that does not rest on color alone. Where the content is
+a plane, a timeline or a map, give the arrows to `objects.handle_key(..)`
+directly. Where they turn a camera, let Enter go into the content and Escape come
+back, as `cad-view` does, and say so in `.access_description(..)`.
 
 ## When something fails
 
@@ -203,4 +242,4 @@ each recovery.
 ## Example
 
 `cargo run -p cad-view`: a part to orbit, pick and edit, with dimensions that
-are real fields standing on the part.
+are real fields standing on the part and features a screen reader reads.

@@ -16,6 +16,8 @@ struct Globals {
     selected: u32,
     // One past the last feature for none.
     hovered: u32,
+    // The one the keyboard is on, the same way.
+    current: u32,
 }
 
 @group(0) @binding(0) var<uniform> g: Globals;
@@ -45,7 +47,13 @@ fn face_fragment(in: Face) -> @location(0) vec4f {
     if (in.feature == g.hovered) {
         color = mix(color, g.selected_face.rgb, 0.35);
     }
-    return vec4f(color * light * light, 1.0);
+    color *= light * light;
+    // Stripes, which show on the color of the selection too.
+    let across = (in.clip.x + in.clip.y) / g.width;
+    if (in.feature == g.current && fract(across / 9.0) < 0.25) {
+        color = g.line[0].rgb;
+    }
+    return vec4f(color, 1.0);
 }
 
 // ── Lines, each a quad of constant width on the screen ──

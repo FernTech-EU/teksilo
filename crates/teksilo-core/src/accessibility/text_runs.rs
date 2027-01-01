@@ -702,7 +702,7 @@ pub fn push_text_runs_with_links(
 }
 
 /// The smallest rect holding both.
-fn rect_union(a: Rect, b: Rect) -> Rect {
+pub(crate) fn rect_union(a: Rect, b: Rect) -> Rect {
     let x0 = a.x.min(b.x);
     let y0 = a.y.min(b.y);
     let x1 = (a.x + a.width).max(b.x + b.width);

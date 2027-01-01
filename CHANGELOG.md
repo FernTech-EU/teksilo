@@ -37,10 +37,24 @@ by crate for clarity, not because crates version independently.
   alone; a renderer can also refuse a GPU that lacks what it needs. See
   `docs/gpu-view.md`.
 
+#### Core
+
+- **A screen reader and the keyboard reach what a picture shows.**
+  `AccessObjects` lists the objects of a widget that paints a whole scene, a
+  `GpuView` or any other, each an `AccessObject` with a name, a place, a value
+  and actions; `.access_objects(&objects)` attaches it. A moving camera costs
+  nothing: the objects are published once it is still. `handle_key` travels
+  among them with the arrows, Page Up and Page Down. See
+  `docs/accessibility-overrides.md`.
+- `.context_menu_on_release()`: the context menu waits for the right button to
+  come up, so that the same button can also drag.
+- `WidgetBuilder` has `on_access_action_request`, which was only there after
+  another builder method.
+
 #### Examples
 
 - `cargo run -p cad-view`: a part drawn with wgpu, to orbit, pick and edit
-  through fields that stand on it.
+  through fields that stand on it, by pointer, keyboard or screen reader.
 
 ### Changed
 

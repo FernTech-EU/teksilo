@@ -10,6 +10,7 @@
 mod common;
 
 mod arbitration_matrix;
+mod context_menu_on_release;
 mod dual_role_arbitration;
 mod pointer_invariants;
 mod prop_kinetic;

@@ -3,7 +3,7 @@
 
 # Making `GpuView` versatile: the plan
 
-- **Status: plan approved by Cyril; steps 1 and 2 (A1 to A4, A7, A8) are done.** Written 2026-12-31 on `59de65dd2`
+- **Status: plan approved by Cyril; steps 1 to 3 (part A) are done.** Written 2026-12-31 on `59de65dd2`
   (v0.33.1 and the unreleased `GpuView`). It follows [gpu-view.md](gpu-view.md), and corrects it where
   section 10 says so.
 - **Question.** `cad-view` shows that a 3D part works. What is missing for a timeline, a 2D
@@ -202,7 +202,8 @@ GpuView::new(renderer).label(tr!(timeline())).access_objects(&objects)
   readers, and `Pane` is `AXUnknown` on macOS [S]. Without objects it stays `Role::Image`.
 - `AccessObject` has: key, role, name, value, description, bounds in the widget's space, selected,
   expanded, disabled, actions, and `within(key)` for a parent. Position and size of set come from the
-  order among the siblings of one role. Without bounds, the object is listed and reached by Home, End and the
+  order among siblings, when they all have one role: a reader takes the size of a set from the
+  container, so a mix gets neither (found while building it). Without bounds, the object is listed and reached by Home, End and the
   reader's own navigation, not by the arrows: that is an object out of the view.
 - An object that is current and no longer returned stops being current. An application that wants the camera
   to follow the current object observes `current()`, pans, and keeps returning it meanwhile.
@@ -214,6 +215,16 @@ GpuView::new(renderer).label(tr!(timeline())).access_objects(&objects)
   widget arms no timer and publishes when shown. Reduced motion changes nothing here.
 - **What to publish** is what is visible, at most about a thousand objects. Beyond, the application groups
   them ("Track 3, 140 clips") with `within`. The guide says so, and a debug build warns once past 2000.
+- **Built otherwise than planned.** The arrows alone cannot reach every object: in random pictures, about 1 in
+  300 has one that no arrow leads to, even with an object further aside than ahead taken when there is nothing
+  better [M]. So Page Up and Page Down go through the list, which also reaches an object without bounds
+  and one that holds others. A new size needs no wait: a widget that changes size already walks the tree.
+  Orca showed two more things [M]. No reader there says the textual value of an object, so on Linux and macOS it goes
+  in front of the description. And Orca speaks a selection only inside a list of choices, whose own focus it takes for focus on the
+  chosen option: so selectable objects go `within` a `ListBox`, on which no key stops, and the view stays a group.
+  VoiceOver goes into nothing without a size, so a list with no bounds gets those of its contents. Of an option, a
+  list item and a tree item, the option is the only one whose value it says, as a hint [M]. It selects an option by
+  moving to it, and says nothing of a selection by Space nor of the way back to the view.
 - **Keyboard.** `objects.current()` is a `Signal<Option<u64>>`, exposed as the active descendant of the
   focused view: moving it is announced at once. `objects.handle_key(&event, ctx) -> bool` implements the
   travel (arrows to the nearest object in that direction by bounds, Home, End, Enter and Space as
@@ -254,7 +265,8 @@ view.on_drag(orbit).context_menu(menu).context_menu_on_release()
   cancelled pointer, or a tap handler that accepts the secondary button means no menu.
 - The default does not change: other widgets, the keyboard's menu key and the long press of a finger
   behave as before.
-- **Proof:** rows added to `arbitration_matrix.rs`: click gives a menu at the release point, a drag
+- **Proof:** `tests/it/context_menu_on_release.rs`, beside `arbitration_matrix.rs`, whose rows only press the
+  primary button: click gives a menu at the release point, a drag
   gives none and moves the camera, a cancel gives none, on mouse and pen; a flagged child in an unflagged
   parent, and the reverse; a finger's hold is unchanged. `cad-view`'s drag handler then pans with the right
   button as well as the middle one.
