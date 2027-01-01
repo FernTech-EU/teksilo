@@ -98,6 +98,9 @@ by crate for clarity, not because crates version independently.
   GPU unplugged. Every window opens it again and draws as before. They used to
   stay frozen and keep a processor core busy. In a debug build,
   `TEKSILO_LOSE_GPU=<seconds>` loses it on purpose.
+- **On Windows, text typed by another program reaches the focused field**: a text
+  expander, an on-screen keyboard, a remote desktop, anything that types with
+  `SendInput` and `KEYEVENTF_UNICODE`, emoji included. It was ignored.
 
 #### Rendering
 

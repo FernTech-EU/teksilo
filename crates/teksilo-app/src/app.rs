@@ -5117,17 +5117,50 @@ impl TeksiloAppHandler {
                 };
                 #[cfg(not(target_os = "macos"))]
                 let base_key: Option<winit::keyboard::Key> = None;
+                // A character a program typed on Windows: the key that types
+                // it, with no modifier. See `injected_press`.
+                let injected = key_event
+                    .state
+                    .is_pressed()
+                    .then(|| {
+                        crate::input_routing::injected_press(
+                            &key_event.logical_key,
+                            key_event.text.as_deref(),
+                            teksilo_id.and_then(
+                                teksilo_platform::text_input_hook::take_injected_character,
+                            ),
+                        )
+                    })
+                    .flatten();
+                let (logical_key, text) = match &injected {
+                    Some((key, text)) => (key, Some(text.as_str())),
+                    None => (&key_event.logical_key, key_event.text.as_deref()),
+                };
                 let maybe_evt = self.wm.get_by_winit_mut(window_id).and_then(|managed| {
+                    let modifiers = if injected.is_some() {
+                        teksilo_core::event::Modifiers::NONE
+                    } else {
+                        event_translation::translate_modifiers(managed.current_modifiers)
+                    };
                     crate::input_routing::key_widget_event(
-                        &key_event.logical_key,
-                        key_event.text.as_deref(),
+                        logical_key,
+                        text,
                         key_event.state,
                         is_synthetic,
-                        event_translation::translate_modifiers(managed.current_modifiers),
+                        modifiers,
                         taken,
                         base_key.as_ref(),
                     )
                 });
+                let injected_release = match &maybe_evt {
+                    Some(WidgetEvent::KeyDown { key, modifiers, .. }) if injected.is_some() => {
+                        Some(WidgetEvent::KeyUp {
+                            key: *key,
+                            modifiers: *modifiers,
+                        })
+                    }
+                    _ => None,
+                };
                 if let Some(evt) = maybe_evt {
                     // Window-level menubar pre-dispatch (F10 / Alt+letter):
                     // intercepts BEFORE the normal focus-based path so the
@@ -5165,6 +5198,9 @@ impl TeksiloAppHandler {
                                 .note_key_identity_from_os(identity, key_event.repeat);
                         }
                         self.dispatch_in_window(window_id, evt, event_loop);
+                        if let Some(release) = injected_release {
+                            self.dispatch_in_window(window_id, release, event_loop);
+                        }
                     }
                 }
                 if let Some(managed) = self.wm.get_by_winit_mut(window_id) {

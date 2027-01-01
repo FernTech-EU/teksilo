@@ -72,6 +72,7 @@ mod composition;
 mod dictation;
 mod imm_completion;
 mod imm_requests;
+mod injected;
 mod key_press;
 mod key_trace;
 mod left_behind;
@@ -249,6 +250,28 @@ pub fn key_taken_by_input_method(window_id: TeksiloWindowId) -> Option<TakenKey>
         macos::key_taken_by_input_method(window_id)
     }
     #[cfg(not(target_os = "macos"))]
+    {
+        let _ = window_id;
+        None
+    }
+}
+
+/// The character that the key press `window_id` is handling right now typed or
+/// completed, when a program types it on Windows with `SendInput` and
+/// `KEYEVENTF_UNICODE`. winit reports some of them without any text: one past
+/// U+FFFF (an emoji), two presses with half of it each, and any other while
+/// Ctrl is held.
+///
+/// Ask it while handling winit's `KeyboardInput` for a pressed key. It is
+/// given once. `None` for any other press, and on every other platform.
+// Used by teksilo-app (its keyboard input arm).
+#[doc(hidden)]
+pub fn take_injected_character(window_id: TeksiloWindowId) -> Option<char> {
+    #[cfg(target_os = "windows")]
+    {
+        windows::take_injected_character(window_id)
+    }
+    #[cfg(not(target_os = "windows"))]
     {
         let _ = window_id;
         None

@@ -211,6 +211,46 @@ pub(crate) fn key_widget_event(
     })
 }
 
+/// The key and the text of a character a program typed as a keystroke on
+/// Windows, `None` for any other press.
+///
+/// A text expander, an on-screen keyboard or a remote desktop types with
+/// `SendInput` and `KEYEVENTF_UNICODE`: a press of `VK_PACKET`, which is no
+/// key of the keyboard, so winit has no name for it and only its text says
+/// what was typed. It is the press of the key that types that character: the
+/// control characters a field expects as keys (Return, Tab, Backspace,
+/// Escape) are those keys, as they are in a Win32 edit control, and the other
+/// ones are nothing. `completed` is the character the window's own messages
+/// gave ([`take_injected_character`](teksilo_platform::text_input_hook::take_injected_character)),
+/// for the presses winit has no text for: an emoji, in two halves, and any
+/// character while Ctrl is held.
+///
+/// The caller dispatches the press with no modifier, as Windows types it
+/// whatever the user holds, and its release right after it, as the release
+/// winit reports later names no key either.
+pub(crate) fn injected_press(
+    logical_key: &winit::keyboard::Key,
+    text: Option<&str>,
+    completed: Option<char>,
+) -> Option<(winit::keyboard::Key, String)> {
+    use winit::keyboard::{Key, NamedKey, NativeKey};
+    const VK_PACKET: u16 = 0xE7;
+    if *logical_key != Key::Unidentified(NativeKey::Windows(VK_PACKET)) {
+        return None;
+    }
+    let typed = text.and_then(|text| text.chars().next()).or(completed)?;
+    let key = match typed {
+        '\r' | '\n' => return Some((Key::Named(NamedKey::Enter), "\r".to_string())),
+        '\t' => Key::Named(NamedKey::Tab),
+        '\u{8}' => Key::Named(NamedKey::Backspace),
+        '\u{1b}' => Key::Named(NamedKey::Escape),
+        ' ' => Key::Named(NamedKey::Space),
+        control if control.is_control() => return None,
+        _ => Key::Character(typed.to_string().into()),
+    };
+    Some((key, typed.to_string()))
+}
+
 /// The key a chord names, for a press macOS composed with Option.
 ///
 /// `macos_base_key` (the key without its modifiers, passed on macOS only)
@@ -1342,6 +1382,82 @@ pub(crate) mod tests {
         );
         // Alt alone is Option on macOS: accents and symbols.
         assert_eq!(text_of(Modifiers::ALT).as_deref(), Some("d"));
+    }
+
+    /// What a program types on Windows with `SendInput` and
+    /// `KEYEVENTF_UNICODE` is the press of the key that types it.
+    #[test]
+    fn a_character_a_program_types_is_a_key_press() {
+        use winit::keyboard::{Key, NamedKey, NativeKey};
+        let packet = Key::Unidentified(NativeKey::Windows(0xE7));
+        let typed = |text, completed| injected_press(&packet, text, completed);
+        let character = |c: &str| Some((Key::Character(c.into()), c.to_string()));
+        assert_eq!(typed(Some("2"), None), character("2"));
+        assert_eq!(typed(Some("\u{e9}"), None), character("\u{e9}"));
+        assert_eq!(typed(None, Some('\u{1F600}')), character("\u{1F600}"));
+        assert_eq!(typed(None, None), None, "the first half of an emoji");
+        for (text, key, sent) in [
+            ("\r", NamedKey::Enter, "\r"),
+            ("\n", NamedKey::Enter, "\r"),
+            ("\t", NamedKey::Tab, "\t"),
+            ("\u{8}", NamedKey::Backspace, "\u{8}"),
+            ("\u{1b}", NamedKey::Escape, "\u{1b}"),
+            (" ", NamedKey::Space, " "),
+        ] {
+            assert_eq!(
+                typed(Some(text), None),
+                Some((Key::Named(key), sent.to_string())),
+                "{text:?}"
+            );
+        }
+        assert_eq!(typed(Some("\u{1}"), None), None);
+        // A key of the keyboard, named or not, is not one.
+        assert_eq!(injected_press(&enter(), Some("\r"), None), None);
+        let other = Key::Unidentified(NativeKey::Windows(0xE8));
+        assert_eq!(injected_press(&other, Some("x"), None), None);
+    }
+
+    /// Typed into a field, as the keyboard arm of the event loop does it.
+    #[test]
+    fn a_character_a_program_types_reaches_the_focused_field() {
+        use teksilo_core::event::Modifiers;
+        use teksilo_widgets::TextInput;
+        use winit::keyboard::{Key, NativeKey};
+        let text = teksilo_core::Signal::new(String::new());
+        let mut tree = WidgetTree::new();
+        let field = tree.add(TextInput::new(text.clone()));
+        tree.layout(SizeProposal::exact(300.0, 60.0));
+        tree.focus(field);
+        let packet = Key::Unidentified(NativeKey::Windows(0xE7));
+        for (typed, completed) in [
+            (Some("2"), None),
+            (Some("\u{e9}"), None),
+            (None, None),
+            (None, Some('\u{1F600}')),
+            // While Ctrl is held, winit has no text for it.
+            (None, Some('n')),
+            (Some("x"), None),
+            (Some("\u{8}"), None),
+        ] {
+            let Some((key, typed)) = injected_press(&packet, typed, completed) else {
+                continue;
+            };
+            for state in [ElementState::Pressed, ElementState::Released] {
+                let event = key_widget_event(
+                    &key,
+                    Some(&typed),
+                    state,
+                    false,
+                    Modifiers::NONE,
+                    None,
+                    None,
+                );
+                tree.dispatch_event(event.expect("a key"));
+            }
+        }
+        tree.advance_time(std::time::Duration::from_millis(50));
+        tree.layout(SizeProposal::exact(300.0, 60.0));
+        assert_eq!(text.get(), "2\u{e9}\u{1F600}n");
     }
 
     #[test]

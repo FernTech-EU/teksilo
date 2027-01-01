@@ -188,6 +188,7 @@ mod tsf;
 
 use super::imm_completion::{self, ImmCompletion, ImmMessage};
 use super::imm_requests::{self, ReconvertString};
+use super::injected::InjectedUnits;
 use super::{FinishedComposition, StoreFocus, TextStoreMode, text_store_mode};
 
 use windows::Win32::Foundation::{
@@ -295,6 +296,19 @@ struct TapState {
     /// The window tree's text surfaces, whose focused document answers the
     /// input method's requests.
     surfaces: TextSurfaces,
+    /// The characters a program types as keystrokes, half by half.
+    injected: Cell<InjectedUnits>,
+}
+
+impl TapState {
+    /// Act on the injected characters. Nothing else can hold them: the calls
+    /// are short and call nothing.
+    fn with_injected<R>(&self, act: impl FnOnce(&mut InjectedUnits) -> R) -> R {
+        let mut units = self.injected.get();
+        let out = act(&mut units);
+        self.injected.set(units);
+        out
+    }
 }
 
 impl std::fmt::Debug for TapState {
@@ -405,6 +419,7 @@ fn install_tap(window_id: TeksiloWindowId, hwnd: HWND, surfaces: TextSurfaces) {
         state: Rc::new(TapState {
             window_id,
             surfaces,
+            injected: Cell::default(),
         }),
     };
     let installed =
@@ -444,6 +459,14 @@ pub(super) fn detach(window_id: TeksiloWindowId) {
     // nothing `RemoveWindowSubclass` might run can find the map borrowed.
     let tap = TAPS.with_borrow_mut(|taps| taps.remove(&window_id));
     drop(tap);
+}
+
+/// See [`super::take_injected_character`].
+pub(super) fn take_injected_character(window_id: TeksiloWindowId) -> Option<char> {
+    TAPS.with_borrow(|taps| {
+        let state = &taps.get(&window_id)?.state;
+        state.with_injected(InjectedUnits::take)
+    })
 }
 
 fn next_sequence() -> u64 {
@@ -498,6 +521,17 @@ unsafe extern "system" fn text_input_proc(
     if msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN {
         // The key-trace verdict: a key the text services passed on.
         tsf::note_window_key_down(wparam.0 as u32);
+    }
+    // Before winit, whose handling of the character is what delivers the key
+    // press that asks for it.
+    if let Some(state) = state.as_deref() {
+        match msg {
+            WM_KEYDOWN | WM_SYSKEYDOWN => {
+                state.with_injected(|units| units.key_down(wparam.0 as u32));
+            }
+            WM_CHAR | WM_SYSCHAR => state.with_injected(|units| units.char(wparam.0 as u16)),
+            _ => {}
+        }
     }
     if msg == WM_NCDESTROY {
         // The documented place to remove a subclass. `Tap::drop` then finds
