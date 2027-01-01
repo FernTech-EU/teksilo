@@ -1168,6 +1168,9 @@ impl SceneView {
                             // without the guard it arrives as 12 unrelated
                             // moves with nothing tying them together.
                             let _txn = model_for_keys.user_edit();
+                            if (dx, dy) != (0.0, 0.0) {
+                                ctx.announce(super::transform::moved(roots.len()));
+                            }
                             for id in roots {
                                 if let Some(p) = model_for_keys.local_pos(id) {
                                     model_for_keys.set_local_pos(

@@ -1064,17 +1064,19 @@ fn key_matches(a: &Key, b: &Key) -> bool {
     }
 }
 
+/// What a screen reader hears of a move, be it a handle's or an Alt+arrow's.
+pub(super) fn moved(items: usize) -> String {
+    match items {
+        1 => "Moved 1 item".to_string(),
+        n => format!("Moved {n} items"),
+    }
+}
+
 /// Say what just happened, once, and only when something did.
 fn announce_transform(session: &TransformSession, ctx: &mut EventContext) {
     let f = session.frame;
     let message = match session.op() {
-        TransformOp::Move => {
-            if session.items.len() == 1 {
-                "Moved 1 item".to_string()
-            } else {
-                format!("Moved {} items", session.items.len())
-            }
-        }
+        TransformOp::Move => moved(session.items.len()),
         TransformOp::Resize => format!(
             "Resized to {} by {}",
             f.rect.width.round() as i64,

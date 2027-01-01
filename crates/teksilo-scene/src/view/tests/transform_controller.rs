@@ -856,6 +856,10 @@ fn alt_arrow_still_nudges_and_no_longer_moves_a_child_twice() {
         (after.x - before.x - 1.0).abs() < 1e-3,
         "one step, not two: {before:?} -> {after:?}"
     );
+    tree.sync_accessibility();
+    let said = tree.announcements_since(0);
+    let said: Vec<&str> = said.iter().map(|a| a.text.as_str()).collect();
+    assert_eq!(said, ["Moved 1 item"], "the child went with its parent");
 }
 
 // ---------------------------------------------------------------------------

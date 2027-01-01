@@ -751,6 +751,8 @@ fn a_nudge_a_constraint_refuses_writes_nothing_at_all() {
         before,
         "a refused nudge emits no change at all"
     );
+    tree.sync_accessibility();
+    assert!(tree.announcements_since(0).is_empty(), "nor says it moved");
 }
 
 // ---------------------------------------------------------------------------
