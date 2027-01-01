@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2027 FernTech
+
+# What glam costs a build, alone: see ../README.md.
+[package]
+name = "glam-weight"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+glam = "0.34"

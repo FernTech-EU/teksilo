@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2027 FernTech
+
+# A probe for engineering/brainstorms/gpu-kit.md, not a crate of the workspace.
+# Build it alone, into its own target directory:
+#   cargo build --release --manifest-path engineering/brainstorms/gpu-kit-probes/kit/Cargo.toml \
+#       --target-dir engineering/brainstorms/gpu-kit-probes/kit/target
+[package]
+name = "gpu-kit-probe"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+teksilo-core = { path = "../../../../crates/teksilo-core" }
+teksilo-canvas = { path = "../../../../crates/teksilo-canvas" }
+teksilo-tokens = { path = "../../../../crates/teksilo-tokens" }
+teksilo-gpu = { path = "../../../../crates/teksilo-gpu" }
+teksilo-render = { path = "../../../../crates/teksilo-render" }
+teksilo-scene = { path = "../../../../crates/teksilo-scene" }
+bytemuck = { version = "1", features = ["derive"] }
+pollster = "1.0.1"
+
+[dev-dependencies]
+# Only to show that an application's own math types go in, and to check the
+# probe's camera against the one the examples use.
+glam = "0.34"
