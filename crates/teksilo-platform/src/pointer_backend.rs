@@ -285,6 +285,8 @@ impl BackendCaps {
                     reports_palm: false,
                     reports_scroll_phase: true,
                     reports_os_momentum: false,
+                    // Only some compositors report it: `TranslationState`
+                    // says true where this one does.
                     reports_os_pinch: false,
                     synthesises_mouse_from_touch: false,
                     touch_window_drag: false,

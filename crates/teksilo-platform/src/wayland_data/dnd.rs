@@ -262,9 +262,12 @@ pub(crate) fn begin_outbound(
         outcome: DropOutcome::Cancelled,
         drag: Some(drag),
     };
-    let Some(owner) = state.dnd.route_for_window(window_id).cloned() else {
-        // No surface to drag from: the guard declines up front, so this only
-        // makes sure the waiting drag still ends.
+    let (Some(owner), Some((manager, device))) = (
+        state.dnd.route_for_window(window_id).cloned(),
+        &state.data_device,
+    ) else {
+        // No surface to drag from, or nothing to drag with: the guard declines
+        // up front, so this only makes sure the waiting drag still ends.
         poster.post_external(Box::new(ExternalDndEventPayload {
             window_id_owner: window_id,
             event: cancelled,
@@ -293,9 +296,7 @@ pub(crate) fn begin_outbound(
 
     owner.post(ExternalDragEvent::DragStarted { drag });
 
-    let source = state
-        .manager
-        .create_data_source(&state.qh, SourceKind::Drag);
+    let source = manager.create_data_source(&state.qh, SourceKind::Drag);
     for mime in outbound_mimes(&data) {
         source.offer(mime);
     }
@@ -304,9 +305,7 @@ pub(crate) fn begin_outbound(
         // physically relocate a dragged file. Move-out is an explicit opt-in.
         source.set_actions(DndAction::Copy);
     }
-    state
-        .device
-        .start_drag(Some(&source), &owner.surface, None, serial);
+    device.start_drag(Some(&source), &owner.surface, None, serial);
     state.dnd.outbound = Some(Outbound {
         drag,
         owner,
@@ -539,7 +538,7 @@ pub(super) fn device_event(state: &mut HubState, event: DataDeviceEvent) {
                 });
                 return;
             };
-            receive_drop(state.conn().clone(), offer, route, position);
+            receive_drop(state.conn.clone(), offer, route, position);
         }
         _ => {}
     }

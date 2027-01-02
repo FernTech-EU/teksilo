@@ -215,7 +215,7 @@ Under the hood, the builder wraps the widget in a `WidgetWithHandlers<W>` that c
 | `on_pointer_event` | Low-level pointer escape hatch (any `Pointer*` variant) | same |
 | `on_drag` | Gesture-based drag, `Started`, `Moved*`, then `Ended` or `Cancelled`; nothing more after `start_drag` | `FnMut(DragPhase, &mut EventContext)` |
 | `on_swipe` | One-shot swipe with direction + velocity | `FnMut(SwipeDirection, f32, &mut EventContext)` |
-| `on_pinch` | Two contacts spreading or twisting, **or** the OS trackpad magnify / rotate stream, one ingress for both (§4) | `FnMut(PinchPhase, &mut EventContext)` |
+| `on_pinch` | Two contacts spreading or twisting, **or** the OS trackpad magnify / rotate stream, one ingress for both (§4). A touchscreen pinch works everywhere but macOS, which has no touch; a touchpad pinch on macOS and on Wayland where the compositor reports it, not on X11 nor Windows ([table](touch-and-pen.md#what-each-platform-reports)) | `FnMut(PinchPhase, &mut EventContext)` |
 | `on_pointer_cancel` | The interaction was revoked rather than completed, terminal, no `PointerUp` follows | `FnMut(&PointerInfo, CancelReason, &mut EventContext)` |
 | `on_drag_hover` | DnD payload hovers over the widget | `FnMut(&DragPayload, Point, &mut EventContext) -> DropFeedback` |
 | `on_drag_leave` | Drag leaves the widget (target change, drop, cancel, or source destroyed) | `FnMut(&mut EventContext)` |
@@ -445,17 +445,17 @@ none of them is one node's business:
   every contact. A pinch is arbitrated by contact *count*, not by which widget
   each finger landed on, so it cannot be a per-node recognizer: an arena serves
   exactly one contact. It emits the same `PinchStarted` / `PinchChanged` /
-  `PinchEnded` the OS trackpad path emits, and both streams arrive at the same
-  `WidgetTree::dispatch_os_gesture`, one ingress, so a widget that implements
-  `on_pinch` gets a touchscreen for free. (Before it existed, `on_pinch` was
-  reachable on macOS and nowhere else, and the trackpad translator had become
-  dead code.) Three or more contacts: the two **earliest** are used and the rest
+  `PinchEnded` the OS trackpad path emits (`WidgetTree::dispatch_os_gesture`),
+  to the same `on_pinch`, one ingress, so a widget that implements it gets a
+  touchscreen for free. A trackpad pinch stays with the widget
+  it began on, wherever its centre goes; one that widget can no longer take
+  (hidden, disabled, behind a modal) is cancelled. Three or more contacts: the two **earliest** are used and the rest
   ignored, because rotation through three moving points is undefined; a contact
   leaving mid-pinch ends the gesture rather than promoting a spare, which would
   teleport the centre. One ingress carries one payload contract, stated on
   `GestureEvent::PinchChanged`: `scale` and `rotation` are **per-sample deltas**
   against the previous sample, and `rotation` is in **radians** (the platform
-  translator converts winit's degrees at the seam). Fold each sample in,
+  layer converts the system's degrees at the seam). Fold each sample in,
   `zoom *= scale`, `rotation += rotation`, rather than assigning it; the
   gesture-start totals are separately available as
   `TouchPinchRecognizer::cumulative_scale` / `cumulative_rotation`.

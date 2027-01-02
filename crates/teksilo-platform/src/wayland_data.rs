@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 // SPDX-FileCopyrightText: 2026 FernTech
 
-//! The one `wl_data_device` this process holds on winit's Wayland connection,
-//! shared by the clipboard and external drag-and-drop.
+//! What this process binds for itself on winit's Wayland connection: the one
+//! `wl_data_device`, shared by the clipboard and external drag-and-drop, and
+//! the touchpad's pinch ([`pinch`]), which needs a `wl_pointer` of ours and
+//! nothing of the data device. A compositor that lacks one of the two still
+//! gives the other.
 //!
 //! # Why one, and why shared
 //!
@@ -53,6 +56,7 @@
 
 pub(crate) mod dnd;
 pub(crate) mod io;
+pub(crate) mod pinch;
 pub(crate) mod primary;
 pub(crate) mod serials;
 
@@ -60,7 +64,7 @@ use std::any::Any;
 use std::os::fd::{AsFd, AsRawFd, OwnedFd};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use wayland_backend::client::WaylandError;
+use wayland_backend::client::{ObjectId, WaylandError};
 use wayland_backend::sys::client::Backend;
 use wayland_client::globals::{GlobalListContents, registry_queue_init};
 use wayland_client::protocol::wl_callback::{Event as CallbackEvent, WlCallback};
@@ -72,6 +76,7 @@ use wayland_client::protocol::wl_keyboard::{Event as KeyboardEvent, KeyState, Wl
 use wayland_client::protocol::wl_pointer::{ButtonState, Event as PointerEvent, WlPointer};
 use wayland_client::protocol::wl_registry::WlRegistry;
 use wayland_client::protocol::wl_seat::{Capability, Event as SeatEvent, WlSeat};
+use wayland_client::protocol::wl_surface::WlSurface;
 use wayland_client::protocol::wl_touch::{Event as TouchEvent, WlTouch};
 use wayland_client::{Connection, Dispatch, EventQueue, Proxy, QueueHandle, WEnum};
 
@@ -188,8 +193,10 @@ pub(crate) enum SelectionView {
 pub(crate) struct HubState {
     conn: Connection,
     qh: QueueHandle<HubState>,
-    manager: WlDataDeviceManager,
-    device: WlDataDevice,
+    /// `None`: the compositor has no data device manager, and only the pinch is
+    /// served. Neither the clipboard nor a drag is given such a hub
+    /// ([`WaylandDataHub::with_data_device`]).
+    data_device: Option<(WlDataDeviceManager, WlDataDevice)>,
     _seat: WlSeat,
     /// Bound on the seat's announcement only, never ahead of it. Mutter
     /// served a `get_touch` on a seat without touch out of an uninitialised
@@ -215,11 +222,23 @@ pub(crate) struct HubState {
     pub(crate) dnd: dnd::DndState,
     /// The primary selection.
     primary: primary::PrimaryState,
+    /// The touchpad's pinch.
+    pinch: pinch::PinchState,
 }
 
 impl HubState {
-    pub(crate) fn conn(&self) -> &Connection {
-        &self.conn
+    /// winit's surface behind `window`, as a proxy on the hub's connection (the
+    /// same connection, so the same object).
+    pub(crate) fn surface(
+        &self,
+        window: raw_window_handle::WaylandWindowHandle,
+    ) -> Option<WlSurface> {
+        // SAFETY: `window.surface` is the live `wl_surface` of a window winit
+        // created on this display; the callers hold that window meanwhile.
+        let id =
+            unsafe { ObjectId::from_ptr(WlSurface::interface(), window.surface.as_ptr().cast()) }
+                .ok()?;
+        WlSurface::from_id(&self.conn, id).ok()
     }
 
     /// The clipboard as this process sees it.
@@ -280,17 +299,18 @@ impl HubState {
         payload: Payload,
         owner_data: Arc<dyn Any + Send + Sync>,
     ) -> Result<(), String> {
+        let Some((manager, device)) = &self.data_device else {
+            return Err("the compositor offers no data device manager".into());
+        };
         let serial = self
             .serials
             .for_selection()
             .map_err(|err| format!("the Wayland clipboard cannot be set: {err}"))?;
-        let source = self
-            .manager
-            .create_data_source(&self.qh, SourceKind::Selection);
+        let source = manager.create_data_source(&self.qh, SourceKind::Selection);
         for (mime, _) in &payload {
             source.offer(mime.clone());
         }
-        self.device.set_selection(Some(&source), serial);
+        device.set_selection(Some(&source), serial);
         self.conn.display().sync(&self.qh, source.clone());
         self.checks.push(SelectionCheck {
             source: source.clone(),
@@ -406,6 +426,8 @@ pub(crate) struct WaylandDataHub {
     inner: Mutex<HubInner>,
     /// Address of the `wl_display` this hub serves, its registry key.
     display: usize,
+    /// Why there is no data device, when the compositor offers none.
+    no_data_device: Option<String>,
     /// Written to stop the thread.
     #[cfg_attr(
         not(all(test, feature = "clipboard")),
@@ -431,15 +453,45 @@ fn registry() -> &'static Mutex<Registry> {
 }
 
 impl WaylandDataHub {
-    /// The hub for winit's Wayland display, created on first use.
+    /// The hub for winit's Wayland display, with a data device on it.
     ///
     /// `Err` when `display` is not a Wayland display, or when the compositor
-    /// offers no seat or no data device manager. A display the hub could not
-    /// be made for is not tried again: every window attaches its drag-and-drop
-    /// through here, and each attempt is a blocking roundtrip.
+    /// offers no seat or no data device manager.
+    #[cfg(feature = "clipboard")]
     pub(crate) fn for_display(
         display: &winit::event_loop::OwnedDisplayHandle,
     ) -> Result<Arc<Self>, String> {
+        Self::shared(display)?.with_data_device()
+    }
+
+    /// This hub, for a caller that needs the data device.
+    pub(crate) fn with_data_device(self: Arc<Self>) -> Result<Arc<Self>, String> {
+        match &self.no_data_device {
+            Some(why) => Err(why.clone()),
+            None => Ok(self),
+        }
+    }
+
+    /// The hub serving the `wl_display` at `display`, a window's own: the one
+    /// already made, or a new one on the display handle the application
+    /// installed.
+    pub(crate) fn serving(display: *mut std::ffi::c_void) -> Result<Arc<Self>, String> {
+        if let Some(hub) = Self::existing(display as usize) {
+            return Ok(hub);
+        }
+        let owned = crate::window::installed_display_handle()
+            .ok_or_else(|| "no display handle was installed".to_string())?;
+        let hub = Self::shared(owned)?;
+        if hub.display != display as usize {
+            return Err("the window is on another display than the application's".into());
+        }
+        Ok(hub)
+    }
+
+    /// The one hub of `display`, created on first use. A display the hub could
+    /// not be made for is not tried again: every window attaches through here,
+    /// and each attempt is a blocking roundtrip.
+    fn shared(display: &winit::event_loop::OwnedDisplayHandle) -> Result<Arc<Self>, String> {
         use raw_window_handle::{HasDisplayHandle, RawDisplayHandle};
         let raw = display
             .display_handle()
@@ -475,9 +527,8 @@ impl WaylandDataHub {
         }
     }
 
-    /// The hub already serving the display at `ptr`, if one was created by
-    /// [`Self::for_display`].
-    pub(crate) fn existing(ptr: usize) -> Option<Arc<Self>> {
+    /// The hub already serving the display at `ptr`, if one was created.
+    fn existing(ptr: usize) -> Option<Arc<Self>> {
         registry()
             .lock()
             .ok()?
@@ -506,27 +557,33 @@ impl WaylandDataHub {
         let seat = globals
             .bind::<WlSeat, _, _>(&qh, 1..=5, ())
             .map_err(|err| format!("the compositor offers no seat: {err}"))?;
-        let manager = match globals.bind::<WlDataDeviceManager, _, _>(&qh, 1..=3, ()) {
-            Ok(manager) => manager,
-            Err(err) => {
-                // The seat is the application's connection's: give it back
-                // rather than leave the compositor holding it.
-                if seat.version() >= 5 {
-                    seat.release();
-                    let _ = conn.flush();
+        let pinch = pinch::PinchState::bind(&globals, &qh);
+        let (data_device, no_data_device) =
+            match globals.bind::<WlDataDeviceManager, _, _>(&qh, 1..=3, ()) {
+                Ok(manager) => {
+                    let device = manager.get_data_device(&seat, &qh, ());
+                    (Some((manager, device)), None)
                 }
-                return Err(format!(
-                    "the compositor offers no data device manager: {err}"
-                ));
-            }
-        };
-        let device = manager.get_data_device(&seat, &qh, ());
+                Err(err) => {
+                    let why = format!("the compositor offers no data device manager: {err}");
+                    if !pinch.supported() {
+                        // Nothing here to serve. The seat is the application's
+                        // connection's: give it back rather than leave the
+                        // compositor holding it.
+                        if seat.version() >= 5 {
+                            seat.release();
+                            let _ = conn.flush();
+                        }
+                        return Err(why);
+                    }
+                    (None, Some(why))
+                }
+            };
         let primary = primary::PrimaryState::bind(&globals, &seat, &qh);
         let mut state = HubState {
             conn: conn.clone(),
             qh,
-            manager,
-            device,
+            data_device,
             _seat: seat,
             keyboard: None,
             pointer: None,
@@ -538,6 +595,7 @@ impl WaylandDataHub {
             checks: Vec::new(),
             dnd: dnd::DndState::default(),
             primary,
+            pinch,
         };
         // The seat's capabilities, and with them the keyboard whose focus the
         // first copy needs, before anyone asks.
@@ -550,6 +608,7 @@ impl WaylandDataHub {
             conn,
             inner: Mutex::new(HubInner { queue, state }),
             display,
+            no_data_device,
             stop_write,
             _keepalive: keepalive,
         });
@@ -597,14 +656,14 @@ impl WaylandDataHub {
             let guard = {
                 let Ok(mut inner) = self.inner.lock() else {
                     eprintln!(
-                        "teksilo-platform: the Wayland data state is poisoned; clipboard and drag-and-drop stop"
+                        "teksilo-platform: the Wayland data state is poisoned; clipboard, drag-and-drop and touchpad pinch stop"
                     );
                     return;
                 };
                 let HubInner { queue, state } = &mut *inner;
                 if let Err(err) = queue.dispatch_pending(state) {
                     eprintln!(
-                        "teksilo-platform: the Wayland connection failed ({err}); clipboard and drag-and-drop stop"
+                        "teksilo-platform: the Wayland connection failed ({err}); clipboard, drag-and-drop and touchpad pinch stop"
                     );
                     return;
                 }
@@ -642,7 +701,7 @@ impl WaylandDataHub {
                     continue;
                 }
                 eprintln!(
-                    "teksilo-platform: waiting on the Wayland connection failed ({err}); clipboard and drag-and-drop stop"
+                    "teksilo-platform: waiting on the Wayland connection failed ({err}); clipboard, drag-and-drop and touchpad pinch stop"
                 );
                 return;
             }
@@ -657,7 +716,7 @@ impl WaylandDataHub {
                         if io.kind() == std::io::ErrorKind::WouldBlock => {}
                     other => {
                         eprintln!(
-                            "teksilo-platform: reading the Wayland connection failed ({other}); clipboard and drag-and-drop stop"
+                            "teksilo-platform: reading the Wayland connection failed ({other}); clipboard, drag-and-drop and touchpad pinch stop"
                         );
                         return;
                     }
@@ -730,12 +789,16 @@ impl Dispatch<WlSeat, ()> for HubState {
 
         if capabilities.contains(Capability::Pointer) {
             if state.pointer.is_none() {
-                state.pointer = Some(seat.get_pointer(qh, ()));
+                let pointer = seat.get_pointer(qh, ());
+                state.pinch.pointer_gained(&pointer, qh);
+                state.pointer = Some(pointer);
             }
-        } else if let Some(pointer) = state.pointer.take()
-            && pointer.version() >= 3
-        {
-            pointer.release();
+        } else if let Some(pointer) = state.pointer.take() {
+            // The gesture object is the pointer's: it goes first.
+            state.pinch.pointer_lost();
+            if pointer.version() >= 3 {
+                pointer.release();
+            }
         }
 
         if capabilities.contains(Capability::Touch) {
@@ -804,11 +867,22 @@ impl Dispatch<WlPointer, ()> for HubState {
                     dnd::release_reached_us(state, false);
                 }
             }
+            PointerEvent::Motion {
+                surface_x,
+                surface_y,
+                ..
+            } => state.pinch.pointer_at(surface_x, surface_y),
             // A button held across a leave (a drag grab took it) is released
             // where we cannot see it.
-            PointerEvent::Enter { .. } | PointerEvent::Leave { .. } => {
+            PointerEvent::Enter {
+                surface_x,
+                surface_y,
+                ..
+            } => {
+                state.pinch.pointer_at(surface_x, surface_y);
                 state.press_serials.record_pointer_focus_change();
             }
+            PointerEvent::Leave { .. } => state.press_serials.record_pointer_focus_change(),
             _ => {}
         }
     }

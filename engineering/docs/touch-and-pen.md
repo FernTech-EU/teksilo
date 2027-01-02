@@ -653,7 +653,7 @@ a platform fact read out of winit 0.30's source, not a to-do**.
 | `reports_tilt` / `twist` / pen kind / palm | no | — | no | no |
 | `reports_scroll_phase` | no | **yes** | yes | no |
 | `reports_os_momentum` | no | **yes** | no | no |
-| `reports_os_pinch` | no | **yes** | no | no |
+| `reports_os_pinch` | no | **yes** | where the compositor offers it (§5.2) | no |
 | `synthesises_mouse_from_touch` | no | — | no | **yes** |
 | `touch_window_drag` | no | no | **no** | no |
 | `osk` | `Explicit` | `None` | `None` | `None` |
@@ -692,7 +692,11 @@ why `reports_os_momentum` exists at all: a framework fling added on top of
 AppKit's would double the coast.
 
 **Wayland.** The only desktop backend that emits `TouchPhase::Cancelled`
-(`wl_touch.cancel`). No pressure, no tool axes.
+(`wl_touch.cancel`). No pressure, no tool axes. winit 0.30 sends no touchpad
+gesture here, so `touchpad_pinch.rs` hears the compositor's own
+(`zwp_pointer_gesture_pinch_v1`, on the process's Wayland hub) and raises
+`reports_os_pinch` for the windows it serves. winit 0.31 has it: that module
+says what goes then, and a test fails until it has gone.
 
 **X11.** XI2 touch. winit filters *emulated button* events by
 `XIPointerEmulated`, but it synthesises a `CursorMoved` of its **own** for the

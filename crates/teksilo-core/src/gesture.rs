@@ -262,10 +262,11 @@ pub enum GestureEvent {
     /// for `rotation`) and never reads a sample as an absolute.
     ///
     /// Deltas rather than values cumulative since the start, because a pinch has
-    /// two producers that must agree and only one of them *can* report a
+    /// several producers that must agree and not all of them *can* report a
     /// cumulative value: winit's trackpad `PinchGesture` / `RotationGesture`
     /// report a change per event and hand over no gesture-start baseline to
-    /// divide by. [`TouchPinchRecognizer`], which does have one, keeps it
+    /// divide by. A Wayland compositor reports a cumulative scale, which
+    /// `teksilo-platform` turns into steps. [`TouchPinchRecognizer`] keeps its own
     /// internally and exposes it under a name that cannot be mistaken for these
     /// fields — see
     /// [`cumulative_scale`](TouchPinchRecognizer::cumulative_scale).
@@ -288,9 +289,9 @@ pub enum GestureEvent {
         rotation: f32,
     },
     PinchEnded,
-    /// The pinch was revoked rather than released. Emitted by
-    /// [`TouchPinchRecognizer`] when the cancel funnel takes one of its two
-    /// contacts away.
+    /// The pinch was revoked rather than released: the cancel funnel took one
+    /// of [`TouchPinchRecognizer`]'s two contacts away, the OS took its own
+    /// pinch back, or the widget it began on can no longer be reached.
     PinchCancelled {
         reason: CancelReason,
     },
@@ -353,8 +354,10 @@ pub enum DragPhase {
 }
 
 /// Phase of a pinch (or rotation) gesture, as delivered to an `on_pinch`
-/// (`PinchGesture` / `RotationGesture`); on touch they come from a Both producers satisfy one
-/// contract, stated on [`Changed`](Self::Changed).
+/// handler. From a touchpad they are the OS's own gesture (macOS, and Wayland
+/// where the compositor reports it); on touch they come from a dedicated
+/// recognizer. Both producers satisfy one contract, stated on
+/// [`Changed`](Self::Changed).
 ///
 /// `#[non_exhaustive]` for the same reason as [`DragPhase`].
 #[derive(Debug, Clone, Copy)]

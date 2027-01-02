@@ -2665,14 +2665,23 @@ impl WindowManager {
         let window_system = winit::raw_window_handle::HasDisplayHandle::display_handle(pw.window())
             .ok()
             .map(|display| teksilo_platform::window_system_for_display_handle(&display.as_raw()));
-        let pen = teksilo_core::raw_handle::ParentHandle::from_window(pw.window())
-            .map(|parent| teksilo_platform::create_pen_source(&parent));
+        let parent = teksilo_core::raw_handle::ParentHandle::from_window(pw.window());
+        let pen = parent.as_ref().map(teksilo_platform::create_pen_source);
         crate::input_loop::wire_translator(
             &mut translation_state,
             window_system,
             initial_theme.input,
             pen,
         );
+        // winit 0.30 sends no touchpad pinch on Wayland; `touchpad_pinch` says
+        // what goes when one does.
+        if let (Some(parent), Some(proxy)) = (&parent, self.event_proxy.clone()) {
+            translation_state.set_touchpad_pinch_source(teksilo_platform::touchpad_pinch::attach(
+                parent,
+                teksilo_id,
+                std::sync::Arc::new(proxy),
+            ));
+        }
 
         // macOS-only: the parent-child attach was deferred out of the
         // winit builder above to avoid the AppKit auto-show that races
@@ -3288,7 +3297,8 @@ impl WindowManager {
         found
     }
 
-    /// Answer the dialogs `teksilo_id` presents: the dialogs it owes the
+    /// Cancel a touchpad pinch under way over `teksilo_id`, then answer the
+    /// dialogs it presents: the dialogs it owes the
     /// user ([`owe_window_dialog`](Self::owe_window_dialog)) and those its
     /// tree asked for and has not presented yet, its modal
     /// request's `on_dismiss` if it is a dialog window, and every overlay in
@@ -3314,6 +3324,12 @@ impl WindowManager {
         let current_arc = Some(managed.platform_window.window_arc());
         {
             let mut ops = WindowOpsImpl::new(self, target, teksilo_id, current_arc);
+            crate::input_routing::cancel_touchpad_pinch(
+                &mut managed.translation_state,
+                &mut managed.tree,
+                &mut ops,
+                teksilo_core::pointer::CancelReason::WidgetDestroyed,
+            );
             let reason = teksilo_core::overlay::DismissReason::Programmatic;
             // The dialogs it still owes the user, never shown, first: they
             // would have been in front of everything else.

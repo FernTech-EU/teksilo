@@ -4166,6 +4166,40 @@ impl TeksiloAppHandler {
         self.wm.reinsert_managed(winit_id, current);
     }
 
+    /// Try to route an `AppEvent::External` payload as a
+    /// [`TouchpadPinchPayload`](teksilo_platform::touchpad_pinch::TouchpadPinchPayload):
+    /// one event of a pinch a Wayland compositor reported over a window. A
+    /// payload for a window that has closed since is dropped silently.
+    ///
+    /// Returns `Ok(())` if the payload was one (consumed), or `Err(payload)`
+    /// to hand it back for other downcast attempts.
+    fn try_route_touchpad_pinch_payload(
+        &mut self,
+        payload: Box<dyn std::any::Any + Send>,
+        event_loop: &ActiveEventLoop,
+    ) -> Result<(), Box<dyn std::any::Any + Send>> {
+        use teksilo_platform::touchpad_pinch::TouchpadPinchPayload;
+
+        let TouchpadPinchPayload {
+            window_id_owner,
+            event,
+        } = *payload.downcast::<TouchpadPinchPayload>()?;
+        let winit_id = self
+            .wm
+            .teksilo_to_winit_map()
+            .get(&window_id_owner)
+            .copied();
+        if let Some(winit_id) = winit_id {
+            let blocked = self.wm.is_blocked(window_id_owner);
+            self.with_input_in_window(winit_id, event_loop, |chrome, backend, tree, ops| {
+                crate::input_loop::dispatch_touchpad_pinch(
+                    chrome, backend, tree, ops, event, blocked,
+                );
+            });
+        }
+        Ok(())
+    }
+
     /// Try to route an `AppEvent::External` payload as an
     /// [`ImeCommitPayload`](teksilo_platform::text_input_hook::ImeCommitPayload):
     /// text the platform's input system inserted outside a key press (macOS
@@ -5856,6 +5890,12 @@ impl ApplicationHandler<AppEvent> for TeksiloAppHandler {
                 let payload = match payload {
                     None => None,
                     Some(payload) => self.try_route_ime_commit_payload(payload, event_loop).err(),
+                };
+                let payload = match payload {
+                    None => None,
+                    Some(payload) => self
+                        .try_route_touchpad_pinch_payload(payload, event_loop)
+                        .err(),
                 };
                 let payload = match payload {
                     None => None,

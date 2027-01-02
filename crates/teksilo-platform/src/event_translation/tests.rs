@@ -1408,6 +1408,70 @@ fn a_pen_shim_raises_the_windows_capability_row() {
     assert_eq!(after.osk, before.osk);
 }
 
+/// A Wayland window whose compositor reports pinches, or does not, with the
+/// cursor in it.
+fn wayland_state(reports_pinches: bool) -> TranslationState {
+    let mut state = TranslationState::new();
+    state.set_window_system(WindowSystem::Wayland);
+    state.set_touchpad_pinch_source(
+        reports_pinches.then(|| Box::new(()) as Box<dyn std::fmt::Debug>),
+    );
+    state.cursor_position = Some(Point::new(5.0, 6.0));
+    state
+}
+
+fn winit_pinch(phase: winit::event::TouchPhase) -> winit::event::WindowEvent {
+    winit::event::WindowEvent::PinchGesture {
+        device_id: winit::event::DeviceId::dummy(),
+        delta: 0.0,
+        phase,
+    }
+}
+
+#[test]
+fn only_a_compositor_that_reports_pinches_raises_the_pinch_capability() {
+    assert!(!wayland_state(false).capabilities().reports_os_pinch);
+    assert!(wayland_state(true).capabilities().reports_os_pinch);
+}
+
+/// What a later winit sends on Wayland is ignored where the window hears the
+/// compositor itself, so that no pinch arrives twice.
+#[test]
+fn a_pinch_winit_sends_on_wayland_counts_only_without_a_source() {
+    use winit::event::TouchPhase::Started;
+    let now = EventTime::from_millis(1);
+    let event = winit_pinch(Started);
+    let event = BackendEvent::Winit(&event);
+    assert!(wayland_state(true).translate(&event, now).is_empty());
+    let samples = wayland_state(false).translate(&event, now);
+    assert!(
+        matches!(
+            samples[..],
+            [InputSample::Gesture(GestureEvent::PinchStarted { .. })]
+        ),
+        "{samples:?}"
+    );
+}
+
+#[test]
+fn cancel_all_cancels_a_touchpad_pinch_once() {
+    let mut state = wayland_state(true);
+    assert!(
+        state
+            .translate_touchpad_pinch(TouchpadPinch::Begin { at: Point::ZERO })
+            .is_some()
+    );
+    let samples = state.cancel_all(EventTime::from_millis(1));
+    assert!(
+        matches!(
+            samples[..],
+            [InputSample::Gesture(GestureEvent::PinchCancelled { .. })]
+        ),
+        "{samples:?}"
+    );
+    assert!(state.cancel_all(EventTime::from_millis(2)).is_empty());
+}
+
 #[test]
 fn cancel_all_ends_a_hovering_pen() {
     let mut state = state_with_pen(vec![hover(3.0, 4.0).down_at(1.0)]);

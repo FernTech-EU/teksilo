@@ -31,7 +31,7 @@
 //!
 //! # What it decides, and what it cannot
 //!
-//! Forty-seven claims, and they do not all carry the same weight. Verified by
+//! Forty-eight claims, and they do not all carry the same weight. Verified by
 //! mutation — each of these reverts a production line and reddens this test:
 //!
 //! - **(a)** the pointer arm in `handle_window_event_inner` is reached at all;
@@ -102,6 +102,9 @@
 //!   whole distance the mouse goes, further than the window, and the pointer is
 //!   back where the button went down after the release, a loss of focus and the
 //!   window's closing;
+//! - **(ay)** a touchpad pinch a compositor's event stream posts reaches the
+//!   window it names, and a close of that window in the middle of it tells the
+//!   widget once, before the window goes;
 //! - **(s)** a producer committing through the end of the loop does not panic;
 //! - **(t)** with the `automation` feature, the bridge's `live_image_stats`
 //!   carries the window's textures and wakes, and its screenshot records the
@@ -1334,6 +1337,77 @@ fn the_real_callbacks_route_input_and_supply_the_platform_facts() {
             ApplicationHandler::about_to_wait(app, event_loop);
         }
         recorder.borrow_mut().phases.clear();
+
+        // -- (ay) a touchpad pinch, as the Wayland hub posts it
+        //
+        // Leaving `try_route_touchpad_pinch_payload` out of the `External`
+        // chain leaves the list empty; leaving the cancel out of
+        // `answer_dialogs_in` leaves the pinch with no end.
+        {
+            use teksilo_core::gesture::PinchPhase;
+            use teksilo_core::pointer::CancelReason;
+            use teksilo_core::widget_builder::WidgetBuilder;
+            use teksilo_platform::touchpad_pinch::{TouchpadPinch, TouchpadPinchPayload};
+
+            let phases: Rc<RefCell<Vec<PinchPhase>>> = Rc::default();
+            let told = phases.clone();
+            let id = app.wm.create_window(
+                WindowConfig::new()
+                    .title("teksilo loop test: pinched")
+                    .size(160, 100)
+                    .root(move |tree, _state| {
+                        tree.add(
+                            logging_leaf(&Default::default(), false)
+                                .on_pinch(move |phase, _ctx| told.borrow_mut().push(phase)),
+                        )
+                    }),
+                event_loop,
+            );
+            app.about_to_wait(event_loop);
+            let mut post = |event| {
+                app.user_event(
+                    event_loop,
+                    AppEvent::External(Box::new(TouchpadPinchPayload {
+                        window_id_owner: id,
+                        event,
+                    })),
+                );
+            };
+            // No `CursorMoved` has come: the pinch says where it is.
+            post(TouchpadPinch::Begin {
+                at: teksilo_canvas::Point::new(50.0, 50.0),
+            });
+            post(TouchpadPinch::Update {
+                dx: 1.0,
+                dy: 0.0,
+                scale: 1.5,
+                rotation: 0.0,
+            });
+            app.wm.close_window_answering(id, event_loop);
+            // What was posted before the window went, and comes after.
+            app.user_event(
+                event_loop,
+                AppEvent::External(Box::new(TouchpadPinchPayload {
+                    window_id_owner: id,
+                    event: TouchpadPinch::End { cancelled: false },
+                })),
+            );
+            let phases = phases.borrow();
+            assert!(
+                matches!(
+                    phases[..],
+                    [
+                        PinchPhase::Started { .. },
+                        PinchPhase::Changed { scale: 1.5, .. },
+                        PinchPhase::Cancelled {
+                            reason: CancelReason::WidgetDestroyed,
+                            ..
+                        }
+                    ]
+                ),
+                "{phases:?}"
+            );
+        }
 
         // -- (a) a contact handed to the real `window_event` reaches the tree
         //

@@ -57,13 +57,14 @@
 //! [`PanClaim`] is the declaration that
 //! distinguishes them, and the chain reads nothing else.
 //!
-//! # One pinch ingress
+//! # One pinch vocabulary
 //!
-//! [`dispatch_os_gesture`](WidgetTree::dispatch_os_gesture) is the only way a
-//! [`GestureEvent::PinchStarted`] / `PinchChanged` / `PinchEnded` reaches a
-//! widget. The OS trackpad stream and the two-contact
-//! [`TouchPinchRecognizer`] both go through it, so `on_pinch` cannot be
-//! reachable on one input and dead on the other.
+//! The OS trackpad stream
+//! ([`dispatch_os_gesture`](WidgetTree::dispatch_os_gesture)) and the
+//! two-contact [`TouchPinchRecognizer`] send the same
+//! [`GestureEvent::PinchStarted`] / `PinchChanged` / `PinchEnded` to the same
+//! `on_pinch`, which cannot be reachable on one input and dead on the other.
+//! Both resolve the widget at `PinchStarted` and keep it until the end.
 //!
 //! Reference: `docs/kinetic-scrolling.md`.
 
@@ -152,6 +153,28 @@ impl PanSession {
     }
 }
 
+/// Whose the pinch the OS is reporting is.
+///
+/// Apart from [`TouchMotion::pinch_target`], the same question for the two
+/// contacts of a touchscreen: a touchpad and a touchscreen can be in use at
+/// once.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+enum OsPinch {
+    /// No pinch is running. One that reports a change all the same is taken as
+    /// beginning there: macOS reports magnification and rotation as two
+    /// gestures, and the second goes on after the first has ended.
+    #[default]
+    Idle,
+    /// It stays with this widget.
+    Held {
+        target: WidgetId,
+        /// Where it began, to find the widget a rebuild puts in its place.
+        at: Option<Point>,
+    },
+    /// It was refused or taken away: nobody hears the rest of it.
+    TakenAway,
+}
+
 /// Everything the touch-motion layer owns for one tree: live pans, live
 /// coasts, the pinch, and the palm watches.
 ///
@@ -182,6 +205,8 @@ pub(crate) struct TouchMotion {
     /// and held, so `Changed` / `Ended` cannot drift to another node as the
     /// fingers move.
     pinch_target: Option<WidgetId>,
+    /// Whose the OS's own pinch is; see [`OsPinch`].
+    os_pinch: OsPinch,
     /// One watch per live direct pointer, for the palm fallback.
     palms: HashMap<PointerId, PalmWatch>,
     /// Whether the backend classifies palms itself. When it does the fallback
@@ -201,6 +226,7 @@ impl TouchMotion {
             last_chain_absorbed: false,
             pinch: TouchPinchRecognizer::new(),
             pinch_target: None,
+            os_pinch: OsPinch::Idle,
             palms: HashMap::new(),
             backend_reports_palm: false,
         }
@@ -629,27 +655,119 @@ impl WidgetTree {
 
     /// Route a pre-recognized gesture that carries no position of its own.
     ///
-    /// **The single ingress for pinch.** The OS trackpad stream
-    /// (`PinchGesture` / `RotationGesture`, which winit reports without a
-    /// position) and the two-contact [`TouchPinchRecognizer`] both arrive here,
-    /// so `on_pinch` cannot be reachable on one input and dead on the other.
+    /// The OS trackpad stream: winit's `PinchGesture` / `RotationGesture` on
+    /// macOS, and the touchpad pinch of a Wayland compositor. The two-contact
+    /// [`TouchPinchRecognizer`] sends the same events to the same `on_pinch`.
     ///
-    /// `at` is the gesture's own position when it has one — the touch
-    /// recognizer supplies the contact midpoint. With `None` the route is the
-    /// hover owner's last position, then the hovered widget, then the focused
+    /// `at` is the gesture's own position when it has one. With `None` the
+    /// route is the hover owner's last position, then the hovered widget, then the focused
     /// one, then the root: the OS says only *that* a pinch happened, and the
     /// pointer that could have said where is a trackpad, whose cursor is the
     /// hover owner.
+    ///
+    /// A pinch is routed once, when it starts, and stays with that widget: its
+    /// centre moves with the fingers, and the widget it crosses into never saw
+    /// it start. A rebuild that replaces that widget hands the pinch to the one
+    /// now in its place, which hears a `PinchStarted` of its own first. Taken from that widget (a modal opened over it, it was parked
+    /// or disabled), it ends with one `PinchCancelled` and nobody hears the
+    /// rest.
     pub fn dispatch_os_gesture(
         &mut self,
         gesture: GestureEvent,
         at: Option<Point>,
         ops: &mut dyn crate::window::WindowOps,
     ) {
-        let Some(target) = self.os_gesture_target(at) else {
-            return;
+        let target = match gesture {
+            GestureEvent::PinchStarted { .. } => self.begin_os_pinch(at),
+            GestureEvent::PinchChanged { center, .. } => {
+                self.continue_os_pinch(Some(center), at, ops)
+            }
+            GestureEvent::PinchEnded | GestureEvent::PinchCancelled { .. } => {
+                self.continue_os_pinch(None, at, ops)
+            }
+            _ => self.os_gesture_target(at),
         };
-        self.dispatch_to_widget(target, &WidgetEvent::Gesture { gesture }, ops);
+        if matches!(
+            gesture,
+            GestureEvent::PinchEnded | GestureEvent::PinchCancelled { .. }
+        ) {
+            self.touch_motion.os_pinch = OsPinch::Idle;
+        }
+        if let Some(target) = target {
+            self.dispatch_to_widget(target, &WidgetEvent::Gesture { gesture }, ops);
+        }
+    }
+
+    /// Route an OS pinch from `at`, and hold the widget it goes to.
+    ///
+    /// What is held is the widget that handles the pinch rather than the one
+    /// under the pointer: zooming a view may well destroy the item the pointer
+    /// was on, and the pinch is not that item's.
+    fn begin_os_pinch(&mut self, at: Option<Point>) -> Option<WidgetId> {
+        let hit = self.os_gesture_target(at)?;
+        if !self.arena.is_enabled(hit) {
+            self.touch_motion.os_pinch = OsPinch::TakenAway;
+            return None;
+        }
+        let mut handler = Some(hit);
+        while let Some(id) = handler
+            && !self
+                .arena
+                .get(id)
+                .is_some_and(|node| node.any_handler(|h| h.on_pinch.is_some()))
+        {
+            handler = self.arena.parent(id);
+        }
+        // From inside a modal the way up can leave it, and a widget behind the
+        // modal is not one to hold.
+        let target = handler
+            .filter(|id| !self.is_behind_modal(*id))
+            .unwrap_or(hit);
+        self.touch_motion.os_pinch = OsPinch::Held { target, at };
+        Some(target)
+    }
+
+    /// Who the rest of an OS pinch goes to. `changed` is its centre, `None` when
+    /// this is its end.
+    fn continue_os_pinch(
+        &mut self,
+        changed: Option<Point>,
+        at: Option<Point>,
+        ops: &mut dyn crate::window::WindowOps,
+    ) -> Option<WidgetId> {
+        let (id, began_at) = match self.touch_motion.os_pinch {
+            OsPinch::Idle => return self.begin_os_pinch(at),
+            OsPinch::TakenAway => return None,
+            OsPinch::Held { target, at } => (target, at),
+        };
+        if self.arena.get(id).is_none() {
+            // A rebuild replaced the widget: its successor is where the pinch
+            // began, and not where its centre is by now. One that only hears
+            // the end has nothing to end.
+            let center = changed?;
+            let successor = self.begin_os_pinch(began_at)?;
+            let gesture = GestureEvent::PinchStarted { center };
+            self.dispatch_to_widget(successor, &WidgetEvent::Gesture { gesture }, ops);
+            return Some(successor);
+        }
+        let reason = if !self.arena.is_active(id) {
+            CancelReason::SubtreeParked
+        } else if self.is_behind_modal(id) {
+            CancelReason::ModalOpened
+        } else if !self.arena.is_enabled(id) {
+            CancelReason::Deactivated
+        } else {
+            return Some(id);
+        };
+        self.touch_motion.os_pinch = OsPinch::TakenAway;
+        self.dispatch_to_widget(
+            id,
+            &WidgetEvent::Gesture {
+                gesture: GestureEvent::PinchCancelled { reason },
+            },
+            ops,
+        );
+        None
     }
 
     /// Who a positionless OS gesture is addressed to.

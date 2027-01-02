@@ -21,7 +21,8 @@
 //! | `CursorMoved`, `MouseInput` | pointer | [`WidgetTree::dispatch_pointer_with_ops`] |
 //! | `Touch` | pointer | same |
 //! | `MouseWheel` | scroll | [`WidgetTree::dispatch_scroll_with_ops`] |
-//! | `PinchGesture`, `RotationGesture`, `DoubleTapGesture` | gesture | [`WidgetTree::dispatch_os_gesture`] |
+//! | `PinchGesture`, `RotationGesture`, `PanGesture` (the movement of a Wayland pinch), `DoubleTapGesture` | gesture | [`WidgetTree::dispatch_os_gesture`] |
+//! | none: a touchpad pinch on Wayland, posted ([`teksilo_platform::touchpad_pinch`]) | gesture | same |
 //! | `CursorLeft` | none — no sample exists | [`WidgetTree::pointer_left_window`] |
 //!
 //! A row can also produce *nothing*: the translator suppresses X11's phantom
@@ -46,6 +47,7 @@
 
 use teksilo_canvas::SizeProposal;
 use teksilo_core::WidgetTree;
+use teksilo_core::gesture::GestureEvent;
 use teksilo_core::pointer::CancelReason;
 use teksilo_core::window::{MenubarAction, WindowOps};
 use teksilo_platform::pointer_backend::{BackendEvent, InputSample, PointerBackend};
@@ -66,6 +68,7 @@ pub(crate) fn is_pointer_input_event(event: &WindowEvent) -> bool {
             | WindowEvent::Touch(_)
             | WindowEvent::PinchGesture { .. }
             | WindowEvent::RotationGesture { .. }
+            | WindowEvent::PanGesture { .. }
             | WindowEvent::DoubleTapGesture { .. }
     )
 }
@@ -458,12 +461,33 @@ pub(crate) fn cancel_all_input(
 ) {
     tree.cancel_all_pointers(reason, ops);
     let now = tree.input_now();
-    let samples = backend.cancel_all(now);
+    let mut samples = backend.cancel_all(now);
+    // A touchpad pinch is no pointer, so the tree has revoked nothing of it and
+    // this is where its widget learns why.
+    for sample in &mut samples {
+        if let InputSample::Gesture(GestureEvent::PinchCancelled { reason: told }) = sample {
+            *told = reason;
+        }
+    }
     // The tree has already revoked each press, so these run through the funnel
     // as no-ops; what they still do is end the table entries, which is the
     // difference between a contact that lifted and one that is merely
     // forgotten.
     route_samples(tree, ops, samples);
+}
+
+/// Take a touchpad pinch under way from its widget, if there is one. Whether
+/// there was.
+pub(crate) fn cancel_touchpad_pinch(
+    backend: &mut teksilo_platform::TranslationState,
+    tree: &mut WidgetTree,
+    ops: &mut dyn WindowOps,
+    reason: CancelReason,
+) -> bool {
+    let sample = backend.cancel_touchpad_pinch(reason);
+    let cancelled = sample.is_some();
+    route_samples(tree, ops, sample.into_iter().collect());
+    cancelled
 }
 
 /// Flip the window-active state, cancelling every live pointer on the way out.
@@ -1285,6 +1309,11 @@ pub(crate) mod tests {
             WindowEvent::RotationGesture {
                 device_id: DeviceId::dummy(),
                 delta: 0.0,
+                phase: TouchPhase::Moved,
+            },
+            WindowEvent::PanGesture {
+                device_id: DeviceId::dummy(),
+                delta: winit::dpi::PhysicalPosition::new(0.0, 0.0),
                 phase: TouchPhase::Moved,
             },
             WindowEvent::DoubleTapGesture {

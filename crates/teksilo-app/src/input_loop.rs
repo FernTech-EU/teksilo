@@ -460,6 +460,33 @@ pub(crate) fn pump_pen(
     produced
 }
 
+/// Route one event of a touchpad pinch the compositor reported, and ask for a
+/// frame if it reached the tree.
+///
+/// A window a modal child blocks takes no input (see [`blocked_disposition`]),
+/// and one blocked in the middle of a pinch ends it there.
+pub(crate) fn dispatch_touchpad_pinch(
+    chrome: &mut dyn InputChrome,
+    backend: &mut TranslationState,
+    tree: &mut WidgetTree,
+    ops: &mut dyn WindowOps,
+    event: teksilo_platform::touchpad_pinch::TouchpadPinch,
+    blocked: bool,
+) {
+    let reached = if blocked {
+        let reason = teksilo_core::pointer::CancelReason::ModalOpened;
+        crate::input_routing::cancel_touchpad_pinch(backend, tree, ops, reason)
+    } else {
+        let sample = backend.translate_touchpad_pinch(event);
+        let reached = sample.is_some();
+        crate::input_routing::route_samples(tree, ops, sample.into_iter().collect());
+        reached
+    };
+    if reached {
+        chrome.request_redraw("os_gesture");
+    }
+}
+
 /// One window's contribution to [`pen_deadline`].
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub(crate) struct PenWindow {
@@ -1173,6 +1200,199 @@ mod tests {
             ["left"],
             "the pinch belongs to the pane the cursor is over; letting              dispatch_os_gesture fall back to the hover owner would send it to              the pane the pen happens to be hovering"
         );
+    }
+
+    /// A window with a pinch-reading pane on each side and the cursor over the
+    /// left one, the phases each pane got, and the frames asked for.
+    struct PinchWindow {
+        tree: WidgetTree,
+        backend: TranslationState,
+        chrome: Chrome,
+        phases: Rc<RefCell<Vec<(&'static str, teksilo_core::gesture::PinchPhase)>>>,
+    }
+
+    impl PinchWindow {
+        fn new() -> Self {
+            use teksilo_canvas::SizeProposal;
+            use teksilo_core::widget_builder::WidgetBuilder;
+            use teksilo_widgets::primitives::{FixedSize, HStack};
+
+            let phases: Rc<RefCell<Vec<_>>> = Rc::default();
+            let pane = |name: &'static str| {
+                let phases = phases.clone();
+                FixedSize::new()
+                    .width(200.0)
+                    .height(300.0)
+                    .on_pinch(move |phase, _ctx| phases.borrow_mut().push((name, phase)))
+            };
+            let mut tree = WidgetTree::new();
+            tree.add(HStack::new().child(pane("left")).child(pane("right")));
+            tree.layout(SizeProposal::exact(400.0, 300.0));
+            Self {
+                tree,
+                backend: backend(),
+                chrome: Chrome::default(),
+                phases,
+            }
+        }
+
+        fn send(&mut self, event: teksilo_platform::touchpad_pinch::TouchpadPinch, blocked: bool) {
+            dispatch_touchpad_pinch(
+                &mut self.chrome,
+                &mut self.backend,
+                &mut self.tree,
+                &mut NoopWindowOps,
+                event,
+                blocked,
+            );
+        }
+    }
+
+    /// In the left pane, ten pixels from the right one.
+    const PINCH_BEGUN: teksilo_platform::touchpad_pinch::TouchpadPinch =
+        teksilo_platform::touchpad_pinch::TouchpadPinch::Begin {
+            at: teksilo_canvas::Point { x: 190.0, y: 150.0 },
+        };
+
+    const PINCH_MOVED: teksilo_platform::touchpad_pinch::TouchpadPinch =
+        teksilo_platform::touchpad_pinch::TouchpadPinch::Update {
+            dx: 40.0,
+            dy: 0.0,
+            scale: 2.0,
+            rotation: 0.0,
+        };
+
+    #[test]
+    fn a_touchpad_pinch_reaches_the_pane_it_began_on_and_asks_for_frames() {
+        use teksilo_core::gesture::PinchPhase;
+        use teksilo_platform::touchpad_pinch::TouchpadPinch;
+
+        let mut window = PinchWindow::new();
+        window.send(PINCH_BEGUN, false);
+        // Its middle is over the right pane from here.
+        window.send(PINCH_MOVED, false);
+        window.send(TouchpadPinch::End { cancelled: false }, false);
+
+        let phases = window.phases.borrow();
+        assert!(
+            matches!(
+                phases[..],
+                [
+                    ("left", PinchPhase::Started { .. }),
+                    ("left", PinchPhase::Changed { scale, center, .. }),
+                    ("left", PinchPhase::Ended { .. })
+                ] if scale == 2.0 && center.x == 230.0
+            ),
+            "{phases:?}"
+        );
+        assert_eq!(window.chrome.redraws, ["os_gesture"; 3]);
+    }
+
+    #[test]
+    fn a_window_blocked_in_a_touchpad_pinch_cancels_it_once() {
+        use teksilo_core::gesture::PinchPhase;
+        use teksilo_core::pointer::CancelReason;
+        use teksilo_platform::touchpad_pinch::TouchpadPinch;
+
+        let mut window = PinchWindow::new();
+        window.send(PINCH_BEGUN, false);
+        window.send(PINCH_MOVED, true);
+        window.send(PINCH_MOVED, true);
+        // The dialog closed meanwhile: the pinch is still over.
+        window.send(PINCH_MOVED, false);
+        window.send(TouchpadPinch::End { cancelled: false }, false);
+
+        let phases = window.phases.borrow();
+        assert!(
+            matches!(
+                phases[..],
+                [
+                    (_, PinchPhase::Started { .. }),
+                    (
+                        _,
+                        PinchPhase::Cancelled {
+                            reason: CancelReason::ModalOpened,
+                            ..
+                        }
+                    )
+                ]
+            ),
+            "{phases:?}"
+        );
+        assert_eq!(window.chrome.redraws, ["os_gesture"; 2]);
+    }
+
+    /// As a scroll over one does.
+    #[test]
+    fn a_touchpad_pinch_over_a_window_without_the_focus_counts() {
+        use teksilo_core::gesture::PinchPhase;
+
+        let mut window = PinchWindow::new();
+        crate::input_routing::set_window_active(
+            &mut window.backend,
+            &mut window.tree,
+            &mut NoopWindowOps,
+            false,
+            teksilo_core::pointer::CancelReason::WindowDeactivated,
+        );
+        window.send(PINCH_BEGUN, false);
+        window.send(PINCH_MOVED, false);
+        let phases = window.phases.borrow();
+        assert!(
+            matches!(
+                phases[..],
+                [
+                    (_, PinchPhase::Started { .. }),
+                    (_, PinchPhase::Changed { .. })
+                ]
+            ),
+            "{phases:?}"
+        );
+    }
+
+    #[test]
+    fn a_touchpad_pinch_over_a_blocked_window_starts_nothing() {
+        use teksilo_platform::touchpad_pinch::TouchpadPinch;
+
+        let mut window = PinchWindow::new();
+        window.send(PINCH_BEGUN, true);
+        window.send(PINCH_MOVED, true);
+        window.send(TouchpadPinch::End { cancelled: false }, true);
+        assert!(window.phases.borrow().is_empty());
+        assert!(window.chrome.redraws.is_empty(), "nothing changed");
+    }
+
+    #[test]
+    fn a_touchpad_pinch_the_window_loses_is_told_why() {
+        use teksilo_core::gesture::PinchPhase;
+        use teksilo_core::pointer::CancelReason;
+        use teksilo_platform::touchpad_pinch::TouchpadPinch;
+
+        for reason in [CancelReason::WindowDeactivated, CancelReason::Occluded] {
+            let mut window = PinchWindow::new();
+            window.send(PINCH_BEGUN, false);
+            crate::input_routing::set_window_active(
+                &mut window.backend,
+                &mut window.tree,
+                &mut NoopWindowOps,
+                false,
+                reason,
+            );
+            window.send(PINCH_MOVED, false);
+            window.send(TouchpadPinch::End { cancelled: false }, false);
+
+            let phases = window.phases.borrow();
+            assert!(
+                matches!(
+                    phases[..],
+                    [
+                        (_, PinchPhase::Started { .. }),
+                        (_, PinchPhase::Cancelled { reason: told, .. })
+                    ] if told == reason
+                ),
+                "{reason:?}: {phases:?}"
+            );
+        }
     }
 
     // -- (b) the modal guard --------------------------------------------

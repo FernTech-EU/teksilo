@@ -20,7 +20,7 @@ use crate::pointer::{
     BackendDeviceKey, EventTime, PointerAxes, PointerId, PointerIdAllocator, PointerInfo,
     PointerPhase, PointerSample,
 };
-use crate::test_widgets::{FillWidget, StackWidget};
+use crate::test_widgets::{FillWidget, InsetWidget, StackWidget};
 use crate::widget_builder::WidgetBuilder;
 
 // ---------------------------------------------------------------------------
@@ -1460,6 +1460,243 @@ fn the_synthesised_phases_read_as_one_continuous_gesture() {
         phases.iter().filter(|p| **p == ScrollPhase::Ended).count(),
         1,
         "exactly one Ended"
+    );
+}
+
+/// A pane with an `on_pinch` and a button-like leaf in its middle, inside a
+/// surface with an `on_pinch` of its own. Each pinch phase is logged under the
+/// name of the widget that heard it.
+struct PinchPanes {
+    tree: WidgetTree,
+    pane: WidgetId,
+    leaf: WidgetId,
+    heard: Rc<RefCell<Vec<(&'static str, String)>>>,
+}
+
+const IN_LEAF: Point = Point { x: 200.0, y: 200.0 };
+const IN_PANE: Point = Point { x: 120.0, y: 120.0 };
+const IN_SURFACE: Point = Point { x: 20.0, y: 20.0 };
+
+fn pinch_panes() -> PinchPanes {
+    pinch_panes_with(false)
+}
+
+/// `leaf_hears`: the leaf has an `on_pinch` of its own.
+fn pinch_panes_with(leaf_hears: bool) -> PinchPanes {
+    let heard = Rc::new(RefCell::new(Vec::new()));
+    let hear = |name: &'static str| {
+        let heard = heard.clone();
+        move |phase: PinchPhase, _ctx: &mut crate::widget::EventContext| {
+            let phase = match phase {
+                PinchPhase::Started { .. } => "started".to_string(),
+                PinchPhase::Changed { .. } => "changed".to_string(),
+                PinchPhase::Ended { .. } => "ended".to_string(),
+                PinchPhase::Cancelled { reason, .. } => format!("{reason:?}"),
+            };
+            heard.borrow_mut().push((name, phase));
+        }
+    };
+    let mut tree = WidgetTree::new();
+    let leaf = if leaf_hears {
+        tree.add(FillWidget::new().on_pinch(hear("leaf")))
+    } else {
+        tree.add(FillWidget::new())
+    };
+    let pane = tree.add(
+        InsetWidget::new(50.0)
+            .set_child(leaf)
+            .on_pinch(hear("pane")),
+    );
+    tree.add(
+        InsetWidget::new(100.0)
+            .set_child(pane)
+            .on_pinch(hear("surface")),
+    );
+    tree.layout(SizeProposal::exact(400.0, 400.0));
+    PinchPanes {
+        tree,
+        pane,
+        leaf,
+        heard,
+    }
+}
+
+impl PinchPanes {
+    fn start(&mut self, at: Point) {
+        self.send(GestureEvent::PinchStarted { center: at }, Some(at));
+    }
+
+    fn change(&mut self, at: Point) {
+        self.send(
+            GestureEvent::PinchChanged {
+                center: at,
+                scale: 1.1,
+                rotation: 0.0,
+            },
+            Some(at),
+        );
+    }
+
+    fn end(&mut self) {
+        self.send(GestureEvent::PinchEnded, None);
+    }
+
+    fn send(&mut self, gesture: GestureEvent, at: Option<Point>) {
+        self.tree
+            .dispatch_os_gesture(gesture, at, &mut crate::window::NoopWindowOps);
+    }
+
+    fn heard(&self) -> Vec<(&'static str, String)> {
+        self.heard.borrow().clone()
+    }
+}
+
+fn log_of(name: &'static str, phases: &[&str]) -> Vec<(&'static str, String)> {
+    phases.iter().map(|p| (name, p.to_string())).collect()
+}
+
+/// The centre of a touchpad pinch moves with the fingers, and the widget it
+/// crosses into never saw the pinch start.
+#[test]
+fn an_os_pinch_stays_with_the_widget_it_began_on() {
+    let mut panes = pinch_panes();
+    panes.start(IN_PANE);
+    panes.change(IN_SURFACE);
+    panes.end();
+    assert_eq!(
+        panes.heard(),
+        log_of("pane", &["started", "changed", "ended"])
+    );
+
+    // And the next one is routed afresh.
+    panes.heard.borrow_mut().clear();
+    panes.start(IN_SURFACE);
+    panes.change(IN_PANE);
+    panes.end();
+    assert_eq!(
+        panes.heard(),
+        log_of("surface", &["started", "changed", "ended"])
+    );
+}
+
+/// Zooming a view destroys the items it culls, the one under the pointer among
+/// them. The pinch is the view's all the same.
+#[test]
+fn an_os_pinch_outlives_the_item_under_the_pointer() {
+    let mut panes = pinch_panes();
+    panes.start(IN_LEAF);
+    let leaf = panes.leaf;
+    panes.tree.destroy_subtree_for_testing(leaf);
+    panes.change(IN_SURFACE);
+    panes.end();
+    assert_eq!(
+        panes.heard(),
+        log_of("pane", &["started", "changed", "ended"])
+    );
+}
+
+/// A zoom that rebuilds its view replaces the widget being pinched. The pinch
+/// goes on with the widget now where it began, not with the one its centre is
+/// over, and that widget hears a start before anything else.
+#[test]
+fn an_os_pinch_goes_on_with_the_widget_that_replaces_its_own() {
+    let mut panes = pinch_panes_with(true);
+    panes.start(IN_LEAF);
+    let leaf = panes.leaf;
+    // What is left where the leaf was stands for its successor.
+    panes.tree.destroy_subtree_for_testing(leaf);
+    panes.change(IN_SURFACE);
+    panes.change(IN_SURFACE);
+    panes.end();
+    let mut wanted = log_of("leaf", &["started"]);
+    wanted.extend(log_of("pane", &["started", "changed", "changed", "ended"]));
+    assert_eq!(panes.heard(), wanted);
+}
+
+/// Replaced between the last change and the end: the successor never heard of
+/// the pinch, and is not told it is over.
+#[test]
+fn an_os_pinch_that_ends_with_its_widget_gone_reaches_nobody() {
+    let mut panes = pinch_panes();
+    panes.start(IN_PANE);
+    let pane = panes.pane;
+    panes.tree.destroy_subtree_for_testing(pane);
+    panes.end();
+    assert_eq!(panes.heard(), log_of("pane", &["started"]));
+}
+
+/// A widget the pinch can no longer reach hears that once, and nobody is given
+/// the rest: not the widget behind the centre, and not the same one again.
+#[test]
+fn an_os_pinch_taken_from_its_widget_is_cancelled_once() {
+    type Take = fn(&mut PinchPanes);
+    let cases: [(Take, &str); 3] = [
+        (
+            |panes| {
+                let content = panes.tree.add(FillWidget::new());
+                let anchor = panes.pane;
+                panes.tree.show_overlay(crate::overlay::OverlayRequest::new(
+                    content,
+                    anchor,
+                    crate::overlay::OverlayPlacement::Centered,
+                    crate::overlay::DismissBehavior::Manual,
+                ));
+            },
+            "ModalOpened",
+        ),
+        (|panes| panes.tree.set_dormant(panes.pane), "SubtreeParked"),
+        (
+            |panes| panes.tree.enabled_when(panes.pane, false),
+            "Deactivated",
+        ),
+    ];
+    for (take, reason) in cases {
+        let mut panes = pinch_panes();
+        panes.start(IN_PANE);
+        take(&mut panes);
+        panes.change(IN_SURFACE);
+        panes.change(IN_SURFACE);
+        panes.end();
+        assert_eq!(panes.heard(), log_of("pane", &["started", reason]));
+    }
+}
+
+/// The last event tells it as well, when no change came in between.
+#[test]
+fn an_os_pinch_that_ends_on_a_disabled_widget_is_cancelled() {
+    let mut panes = pinch_panes();
+    panes.start(IN_PANE);
+    let pane = panes.pane;
+    panes.tree.enabled_when(pane, false);
+    panes.end();
+    assert_eq!(panes.heard(), log_of("pane", &["started", "Deactivated"]));
+}
+
+/// A disabled widget takes no pinch, and does not pass it to what is behind.
+#[test]
+fn an_os_pinch_on_a_disabled_widget_reaches_nobody() {
+    let mut panes = pinch_panes();
+    let leaf = panes.leaf;
+    panes.tree.enabled_when(leaf, false);
+    panes.start(IN_LEAF);
+    panes.change(IN_PANE);
+    panes.end();
+    assert_eq!(panes.heard(), vec![]);
+}
+
+/// macOS reports magnification and rotation as two gestures, each with its own
+/// start and end. The second goes on after the first has ended.
+#[test]
+fn the_second_of_two_os_gestures_goes_on_after_the_first_ends() {
+    let mut panes = pinch_panes();
+    panes.start(IN_PANE);
+    panes.start(IN_PANE);
+    panes.end();
+    panes.change(IN_PANE);
+    panes.end();
+    assert_eq!(
+        panes.heard(),
+        log_of("pane", &["started", "started", "ended", "changed", "ended"])
     );
 }
 

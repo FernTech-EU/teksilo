@@ -380,20 +380,23 @@ coast the whole chain declines is stopped: it has nothing left to move.
 
 ## 7. One pinch ingress
 
-`WidgetTree::dispatch_os_gesture(gesture, at, ops)` is the only way a
-`GestureEvent::Pinch*` reaches a widget. Two producers arrive there:
+`on_pinch` is the only way a `GestureEvent::Pinch*` reaches a widget's code. Two
+producers send it the same events:
 
-- the OS trackpad stream (`PinchGesture` / `RotationGesture`), which winit
-  reports without a position, `at` is `None` and the route falls back to the
-  hover owner's last position, then the hovered widget, then the focused one,
-  then the root;
+- the OS trackpad stream, through `WidgetTree::dispatch_os_gesture(gesture, at,
+  ops)`: on macOS winit's `PinchGesture` / `RotationGesture`,
+  on Wayland the compositor's `zwp_pointer_gesture_pinch_v1`
+  (`teksilo_platform::touchpad_pinch`), where it has one. Neither gives a
+  position, so `at` is the pointer's, moved on Wayland by what the fingers
+  moved. The pinch belongs to the widget it began on until it ends; a widget
+  that a rebuild puts in its place goes on with it, after a `PinchStarted` of
+  its own. X11 and Windows send none;
 - `TouchPinchRecognizer` (`gesture/pinch.rs`), which derives the same three
-  phases from two contacts under a `PINCH_ZOOM`-permitting subtree and supplies
-  the contact midpoint as `at`.
+  phases from two contacts under a `PINCH_ZOOM`-permitting subtree. It
+  goes to the widget under their midpoint when it starts.
 
-One ingress is the point. `SceneView::on_pinch` used to be reachable on macOS
-and nowhere else, and a second, touch-only event family would have doubled the
-handler surface and guaranteed the same drift again. A test asserts the two
+One ingress is the point: a second, touch-only event family would have doubled
+the handler surface and let the two drift apart. A test asserts the two
 streams are *identical*, not merely similar.
 
 One ingress also means one payload contract, and it is stated on
@@ -401,13 +404,12 @@ One ingress also means one payload contract, and it is stated on
 against the previous sample of the same gesture, and `rotation` is in
 **radians**. A consumer folds each sample in (`zoom *= scale`,
 `rotation += rotation`) rather than assigning it. Deltas rather than values
-cumulative since the start, because the trackpad arm cannot produce a cumulative
-value, winit reports a change per event and hands over no gesture-start baseline
-to divide by; the recognizer, which has one, keeps it under
+cumulative since the start, because macOS reports a change per event and hands
+over no gesture-start baseline to divide by; a Wayland compositor's cumulative
+scale is divided into steps, and the recognizer, which has one, keeps it under
 `TouchPinchRecognizer::cumulative_scale` / `cumulative_rotation` so the two
 readings never share a name. Degrees are converted where the unit is known, in
-`teksilo_platform::event_translation`'s `rotation_gesture`, and never in a
-consumer.
+`teksilo_platform`, and never in a consumer.
 
 Third and later contacts are ignored: rotation through three moving points has no
 unique rigid transform, so the recognizer takes the two **earliest** contacts and

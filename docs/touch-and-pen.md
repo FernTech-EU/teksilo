@@ -41,6 +41,30 @@ do not interpret that fallback as a new physical sample.
   touch panning, and trackpad momentum.
 - Provide a press or keyboard route for controls otherwise exposed only on hover.
 
+## What each platform reports
+
+Each row is a field of `BackendCaps`, which the platform layer keeps for each
+window.
+
+| | Windows | macOS | Wayland | X11 |
+| --- | --- | --- | --- | --- |
+| `reports_cancel`: a touch taken away is told apart from a lift | no | no touch | yes | no |
+| `reports_pressure` | yes | no | pen only | no |
+| `reports_tilt` | pen only | no | pen only | no |
+| `reports_twist`: a pen turned on its axis | pen only | no | pen only | no |
+| `reports_pen_kind`: tip or eraser | pen only | no | pen only | no |
+| `reports_palm` | no | no | no | no |
+| `reports_scroll_phase`: a touchpad scroll has a start and an end | no | yes | yes | no |
+| `reports_os_momentum`: the system coasts after a scroll | no | yes | no | no |
+| `reports_os_pinch`: two fingers pinching on a touchpad | no | yes | where the compositor has `zwp_pointer_gestures_v1` | no |
+| `synthesises_mouse_from_touch`: a mouse stream to drop | no | no | no | yes |
+| `touch_window_drag`: a finger moves the window | no | no | no | no |
+| `osk`: how to reach the on-screen keyboard | `Explicit` | `None` | `None` | `None` |
+
+A touchscreen pinch reaches `on_pinch` on Windows, Wayland and X11. A touchpad
+pinch reaches the same handler on macOS and Wayland only, so give a view that
+zooms another way in as well: a wheel, keys or buttons.
+
 ## Related guides
 
 | Task | Guide |

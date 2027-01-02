@@ -27,9 +27,7 @@ use raw_window_handle::{RawDisplayHandle, RawWindowHandle};
 use teksilo_core::raw_handle::ParentHandle;
 use teksilo_core::window::TeksiloWindowId;
 use teksilo_core::{AppEventPoster, DragImageData, OsDragId, OsDragStart, OutboundDragData};
-use wayland_backend::client::ObjectId;
 use wayland_client::Proxy;
-use wayland_client::protocol::wl_surface::WlSurface;
 
 use super::{ExternalDndBackend, ExternalDndGuard, NoopDndGuard};
 use crate::wayland_data::WaylandDataHub;
@@ -112,21 +110,6 @@ impl WaylandExternalDndBackend {
     }
 }
 
-/// The hub for `display`: the one the clipboard already made, or a new one on
-/// the display handle the application installed.
-fn hub_for(display: *mut std::ffi::c_void) -> Result<Arc<WaylandDataHub>, String> {
-    if let Some(hub) = WaylandDataHub::existing(display as usize) {
-        return Ok(hub);
-    }
-    let owned = crate::window::installed_display_handle()
-        .ok_or_else(|| "no display handle was installed".to_string())?;
-    let hub = WaylandDataHub::for_display(owned)?;
-    if WaylandDataHub::existing(display as usize).is_none() {
-        return Err("the window is on another display than the application's".into());
-    }
-    Ok(hub)
-}
-
 impl ExternalDndBackend for WaylandExternalDndBackend {
     fn attach(
         &mut self,
@@ -141,7 +124,9 @@ impl ExternalDndBackend for WaylandExternalDndBackend {
         let RawWindowHandle::Wayland(window) = parent.raw_window_handle() else {
             return Box::new(NoopDndGuard);
         };
-        let hub = match hub_for(display.display.as_ptr()) {
+        let hub = match WaylandDataHub::serving(display.display.as_ptr())
+            .and_then(WaylandDataHub::with_data_device)
+        {
             Ok(hub) => hub,
             Err(err) => {
                 eprintln!("teksilo-platform: drag-and-drop is unavailable on this window: {err}");
@@ -150,15 +135,7 @@ impl ExternalDndBackend for WaylandExternalDndBackend {
         };
 
         let registered = hub.with_state(|state| {
-            // winit's surface, as a proxy on the hub's connection (the same
-            // connection, so the same object).
-            // SAFETY: `window.surface` is the live `wl_surface` of a window
-            // winit created on this display, which outlives this guard.
-            let id = unsafe {
-                ObjectId::from_ptr(WlSurface::interface(), window.surface.as_ptr().cast())
-            }
-            .ok()?;
-            let surface = WlSurface::from_id(state.conn(), id).ok()?;
+            let surface = state.surface(window)?;
             let key = surface.id().protocol_id();
             state
                 .dnd

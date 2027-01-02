@@ -14,10 +14,9 @@
 //! guaranteed drift — which is how the trackpad translator became dead code in
 //! the first place.
 //!
-//! So this recognizer emits **the same three variants the OS path emits**, and
-//! the router hands both streams to the same
-//! `WidgetTree::dispatch_os_gesture`. There is exactly one ingress, and a
-//! widget that implements `on_pinch` gets a touchscreen for free.
+//! So this recognizer emits **the same three variants the OS path emits**
+//! (`WidgetTree::dispatch_os_gesture`), to the same `on_pinch`: a widget that
+//! implements it gets a touchscreen for free.
 //!
 //! # What a sample carries
 //!

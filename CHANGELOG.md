@@ -13,6 +13,25 @@ by crate for clarity, not because crates version independently.
 
 ## [Unreleased]
 
+### Added
+
+#### Platform
+
+- **A two-finger pinch on a touchpad works on Wayland**, where the compositor
+  reports it: it zooms and turns what a pinch already zoomed and turned on macOS
+  and on a touchscreen, in every widget with an `on_pinch`, with nothing to
+  change in the application. X11 and Windows still send none. See
+  `docs/touch-and-pen.md` for what each platform reports.
+
+### Changed
+
+#### Core
+
+- **A touchpad pinch stays with the widget it began on**, also on macOS: when
+  its centre leaves that widget, the widget still hears the rest and the end. If
+  the widget is hidden, disabled or covered by a modal meanwhile, it hears
+  `PinchPhase::Cancelled`.
+
 ## [0.34.0] - 2027-01-01
 
 ### Added

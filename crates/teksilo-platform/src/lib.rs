@@ -41,6 +41,8 @@ pub mod soft_keyboard;
 pub mod taskbar;
 pub mod text_input_hook;
 pub mod title_bar_host;
+#[doc(hidden)]
+pub mod touchpad_pinch;
 mod wake;
 #[cfg(all(unix, not(target_os = "macos")))]
 pub(crate) mod wayland_data;

@@ -50,8 +50,8 @@ use teksilo_canvas::Point;
 use teksilo_core::event::{ButtonMask, Key, Modifiers, PointerButton, ScrollDelta, WidgetEvent};
 use teksilo_core::gesture::{GestureEvent, TapEvent};
 use teksilo_core::pointer::{
-    BackendDeviceKey, EventTime, PointerId, PointerIdAllocator, PointerInfo, PointerPhase,
-    PointerSample, ScrollPhase, ScrollSample, ScrollSource,
+    BackendDeviceKey, CancelReason, EventTime, PointerId, PointerIdAllocator, PointerInfo,
+    PointerPhase, PointerSample, ScrollPhase, ScrollSample, ScrollSource,
 };
 use teksilo_core::trace_input;
 use teksilo_tokens::{InputTokens, PenKind, PointerKind};
@@ -60,6 +60,7 @@ use crate::pen::{PenBatching, PenButtons, PenPacket, PenSource, back_date_into};
 use crate::pointer_backend::{
     BackendCaps, BackendEvent, InputSample, PlatformKind, PointerBackend,
 };
+use crate::touchpad_pinch::{PinchTracker, TouchpadPinch};
 use crate::window_system::WindowSystem;
 
 // ---------------------------------------------------------------------------
@@ -225,6 +226,12 @@ pub struct TranslationState {
     pen_device_times: Vec<Option<u32>>,
     /// How a drained pen batch reaches the tree. See [`PenBatching`].
     pen_batching: PenBatching,
+
+    /// What keeps a Wayland compositor's touchpad pinches coming, where it
+    /// reports them. Only ever held, never called.
+    touchpad_pinch: Option<Box<dyn std::fmt::Debug>>,
+    /// The touchpad pinch over this window.
+    pinch: PinchTracker,
 }
 
 // Every method here carries a doc comment, and that is enforced rather than
@@ -267,6 +274,8 @@ impl TranslationState {
             pen_times: Vec::new(),
             pen_device_times: Vec::new(),
             pen_batching: PenBatching::default(),
+            touchpad_pinch: None,
+            pinch: PinchTracker::default(),
         }
     }
 
@@ -294,6 +303,28 @@ impl TranslationState {
     #[doc(hidden)]
     pub fn mouse_pressed_at(&self) -> Option<Point> {
         self.pressed_at.filter(|_| !self.mouse_buttons.is_empty())
+    }
+
+    /// Hold what [`touchpad_pinch::attach`](crate::touchpad_pinch::attach)
+    /// answered, for as long as the window lives.
+    // Used by teksilo-app (the window manager).
+    #[doc(hidden)]
+    pub fn set_touchpad_pinch_source(&mut self, source: Option<Box<dyn std::fmt::Debug>>) {
+        self.touchpad_pinch = source;
+    }
+
+    /// The sample one event of a touchpad pinch makes, if it makes one.
+    // Used by teksilo-app (the event loop).
+    #[doc(hidden)]
+    pub fn translate_touchpad_pinch(&mut self, event: TouchpadPinch) -> Option<InputSample> {
+        self.pinch.apply(event).map(InputSample::Gesture)
+    }
+
+    /// Take a touchpad pinch under way from its widget. `None` with none.
+    // Used by teksilo-app (the event loop, and a window's closing).
+    #[doc(hidden)]
+    pub fn cancel_touchpad_pinch(&mut self, reason: CancelReason) -> Option<InputSample> {
+        self.pinch.cancel(reason).map(InputSample::Gesture)
     }
 
     /// Record the modifiers the OS last reported, which every sample
@@ -1124,6 +1155,22 @@ impl PointerBackend for TranslationState {
                 .into_iter()
                 .collect(),
 
+            // winit 0.30 sends none of these on Wayland, and 0.31 does: see
+            // `touchpad_pinch`. Until the window's own source is gone, its
+            // pinch is the one that counts, or each would arrive twice.
+            WE::PinchGesture { .. } | WE::RotationGesture { .. } | WE::PanGesture { .. }
+                if self.window_system == WindowSystem::Wayland =>
+            {
+                if self.touchpad_pinch.is_some() {
+                    return Vec::new();
+                }
+                self.pinch
+                    .apply_winit(event, self.scale_factor, self.cursor_position)
+                    .map(InputSample::Gesture)
+                    .into_iter()
+                    .collect()
+            }
+
             WE::PinchGesture { delta, phase, .. } => {
                 vec![InputSample::Gesture(pinch_gesture(
                     *delta,
@@ -1157,6 +1204,8 @@ impl PointerBackend for TranslationState {
         if let Some(pen) = &self.pen {
             pen.capabilities().apply_to(&mut caps);
         }
+        // Wayland has it where the compositor does, and only asking tells.
+        caps.reports_os_pinch |= self.touchpad_pinch.is_some();
         caps
     }
 
@@ -1203,6 +1252,7 @@ impl PointerBackend for TranslationState {
             samples.push(InputSample::Pointer(sample));
         }
 
+        samples.extend(self.cancel_touchpad_pinch(CancelReason::Platform));
         samples
     }
 }

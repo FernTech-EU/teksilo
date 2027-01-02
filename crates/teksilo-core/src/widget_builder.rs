@@ -785,8 +785,9 @@ impl HandlerSet {
         self
     }
 
-    /// Set the on_pinch handler. On desktop the phases are produced from
-    /// OS trackpad gestures (winit `PinchGesture` / `RotationGesture`).
+    /// Set the on_pinch handler. It hears two fingers on a touchscreen, and a
+    /// touchpad pinch where the OS reports one: macOS, and Wayland when the
+    /// compositor has the pointer gestures protocol. X11 and Windows do not.
     pub fn on_pinch(mut self, f: impl FnMut(PinchPhase, &mut EventContext) + 'static) -> Self {
         self.handlers.on_pinch = Some(Box::new(f));
         self
